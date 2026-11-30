@@ -42,11 +42,8 @@ async function buildPeriodReports(container, teacher, from, to, bounds, now = Da
             const time = Date.parse(entry.at);
             return time >= start && time <= cutoff && Number.isSafeInteger(entry.delta) ? sum + entry.delta : sum;
         }, credits.get(student.id) || 0);
-        // Count every logged session, including short games, once per student.
         const events = [...(student.analytics || []), ...(archived.get(student.id) || [])];
-        const keys = new Set(events.filter(e => Date.parse(e.timestamp) >= start && Date.parse(e.timestamp) <= cutoff)
-            .map(e => e.eventId || `${e.sessionType}:${e.timestamp}`));
-        return {student, sessions:keys.size + Math.max(0,manual)};
+        return {student, sessions:calendar.countPractice(events, window) + Math.max(0,manual)};
     }).sort((a,b)=>b.sessions-a.sessions);
     const groups = new Map();
     let rank = 0, previousTotal;

@@ -177,7 +177,7 @@ Any agent that changes code covered by this page must update this page in the sa
 
 ## Target report export
 
-`GET /getTargetReports?teacher=...&from=YYYY-MM-DD&to=YYYY-MM-DD` returns period reports for a signed administrator or BM. It counts attendance from marked group receipts and combines deduplicated live and archived session events with dated manual credits. A student document records new manual credits in `manualPracticeCredits` alongside the target patch. Earlier credits are reconstructed from dated target changes where the audit record exists and the target can be identified. Reports count all logged sessions and allocate later manual corrections to the date entered.
+`GET /getTargetReports?teacher=...&from=YYYY-MM-DD&to=YYYY-MM-DD` returns period reports for a signed administrator or BM. It counts attendance from marked group receipts and combines deduplicated live and archived session events with dated manual credits. A student document records new manual credits in `manualPracticeCredits` alongside the target patch. Earlier credits are reconstructed from dated target changes where the audit record exists and the target can be identified. Reports count only sessions eligible under the shared target rules and allocate later manual corrections to the date entered.
 
 When an attended/missed-unmet class was rescheduled earlier, recording attendance closes the preceding target at the actual class start if its old deadline would overlap the new period. The other group's periods remain unchanged.
 

@@ -80,6 +80,15 @@ app.http('updateStudent', {
                 });
             }
             const changes = {};
+            const creditChanges = body.expectedTargets && Array.isArray(fields.targets)
+                ? fields.targets.flatMap(target => {
+                    const previous = (user.targets || []).find(t => t.id && t.id === target.id);
+                    const delta = Number(target.manualOffset || 0) - Number(previous?.manualOffset || 0);
+                    return previous && Number.isSafeInteger(delta) && delta ? [delta] : [];
+                }) : [];
+            const creditEntry = creditChanges.length
+                ? {at:new Date().toISOString(), delta:creditChanges.reduce((sum, delta) => sum + delta, 0)}
+                : null;
 
             for (const key of allowedFields) {
                 if (fields[key] !== undefined) {
@@ -96,6 +105,10 @@ app.http('updateStudent', {
             const patchOrder = ['teacher','classTime','classGroups','targets',...allowedFields.filter(k => !['teacher','classTime','classGroups','targets'].includes(k))];
             const operations = patchOrder.filter(key => changes[key])
                 .map(key => ({ op: 'set', path: '/' + key, value: fields[key] }));
+            if (creditEntry) operations.splice(operations.findIndex(op => op.path === '/targets') + 1, 0,
+                Array.isArray(user.manualPracticeCredits)
+                    ? {op:'add', path:'/manualPracticeCredits/-', value:creditEntry}
+                    : {op:'set', path:'/manualPracticeCredits', value:[creditEntry]});
             for (let i = 0; i < operations.length; i += 10) {
                 const result = await getContainer().item(user.id, user.studentId === undefined ? undefined : user.studentId).patch(operations.slice(i, i + 10),
                     body.pictureBookAdvance || changes.targets || changes.classGroups || changes.teacher || changes.classTime ? {accessCondition:{type:'IfMatch',condition:user._etag}} : undefined);
@@ -111,7 +124,7 @@ app.http('updateStudent', {
                     timestamp: new Date().toISOString(),
                     bmId: token ? token.sub : 'legacy',
                     action: 'update_student',
-                    details: { studentId, studentName: user.fullName || user.login, changes }
+                    details: { studentId, studentName: user.fullName || user.login, changes, ...(creditEntry ? {practiceCreditRecorded:true} : {}) }
                 };
                 await getContainer().items.create(activityLog).catch(err => {
                     context.error('Failed to write activity log:', err);

@@ -2,7 +2,7 @@
 let targetReportState = {groups:[],index:0,generatedAt:'',busy:false,run:0};
 function reportElement(id) {return document.getElementById(id);}
 function reportStatus(text) {reportElement('targetReportStatus').textContent=text;}
-function openTargetReports() {
+function openTargetReports(period = false) {
     if (!isAdmin) return;
     if (!reportElement('targetReportsModal')) {
         const modal=document.createElement('div');
@@ -10,14 +10,32 @@ function openTargetReports() {
         modal.innerHTML=`<section class="modal-box report-modal" role="dialog" aria-modal="true" aria-labelledby="targetReportTitle">
             <div class="modal-header"><h2 id="targetReportTitle">Export Target Reports</h2><button class="modal-close" onclick="closeTargetReports()" aria-label="Close target reports">×</button></div>
             <div class="report-body"><div class="report-toolbar"><label>Teacher <select id="targetReportTeacher" class="filter-select" onchange="clearTargetReports()"></select></label><button id="generateTargetReports" class="dash-action-btn primary" onclick="generateTargetReports()">Generate reports</button><button id="downloadTargetReports" class="dash-action-btn" onclick="downloadTargetReports()" disabled>Download all (ZIP)</button></div>
-            <p>Fresh target data for all this teacher’s groups. Copy the image, paste it into WeChat, then copy and paste the message.</p>
+            <div id="periodReportDates" class="report-toolbar hidden">
+                <label>Month <input id="periodReportMonth" type="month" onchange="setPeriodReportMonth()" class="filter-select"></label>
+                <label>From <input id="periodReportFrom" type="date" onchange="editPeriodReportDates()" class="filter-select"></label>
+                <label>To <input id="periodReportTo" type="date" onchange="editPeriodReportDates()" class="filter-select"></label>
+            </div>
+            <p id="targetReportIntro"></p>
             <p id="targetReportStatus" role="status" aria-live="polite"></p>
             <div id="targetReportPreview" class="hidden"><div class="report-navigation"><button id="previousTargetReport" class="dash-action-btn" onclick="moveTargetReport(-1)">← Previous group</button><label>Group <select id="targetReportGroup" class="filter-select" onchange="selectTargetReport(this.value)"></select></label><button id="nextTargetReport" class="dash-action-btn" onclick="moveTargetReport(1)">Next group →</button></div>
                 <h3 id="targetReportGroupTitle"></h3><div class="report-columns"><div><div class="report-image-wrap"><canvas id="targetReportCanvas" aria-label="Group target report image"></canvas></div><div class="report-actions"><button class="dash-action-btn primary" onclick="copyTargetReportImage()">Copy Image</button><button class="dash-action-btn" onclick="downloadTargetReportImage()">Download PNG</button></div></div>
                 <div><label for="targetReportMessage">WeChat message · editable before copying</label><textarea id="targetReportMessage" rows="14"></textarea><div class="report-actions"><button class="dash-action-btn primary" onclick="copyTargetReportMessage()">Copy Message</button><button class="dash-action-btn" onclick="downloadTargetReportMessage()">Download text</button></div></div></div>
-                <p class="report-help">The image and message show the same counts. Different target periods are listed separately. Groups without a class time appear as “Unassigned class” for review.</p>
+                <p class="report-help" id="targetReportHelp"></p>
             </div></div></section>`;
         document.body.appendChild(modal);
+    }
+    targetReportState.period=period;
+    reportElement('targetReportTitle').textContent=period?'Export Period Reports':'Export Target Reports';
+    reportElement('periodReportDates').classList.toggle('hidden',!period);
+    reportElement('targetReportIntro').textContent=period
+        ? 'Pick a month or enter a date range. Attendance is per student in each group. Practice ranks are across the selected teacher.'
+        : 'Fresh target data for all this teacher’s groups. Copy the image and message into WeChat.';
+    reportElement('targetReportHelp').textContent=period
+        ? 'Cancelled and unmarked classes are excluded. Dates use Beijing time.'
+        : 'Different target periods are listed separately. Groups without a class time appear as “Unassigned class”.';
+    if (period) {
+        reportElement('periodReportMonth').value=ClassCalendarCore.beijingDate(Date.now()).slice(0,7);
+        setPeriodReportMonth();
     }
     const select=reportElement('targetReportTeacher'); select.replaceChildren();
     select.add(new Option('Select a teacher',''));
@@ -25,6 +43,18 @@ function openTargetReports() {
     select.value=reportElement('filterTeacher').value;
     reportElement('targetReportsModal').classList.remove('hidden'); clearTargetReports();
     select.focus();
+}
+function editPeriodReportDates() {
+    reportElement('periodReportMonth').value='';
+    clearTargetReports();
+}
+function setPeriodReportMonth() {
+    const month=reportElement('periodReportMonth').value;
+    if (!month) return;
+    const [year,number]=month.split('-').map(Number);
+    reportElement('periodReportFrom').value=month+'-01';
+    reportElement('periodReportTo').value=month+'-'+new Date(Date.UTC(year,number,0)).getUTCDate();
+    clearTargetReports();
 }
 function closeTargetReports() {targetReportState.run++; targetReportState.busy=false;reportElement('targetReportsModal').classList.add('hidden');}
 function clearTargetReports() {
@@ -38,21 +68,33 @@ async function generateTargetReports() {
     if (targetReportState.busy) return;
     const teacher=reportElement('targetReportTeacher').value;
     if (!teacher) return reportStatus('Select a teacher first.');
+    const params=new URLSearchParams({teacher});
+    const period=targetReportState.period;
+    if (period) {
+        const from=reportElement('periodReportFrom').value, to=reportElement('periodReportTo').value;
+        if (!from || !to || from>to) return reportStatus('Choose a valid start and end date.');
+        params.set('from',from);
+        params.set('to',to);
+    }
     clearTargetReports(); const run=targetReportState.run;
     targetReportState.busy=true;const button=reportElement('generateTargetReports');button.disabled=true;button.textContent='Generating…';
-    reportStatus('Loading fresh target reports…');
+    reportStatus('Loading reports…');
     try {
-        const res=await apiFetch(`${API_BASE}/getTargetReports?teacher=${encodeURIComponent(teacher)}`,{cache:'no-store'});
+        const res=await apiFetch(`${API_BASE}/getTargetReports?${params}`,{cache:'no-store'});
         const data=await res.json();if (!res.ok) throw new Error(data.error || 'Could not generate reports.');
         if (run!==targetReportState.run) return;
+        if (period && !data.from) throw new Error('Period reports are still deploying. Please retry shortly.');
         for (const update of data.progressUpdates || []) {
             const student = allStudents.find(s => s.id === update.id);
             if (!student) continue;
             const progress = new Map((student._groupProgress || []).map(p=>[p.key,p]));
             update.groupProgress.forEach(p=>progress.set(p.key,p)); student._groupProgress=[...progress.values()];
         }
-        applyFilters();
-        targetReportState.groups=data.groups.map(g=>({...g,generatedAt:data.generatedAt,closing:TargetReportsCore.pickClosing()}));targetReportState.generatedAt=data.generatedAt;targetReportState.index=0;
+        if (!period) applyFilters();
+        targetReportState.groups=data.groups.map(g=>period
+            ? {...g, from:data.from, to:data.to, rankedStudents:data.rankedStudents, lastRank:data.lastRank}
+            : {...g,generatedAt:data.generatedAt,closing:TargetReportsCore.pickClosing()});
+        targetReportState.generatedAt=data.generatedAt;targetReportState.index=0;
         if (!data.groups.length) return reportStatus('No student groups found for this teacher.');
         const select=reportElement('targetReportGroup');select.replaceChildren();
         data.groups.forEach((g,i)=>select.add(new Option(g.classTime || 'Unassigned class',String(i))));
@@ -70,10 +112,11 @@ function renderTargetReport() {
     reportElement('targetReportGroup').value=String(index);
     reportElement('targetReportGroupTitle').textContent=`${g.teacher} · ${g.classTime || 'Unassigned class'} · Group ${index+1} of ${groups.length}`;
     reportElement('previousTargetReport').disabled=index===0;reportElement('nextTargetReport').disabled=index===groups.length-1;
-    reportElement('targetReportMessage').value=g.draftMessage ?? TargetReportsCore.message(g);
+    reportElement('targetReportMessage').value=g.draftMessage ?? reportMessage(g);
     drawTargetReport(reportElement('targetReportCanvas'),g);
 }
 function drawTargetReport(canvas,group) {
+    if (group.from) return drawPeriodReport(canvas,group);
     const width=1100, rowHeight=76, header=106, footer=92, height=header+group.rows.length*rowHeight+footer;
     const palette={green:{text:'#65d99b',tint:'#1b2c29',badge:'#24463a'},yellow:{text:'#f2d267',tint:'#302d23',badge:'#4a4127'},orange:{text:'#ff9565',tint:'#332825',badge:'#50352b'},red:{text:'#ff777f',tint:'#32242b',badge:'#4e2b36'},unset:{text:'#a5adbd',tint:'#1c1f2b',badge:'#303547'}};
     const snapshot=Date.parse(group.generatedAt || targetReportState.generatedAt);
@@ -105,7 +148,63 @@ function drawTargetReport(canvas,group) {
     ctx.fillStyle='#94a3bc';ctx.font='500 15px Inter, Arial, sans-serif';ctx.fillText('已完成：绿色 · 未完成且已到期：红色 · 未设置目标：灰色',26,bottom+66);
     return canvas;
 }
-function targetReportFilename(group) {return `${group.teacher}-${group.classTime || 'unassigned'}-${ClassCalendarCore.beijingDate(targetReportState.generatedAt)}`.replace(/[<>:"/\\|?*\x00-\x1f]/g,'-');}
+function periodReportTitle(group) {
+    const slot=ClassCalendarCore.parseClassTime(group.classTime);
+    const className=slot
+        ? `周${'日一二三四五六'[slot.day]} ${String(slot.hour).padStart(2,'0')}:${String(slot.minute).padStart(2,'0')}`
+        : group.classTime || '未分班';
+    return `BanBan 出勤与练习报告 · ${group.teacher} · ${className}`;
+}
+function attendanceLabel(row) {
+    if (!row.classes) return '暂无记录';
+    const rate=Number((row.attended*100/row.classes).toFixed(2));
+    return `${rate}%（${row.attended}/${row.classes} 节）`;
+}
+function reportMessage(group) {
+    if (!group.from) return TargetReportsCore.message(group);
+    return [periodReportTitle(group), `${group.from} 至 ${group.to}`, '',
+        ...group.rows.map(row=>`${row.name}｜出勤 ${attendanceLabel(row)}｜练习 ${row.sessions} 次｜老师名下排名 第 ${row.rank}/${group.rankedStudents} 名`)].join('\n');
+}
+function drawPeriodReport(canvas, group) {
+    const width=880, top=146, rowHeight=56, height=top+group.rows.length*rowHeight+24;
+    canvas.width=width*2;
+    canvas.height=height*2;
+    const ctx=canvas.getContext('2d');
+    ctx.scale(2,2);
+    ctx.fillStyle='#191c27';
+    ctx.fillRect(0,0,width,height);
+    const columns=[28,292,526,680];
+    const paint=(text,x,y,colour='#edf0f7',size=21,maxWidth=220)=>{
+        ctx.fillStyle=colour;
+        ctx.font=`600 ${size}px "Microsoft YaHei", "PingFang SC", sans-serif`;
+        ctx.fillText(text,x,y,maxWidth);
+    };
+    const gold=ctx.createLinearGradient(0,-12,118,12);
+    ['#ce8b17','#fff1a3','#ffce46','#fff2b2','#df9e25'].forEach((colour,i)=>gold.addColorStop(i/4,colour));
+    paint(periodReportTitle(group),28,43,'#edf0f7',26,824);
+    paint(`${group.from} 至 ${group.to}`,28,76,'#bac4db',18,824);
+    ctx.fillStyle='#252a3d';
+    ctx.fillRect(0,100,width,46);
+    ['学生','出勤率','练习次数','老师名下排名'].forEach((label,i)=>paint(label,columns[i],130,'#cad3e6',18,172));
+    group.rows.forEach((row,i)=>{
+        const y=top+i*rowHeight;
+        ctx.fillStyle=i%2 ? '#212536' : '#191c27';
+        ctx.fillRect(0,y,width,rowHeight);
+        const rate=row.attended/row.classes;
+        const attendanceColour=!row.classes?'#adb6cc':rate===1?gold:rate>=.9?'#63efa2':rate>=.8?'#ffdb65':'#ff747f';
+        const percentile=group.lastRank<=4 ? 1 : Math.max(0,(row.rank-4)/(group.lastRank-4));
+        const rankColour=row.rank<=3 ? gold : `hsl(${120*(1-percentile)} 78% ${65-20*percentile}%)`;
+        paint(row.name,columns[0],y+35,'#edf0f7',21,245);
+        paint(attendanceLabel(row),columns[1],y+35,attendanceColour);
+        paint(`${row.sessions} 次`,columns[2],y+35,rankColour);
+        paint(`第 ${row.rank}/${group.rankedStudents} 名`,columns[3],y+35,rankColour,21,172);
+    });
+    return canvas;
+}
+function targetReportFilename(group) {
+    const date=group.from ? `period-${group.from}-${group.to}` : ClassCalendarCore.beijingDate(targetReportState.generatedAt);
+    return `${group.teacher}-${group.classTime || 'unassigned'}-${date}`.replace(/[<>:"/\\|?*\x00-\x1f]/g,'-');
+}
 function targetReportBlob(canvas) {return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create report image.')),'image/png'));}
 function downloadReportBlob(blob,name) {const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 async function copyTargetReportImage() {
@@ -135,9 +234,10 @@ async function downloadTargetReports() {
             const g=groups[i],prefix=String(i+1).padStart(2,'0')+'-'+targetReportFilename(g);
             const canvas=drawTargetReport(document.createElement('canvas'),g);
             files.push({name:prefix+'.png',bytes:new Uint8Array(await (await targetReportBlob(canvas)).arrayBuffer())});
-            files.push({name:prefix+'.txt',bytes:new TextEncoder().encode(g.draftMessage ?? TargetReportsCore.message(g))});
+            files.push({name:prefix+'.txt',bytes:new TextEncoder().encode(g.draftMessage ?? reportMessage(g))});
         }
-        downloadReportBlob(targetReportsZip(files),`target-reports-${ClassCalendarCore.beijingDate(generatedAt)}.zip`);
+        const range=groups[0]?.from ? `period-reports-${groups[0].from}-${groups[0].to}` : `target-reports-${ClassCalendarCore.beijingDate(generatedAt)}`;
+        downloadReportBlob(targetReportsZip(files),range+'.zip');
         if(run===targetReportState.run) reportStatus('ZIP downloaded. Each numbered group has a matching PNG and text file.');
     } catch(err){if(run===targetReportState.run) reportStatus(err.message);}
     finally{if(run===targetReportState.run){targetReportState.busy=false;button.disabled=false;}}

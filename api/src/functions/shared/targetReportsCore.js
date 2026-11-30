@@ -55,13 +55,17 @@
     function date(value) { return calendar.beijingDate(value).replace(/-/g,'/'); }
     function period(row) { return row.startTime ? `${date(row.startTime)} - ${date(row.endTime)}` : '未设置目标'; }
     function message(group) {
+        const monday = calendar.parseClassTime(group.classTime);
+        const reward = monday?.day === 1 && monday.hour === 19 && monday.minute === 0
+            ? '（下节课，每完成1次练习就得1张贴纸，达标贴纸翻倍！）'
+            : '（一周内累计完成10次练习，下次课的课堂积分翻倍）';
         const periods = new Map();
         for (const row of group.rows) {
             const key=period(row);
             if (!periods.has(key)) periods.set(key,[]);
             periods.get(key).push(row);
         }
-        const sections=[...periods.entries()].sort((a,b)=>(+new Date(b[1][0].startTime) || 0)-(+new Date(a[1][0].startTime) || 0)).map(([range,rows],i)=> range + (i===0 ? '\n\n打卡记录:\n（一周内累计完成10次练习，下次课的课堂积分翻倍）' : '') + '\n\n' + rows.map(r=>`${r.name} ${r.goal===null ? '未设置目标' : `${r.completed}/${r.goal}`}`).join('\n'));
+        const sections=[...periods.entries()].sort((a,b)=>(+new Date(b[1][0].startTime) || 0)-(+new Date(a[1][0].startTime) || 0)).map(([range,rows],i)=> range + (i===0 ? '\n\nBanBan 网页应用打卡记录\n'+reward : '') + '\n\n' + rows.map(r=>`${r.name} ${r.goal===null ? '未设置目标' : `${r.completed}/${r.goal}`}`).join('\n'));
         return sections.join('\n\n') + '\n\n' + (group.closing || closings[0]);
     }
     return {selectTarget,row,groups,date,period,message,closings,pickClosing,pace};

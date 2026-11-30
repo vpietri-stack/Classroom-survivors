@@ -30,6 +30,19 @@ async function handler(request,context) {
     if ((!token && auth.enforceAuth()) || (token && !auth.isPrivileged(token,['BM','admin']))) return auth.unauthorized();
     const teacher=(request.query.get('teacher') || '').trim();
     if (!teacher || teacher.length>120) return {status:400,jsonBody:{error:'Select a teacher.'}};
+    const from=request.query.get('from'), to=request.query.get('to');
+    if (from != null || to != null) {
+        if (!token) return auth.unauthorized();
+        const {dateBounds,buildPeriodReports} = require('./shared/periodReports');
+        const bounds=dateBounds(from,to);
+        if (!bounds) return {status:400,jsonBody:{error:'Choose a valid start and end date.'}};
+        try {
+            return {status:200,headers:{'Cache-Control':'no-store'},jsonBody:await buildPeriodReports(getContainer(),teacher,from,to,bounds)};
+        } catch (err) {
+            context.error('Period report failed:',err);
+            return {status:500,jsonBody:{error:'Could not load the period report. Please retry.'}};
+        }
+    }
     try { return {status:200,headers:{'Cache-Control':'no-store'},jsonBody:await buildReports(getContainer(),teacher)}; }
     catch(err) {context.error('Target report failed:',err);return {status:500,jsonBody:{error:'Could not load complete target data. Please retry.'}};}
 }

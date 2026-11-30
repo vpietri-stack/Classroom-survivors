@@ -99,6 +99,16 @@ one Study credit, preserves the old page-40 typed SR keys and unlocks the lesson
 in the review library. The same version-1 note ID is registered in the isolated
 preview API catalog. Production is a separate release.
 
+## PU2 Unit 2 pages 22–23 vocabulary and grammar preview
+
+The catalog entry `pu2-u2-p22` assigns six illustrated vocabulary and
+grammar pages to app page 22. The reader uses the existing on-demand WebP
+and audio pack loader, with British Youdao terms (Sound of Text fallback)
+and Fish Audio examples, titles, and dialogue. The shared preview flow uses the existing page-22
+vocabulary and non-spelling bank for Study. The must and mustn’t rule
+items move from p.25 to p.22. M19–M21 and F21–F24 retain their p.25 SR
+identities. The protective-gear bank stays on p.25.
+
 ## PU3 Unit 8 pages 98–99 vocabulary and grammar preview
 
 App page 99 opens the five supplied infographics on town vocabulary and movement

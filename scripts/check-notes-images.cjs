@@ -41,6 +41,12 @@ function checkNotesImages() {
             checkArticleWebPs(note, context.window.HomeSweetHomeLesson, path.join(root, 'pu3_u8_p100_assets'));
             continue;
         }
+        if (note.id === 'pu2-u5-p64-story') {
+            const context = { window: {} };
+            vm.runInNewContext(fs.readFileSync(path.join(root, 'pu2_u5_p64_lesson.js'), 'utf8'), context, { timeout: 1000 });
+            checkArticleWebPs(note, context.window.KangarooStoryLesson, path.join(root, 'pu2_u5_p64_assets'));
+            continue;
+        }
 
         if (note.id === 'pu3-u9-p112') {
             const context = { window: {} };

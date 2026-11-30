@@ -6,7 +6,7 @@
         return;
     }
 
-    const lesson = window.HomeSweetHomeLesson || parent.GoodFriendLesson || window.GoodFriendLesson;
+    const lesson = window.KangarooStoryLesson || window.HomeSweetHomeLesson || parent.GoodFriendLesson || window.GoodFriendLesson;
     const assets = lesson.assets || "pu1_u7_p90_assets/";
     const query = new URLSearchParams(location.search);
     const request = query.get("request");

@@ -504,7 +504,7 @@ TEACHING_CONTENT["PU2"] = {
         },
         "22": {
             vocab: [
-                'go shopping', 'go skating', 'read a comic', 'watch a DVD', 'listen to a CD', 'watch films', 'listen to music', 'write an email'
+                'go shopping', 'go skating', 'read a comic', 'watch a DVD', 'listen to a CD', 'watch films', 'listen to music', 'write an email', 'must', "mustn't"
             ],
             sentences: [
                 "I always listen to music in the car.",
@@ -514,7 +514,11 @@ TEACHING_CONTENT["PU2"] = {
                 "I listen to music everyday.",
                 "She goes skating once a week, on Saturday afternoons.",
                 "My dad writes emails everyday.",
-                "My mum goes shopping for food twice a week."
+                "My mum goes shopping for food twice a week.",
+                "You mustn't kick the teacher.",
+                "You mustn't eat poopoo.",
+                "We mustn't drink peepee.",
+                "You must wear a helmet."
             ],
             sentencePairs: [
                 { a: "Does she ever go skating in the park?", b: "Yes, she does. Once a week, on Saturday afternoons" },
@@ -523,28 +527,26 @@ TEACHING_CONTENT["PU2"] = {
                 { a: "How often do you shop for shoes ?", b: "Once a year, when they get too small for me." },
                 { a: "I always listen", b: "to music in the car." },
                 { a: "He never writes", b: "emails. He hasn't got a computer." },
-                { a: "Do you ever listen to CDs?", b: "No, I don't. I listen to music on my phone." }
+                { a: "Do you ever listen to CDs?", b: "No, I don't. I listen to music on my phone." },
+                { a: "What mustn't you do in class?", b: "Kick the teacher." },
+                { a: "What mustn't you eat?", b: "Poopoo." },
+                { a: "What mustn't you drink?", b: "Peepee." },
+                { a: "What must I do before I skate?", b: "You must put on your helmet." }
             ]
         },
         "25": {
             vocab: [
-                'must', "mustn't", 'helmet', 'goggles', 'knee pads', 'gloves'
+                'helmet', 'goggles', 'knee pads', 'gloves'
             ],
             sentences: [
                 "You must wear a helmet and knee pads when you go skating.",
                 "I must wear goggles when I swim.",
-                "He must wear gloves in the winter.",
-                "You mustn't kick the teacher.",
-                "You mustn't eat poopoo.",
-                "We mustn't drink peepee."
+                "He must wear gloves in the winter."
             ],
             sentencePairs: [
                 { a: "What must you wear when you go skating?", b: "A helmet and knee pads." },
                 { a: "What must you wear when you go swimming?", b: "Goggles." },
-                { a: "What must you wear when it's cold?", b: "Gloves." },
-                { a: "What mustn't you do in class?", b: "Kick the teacher." },
-                { a: "What mustn't you eat?", b: "Poopoo." },
-                { a: "What mustn't you drink?", b: "Peepee." }
+                { a: "What must you wear when it's cold?", b: "Gloves." }
             ]
         }
     },
@@ -1485,9 +1487,12 @@ AVAILABLE_CONTENT["PU2"] = {
     "2": [19, 21, 22, 25],
     "3": [31, 33, 40, 43],
     "4": [45, 46, 47, 54],
-    "5": [57, 59, 60, 62],
+    "5": [57, 59, 60, 62, 64],
     "6": [78, 81],
     "7": [83, 85, 87, 93],
     "8": [95, 96, 97, 98, 104],
     "9": [107, 109, 116, 119]
 };
+
+// Page 64 uses Article Study and contributes no new SR content.
+TEACHING_CONTENT.PU2["5"]["64"] = { vocab: [], sentences: [], sentencePairs: [] };

@@ -490,6 +490,11 @@ TEACHING_CONTENT["PU3"] = {
         }
     },
     "4": {
+        "45": {
+            vocab: ["jungle", "plant", "waterfall", "sky", "moon", "star", "world", "island", "wave"],
+            sentences: [],
+            sentencePairs: []
+        },
         "54": {
             vocab: [
                 // Natural features
@@ -1218,7 +1223,7 @@ AVAILABLE_CONTENT["PU3"] = {
     "1": [7, 9, 11, 14, 16],
     "2": [19, 21, 23, 28],
     "3": [31, 33, 35, 36, 38],
-    "4": [54],
+    "4": [45, 54],
     "5": [57, 59, 66],
     "6": [69, 71, 73],
     "7": [83, 85, 87],

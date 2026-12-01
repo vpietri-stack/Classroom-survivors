@@ -153,7 +153,7 @@ function periodReportTitle(group) {
     const className=slot
         ? `周${'日一二三四五六'[slot.day]} ${String(slot.hour).padStart(2,'0')}:${String(slot.minute).padStart(2,'0')}`
         : group.classTime || '未分班';
-    return `BanBan 出勤与练习报告 · ${group.teacher} · ${className}`;
+    return `出勤与练习报告 · ${group.teacher} · ${className}`;
 }
 function attendanceLabel(row) {
     if (!row.classes) return '暂无记录';

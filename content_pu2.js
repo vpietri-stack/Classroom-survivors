@@ -1277,7 +1277,7 @@ TEACHING_CONTENT["PU2"] = {
         },
         "98": {
             vocab: [
-                'bus station', 'café', 'cinema', 'hospital', 'library', 'market', 'shopping centre', 'sports centre', 'supermarket', 'swimming pool',
+                'bus station', 'café', 'cinema', 'hospital', 'library', 'market', 'shopping centre', 'sports centre', 'supermarket', 'swimming pool', 'square', 'have to',
             ],
             sentences: [
                 "They sat under a tree in the square",
@@ -1290,6 +1290,12 @@ TEACHING_CONTENT["PU2"] = {
                 "I swam for an hour at the swimming pool.",
                 "He played tennis at the sports centre.",
                 "We caught a bus at the station.",
+                "I bought a ticket at the bus station.",
+                "They ate pizza at the café.",
+                "She took a photo of the square.",
+                "I have to see the doctor.",
+                "Do you have to wear a uniform?",
+                "We have to be quiet in the library."
             ],
             sentencePairs: [
                 { a: "Where did Jane and her mum sit?", b: "They sat under a tree in the square." },
@@ -1300,41 +1306,34 @@ TEACHING_CONTENT["PU2"] = {
                 { a: "What did the family buy at the supermarket?", b: "They bought a lot of food." },
                 { a: "Where did the children go for a swim?", b: "They swam at the swimming pool." },
                 { a: "Where did Tom play tennis?", b: "He played at the sports centre." },
-                { a: "Where did the children catch the bus?", b: "They caught it at the station." }
+                { a: "Where did the children catch the bus?", b: "They caught it at the station." },
+                { a: "Where did you go?", b: "I went to the shopping centre." },
+                { a: "Did you see the film?", b: "Yes, I saw it at the cinema." },
+                { a: "Do we have to go now?", b: "Yes, we have to catch the bus." }
             ]
         },
         "104": {
             vocab: [
                 'bus station', 'café', 'cinema', 'hospital', 'library', 'market', 'shopping centre', 'sports centre', 'supermarket', 'swimming pool', 'zoo',
-                'car park', 'litter bin', 'pavement', 'square', 'traffic lights', 'ticket',
+                'car park', 'litter bin', 'pavement', 'traffic lights', 'ticket',
                 "buy - bought", "catch - caught", "come - came", "draw - drew", "drink - drank", "eat - ate",
-                "find - found", "give - gave", "have - had", "lose - lost", "make - made", "see - saw", "take - took", "wear - wore",
-                'have to'],
+                "find - found", "give - gave", "have - had", "lose - lost", "make - made", "see - saw", "take - took", "wear - wore"],
             sentences: [
-                "I bought a ticket at the bus station.",
                 "She caught the bus.",
                 "He came to my house.",
                 "We drew a picture in art class.",
                 "I drank some water.",
-                "They ate pizza at the café.",
                 "We found a dog in the park.",
                 "She gave me a present.",
                 "I had a lot of fun.",
                 "He lost his keys.",
                 "We made a cake.",
                 "I saw a lion at the zoo.",
-                "She took a photo of the square.",
-                "He wore a new coat.",
-                "I have to see the doctor.",
-                "Do you have to wear a uniform?",
-                "We have to be quiet in the library."
+                "He wore a new coat."
             ],
             sentencePairs: [
-                { a: "Where did you go?", b: "I went to the shopping centre." },
                 { a: "What did you buy?", b: "I bought a new shirt." },
-                { a: "Did you see the film?", b: "Yes, I saw it at the cinema." },
                 { a: "What did he eat?", b: "He ate a sandwich." },
-                { a: "Do we have to go now?", b: "Yes, we have to catch the bus." },
                 { a: "Where did you find the money?", b: "I found it on the pavement." }
             ]
         }

@@ -688,3 +688,5 @@ The teacher assignment cascade reads AVAILABLE_CONTENT, maintained separately fr
 Body Power cloze matching uses a regular-expression literal to preserve word boundaries. It blanks repeated occurrences in headings and paragraphs, uses whole taught phrases where possible, and leaves the intervening words of make … strong visible while blanking make, bones, muscles and strong individually.
 
 Body Power library thumbnails cover PB 88–89 and AB 88–89. Sentence 6 reuses the UK-pronounced Vitamin D phrase from sentence 7. Narration bundle and persistent cache revision refresh together.
+
+PU3 Unit 8 page 102 registers The Road to Hope as a scanned article lesson. Its 37 illustrated recognition items and four scan-based gap-fills are scoped to ArticleStudy. Its curriculum entry is empty, and the reader uses the Pupil’s Book 3.27 audio in tappable sentence and speech-turn clips.

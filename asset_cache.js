@@ -38,7 +38,9 @@
   // only that group re-downloads. Unmatched paths fall into the 'misc' group.
   var GROUP_VERSIONS = [
     { prefix: 'pu3_u8_p100_assets/', token: 'pu3-u8-p100-v1' },
+    { prefix: 'pu3_u8_p102_assets/', token: 'pu3-u8-p102-v2' },
     { prefix: 'pu1_u7_p90_assets/', token: 'pu1-u7-p90-v2' },
+    { prefix: 'pu1_u5_p64_assets/', token: 'pu1-u5-p64-story-v1' },
     { prefix: 'pu2_u5_p64_assets/', token: 'pu2-u5-p64-v1' },
     { prefix: 'pu1_u7_p88_assets/', token: 'pu1-u7-p88-v2' },
     { prefix: 'sprites/td/',   token: 'td-sprites-v1' },
@@ -78,6 +80,7 @@
     { prefix: 'pu2_u2_p19_assets/', token: 'pu2-u2-p19-v1' },
     { prefix: 'pu2_u8_p95_assets/', token: 'pu2-u8-p95-v1' },
     { prefix: 'pu3_u2_p23_assets/', token: 'pu3-u2-p23-v1' },
+    { prefix: 'pu2_u8_p98_assets/', token: 'pu2-u8-p98-v1' },
     { prefix: 'pu2_u8_p97_assets/', token: 'pu2-u8-p97-v1' },
     { prefix: 'pu3_u2_p21_assets/', token: 'pu3-u2-p21-v1' },
     { prefix: 'pu3_u2_p19_assets/', token: 'pu3-u2-p19-v1' },

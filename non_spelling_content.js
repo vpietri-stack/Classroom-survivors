@@ -1278,7 +1278,11 @@
                 {"id": "M19", "sentences": ["We buy food and other things at the ___.", "We buy clothes in the shops at the ___ ___."], "answers": ["supermarket", "shopping", "centre"], "prefixes": ["s", "s", "c"]},
                 {"id": "M20", "sentences": ["We play indoor sports at the ___ ___.", "We swim at the ___ ___."], "answers": ["sports", "centre", "swimming", "pool"], "prefixes": ["s", "c", "s", "p"]},
                 {"id": "M21", "sentences": ["We wait for a bus at the ___ ___.", "We can have a drink and a snack at a ___."], "answers": ["bus", "station", "cafe"], "prefixes": ["b", "s", "c"]},
-                {"id": "M22", "sentences": ["We sat in the town ___, an open place with buildings around it.", "We bought some fruit at the ___."], "answers": ["square", "market"], "prefixes": ["s", "m"]}
+                {"id": "M22", "sentences": ["We sat in the town ___, an open place with buildings around it.", "We bought some fruit at the ___."], "answers": ["square", "market"], "prefixes": ["s", "m"]},
+                {"id": "M23", "sentences": ["I ___ to do my homework.", "She ___ to clean her bedroom."], "answers": ["have", "has"], "srPage": "104"},
+                {"id": "M24", "sentences": ["My brother ___ ___ wear glasses.", "I ___ ___ wear them too."], "answers": ["has", "to", "have", "to"], "srPage": "104"},
+                {"id": "M25", "sentences": ["___ you have to make your bed?", "___ she have to help at home?"], "answers": ["do", "does"], "srPage": "104"},
+                {"id": "M26", "sentences": ["You ___ have to buy a ticket. Entry is free.", "He ___ have to wash the plates. They're already clean."], "answers": ["don't", "doesn't"], "srPage": "104"}
             ],
             fix: [
                 {"id": "F23", "sentence": "We borrow books from the hospital.", "wrongWord": "hospital", "answer": "library"},
@@ -1288,27 +1292,23 @@
                 {"id": "F27", "sentence": "We swim in the shopping pool.", "wrongWord": "shopping", "answer": "swimming"},
                 {"id": "F28", "sentence": "A place with courts for playing sports is a shopping centre.", "wrongWord": "shopping", "answer": "sports"},
                 {"id": "F29", "sentence": "We can catch a bus at the bus park.", "wrongWord": "park", "answer": "station"},
-                {"id": "F30", "sentence": "We buy fresh vegetables from stalls at the library.", "wrongWord": "library", "answer": "market"}
+                {"id": "F30", "sentence": "We buy fresh vegetables from stalls at the library.", "wrongWord": "library", "answer": "market"},
+                {"id": "F31", "sentence": "I has to do my homework.", "wrongWord": "has", "answer": "have", "srPage": "104"},
+                {"id": "F32", "sentence": "She have to clean her bedroom.", "wrongWord": "have", "answer": "has", "srPage": "104"},
+                {"id": "F33", "sentence": "Do he have to wear glasses?", "wrongWord": "do", "answer": "does", "srPage": "104"},
+                {"id": "F34", "sentence": "Does she has to help at home?", "wrongWord": "has", "answer": "have", "srPage": "104"},
+                {"id": "F35", "sentence": "He don't have to buy a ticket. It's free.", "wrongWord": "don't", "answer": "doesn't", "srPage": "104"},
+                {"id": "F36", "sentence": "We doesn't have to go to school on Sundays.", "wrongWord": "doesn't", "answer": "don't", "srPage": "104"},
+                {"id": "F37", "sentence": "My brother has to wears glasses.", "wrongWord": "wears", "answer": "wear", "srPage": "104"}
             ]
         },
         104: {
             missing: [
-                {"id": "M23", "sentences": ["I ___ to do my homework.", "She ___ to clean her bedroom."], "answers": ["have", "has"]},
-                {"id": "M24", "sentences": ["My brother ___ ___ wear glasses.", "I ___ ___ wear them too."], "answers": ["has", "to", "have", "to"]},
-                {"id": "M25", "sentences": ["___ you have to make your bed?", "___ she have to help at home?"], "answers": ["do", "does"]},
-                {"id": "M26", "sentences": ["You ___ have to buy a ticket. Entry is free.", "He ___ have to wash the plates. They're already clean."], "answers": ["don't", "doesn't"]},
                 {"id": "M27", "sentences": ["We walk on the ___ beside the road.", "We put rubbish in a ___ ___."], "answers": ["pavement", "litter", "bin"], "prefixes": ["p", "l", "b"]},
                 {"id": "M28", "sentences": ["Drivers stop when the traffic light is ___.", "They can go when it turns ___."], "answers": ["red", "green"], "prefixes": ["r", "g"]},
                 {"id": "M29", "sentences": ["We cross at a pedestrian ___.", "We wait for the green ___."], "answers": ["crossing", "light"], "prefixes": ["c", "l"]}
             ],
             fix: [
-                {"id": "F31", "sentence": "I has to do my homework.", "wrongWord": "has", "answer": "have"},
-                {"id": "F32", "sentence": "She have to clean her bedroom.", "wrongWord": "have", "answer": "has"},
-                {"id": "F33", "sentence": "Do he have to wear glasses?", "wrongWord": "do", "answer": "does"},
-                {"id": "F34", "sentence": "Does she has to help at home?", "wrongWord": "has", "answer": "have"},
-                {"id": "F35", "sentence": "He don't have to buy a ticket. It's free.", "wrongWord": "don't", "answer": "doesn't"},
-                {"id": "F36", "sentence": "We doesn't have to go to school on Sundays.", "wrongWord": "doesn't", "answer": "don't"},
-                {"id": "F37", "sentence": "My brother has to wears glasses.", "wrongWord": "wears", "answer": "wear"},
                 {"id": "F38", "sentence": "Put your rubbish in the litter bag.", "wrongWord": "bag", "answer": "bin"},
                 {"id": "F39", "sentence": "Drivers must stop when the traffic light turns green.", "wrongWord": "green", "answer": "red"}
             ]

@@ -392,7 +392,7 @@ assert.equal(pu2Unit8.filter(e => e.answers).length, 29);
 assert.equal(pu2Unit8.filter(e => e.answer).length, 39);
 assert.ok(!pu2Unit8.some(e => e.id === 'M30' || e.id === 'F40'));
 assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8].map(e => e.key)).size, 465);
-for (const [page, missing, fix] of [[95,4,6],[96,7,10],[97,5,6],[98,6,8],[104,7,9]]) {
+for (const [page, missing, fix] of [[95,4,6],[96,7,10],[97,5,6],[98,10,15],[104,3,2]]) {
     const items = pu2Unit8.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
     assert.equal(items.filter(e => e.answer).length, fix);

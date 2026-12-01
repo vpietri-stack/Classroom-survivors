@@ -93,6 +93,7 @@
         'pu2-u5-p60': [{ label: 'PB p.60', src: 'images/notes_thumbs/pu2-u5-p60-pb-p60.webp' }, { label: 'PB p.61', src: 'images/notes_thumbs/pu2-u5-p60-pb-p61.webp' }, { label: 'AB p.60', src: 'images/notes_thumbs/pu2-u5-p60-ab-p60.webp' }, { label: 'AB p.61', src: 'images/notes_thumbs/pu2-u5-p60-ab-p61.webp' }],
         'pu2-u5-p62': [{ label: 'PB p.62', src: 'images/notes_thumbs/pu2-u5-p62-pb-p62.webp' }, { label: 'PB p.63', src: 'images/notes_thumbs/pu2-u5-p62-pb-p63.webp' }, { label: 'AB p.62', src: 'images/notes_thumbs/pu2-u5-p62-ab-p62.webp' }, { label: 'AB p.63', src: 'images/notes_thumbs/pu2-u5-p62-ab-p63.webp' }],
         'pu2-u8-p95': [{ label: 'PB p.95', src: 'images/notes_thumbs/pu2-u8-p95-pb-p95.webp' }, { label: 'AB p.95', src: 'images/notes_thumbs/pu2-u8-p95-ab-p95.webp' }],
+        'pu2-u8-p98': [{ label: 'PB p.98', src: 'images/notes_thumbs/pu2-u8-p98-pb-p98.webp' }, { label: 'PB p.99', src: 'images/notes_thumbs/pu2-u8-p98-pb-p99.webp' }],
         'pu2-u8-p97': [{ label: 'PB p.97', src: 'images/notes_thumbs/pu2-u8-p97-pb-p97.webp' }, { label: 'AB p.97', src: 'images/notes_thumbs/pu2-u8-p97-ab-p97.webp' }],
         'pu3-u1-p7': [{ label: 'PB p.7', src: 'images/notes_thumbs/pu3-u1-p7-pb-p7.webp' }, { label: 'AB p.7', src: 'images/notes_thumbs/pu3-u1-p7-ab-p7.webp' }],
         'pu3-u1-p9': [{ label: 'PB p.9', src: 'images/notes_thumbs/pu3-u1-p9-pb-p9.webp' }, { label: 'AB p.9', src: 'images/notes_thumbs/pu3-u1-p9-ab-p9.webp' }],

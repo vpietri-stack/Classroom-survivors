@@ -47,6 +47,18 @@ function checkNotesImages() {
             checkArticleWebPs(note, context.window.KangarooStoryLesson, path.join(root, 'pu2_u5_p64_assets'));
             continue;
         }
+        if (note.id === 'pu3-u8-p102-story') {
+            const context = { window: {} };
+            vm.runInNewContext(fs.readFileSync(path.join(root, 'pu3_u8_p102_lesson.js'), 'utf8'), context, { timeout: 1000 });
+            checkArticleWebPs(note, context.window.RoadToHopeLesson, path.join(root, 'pu3_u8_p102_assets'));
+            continue;
+        }
+        if (note.id === 'pu1-u5-p64-story') {
+            const context = { window: {} };
+            vm.runInNewContext(fs.readFileSync(path.join(root, 'pu1_u5_p64_lesson.js'), 'utf8'), context, { timeout: 1000 });
+            checkArticleWebPs(note, context.window.TwinsRobotsLesson, path.join(root, 'pu1_u5_p64_assets'));
+            continue;
+        }
 
         if (note.id === 'pu3-u9-p112') {
             const context = { window: {} };

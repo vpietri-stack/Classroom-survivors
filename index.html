@@ -144,7 +144,7 @@
         }, 12000);
     </script>
     <script src="config.js?v=2026-11-27a"></script>
-    <script src="frontend_auth.js?v=2026-12-01b"></script>
+    <script src="frontend_auth.js?v=2026-12-02a"></script>
     <script>
         if (typeof startStudentShell === 'function') startStudentShell();
     </script>
@@ -154,7 +154,7 @@
     <link fetchpriority="low" href="fonts/fonts.css?v=1" rel="stylesheet">
     <!-- Self-hosted Font Awesome (was cdnjs.cloudflare.com) -->
     <link fetchpriority="low" rel="stylesheet" href="lib/fontawesome/css/all.min.css?v=1">
-    <link fetchpriority="low" data-student-runtime rel="stylesheet" href="style.css?v=2026-10-23f">
+    <link fetchpriority="low" data-student-runtime rel="stylesheet" href="style.css?v=2026-12-02a">
     <link fetchpriority="low" rel="stylesheet" href="non_spelling_exercises.css?v=2026-10-15a">
 
     <main id="studentRuntimeContent" hidden>
@@ -453,8 +453,9 @@
     <!-- Grammar Game -->
     <div id="grammarGame" class="overlay hidden p-2 sm:p-4" style="z-index: 50;">
         <div class="minigame-container flex flex-col gap-2">
-            <div class="text-yellow-500 font-bold text-lg sm:text-xl text-center animate-pulse">
-                <span id="grammar-timer">00:00</span>
+            <div class="text-yellow-500 font-bold text-lg sm:text-xl text-center">
+                <span id="grammar-timer" class="animate-pulse">00:00</span>
+                <div id="grammar-uno-timer"></div>
             </div>
             <h3 class="text-lg sm:text-2xl font-bold mb-0 text-indigo-700 text-center">Complete the Sentence!</h3>
             <div id="grammar-translation" class="translation-hint hidden"></div>
@@ -951,7 +952,7 @@
         .td-play-again-btn:hover { background: #66bb6a; }
     </style>
 
-    <script defer fetchpriority="low" data-student-runtime src="game.js?v=2026-11-27f"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game.js?v=2026-12-02a"></script>
     <script defer fetchpriority="low" data-student-runtime src="non_spelling_flow.js?v=2026-11-02c"></script>
     <!-- Mirror-aware asset cache: prefetch + IndexedDB for TD sprites, vocab
          images and hand-recorded MP3s (fast first load in CN; survives WeChat
@@ -1004,7 +1005,7 @@
     <template id="phaser-scripts">
         <script src="phaser.min.js"></script>
         <script src="vampire_survivors.js?v=2026-11-27f"></script>
-        <script src="uno.js?v=2026-11-27f"></script>
+        <script src="uno.js?v=2026-12-02a"></script>
         <script src="tower_defense.js?v=2026-11-26a"></script>
     </template>
     <script defer fetchpriority="low" data-student-runtime src="game_runtime.js?v=2026-11-27f"></script>

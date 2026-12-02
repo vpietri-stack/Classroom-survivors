@@ -69,6 +69,7 @@ So "spelling" exists twice with different mechanics: study **Round C** is the 10
 - `clearGrammar (~1781)` has **no frozen guard on purpose**: it cancels `_grammarResetTimer`, restores every placed tile to the dock, unfreezes — CLEAR works during the reveal. The 5s wrong-answer reset inside `checkGrammar (~1811)` must likewise restore tiles (a bare `.remove()` permanently loses words once the dock depletes).
 - `checkGrammar` grades against ANY `validOptions` entry first (accepts valid reorderings), falls back to per-slot `dataset.expected`. On success it records SR **at check time** (before the speech gate — the gate must never affect SR state), then renders `window.SpeechUI.makeSentenceGate(...)` into the dock with `mode:'game'`; `onDone` calls `handleMinigameSuccess('grammar')`. Without speech readiness it goes straight to success.
 - Wrong → `frozen="true"`, 5s restore timer, unfreeze.
+- On narrow screens the answer rows, word bank, and controls keep their natural heights inside the scrollable panel. In UNO sentence scramble, the countdown uses the panel header so it cannot cover the answer slots.
 
 ### Word rec & sentence match
 - `startWordRecGame` picks a weighted vocab item, builds 5 choices, and runs a 5s bar (`recTimer`, 50ms ticks); a wrong pick red-shakes and re-rolls the round. Word-level speech was removed — the minigame succeeds immediately on the right pick.

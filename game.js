@@ -1759,6 +1759,7 @@ function startGrammarGame(selectedSentence) {
 
     // Store valid possibilities for validation
     const grammarGameEl = document.getElementById('grammarGame');
+    grammarGameEl.classList.toggle('uno-sentence-scramble', rewardContext === 'uno');
     grammarGameEl.dataset.validOptions = JSON.stringify(possibilities);
     grammarGameEl.dataset.targetSentence = primarySentence;
     showTranslation('grammar-translation', primarySentence);
@@ -1826,7 +1827,8 @@ function startGrammarGame(selectedSentence) {
     });
 
     grammarGameEl.dataset.frozen = "false";
-    document.getElementById('grammarGame').classList.remove('hidden');
+    grammarGameEl.classList.remove('hidden');
+    grammarGameEl.querySelector('.minigame-container').scrollTop = 0;
 }
 
 // Place the dock tile `sourceEl` into the earliest empty drop-zone, then REMOVE

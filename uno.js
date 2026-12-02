@@ -1601,7 +1601,13 @@ class UnoScene extends Phaser.Scene {
         const rem = Math.max(0, UNO_ESL_TIME_LIMIT - elapsed);
         const s = Math.ceil(rem / 1000);
         const el = document.getElementById('uno-esl-timer');
-        if (el) { el.innerText = '⏱ ' + s + 's'; el.style.color = s <= 5 ? '#ef4444' : '#fdd835'; }
+        const timeText = '⏱ ' + s + 's';
+        if (el) { el.innerText = timeText; el.style.color = s <= 5 ? '#ef4444' : '#fdd835'; }
+        const grammarTimer = document.getElementById('grammar-uno-timer');
+        if (grammarTimer) {
+            grammarTimer.textContent = timeText;
+            grammarTimer.classList.toggle('uno-timer-urgent', s <= 5);
+        }
         if (rem <= 0) {
             unoESLTimedOut = true;
             if (act3 && !Act3Game.paused()) claimReward(false);

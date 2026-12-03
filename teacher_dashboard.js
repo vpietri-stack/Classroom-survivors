@@ -35,6 +35,7 @@ async function checkTeacherAuth() {
     // in via the main app, so privileged calls (getStudents, manageBms) stay
     // authorized under REQUIRE_AUTH=true. We use GET /login (refresh) which
     // derives the role from that token — no plaintext password needed here.
+    let verifiedRole;
     try {
         const res = await apiFetch(`${API_BASE}/login`, { method: 'GET' });
         if (!res.ok) throw new Error('No valid session');
@@ -45,6 +46,7 @@ async function checkTeacherAuth() {
             window.location.href = 'index.html';
             return;
         }
+        verifiedRole = data.role;
         isBM = data.role === 'BM';
     } catch (e) {
         // No/invalid token, or server unreachable: degrade to the cached role so
@@ -56,7 +58,7 @@ async function checkTeacherAuth() {
     }
 
     document.getElementById('teacherNameDisplay').innerText = teacher.name;
-    if (typeof initAdminUI === 'function') initAdminUI();
+    if (typeof initAdminUI === 'function') initAdminUI(verifiedRole);
     await refreshDashboardData();
 }
 

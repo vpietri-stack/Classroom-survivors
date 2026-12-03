@@ -6,12 +6,13 @@
 let isAdmin = false;
 let settingsClassGroups = [];
 
-function initAdminUI() {
+function initAdminUI(verifiedRole) {
     const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
     const activeUserId = localStorage.getItem('activeUserId') || (savedUsers[0] && savedUsers[0].id);
     const user = savedUsers.find(u => u.id === activeUserId && (u.role === 'admin' || u.role === 'BM')) || savedUsers.find(u => u.role === 'admin' || u.role === 'BM');
-    isAdmin = user && user.role === 'admin';
-    const isBM = user && user.role === 'BM';
+    const role = verifiedRole || user?.role;
+    isAdmin = role === 'admin';
+    const isBM = role === 'BM';
 
     if (isAdmin) {
         document.getElementById('dashboardTitle').textContent = 'Admin Dashboard';
@@ -841,7 +842,7 @@ function switchBmModalTab(tab) {
 
 async function loadBmsList() {
     const tbody = document.getElementById('bmsTableBody');
-    tbody.innerHTML = `<tr><td colspan="4"><div class="loading-spinner"></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="3"><div class="loading-spinner"></div></td></tr>`;
 
     try {
         const res = await apiFetch(`${API_BASE}/manageBms?action=list`);
@@ -849,35 +850,35 @@ async function loadBmsList() {
         const bms = await res.json();
         renderBmsList(bms);
     } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="4" class="no-results"><p>Error: ${e.message}</p></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" class="no-results"><p>Error: ${_esc(e.message)}</p></td></tr>`;
     }
 }
 
 function renderBmsList(bms) {
     const tbody = document.getElementById('bmsTableBody');
     if (bms.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="no-results"><p>No BM accounts found.</p></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" class="no-results"><p>No BM accounts found.</p></td></tr>`;
         return;
     }
 
-    tbody.innerHTML = bms.map(bm => {
+    tbody.innerHTML = bms.map((bm, index) => {
         return `<tr>
-            <td><strong>${bm.fullName || '—'}</strong></td>
-            <td><code>${bm.login}</code></td>
-            <td>
-                <div class="pw-field-row" style="max-width: 250px;">
-                    <input type="password" value="${bm.password}" id="bmPw_${bm.id}" class="form-input" style="height: 32px; font-size: 0.85rem;" readonly>
-                    <button type="button" onclick="togglePwVis('bmPw_${bm.id}', 'bmPwIcon_${bm.id}')" class="pw-toggle-btn" style="height: 32px; width: 32px;"><i id="bmPwIcon_${bm.id}" class="fas fa-eye"></i></button>
-                </div>
-            </td>
+            <td><strong>${_esc(bm.fullName || '—')}</strong></td>
+            <td><code>${_esc(bm.login)}</code></td>
             <td>
                 <div style="display: flex; gap: 8px;">
-                    <button onclick="changeBmPasswordPrompt('${bm.id}', this)" class="dash-action-btn" style="padding: 4px 8px; font-size: 0.8rem;" title="Change Password"><i class="fas fa-key"></i> Pass</button>
-                    <button onclick="submitDeleteBm('${bm.id}', this)" class="dash-action-btn" style="padding: 4px 8px; font-size: 0.8rem; background-color: var(--dash-danger);" title="Delete BM"><i class="fas fa-trash"></i></button>
+                    <button type="button" data-bm-reset="${index}" class="dash-action-btn" style="padding: 4px 8px; font-size: 0.8rem;"><i class="fas fa-key"></i> Reset password</button>
+                    <button type="button" data-bm-delete="${index}" class="dash-action-btn" style="padding: 4px 8px; font-size: 0.8rem; background-color: var(--dash-danger);" aria-label="Delete BM" title="Delete BM"><i class="fas fa-trash"></i></button>
                 </div>
             </td>
         </tr>`;
     }).join('');
+    tbody.querySelectorAll('[data-bm-reset]').forEach(button => {
+        button.onclick = () => changeBmPasswordPrompt(bms[button.dataset.bmReset].id, button);
+    });
+    tbody.querySelectorAll('[data-bm-delete]').forEach(button => {
+        button.onclick = () => submitDeleteBm(bms[button.dataset.bmDelete].id, button);
+    });
 }
 
 async function submitAddBm() {
@@ -920,6 +921,7 @@ async function submitAddBm() {
     } catch (e) {
         errEl.textContent = 'Error: ' + e.message;
         errEl.classList.remove('hidden');
+    } finally {
         if (addBtn) {
             addBtn.disabled = false;
             addBtn.innerHTML = originalHtml;

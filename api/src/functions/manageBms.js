@@ -13,7 +13,8 @@ app.http('manageBms', {
             const authGate = auth.requireAuth(request);
             if (authGate.error) return authGate.error;
             const token = authGate.token;
-            if (token && !auth.isPrivileged(token)) {
+            if (!token) return auth.unauthorized();
+            if (token.role !== 'admin') {
                 return auth.forbidden();
             }
             const container = getContainer();
@@ -24,9 +25,9 @@ app.http('manageBms', {
 
                 if (action === 'list') {
                     const { resources: bms } = await container.items
-                        .query("SELECT * FROM c WHERE c.role = 'BM'")
+                        .query("SELECT c.id, c.login, c.fullName FROM c WHERE c.role = 'BM'")
                         .fetchAll();
-                    return { status: 200, jsonBody: bms.map(auth.publicUser) };
+                    return { status: 200, jsonBody: bms };
                 } else if (action === 'logs') {
                     const { resources: logs } = await container.items
                         .query("SELECT * FROM c WHERE c.role = 'bmActivity' ORDER BY c.timestamp DESC")
@@ -43,8 +44,11 @@ app.http('manageBms', {
 
                 if (action === 'add') {
                     const { id, login, password, fullName } = body;
-                    if (!id || !login || !password || !fullName) {
+                    if (![id, login, password, fullName].every(value => typeof value === 'string' && value.trim())) {
                         return { status: 400, body: 'Missing fields.' };
+                    }
+                    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) {
+                        return { status: 400, body: 'Use letters, numbers, hyphens or underscores in the BM ID.' };
                     }
 
                     const { resources: existing } = await container.items
@@ -71,18 +75,14 @@ app.http('manageBms', {
                 }
 
                 if (action === 'changePassword') {
-                    // Self-service: a BM can only change their own password.
                     const { bmId, password } = body;
-                    if (!bmId || !password) {
+                    if (typeof bmId !== 'string' || !bmId || typeof password !== 'string' || !password.trim()) {
                         return { status: 400, body: 'Missing BM ID or password.' };
-                    }
-                    if (token && token.sub !== bmId) {
-                        return auth.forbidden();
                     }
 
                     const { resources: items } = await container.items
                         .query({
-                            query: "SELECT * FROM c WHERE c.id = @id AND c.role = 'BM'",
+                            query: "SELECT c.id, c.studentId, c._etag FROM c WHERE c.id = @id AND c.role = 'BM'",
                             parameters: [{ name: '@id', value: bmId }]
                         }).fetchAll();
 
@@ -91,20 +91,22 @@ app.http('manageBms', {
                     }
 
                     const bm = items[0];
-                    bm.password = auth.hashPassword(password);
-                    await container.items.upsert(bm);
+                    await container.item(bm.id, bm.studentId).patch(
+                        [{ op: 'set', path: '/password', value: auth.hashPassword(password) }],
+                        { accessCondition: { type: 'IfMatch', condition: bm._etag } }
+                    );
                     return { status: 200, jsonBody: { success: true } };
                 }
 
                 if (action === 'delete') {
                     const { bmId } = body;
-                    if (!bmId) {
+                    if (typeof bmId !== 'string' || !bmId) {
                         return { status: 400, body: 'Missing BM ID.' };
                     }
 
                     const { resources: items } = await container.items
                         .query({
-                            query: "SELECT * FROM c WHERE c.id = @id AND c.role = 'BM'",
+                            query: "SELECT c.id, c.studentId, c._etag FROM c WHERE c.id = @id AND c.role = 'BM'",
                             parameters: [{ name: '@id', value: bmId }]
                         }).fetchAll();
 
@@ -112,7 +114,10 @@ app.http('manageBms', {
                         return { status: 404, body: 'BM not found.' };
                     }
 
-                    await container.item(bmId, bmId).delete();
+                    const bm = items[0];
+                    await container.item(bm.id, bm.studentId).delete({
+                        accessCondition: { type: 'IfMatch', condition: bm._etag }
+                    });
                     return { status: 200, jsonBody: { success: true } };
                 }
 
@@ -121,6 +126,10 @@ app.http('manageBms', {
 
             return { status: 405, body: 'Method not allowed.' };
         } catch (error) {
+            const status = Number(error.code || error.statusCode);
+            if (status === 409) return { status, body: 'BM ID or login already exists.' };
+            if (status === 412) return { status: 409, body: 'The BM account changed. Refresh the list and try again.' };
+            if (status === 404) return { status, body: 'BM not found.' };
             context.error("manageBms failed:", error);
             return { status: 500, body: "Server error managing BMs." };
         }

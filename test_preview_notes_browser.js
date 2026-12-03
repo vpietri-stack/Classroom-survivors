@@ -7,7 +7,8 @@ const pu1p59=process.argv.includes('--pu1-p59');
 const pu3p35=process.argv.includes('--pu3-p35');
 const pu3p97=process.argv.includes('--pu3-p97');
 const pu2p60=process.argv.includes('--pu2-p60');
-const lesson=pu2p60?{book:'PU2',unit:'5',page:'60',previous:'59',id:'pu2-u5-p60',pageCount:3,missing:'M17',secondMissing:'M23',fix:'F23',srKey:'non-spelling:find-fix:pu2:5:60:f23'}:pu1p87?{book:'PU1',unit:'7',page:'87',previous:'85',id:'pu1-u7-p87',pageCount:5,missing:'M17',secondMissing:'M26',fix:'F30',srKey:'non-spelling:find-fix:pu1:7:92:f30'}:pu1p59?{book:'PU1',unit:'5',page:'59',previous:'57',id:'pu1-u5-p59',pageCount:3,missing:'M6',secondMissing:'M8',fix:'F7',srKey:'non-spelling:find-fix:pu1:5:59:f7'}:pu3p97?{book:'PU3',unit:'8',page:'97',previous:'95',id:'pu3-u8-p97',pageCount:1,missing:'M7',secondMissing:'M8',fix:'F5',srKey:'non-spelling:find-fix:pu3:8:97:f5'}:pu3p35?{book:'PU3',unit:'3',page:'35',previous:'33',id:'pu3-u3-p35',pageCount:6,missing:'M11',secondMissing:'M12',fix:'F16',srKey:'non-spelling:find-fix:pu3:3:40:f16'}:pu1?{book:'PU1',unit:'7',page:'85',previous:'83',id:'pu1-u7-p85',pageCount:3,missing:'M9',secondMissing:'M16',fix:'F20',srKey:'non-spelling:find-fix:pu1:7:84:f20'}:{book:'PU3',unit:'9',page:'111',previous:'110',id:'pu3-u9-p111',pageCount:4,missing:'M1',secondMissing:'M8',fix:'F14',srKey:'non-spelling:find-fix:pu3:9:111:f14'};
+const pu2p24Legacy=process.argv.includes('--pu2-p24-legacy');
+const lesson=pu2p24Legacy?{book:'PU2',unit:'2',page:'24',id:'pu2-u2-p24',pageCount:3}:pu2p60?{book:'PU2',unit:'5',page:'60',previous:'59',id:'pu2-u5-p60',pageCount:3,missing:'M17',secondMissing:'M23',fix:'F23',srKey:'non-spelling:find-fix:pu2:5:60:f23'}:pu1p87?{book:'PU1',unit:'7',page:'87',previous:'85',id:'pu1-u7-p87',pageCount:5,missing:'M17',secondMissing:'M26',fix:'F30',srKey:'non-spelling:find-fix:pu1:7:92:f30'}:pu1p59?{book:'PU1',unit:'5',page:'59',previous:'57',id:'pu1-u5-p59',pageCount:3,missing:'M6',secondMissing:'M8',fix:'F7',srKey:'non-spelling:find-fix:pu1:5:59:f7'}:pu3p97?{book:'PU3',unit:'8',page:'97',previous:'95',id:'pu3-u8-p97',pageCount:1,missing:'M7',secondMissing:'M8',fix:'F5',srKey:'non-spelling:find-fix:pu3:8:97:f5'}:pu3p35?{book:'PU3',unit:'3',page:'35',previous:'33',id:'pu3-u3-p35',pageCount:6,missing:'M11',secondMissing:'M12',fix:'F16',srKey:'non-spelling:find-fix:pu3:3:40:f16'}:pu1?{book:'PU1',unit:'7',page:'85',previous:'83',id:'pu1-u7-p85',pageCount:3,missing:'M9',secondMissing:'M16',fix:'F20',srKey:'non-spelling:find-fix:pu1:7:84:f20'}:{book:'PU3',unit:'9',page:'111',previous:'110',id:'pu3-u9-p111',pageCount:4,missing:'M1',secondMissing:'M8',fix:'F14',srKey:'non-spelling:find-fix:pu3:9:111:f14'};
 lesson.placement={book:lesson.book,unit:lesson.unit,page:lesson.page};
 const root=__dirname,qa=path.join(os.tmpdir(),'classroom-preview-notes-integration',lesson.id);fs.mkdirSync(qa,{recursive:true});
 let count=0;function ok(value,label){assert.ok(value,label);count++;console.log('PASS '+label);}
@@ -43,6 +44,24 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   await page.goto(base+'/index.html?resume=0&testMode=true&studentBook='+lesson.book+'&studentUnit='+lesson.unit+'&studentPage='+lesson.page);
   await page.waitForFunction(()=>window.PreviewNotes&&window.NonSpellingFlow);
   if(pu1){await fixture(page,'notes-legacy',{book:'PU1',unit:'7',page:'84'});ok(await page.evaluate(()=>authActiveUser.page==='85'&&selectedClassContent.page==='85'),'legacy page 84 assignment resolves to page 85 before loading content');}
+  if (pu2p24Legacy) {
+   await page.setViewportSize({width:390,height:844});
+   await fixture(page,'notes-legacy',{book:'PU2',unit:'2',page:25});
+   ok(await page.evaluate(()=>authActiveUser.page==='24'&&selectedClassContent.page==='24'),'legacy page 25 resolves to page 24 before loading student content');
+   const frame=page.locator('#preview-notes-overlay iframe');
+   await frame.waitFor();
+   ok((await frame.getAttribute('src')).includes('pu2_u2_p24_notes.html'),'old assignment opens the page 24 preview reader');
+   const reader=page.frameLocator('#preview-notes-overlay iframe');
+   await reader.locator('.note-page').first().waitFor();
+   ok(await reader.locator('.note-page').count()===3,'all three preview images load');
+   await reader.locator('#reader-study-start').click();
+   await page.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.round==='A');
+   ok(await page.evaluate(()=>STUDY_STATE.words.length===5&&STUDY_STATE.nonSpellingExercises.length===5&&STUDY_STATE.nonSpellingExercises.every(e=>e.book==='PU2'&&e.unit==='2'&&e.page==='24')),'legacy assignment opens page 24 Study vocabulary and exercises');
+   ok(await page.evaluate(()=>!window.__saved.some(({url})=>url.includes('updateStudent'))),'no student assignment record was rewritten');
+   ok(errors.length===0,'no browser runtime errors: '+errors.join(','));
+   await context.close();
+   return;
+  }
   await fixture(page);
   await page.locator('#preview-notes-overlay iframe').waitFor();
   ok(true,'manual preview-page assignment automatically opens notes after real finishLogin');

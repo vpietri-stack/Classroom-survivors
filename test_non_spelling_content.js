@@ -206,11 +206,11 @@ for (const item of pu2Unit1.filter(e => e.prefixes)) {
     assert.equal(item.prefixes.length, item.answers.length);
     item.prefixes.forEach((prefix, i) => assert.ok(item.answers[i].startsWith(prefix)));
 }
-const pu2Unit2 = content.buildPool('PU2', 2, 25).entries.filter(e => e.item.id && e.item.unit === '2').map(e => e.item);
-assert.equal(pu2Unit2.filter(e => e.answers).length, 24);
+const pu2Unit2 = content.buildPool('PU2', 2, 24).entries.filter(e => e.item.id && e.item.unit === '2').map(e => e.item);
+assert.equal(pu2Unit2.filter(e => e.answers).length, 27);
 assert.equal(pu2Unit2.filter(e => e.answer).length, 28);
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2].map(e => e.key)).size, 98);
-for (const [page, missing, fix] of [[19,6,7],[21,6,7],[22,9,10],[25,3,4]]) {
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2].map(e => e.key)).size, 101);
+for (const [page, missing, fix] of [[19,6,7],[21,6,7],[22,9,10],[24,6,4]]) {
     const items = pu2Unit2.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
     assert.equal(items.filter(e => e.answer).length, fix);
@@ -222,6 +222,11 @@ for (const [page, missing, fix] of [[19,6,7],[21,6,7],[22,9,10],[25,3,4]]) {
     }
 }
 assert.ok(!content.buildPool('PU2', 1, 16).entries.some(e => e.item.unit === '2'));
+for (const id of ['M22','M23','M24','F25','F26','F27','F28']) {
+    const moved = pu2Unit2.find(item => item.id === id);
+    assert.equal(moved.page, '24');
+    assert.equal(moved.key, 'non-spelling:' + moved.type + ':pu2:2:25:' + id.toLowerCase());
+}
 assert.deepEqual(Array.from(pu2Unit2.find(e => e.id === 'M1').sentences), ['Sunday comes after ___.', 'Sunday comes before ___.']);
 assert.deepEqual(Array.from(pu2Unit2.find(e => e.id === 'M1').answers), ['saturday', 'monday']);
 assert.deepEqual(Array.from(pu2Unit2.find(e => e.id === 'M3').sentences), ['Thursday comes before ___.', 'Wednesday comes after ___.']);
@@ -240,7 +245,7 @@ assert.ok(!vm.runInContext("TEACHING_CONTENT.PU2[2][19].sentencePairs.some(p => 
 const pu2Unit3 = content.buildPool('PU2', 3, 40).entries.filter(e => e.item.id && e.item.unit === '3').map(e => e.item);
 assert.equal(pu2Unit3.filter(e => e.answers).length, 24);
 assert.equal(pu2Unit3.filter(e => e.answer).length, 27);
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3].map(e => e.key)).size, 149);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3].map(e => e.key)).size, 152);
 for (const [page, missing, fix] of [[31,6,5],[33,8,10],[40,10,12]]) {
     const items = pu2Unit3.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
@@ -252,7 +257,7 @@ for (const [page, missing, fix] of [[31,6,5],[33,8,10],[40,10,12]]) {
         assert.ok(new Set(picked.map(e => e.type)).size >= 3);
     }
 }
-assert.ok(!content.buildPool('PU2', 2, 25).entries.some(e => e.item.unit === '3'));
+assert.ok(!content.buildPool('PU2', 2, 24).entries.some(e => e.item.unit === '3'));
 assert.deepEqual(Array.from(pu2Unit3.find(e => e.id === 'M16').sentences), ['___ are you wearing a helmet?', "___ I'm riding my bike."]);
 assert.deepEqual(Array.from(pu2Unit3.find(e => e.id === 'M16').answers), ['why','because']);
 assert.ok(!pu2Unit3.some(e => e.id === 'F5'));
@@ -266,7 +271,7 @@ assert.equal(new Set(pu2Unit3.filter(e => e.answer).map(e => e.sentence)).size, 
 const pu2Unit4 = content.buildPool('PU2', 4, 54).entries.filter(e => e.item.id && e.item.unit === '4').map(e => e.item);
 assert.equal(pu2Unit4.filter(e => e.answers).length, 30);
 assert.equal(pu2Unit4.filter(e => e.answer).length, 40);
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4].map(e => e.key)).size, 219);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4].map(e => e.key)).size, 222);
 for (const [page, missing, fix] of [[45,4,6],[46,4,4],[47,7,12],[54,15,18]]) {
     const items = pu2Unit4.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
@@ -297,7 +302,7 @@ assert.equal(new Set(pu2Unit4.filter(e => e.answer).map(e => e.sentence)).size, 
 const pu2Unit5 = content.buildPool('PU2', 5, 62).entries.filter(e => e.item.id && e.item.unit === '5').map(e => e.item);
 assert.equal(pu2Unit5.filter(e => e.answers).length, 28);
 assert.equal(pu2Unit5.filter(e => e.answer).length, 34);
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5].map(e => e.key)).size, 281);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5].map(e => e.key)).size, 284);
 for (const [page, missing, fix] of [[57,6,8],[59,10,14],[60,8,8],[62,4,4]]) {
     const items = pu2Unit5.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
@@ -334,7 +339,7 @@ const pu2Unit6 = content.buildPool('PU2', 6, 81).entries.filter(e => e.item.id &
 assert.equal(pu2Unit6.filter(e => e.answers).length, 23);
 assert.equal(pu2Unit6.filter(e => e.answer).length, 29);
 assert.ok(!pu2Unit6.some(e => e.id === 'M5' || e.id === 'F5'));
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6].map(e => e.key)).size, 333);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6].map(e => e.key)).size, 336);
 for (const [page, missing, fix] of [[78,19,23],[81,4,6]]) {
     const items = pu2Unit6.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
@@ -365,7 +370,7 @@ assert.equal(new Set(pu2Unit6.filter(e => e.answer).map(e => e.sentence)).size, 
 const pu2Unit7 = content.buildPool('PU2', 7, 87).entries.filter(e => e.item.id && e.item.unit === '7').map(e => e.item);
 assert.equal(pu2Unit7.filter(e => e.answers).length, 28);
 assert.equal(pu2Unit7.filter(e => e.answer).length, 36);
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7].map(e => e.key)).size, 397);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7].map(e => e.key)).size, 400);
 for (const [page, missing, fix] of [[83,6,8],[85,10,12],[87,12,16]]) {
     const items = pu2Unit7.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
@@ -391,7 +396,7 @@ const pu2Unit8 = content.buildPool('PU2', 8, 104).entries.filter(e => e.item.id 
 assert.equal(pu2Unit8.filter(e => e.answers).length, 29);
 assert.equal(pu2Unit8.filter(e => e.answer).length, 39);
 assert.ok(!pu2Unit8.some(e => e.id === 'M30' || e.id === 'F40'));
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8].map(e => e.key)).size, 465);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8].map(e => e.key)).size, 468);
 for (const [page, missing, fix] of [[95,4,6],[96,7,10],[97,5,6],[98,10,15],[104,3,2]]) {
     const items = pu2Unit8.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
@@ -434,7 +439,7 @@ const pu2Unit9 = content.buildPool('PU2', 9, 119).entries.filter(e => e.item.id 
 assert.equal(pu2Unit9.filter(e => e.answers).length, 28);
 assert.equal(pu2Unit9.filter(e => e.answer).length, 34);
 assert.ok(!pu2Unit9.some(e => e.id === 'F22' || e.id === 'F23'));
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8, ...pu2Unit9].map(e => e.key)).size, 527);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8, ...pu2Unit9].map(e => e.key)).size, 530);
 for (const [page, missing, fix] of [[107,6,8],[109,8,10],[116,8,8],[119,6,8]]) {
     const items = pu2Unit9.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);

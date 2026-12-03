@@ -99,6 +99,10 @@ one Study credit, preserves the old page-40 typed SR keys and unlocks the lesson
 in the review library. The same version-1 note ID is registered in the isolated
 preview API catalog. Production is a separate release.
 
+## PU2 Unit 2 pages 24–25 vocabulary preview
+
+Assign the three-panel preview through page 24. The former page 25 practice is available on page 24, with its existing typed exercise progress keys intact. At login, a stored PU2 Unit 2 page 25 assignment opens page 24 without rewriting the stored assignment. The teacher picker offers page 24 for new assignments.
+
 ## PU2 Unit 2 pages 22–23 vocabulary and grammar preview
 
 The catalog entry `pu2-u2-p22` assigns six illustrated vocabulary and

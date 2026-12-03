@@ -81,6 +81,8 @@
         title: 'Power Up 2 · Unit 2 · 第21页 · How often? & Adverbs of frequency（频率问句与频率副词）', reader: 'pu2_u2_p21_notes.html' },
         { id: 'pu2-u2-p22', book: 'PU2', unit: '2', page: '22', version: 1,
         title: 'Power Up 2 · Unit 2 · 第22页 · Free-time activities & must / mustn’t（课余活动与规则）', reader: 'pu2_u2_p22_notes.html' },
+        { id: 'pu2-u2-p24', book: 'PU2', unit: '2', page: '24', version: 1,
+        title: 'Power Up 2 · Unit 2 · 第24–25页 · Protect your body（保护身体）', reader: 'pu2_u2_p24_notes.html' },
         { id: 'pu2-u5-p59', book: 'PU2', unit: '5', page: '59', version: 1,
         title: 'Power Up 2 · Unit 5 · 第59页 · Superlative adjectives（形容词最高级）', reader: 'pu2_u5_p59_notes.html' },
         { id: 'pu2-u5-p60', book: 'PU2', unit: '5', page: '60', version: 1,

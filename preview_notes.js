@@ -88,6 +88,7 @@
         'pu2-u1-p14': [{ label: 'PB p.14', src: 'images/notes_thumbs/pu2-u1-p14-pb-p14.webp' }, { label: 'PB p.15', src: 'images/notes_thumbs/pu2-u1-p14-pb-p15.webp' }, { label: 'AB p.14', src: 'images/notes_thumbs/pu2-u1-p14-ab-p14.webp' }, { label: 'AB p.15', src: 'images/notes_thumbs/pu2-u1-p14-ab-p15.webp' }],
         'pu2-u2-p19': [{ label: 'PB p.19', src: 'images/notes_thumbs/pu2-u2-p19-pb-p19.webp' }, { label: 'AB p.19', src: 'images/notes_thumbs/pu2-u2-p19-ab-p19.webp' }],
         'pu2-u2-p21': [{ label: 'PB p.21', src: 'images/notes_thumbs/pu2-u2-p21-pb-p21.webp' }, { label: 'AB p.21', src: 'images/notes_thumbs/pu2-u2-p21-ab-p21.webp' }],
+        'pu2-u2-p24': [{ label: 'pp.24–25', src: 'images/notes_thumbs/pu2-u2-p24-preview.webp' }],
         'pu2-u2-p22': [{ label: 'PB p.22', src: 'images/notes_thumbs/pu2-u2-p22-pb-p22.webp' }, { label: 'PB p.23', src: 'images/notes_thumbs/pu2-u2-p22-pb-p23.webp' }, { label: 'AB p.22', src: 'images/notes_thumbs/pu2-u2-p22-ab-p22.webp' }, { label: 'AB p.23', src: 'images/notes_thumbs/pu2-u2-p22-ab-p23.webp' }],
         'pu2-u5-p59': [{ label: 'PB p.59', src: 'images/notes_thumbs/pu2-u5-p59-pb-p59.webp' }, { label: 'AB p.59', src: 'images/notes_thumbs/pu2-u5-p59-ab-p59.webp' }],
         'pu2-u5-p60': [{ label: 'PB p.60', src: 'images/notes_thumbs/pu2-u5-p60-pb-p60.webp' }, { label: 'PB p.61', src: 'images/notes_thumbs/pu2-u5-p60-pb-p61.webp' }, { label: 'AB p.60', src: 'images/notes_thumbs/pu2-u5-p60-ab-p60.webp' }, { label: 'AB p.61', src: 'images/notes_thumbs/pu2-u5-p60-ab-p61.webp' }],
@@ -165,6 +166,9 @@
     const user = () => typeof authActiveUser === 'undefined' ? null : authActiveUser;
     function remapPlacement(placement) {
         if (!enabled() || !placement) return placement;
+        // Preserve access to the moved protective-gear practice for existing assignments.
+        if (placement.book === 'PU2' && String(placement.unit) === '2'
+            && String(placement.page) === '25') placement.page = '24';
         if (placement.book === 'PU1' && String(placement.unit) === '7'
             && String(placement.page) === '84') placement.page = '85';
         if (placement.book === 'PU1' && String(placement.unit) === '5'

@@ -76,6 +76,7 @@
     { prefix: 'pu2_u5_p60_assets/', token: 'pu2-u5-p60-v1' },
     { prefix: 'pu2_u5_p62_assets/', token: 'pu2-u5-p62-v1' },
     { prefix: 'pu2_u2_p21_assets/', token: 'pu2-u2-p21-v1' },
+    { prefix: 'pu2_u2_p24_assets/', token: 'pu2-u2-p24-v1' },
     { prefix: 'pu2_u2_p22_assets/', token: 'pu2-u2-p22-v2' },
     { prefix: 'pu2_u2_p19_assets/', token: 'pu2-u2-p19-v1' },
     { prefix: 'pu2_u8_p95_assets/', token: 'pu2-u8-p95-v1' },

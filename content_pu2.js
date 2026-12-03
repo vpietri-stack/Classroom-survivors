@@ -534,14 +534,16 @@ TEACHING_CONTENT["PU2"] = {
                 { a: "What must I do before I skate?", b: "You must put on your helmet." }
             ]
         },
-        "25": {
+        "24": {
             vocab: [
-                'helmet', 'goggles', 'knee pads', 'gloves'
+                'helmet', 'goggles', 'knee pads', 'gloves', "exercise", "bones", "muscles", "sweat", "skin"
             ],
             sentences: [
                 "You must wear a helmet and knee pads when you go skating.",
                 "I must wear goggles when I swim.",
-                "He must wear gloves in the winter."
+                "He must wear gloves in the winter.",
+                "Before we do exercise, we must warm up.",
+                "We must put on sun cream when we play outside."
             ],
             sentencePairs: [
                 { a: "What must you wear when you go skating?", b: "A helmet and knee pads." },
@@ -1483,7 +1485,7 @@ TEACHING_CONTENT["PU2"]["1"]["14"] = {
 AVAILABLE_CONTENT["PU2"] = {
     "0": [5],
     "1": [7, 9, 10, 14, 16],
-    "2": [19, 21, 22, 25],
+    "2": [19, 21, 22, 24],
     "3": [31, 33, 40, 43],
     "4": [45, 46, 47, 54],
     "5": [57, 59, 60, 62, 64],

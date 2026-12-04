@@ -1,23 +1,37 @@
 (function () {
   'use strict';
-  const supportedHost = ['banban.quest', 'localhost', '127.0.0.1'].includes(location.hostname);
+  const { hostname } = location;
+  const supportedHost = ['banban.quest', 'localhost', '127.0.0.1'].includes(hostname)
+    || (window.isSecureContext && /^(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.)[\d.]+$/.test(hostname));
   const projectPath = /^\/Classroom-survivors(?:-preview)?(?:\/|$)/i.test(location.pathname);
   if (!supportedHost && !projectPath) return;
   const player = document.querySelector('.player'), caption = document.getElementById('nowPlaying');
   if (!player || !caption) return;
   const controls = document.createElement('div'); controls.className = 'notes-speech';
   const mic = document.createElement('button'), replay = document.createElement('button'), status = document.createElement('small');
-  mic.id = 'notes-mic'; mic.type = replay.type = 'button'; mic.textContent = '🎤 试着读'; mic.disabled = true;
-  mic.setAttribute('aria-label', '开始录音'); mic.setAttribute('aria-pressed', 'false');
+  mic.id = 'notes-mic'; mic.type = replay.type = 'button'; mic.textContent = '🎙️ 试试麦克风'; mic.disabled = true;
+  mic.setAttribute('aria-label', '试试麦克风'); mic.setAttribute('aria-pressed', 'false');
   replay.id = 'notes-recording'; replay.textContent = '▷ 听我的录音'; replay.disabled = true;
   status.id = 'notes-speech-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
-  status.textContent = '先点一个单词或句子，再点麦克风试读。';
   controls.append(mic, replay, status); player.append(controls);
   if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--notes-player-height", player.offsetHeight + "px")).observe(player);
   let target = null, phase = 'idle', generation = 0, recorder = null, assessment = null, timer = null, recordingURL = null, ownAudio = null, runtime = null;
+  let RecorderClass = null, recorderLoading = null, microphoneOpened = false;
+  const micIntro = '如果弹出提示，请点「允许」。';
+  const noTarget = '先点一个单词或句子，再点麦克风试读。';
   const message = text => { status.textContent = text; };
+  message(noTarget);
+  function micDiagnostic(value) {
+    try { (window.ClientDiagnostics || parent.ClientDiagnostics)?.record('speech', 'notes: microphone ' + value); } catch (_) {}
+  }
   function canPractice() { return !!target && (target.text.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || []).length >= 1; }
-  function idle() { phase = 'idle'; mic.disabled = !canPractice(); mic.textContent = '🎤 试着读'; mic.setAttribute('aria-label', '开始录音'); mic.setAttribute('aria-pressed', 'false'); }
+  function idle() {
+    phase = 'idle';
+    mic.disabled = !canPractice() || !RecorderClass;
+    mic.setAttribute('aria-label', microphoneOpened ? '开始录音' : '试试麦克风');
+    mic.textContent = microphoneOpened ? '🎤 试着读' : '🎙️ 试试麦克风';
+    mic.setAttribute('aria-pressed', 'false');
+  }
   function cancel() {
     generation++; clearTimeout(timer); if (assessment) assessment.abort(); assessment = null;
     if (recorder) recorder.cancel(); recorder = null;
@@ -49,20 +63,31 @@
   function script(src) {
     return new Promise((resolve, reject) => { const el = document.createElement('script'); el.src = src; el.onload = resolve; el.onerror = () => { el.remove(); reject(new Error('load')); }; document.head.append(el); });
   }
+  function prepareRecorder() {
+    if (RecorderClass || recorderLoading) return;
+    try { RecorderClass = parent.Recorder; } catch (_) {}
+    RecorderClass ||= window.Recorder;
+    if (RecorderClass) { idle(); return; }
+    recorderLoading = script('speech_recorder.js?v=2026-11-02c').then(() => {
+      RecorderClass = window.Recorder;
+      if (phase === 'idle' && canPractice()) { idle(); message(micIntro); }
+    }).catch(() => {
+      if (canPractice()) message('麦克风暂时打不开。你可以继续点读。');
+    }).finally(() => { recorderLoading = null; });
+  }
   async function engine() {
-    try { if (parent !== window && parent.AdaptiveSpeech?.enabled && parent.Recorder) return { engine: parent.AdaptiveSpeech, Recorder: parent.Recorder }; } catch (_) {}
+    try { if (parent !== window && parent.AdaptiveSpeech?.enabled) return parent.AdaptiveSpeech; } catch (_) {}
     if (!runtime) runtime = (async () => {
-      if (!window.Recorder) await script('speech_recorder.js?v=2026-11-02c');
       if (!window.AdaptiveSpeech?.enabled) {
         if (typeof SPEECH_PRACTICE_ENABLED === 'undefined') await script('config.js?v=2026-11-27a');
         await script('speech_adaptive_app.js?v=banban-zipa-1');
       }
       if (!window.AdaptiveSpeech?.enabled) throw new Error('Adaptive speech unavailable');
-      return { engine: window.AdaptiveSpeech, Recorder: window.Recorder };
+      return window.AdaptiveSpeech;
     })().catch(error => { runtime = null; throw error; });
     return runtime;
   }
-  async function finish(ticket, api) {
+  async function finish(ticket) {
     clearTimeout(timer); phase = 'checking'; mic.disabled = true; mic.textContent = '正在听…'; message('正在听你的录音…');
     const active = recorder; recorder = null;
     try {
@@ -71,7 +96,12 @@
       if (!blob || blob.size < 1000) { message('录音太短了，再试一次吧。'); return; }
       discard(); recordingURL = URL.createObjectURL(blob); replay.disabled = false;
       assessment = new AbortController(); timer = setTimeout(() => { cancel(); message('这次等得有点久，可以再试一次。'); }, 90000);
-      const result = await api.engine.transcribe(blob, { target: target.text, assessmentProfile: target.assessmentProfile, signal: assessment.signal });
+      const api = await engine();
+      if (ticket !== generation) return;
+      const result = await api.transcribe(blob, {
+        target: target.text, assessmentProfile: target.assessmentProfile, signal: assessment.signal,
+        onProgress: percent => { if (ticket === generation && percent < 100) message('正在准备朗读功能 ' + Math.round(percent) + '%。你也可以继续点读。'); }
+      });
       if (ticket !== generation) return;
       render(target.pictureBookPage && window.PhonicsPictureBookContent ? PhonicsPictureBookContent.assess(result.text, PhonicsPictureBookContent.pages[target.pictureBookPage - 1], result) : result.targetWords);
       if (result.phonicsAudioDetected === false) {
@@ -95,28 +125,31 @@
   }
   mic.addEventListener('click', async () => {
     starFx()?.unlockAudio();
-    if (phase === 'recording') { finish(generation, await engine()); return; }
-    if (!canPractice() || phase !== 'idle') return;
+    if (phase === 'recording') { finish(generation); return; }
+    if (!canPractice() || phase !== 'idle' || !RecorderClass) return;
     cancel(); const ticket = generation; discard(); render();
     if (window.InteractiveNotesPOC.prepareRecording) window.InteractiveNotesPOC.prepareRecording();
     else window.InteractiveNotesPOC.pause();
-    phase = 'preparing'; mic.disabled = true; message('正在准备语音，首次使用可能需要等一会儿…');
-    timer = setTimeout(() => { cancel(); message('语音准备得有点久，可以再点麦克风重试。'); }, 300000);
+    phase = 'starting'; mic.disabled = true; message(microphoneOpened ? '正在打开麦克风…' : micIntro);
+    timer = setTimeout(() => { cancel(); message('麦克风还没打开。你可以继续点读，或再试一次。'); }, 15000);
     try {
-      const api = await engine();
+      if (!RecorderClass.isSupported()) throw new Error('unsupported');
+      recorder = new RecorderClass({ preserveOnset: true });
+      await recorder.start();
       if (ticket !== generation) return;
-      if (!api.Recorder.isSupported()) throw new Error('unsupported');
-      await api.engine.load(percent => { if (ticket === generation) message('正在准备语音：' + percent + '%，请稍候…'); });
-      if (ticket !== generation) return;
-      recorder = new api.Recorder({ preserveOnset: true }); await recorder.start();
-      if (ticket !== generation) return;
+      microphoneOpened = true;
+      void engine().then(api => api.load()).catch(() => {});
       clearTimeout(timer); phase = 'recording'; mic.disabled = false; mic.textContent = '■ 停止录音'; mic.setAttribute('aria-label', '停止录音'); mic.setAttribute('aria-pressed', 'true');
       window.InteractiveNotesPOC.recordingStarted?.();
       message('正在录音，读完再点一次麦克风。');
-      timer = setTimeout(() => { if (ticket === generation) finish(ticket, api); }, 20000);
+      timer = setTimeout(() => { if (ticket === generation) finish(ticket); }, 20000);
     } catch (error) {
       if (ticket !== generation) return;
-      cancel(); message(error.name === 'NotAllowedError' ? '请允许使用麦克风，然后再试一次。' : '语音暂时没准备好。仍然可以点读，稍后再试。');
+      microphoneOpened = false;
+      const blocked = ['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(error.name);
+      micDiagnostic(blocked ? 'blocked' : 'unavailable');
+      cancel();
+      message('麦克风打不开。你可以继续点读。');
     }
   });
   replay.addEventListener('click', () => {
@@ -129,7 +162,10 @@
     const interrupted = phase !== 'idle';
     cancel(); target = event.detail; idle();
     if (changed) discard();
-    if (changed || interrupted) message(canPractice() ? '点麦克风试读，读完再点一次停止。' : '先点一个单词或句子，再点麦克风试读。');
+    if (canPractice()) prepareRecorder();
+    if (changed || interrupted) message(!canPractice() ? noTarget
+      : microphoneOpened ? '点麦克风试读，读完再点一次停止。'
+      : RecorderClass ? micIntro : '正在打开朗读按钮…');
   });
   window.addEventListener('notes-playback', () => {
     if (phase === 'idle' && !ownAudio) return;
@@ -138,8 +174,9 @@
     if (interrupted) message('已停止录音。可以继续点读或试读。');
   });
   document.getElementById('stop').addEventListener('click', () => { cancel(); message('已停止。可以继续点读或试读。'); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && (phase === 'recording' || ownAudio)) { cancel(); discard(); message('已停止录音。'); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && (['starting', 'recording'].includes(phase) || ownAudio)) { cancel(); discard(); message('已停止录音。'); } });
   function dispose() { cancel(); discard(); target = null; idle(); }
+  prepareRecorder();
   window.NotesSpeech = { dispose };
   window.addEventListener('pagehide', dispose);
 })();

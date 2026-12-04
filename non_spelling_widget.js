@@ -78,7 +78,7 @@
     speechGate = null;
   }
   function canFixSpeech(exercise) {
-    return Boolean(externalMode && exercise && exercise.type === 'fix' && window.SpeechUI && window.SpeechUI.makeSentenceGate && window.SpeechUI.completedWordTiles && window.SpeechUI.isReady());
+    return Boolean(externalMode && exercise && exercise.type === 'fix' && window.SpeechUI && window.SpeechUI.makeSentenceGate && window.SpeechUI.completedWordTiles && window.SpeechUI.canOfferPractice());
   }
   function openFixSpeech(savedSpeech) {
     cancelTimer();

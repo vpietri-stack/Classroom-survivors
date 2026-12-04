@@ -2,6 +2,15 @@
 
 Study entry, the game menu and session restoration start the shared speech model. Signing in does not initiate a model download. The diagnostic Retry control can still start preparation directly.
 
+The first speaking exercise offers **试试麦克风**. The browser can ask for access
+as soon as the student taps, including while the recognizer is downloading.
+Speech-enabled notes load the recorder code when the reader opens and warm the
+recognizer after opening the microphone. A student can record while the models
+prepare. In both flows, the optional ZIPA grader starts after recognition is
+ready and can finish separately. A denied request leaves listening or continued
+practice available. Study/Game practice summaries distinguish a blocked
+microphone or other speech error from continuing without recording.
+
 # Speech Recognition & Pronunciation Scoring
 
 At `banban.quest`, speech-enabled notes mount their shared microphone controls at

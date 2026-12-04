@@ -333,8 +333,13 @@ function formatItemDetails(details) {
     const parsed = parseExerciseDetails(details);
     if (parsed) {
         if (parsed.flow === 'optional_practice_v1' && ['transcript_match_only', 'target_aware_hints'].includes(parsed.assessment)) {
+            const reason = {
+                microphone_blocked: 'Microphone blocked',
+                speech_error: 'Speech unavailable',
+                student_continue: 'Skipped by student'
+            }[parsed.reason];
             return String(parsed.target || '') + '\n' +
-                (parsed.completion === 'practised' ? 'Practice recorded' : 'Continued without assessment') +
+                (parsed.completion === 'practised' ? 'Practice recorded' : reason || 'Continued without assessment') +
                 ' · ' + (Number(parsed.recordings) || 0) + ' recording(s) · No pronunciation grade';
         }
         const sentences = parsed.sentences || (parsed.sentence ? [parsed.sentence] : []);

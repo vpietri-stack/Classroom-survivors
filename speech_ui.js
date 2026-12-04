@@ -460,7 +460,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
   // text is identical on every try.
   // On a pass it plays the success sound, shows the score, and swaps in a
   // Continue button so the student controls when to advance.
-  // Callers should only build this when SpeechStatus.isReady() is already true.
+  // Adaptive practice can open the microphone while its model prepares.
   //   opts: { target, level = 2, mode = 'study', book, onDone }
   //   mode tags telemetry events ('study' | 'game').
   //   book overrides the auto-resolved student book (scorer leniency tier);
@@ -708,6 +708,9 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
 
   // Practice progression is independent of the recogniser's match decision.
   // No learner-facing percentage, word grades, retry leniency or mastery claim.
+  let microphoneOpened = false;
+  const micIntro = '如果弹出提示，请点「允许」。';
+
   function makePracticeGate(opts) {
     opts = opts || {}; injectAssets();
     const target = opts.target || '', level = opts.level || 2, mode = opts.mode || 'study', book = opts.book || currentBook();
@@ -734,7 +737,9 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
     const starsBar = wrap.querySelector('.speech-stars-bar'), wordTip = wrap.querySelector('.speech-word-tip');
     const cont = document.createElement('button'); cont.type = 'button';
     cont.className = 'speech-practice-continue game-btn bg-emerald-600 hover:bg-emerald-500 text-lg px-8 py-4 rounded-2xl shadow-lg';
-    cont.textContent = '继续 ▶'; cont.hidden = true;
+    cont.textContent = '继续 ▶'; cont.hidden = Boolean(opts.requireAllHeard || microphoneOpened);
+    if (!microphoneOpened) feedback.textContent = micIntro;
+    let bypassReason = null;
     const alive = function () { return !done && !disposed && wrap.isConnected; };
     function buildInlineStars(s) {
       if (global.SpeechStarFx && typeof global.SpeechStarFx.renderInlineStars === 'function') {
@@ -870,11 +875,13 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
     function technicalError(err, permission) {
       if (!alive()) return; outcome = 'unassessed'; transcript.hidden = true; feedback.hidden = false;
       if (++errors <= 2) logSpeechEvent('error', mode, { target: target, level: level, flow: 'optional_practice_v1', message: String(err && err.message || err).slice(0, 200), ua: UA }, recordings || 1);
-      if (permission && !wrap.querySelector('.mic-help')) wrap.insertAdjacentHTML('beforeend', micHelpHTML());
-      offer(permission ? '麦克风还没有打开。可以按下方提示设置，也可以继续。' :
+      bypassReason = permission ? 'microphone_blocked' : 'speech_error';
+      if (permission) microphoneOpened = false;
+      offer(permission ? '麦克风打不开。你可以继续。' :
         err && err.code === 'SPEECH_TIMEOUT' ? '这次等待有点久。可以继续，稍后再练。' :
         err && err.code === 'SPEECH_BUSY' ? '上一段录音还在结束处理中。可以稍后再练，也可以继续。' :
         '这次没能完成识别。可以再试一次，也可以继续。');
+      if (permission) recBtn.setSpeechIdleText('🎙️ 试试麦克风');
       if (opts.onTechnicalError) opts.onTechnicalError(err, permission);
     }
     function capture(text, meta, result, name) {
@@ -889,7 +896,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       }); } catch (_) { /* existing consent/quota/date policy owns research capture */ }
     }
     const recBtn = makeRecordButton({
-      idleText: '🎙️ 开始朗读',
+      idleText: microphoneOpened ? '🎙️ 开始朗读' : '🎙️ 试试麦克风',
       assessmentTarget: target,
       assessmentProfile: opts.assessmentProfile,
       engine: global.AdaptiveSpeech && global.AdaptiveSpeech.enabled ? global.AdaptiveSpeech : global.LocalEngine,
@@ -897,8 +904,12 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       onStateChange: function (state) {
         if (!alive()) return;
         feedback.hidden = false;
-        if (state === 'starting') { clearHints(); transcript.hidden = true; cont.hidden = false; feedback.textContent = '正在打开麦克风…'; }
-        if (state === 'recording') { cont.hidden = true; transcript.hidden = true; feedback.textContent = ''; clearHints(); }
+        if (state === 'starting') { clearHints(); transcript.hidden = true; cont.hidden = false; feedback.textContent = microphoneOpened ? '正在打开麦克风…' : micIntro; }
+        if (state === 'recording') {
+          microphoneOpened = true;
+          bypassReason = null;
+          cont.hidden = true; transcript.hidden = true; feedback.textContent = ''; clearHints();
+        }
         if (state === 'busy') { cont.hidden = false; outcome = 'unassessed'; feedback.textContent = '正在听你的录音…也可以直接继续。'; }
         if (opts.requireAllHeard) cont.hidden = true;
         if (opts.requireAllHeard && state === 'busy') feedback.textContent = '正在听你的录音…';
@@ -959,24 +970,21 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       const summary = { target: target, level: level, book: book, flow: 'optional_practice_v1', recordings: recordings,
         assessedAttempts: gradedTries, completion: gradedTries ? 'practised' : 'unassessed',
         matchedTarget: outcome === 'matched' ? true : outcome === 'different' ? false : null,
-        assessment: 'target_aware_hints', targetHintCount: hintedWords, ua: UA };
+        assessment: 'target_aware_hints', targetHintCount: hintedWords, ua: UA,
+        ...(!gradedTries && (bypassReason || !recordings) ? { reason: bypassReason || 'student_continue' } : {}) };
       recBtn.disposeSpeech(); spHeartbeat({ spGate: 0, spRec: 0 });
       logSpeechEvent('practice', mode, summary, recordings || null); onDone(summary);
     };
     buttons.appendChild(recBtn); buttons.appendChild(cont); spHeartbeat({ spGate: 1, spFails: 0 });
-    if (global.AdaptiveSpeech && global.AdaptiveSpeech.enabled && !global.AdaptiveSpeech.isReady()) {
-      cont.hidden = !!opts.requireAllHeard;
-      feedback.textContent = opts.requireAllHeard ? '朗读功能正在准备，请稍候。' : '朗读功能正在准备。可以稍后再练，也可以继续。';
-    }
-    queryMicPermission().then(function (state) { if (alive() && state === 'denied') technicalError(new Error('Permission denied'), true); });
+    if (!opts.requireAllHeard && global.AdaptiveSpeech?.enabled && !global.AdaptiveSpeech.isReady()) cont.hidden = false;
     wrap.studyResumeState = function () { return { recordings, gradedTries, errors, outcome, hintedWords,
-      recordingState:recBtn.dataset.speechState||'idle', message:feedback.textContent, feedbackHidden:feedback.hidden, transcript:transcript.querySelector('p').textContent,
+      bypassReason, recordingState:recBtn.dataset.speechState||'idle', message:feedback.textContent, feedbackHidden:feedback.hidden, transcript:transcript.querySelector('p').textContent,
       transcriptHidden:transcript.hidden, transcriptOpen:transcript.open, continueHidden:cont.hidden,
       starsHtml:starsBar.innerHTML, starsHidden:starsBar.hidden,
       tileClasses:wordTiles.map(tile=>tile.className), tileLabels:wordTiles.map(tile=>tile.getAttribute('aria-label')||'') }; };
     if(opts.resumeState) {
       const saved=opts.resumeState;recordings=saved.recordings||0;gradedTries=saved.gradedTries||0;errors=saved.errors||0;
-      outcome=saved.outcome||'not_recorded';hintedWords=saved.hintedWords||0;
+      outcome=saved.outcome||'not_recorded';hintedWords=saved.hintedWords||0;bypassReason=saved.bypassReason||null;
       transcript.querySelector('p').textContent=saved.transcript||'';transcript.hidden=!!saved.transcriptHidden;transcript.open=!!saved.transcriptOpen;
       cont.hidden=!!saved.continueHidden;feedback.textContent=saved.message||'';feedback.hidden=!!saved.feedbackHidden;
       starsBar.innerHTML=saved.starsHtml||'';starsBar.hidden=saved.starsHidden!==false;
@@ -1023,6 +1031,10 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
     isReady: function () {
       return global.AdaptiveSpeech && global.AdaptiveSpeech.enabled ? global.AdaptiveSpeech.isReady() :
         !!(global.SpeechStatus && global.SpeechStatus.isReady());
+    },
+    canOfferPractice: function () {
+      return global.AdaptiveSpeech?.enabled && global.Recorder?.isSupported
+        ? global.Recorder.isSupported() : global.SpeechUI.isReady();
     },
     injectAssets: injectAssets,
     makeRecordButton: makeRecordButton,

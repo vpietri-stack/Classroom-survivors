@@ -41,7 +41,18 @@ async function main() {
       await page.locator('#recInlineStop').click();
       if (kind !== 'deferred') await page.waitForFunction(() => !document.querySelector('.speech-rec-btn').disabled);
     }
-    await open('different'); assert.equal(await page.locator('.speech-practice-continue').isVisible(), false); checks++;
+    await page.evaluate(() => { window.AdaptiveSpeech = { enabled: true, isReady: () => false }; });
+    assert(await page.evaluate(() => SpeechUI.canOfferPractice()));
+    await open('permission');
+    assert((await page.locator('.speech-rec-btn').textContent()).includes('试试麦克风'));
+    assert((await page.locator('.heard-feedback').innerText()).includes('允许'));
+    await page.locator('.speech-rec-btn').click();
+    await page.waitForFunction(() => document.querySelector('.heard-feedback').textContent.includes('麦克风打不开'));
+    await page.locator('.speech-practice-continue').click();
+    assert.equal(await page.evaluate(() => finished.pop().reason), 'microphone_blocked');
+    await page.evaluate(() => { delete window.AdaptiveSpeech; events.length = 0; });
+    await open('different');
+    assert.equal(await page.locator('.speech-practice-continue').isVisible(), true); checks++;
     await record('different', false);
     assert.equal(await page.locator('.speech-practice-continue').isVisible(), true);
     assert(!/%|错误:/.test(await page.locator('.heard-feedback').innerText())); checks++;

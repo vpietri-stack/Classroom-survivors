@@ -152,8 +152,8 @@
         const speechReady = Boolean(
             window.SpeechUI &&
             typeof SpeechUI.makeSentenceGate === 'function' &&
-            typeof SpeechUI.isReady === 'function' &&
-            SpeechUI.isReady() &&
+            typeof SpeechUI.canOfferPractice === 'function' &&
+            SpeechUI.canOfferPractice() &&
             (!window.Recorder || typeof Recorder.isSupported !== 'function' || Recorder.isSupported())
         );
 

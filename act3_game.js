@@ -90,7 +90,7 @@
     }
 
     function wordSpeech(word, slots, actions, saved) {
-        if (!w.SpeechUI?.isReady()) { ready(); return; }
+        if (!w.SpeechUI?.canOfferPractice()) { ready(); return; }
         if (actions) $(actions).style.display = 'none';
         const tiles = SpeechUI.completedWordTiles($(slots), word);
         const gate = SpeechUI.makeSentenceGate({

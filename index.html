@@ -806,7 +806,7 @@
     <script defer fetchpriority="low" data-student-runtime src="non_spelling_content.js?v=2026-12-03a"></script>
     <script defer fetchpriority="low" data-student-runtime src="non_spelling_widget.js?v=mic-permission-1"></script>
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/previewNotesCore.js?v=2026-12-03a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="preview_notes.js?v=2026-12-03a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="preview_notes.js?v=welcome-speech-1"></script>
     <link rel="stylesheet" href="preview_notes.css?v=2026-11-19a">
     <script defer fetchpriority="low" data-student-runtime src="class_config.js?v=2026-11-03e"></script>
     <script defer fetchpriority="low" data-student-runtime src="boot.js?v=startup-1"></script>
@@ -817,7 +817,7 @@
     <script defer fetchpriority="low" data-student-runtime src="speech_scorer.js?v=4"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_recorder.js?v=2026-11-02c"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_engine.js?v=2026-11-27a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=2026-12-04a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=welcome-speech-1"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_ui.js?v=mic-permission-3"></script>
     <!-- TEMPORARY (research, 2026-10-11 → 2026-10-26): stores the WAV the
          recogniser received for CONSENTED students only, so candidate ASR
@@ -829,8 +829,8 @@
          window.__speechLog. Must load BEFORE speech_preload.js so the log hook
          exists when the model load starts. Remove once loading is reliable. -->
     <script defer fetchpriority="low" data-student-runtime src="speech_debug.js?v=2026-10-23h"></script>
-    <!-- Speech status is ready at startup. Activity entry points prepare the model. -->
-    <script defer fetchpriority="low" data-student-runtime src="speech_preload.js?v=startup-1"></script>
+    <!-- Prepare speech after the welcome screen paints and yield to on-demand media. -->
+    <script defer fetchpriority="low" data-student-runtime src="speech_preload.js?v=welcome-speech-1"></script>
     <!-- Tower Defense HUD (top bar) -->
     <div id="tdHUD" class="hidden fixed top-0 left-0 right-0 z-40 flex justify-between items-center px-3 py-1 td-hud-bar">
         <div class="td-hud-item">🪙 <span id="tdCoins">0</span></div>
@@ -952,12 +952,12 @@
         .td-play-again-btn:hover { background: #66bb6a; }
     </style>
 
-    <script defer fetchpriority="low" data-student-runtime src="game.js?v=mic-permission-1"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game.js?v=welcome-speech-1"></script>
     <script defer fetchpriority="low" data-student-runtime src="non_spelling_flow.js?v=2026-11-02c"></script>
     <!-- Mirror-aware asset cache: prefetch + IndexedDB for TD sprites, vocab
          images and hand-recorded MP3s (fast first load in CN; survives WeChat
          cache eviction). Must load BEFORE tower_defense.js reads AssetCache. -->
-    <script defer fetchpriority="low" data-student-runtime src="asset_cache.js?v=2026-12-03a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="asset_cache.js?v=welcome-speech-1"></script>
     <!-- Handwriting round (study Round C): mask geometry + trace box. Must load
          before study_mode.js, which calls hwEnsureFont()/hwCreateTraceBox(). -->
     <script defer fetchpriority="low" data-student-runtime src="handwriting_model/preprocess.js?v=2026-10-23c"></script>
@@ -1004,9 +1004,9 @@
     <link rel="stylesheet" href="phonics_study.css?v=2026-11-19a">
     <template id="phaser-scripts">
         <script src="phaser.min.js"></script>
-        <script src="vampire_survivors.js?v=2026-11-27f"></script>
+        <script src="vampire_survivors.js?v=welcome-speech-1"></script>
         <script src="uno.js?v=2026-12-02a"></script>
-        <script src="tower_defense.js?v=2026-11-26a"></script>
+        <script src="tower_defense.js?v=welcome-speech-1"></script>
     </template>
     <script defer fetchpriority="low" data-student-runtime src="game_runtime.js?v=mic-permission-1"></script>
     <script id="game-selection-gates">

@@ -40,7 +40,8 @@ export function adaptiveAssetSources(file, base = appBase) {
 export async function downloadVerifiedAsset(file, {
  cache, cacheBase = assetBase, chunkBytes = CHUNK, timeoutMs = 20000,
  fetcher = globalThis.fetch.bind(globalThis), routes = adaptiveAssetSources(file),
- onDownload = () => {}, onNetworkBytes = () => {}, onSegment = () => {}
+ onDownload = () => {}, onNetworkBytes = () => {}, onSegment = () => {},
+ beforeNetwork, concurrency = 4, priority
 } = {}) {
  const output = new Uint8Array(file.bytes);
  const count = Math.ceil(file.bytes / chunkBytes);
@@ -62,6 +63,7 @@ export async function downloadVerifiedAsset(file, {
   let error;
   const available = routes.filter(url => !unhealthy.has(url));
   for (const url of available.length ? available : routes) {
+   if (beforeNetwork) await beforeNetwork();
    const controller = new AbortController();
    const timer = setTimeout(() => controller.abort(), timeoutMs);
    try {
@@ -69,7 +71,7 @@ export async function downloadVerifiedAsset(file, {
     segmentUrl.searchParams.set('part', start + '-' + end);
     onDownload();
     const response = await fetcher(segmentUrl.href, {
-     headers: { Range: `bytes=${start}-${end}` }, signal: controller.signal
+     headers: { Range: `bytes=${start}-${end}` }, signal: controller.signal, ...(priority ? { priority } : {})
     });
     const range = response.headers.get('Content-Range');
     if (!response.ok || (response.status !== 206 && length !== file.bytes)
@@ -106,7 +108,7 @@ export async function downloadVerifiedAsset(file, {
    onSegment(bytes.byteLength, reused);
   }
  }
- const completed = await Promise.allSettled(Array.from({ length: Math.min(4, count) }, downloadSegments));
+ const completed = await Promise.allSettled(Array.from({ length: Math.min(concurrency, count) }, downloadSegments));
  const failed = completed.find(result => result.status === 'rejected');
  if (failed) throw failed.reason;
  if (await sha256(output) !== file.sha256) throw Error(file.name + ' did not match its verified file list.');
@@ -114,8 +116,10 @@ export async function downloadVerifiedAsset(file, {
 }
 
 export async function prepareAdaptiveAssets(progress=()=>{},options={}){
- const fetcher=options.fetch||globalThis.fetch.bind(globalThis),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);let manifest;
- try{const response=await fetcher(new URL('manifest.json?v=5',assetBase),{signal:controller.signal,cache:'no-cache'});if(!response.ok)throw Error('Speech asset list unavailable');manifest=await response.json();}finally{clearTimeout(timer);}
+ const fetcher=options.fetch||globalThis.fetch.bind(globalThis);
+ if (options.beforeNetwork) await options.beforeNetwork();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);let manifest;
+ try{const response=await fetcher(new URL('manifest.json?v=5',assetBase),{signal:controller.signal,cache:'no-cache',...(options.priority ? { priority: options.priority } : {})});if(!response.ok)throw Error('Speech asset list unavailable');manifest=await response.json();}finally{clearTimeout(timer);}
  if(manifest.schema!==1||manifest.id!==ASSET_ID||manifest.transportVersion!==3)throw Error('Speech file list is out of date. Reload this preview page.');
  let cache;try{cache=await caches.open('speech-adaptive-assets-v1');}catch(_){}
  const buffers=new Map(),total=manifest.files.reduce((sum,f)=>sum+f.bytes,0);let done=0,networkBytes=0,reusedBytes=0;
@@ -124,6 +128,7 @@ export async function prepareAdaptiveAssets(progress=()=>{},options={}){
   const stage = 'Downloading ' + file.name;
   return downloadVerifiedAsset(file, {
    cache, fetcher, routes: options.sources?.(file) || adaptiveAssetSources(file),
+   beforeNetwork: options.beforeNetwork, concurrency: options.concurrency, priority: options.priority,
    onDownload: () => notify(stage),
    onNetworkBytes: bytes => { networkBytes += bytes; },
    onSegment: (bytes, reused) => {

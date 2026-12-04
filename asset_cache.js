@@ -324,15 +324,21 @@
   function getBlobUrl(path, options) {
     if (urlMap[path]) return Promise.resolve(urlMap[path]);
     if (missing[path]) return Promise.resolve(null);
-    if (inflight[path]) return inflight[path];
-    inflight[path] = getCached(path).then(function (u) {
+    // On-demand media takes precedence, even when sharing an existing prefetch.
+    var release;
+    if (!options?.background) {
+      try {
+        release = (global.SpeechStatus || global.parent?.SpeechStatus)?.holdForMedia?.(30000);
+      } catch (_) { /* a standalone or cross-origin reader has no shared worker */ }
+    }
+    if (!inflight[path]) inflight[path] = getCached(path).then(function (u) {
       if (u) return u;
       return fetchAndCache(path, sources(), options).catch(function () {
         missing[path] = true;
         return null;
       });
     }).finally(function () { delete inflight[path]; });
-    return inflight[path];
+    return release ? inflight[path].finally(release) : inflight[path];
   }
 
   function prefetch(paths, label) {
@@ -341,7 +347,7 @@
     return Promise.all(paths.map(function (path) {
       return getCached(path).then(function (u) {
         if (u) { hits++; return; }
-        return getBlobUrl(path).then(function (got) { got ? downloads++ : fails++; });
+        return getBlobUrl(path, { background: true }).then(function (got) { got ? downloads++ : fails++; });
       });
     })).then(function () {
       log((label || 'prefetch') + ': ' + paths.length + ' files in ' +

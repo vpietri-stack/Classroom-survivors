@@ -64,6 +64,8 @@ class MainScene extends Phaser.Scene {
     }
 
     preload() {
+        const releaseMedia = window.SpeechStatus?.holdForMedia?.(30000);
+        if (releaseMedia) this.load.once('complete', releaseMedia);
         // Resolve every sprite through the asset cache (asset_cache.js):
         // instant blob: URL when prefetched/IndexedDB-cached (fast in CN,
         // survives WeChat cache eviction), plain path as fallback.

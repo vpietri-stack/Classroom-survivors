@@ -1,4 +1,4 @@
-import {downloadVerifiedAsset, prepareAdaptiveAssets, verifiedCachedAsset} from './speech_adaptive_assets.js?v=7';
+import {downloadVerifiedAsset, prepareAdaptiveAssets, verifiedCachedAsset} from './speech_adaptive_assets.js?v=8';
 import {compactLexicon,decide,sentenceFeatures,binaryProbability} from './speech_adaptive_core.js?v=1';
 import {expectedWordSimilarity} from './speech_adaptive_phonetic.js?v=1';
 import {words,disposeTensors,stats} from './speech_target.js?v=2026-10-28b';
@@ -22,12 +22,19 @@ const TINY_WORDS=new Set(['a','an','the','to','of','in','on','at','is','it','am'
 let runtime,pipe,vad,zipaModel,assets,lexicon,zipaVocab,zipaIdToTok,contextSeconds=8,loading,zipaLoading=null;
 let zipaNetworkBytes=0,zipaReusedBytes=0,zipaTotalBytes=0,zipaError='',zipaRetryAt=0;
 
+// Finish an in-flight range, but wait before starting another while media loads.
+let mediaWait, releaseMedia;
+const waitForMedia = () => mediaWait;
+const background = new URL(location.href).searchParams.has('background')
+ ? { beforeNetwork: waitForMedia, concurrency: 1, priority: 'low' } : {};
+
 async function fetchZipaMetadata(name, parse) {
+ await waitForMedia();
  const url = new URL(name, ZIPA_BASE);
  const controller = new AbortController();
  const timer = setTimeout(() => controller.abort(), 25000);
  try {
-  const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
+  const response = await fetch(url, { signal: controller.signal, cache: 'no-cache', ...(background.priority ? { priority: background.priority } : {}) });
   if (!response.ok) throw Error('Could not load ' + name + ' (HTTP ' + response.status + ')');
   return await parse(response);
  } finally {
@@ -65,7 +72,7 @@ async function downloadZipaChunked() {
 
   if (data) reusedBytes += data.byteLength;
   else data = await downloadVerifiedAsset({ ...part, url: 'speech_option1/zipa/' + part.name }, {
-   cache, cacheBase: ZIPA_BASE, chunkBytes, timeoutMs: 45000,
+   cache, cacheBase: ZIPA_BASE, chunkBytes, timeoutMs: 45000, ...background,
    onNetworkBytes: length => { networkBytes += length; },
    onSegment: (length, reused) => { if (reused) reusedBytes += length; }
   });
@@ -87,7 +94,10 @@ function ensureZipa(){
    const zipaAsset=await downloadZipaChunked();
    zipaNetworkBytes=zipaAsset.networkBytes;zipaReusedBytes=zipaAsset.reusedBytes;zipaTotalBytes=zipaAsset.totalBytes;
    zipaBytesRef=zipaAsset.bytes;
-   while(busy)await new Promise(r=>setTimeout(r,150));
+   do {
+    await waitForMedia();
+    if (busy) await new Promise(r=>setTimeout(r,150));
+   } while (busy || mediaWait);
    const originalFetch=self.fetch.bind(self);
    self.fetch=(input,init)=>{
     const url=typeof input==='string'?input:input instanceof URL?input.href:input.url,path=url.split('?')[0];
@@ -122,7 +132,8 @@ async function load(id){
  if(pipe&&vad)return;if(loading)return loading;
  loading=(async()=>{
   const preferLocal=new URL(location.href).searchParams.has('local');
-  assets=await prepareAdaptiveAssets(p=>postMessage({id,...p}),{preferLocal});
+  assets=await prepareAdaptiveAssets(p=>postMessage({id,...p}),{preferLocal,...background});
+  await waitForMedia();
   const originalFetch=self.fetch.bind(self);
   self.fetch=(input,init)=>{
    const url=typeof input==='string'?input:input instanceof URL?input.href:input.url,path=url.split('?')[0];
@@ -179,6 +190,15 @@ async function runZipaForward(audio){
 let busy=false;
 self.onmessage=async e=>{
  const {id,action,audio,target,assessmentProfile}=e.data;
+ if (action === 'media-priority') {
+  if (e.data.held && !mediaWait) mediaWait = new Promise(resolve => { releaseMedia = resolve; });
+  if (!e.data.held && mediaWait) {
+   mediaWait = null;
+   releaseMedia();
+   releaseMedia = null;
+  }
+  return;
+ }
  if(busy){postMessage({id,error:'A recording is already being checked'});return;}
  busy=true;
  try{

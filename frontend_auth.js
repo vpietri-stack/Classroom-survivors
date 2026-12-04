@@ -1951,6 +1951,11 @@ function finishLogin() {
     document.getElementById('greeting-text').innerText = `Hello, ${authActiveUser.name}!`;
     document.getElementById('greeting-avatar').innerText = authActiveUser.avatar || '👤';
     markStudentStartup('lesson-ready');
+    const speechUser = authActiveUser;
+    // Let the welcome screen paint before starting speculative model work.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (authActiveUser === speechUser) window.SpeechStatus?.start?.();
+    }));
     if (window.ClientDiagnostics && !isTestMode) ClientDiagnostics.attach(authActiveUser, APP_VERSION);
 
     // Handle target banner

@@ -1,6 +1,15 @@
 ## Student startup
 
-Study entry, the game menu and session restoration start the shared speech model. Signing in does not initiate a model download. The diagnostic Retry control can still start preparation directly.
+After sign-in, the Hello screen paints before starting the shared recognizer.
+Study entry, the game menu and session restoration also ensure preparation has
+started. The diagnostic Retry control can still start preparation directly.
+
+The app asks the recognizer and pronunciation grader to fetch one verified range
+at a time at low browser priority. On-demand lesson media, initial reader loads
+and game sprite loads pause new speech ranges until the media is ready. An
+already-started range can finish and be saved. Cached model preparation also
+waits before starting compilation if media is loading. The browser and worker
+can still finish work that was already scheduled.
 
 The first speaking exercise offers **试试麦克风**. The browser can ask for access
 as soon as the student taps, including while the recognizer is downloading.

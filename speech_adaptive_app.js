@@ -5,6 +5,7 @@
   const enabled = typeof SPEECH_PRACTICE_ENABLED !== 'undefined' && SPEECH_PRACTICE_ENABLED;
   let worker, pending, loading, ready = false, sequence = 0, preferLocal = false, assessing = false;
   let assessmentRequest = null;
+  let mediaHolds = 0;
   const listeners = new Set();
 
   function isBusy() { return assessing || assessmentRequest !== null; }
@@ -18,9 +19,26 @@
     pending.remaining -= performance.now() - pending.startedAt;
     pending.startedAt = null;
   }
+  function holdForMedia() {
+    if (!enabled) return () => {};
+    if (++mediaHolds === 1) {
+      if (pending?.action === 'load') pause();
+      worker?.postMessage({ action: 'media-priority', held: true });
+    }
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      if (--mediaHolds === 0) {
+        worker?.postMessage({ action: 'media-priority', held: false });
+        if (pending?.action === 'load') arm();
+      }
+    };
+  }
   function arm() {
     const p = pending;
-    if (!p || document.hidden || p.startedAt !== null || p.backgroundError) return;
+    if (!p || document.hidden || p.startedAt !== null || p.backgroundError
+        || (p.action === 'load' && mediaHolds)) return;
     p.startedAt = performance.now();
     p.timer = setTimeout(() => {
       if (p.action === 'load') {
@@ -53,8 +71,9 @@
   }
   function startWorker() {
     if (worker) return;
-    const instance = new Worker('speech_adaptive_worker.js?v=15' + (preferLocal ? '&local=1' : ''), { type: 'module' });
+    const instance = new Worker('speech_adaptive_worker.js?v=16&background=1' + (preferLocal ? '&local=1' : ''), { type: 'module' });
     worker = instance;
+    if (mediaHolds) instance.postMessage({ action: 'media-priority', held: true });
     instance.onmessage = e => {
       if (worker === instance && e.data && e.data.id === undefined && e.data.log) { w.__speechLog?.(e.data.log); return; }
       if (worker !== instance || !pending || e.data.id !== pending.id) return;
@@ -150,7 +169,7 @@
     w.addEventListener('pagehide', e => { if (e.persisted) pause(); else reset(); });
     w.addEventListener('pageshow', e => { if (e.persisted && !document.hidden) resume(); });
   }
-  w.AdaptiveSpeech = { enabled, load, transcribe, isBusy, isReady: () => ready,
+  w.AdaptiveSpeech = { enabled, load, transcribe, isBusy, holdForMedia, isReady: () => ready,
     resetLoad: () => { if (!isBusy() && !loading) reset(); } };
 
   let starAudioCtx = null, starOverlayTimer = null, starCleanupTimer = null;

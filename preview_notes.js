@@ -321,6 +321,7 @@
         return !!note && !complete(student, note.id);
     }
     function close() {
+        opening?.releaseMedia?.();
         opening = null;
         if (viewer) {
             try { viewer.querySelector('iframe')?.contentWindow?.NotesSpeech?.dispose(); } catch (_) {} viewer.remove(); viewer = null;
@@ -360,11 +361,13 @@
         if (note.book === 'Phonics1' && note.page !== '4') window.PhonicsContent?.warm(PhonicsContent.page(note.page).letter).catch(() => {});
         const request = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2);
         const frame = document.createElement('iframe'); frame.title = note.title + ' 点读预习'; frame.allow = 'autoplay; microphone';
-        opening = { id, review: !!review, owner: student.id, request, frame };
+        const releaseMedia = window.SpeechStatus?.holdForMedia?.(15000);
+        opening = { id, review: !!review, owner: student.id, request, frame, releaseMedia };
         const url = new URL(note.reader, location.href);
         url.searchParams.set('embed', '1'); url.searchParams.set('mode', review ? 'review' : 'intro'); url.searchParams.set('request', request);
         url.searchParams.set('v', '2026-11-05m');
         frame.addEventListener('load', () => {
+            releaseMedia?.();
             if (opening?.frame === frame && opening.owner === user()?.id) rememberPictureBook(student, note);
         }, { once: true });
         frame.src = url.href; overlay.append(frame);

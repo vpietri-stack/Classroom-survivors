@@ -62,13 +62,16 @@ function showVocabImage(elementId, word, book = getSelectedContentBook()) {
     resolved.then(src => {
         if (el.dataset.pendingVocab !== imagePath) return; // superseded
         // Use an off-DOM image to preload and check existence
+        const release = src === imagePath ? window.SpeechStatus?.holdForMedia?.(15000) : null;
         const img = new Image();
         img.onload = () => {
+            release?.();
             if (el.dataset.pendingVocab !== imagePath) return;
             el.src = src;
             el.classList.remove('hidden');
         };
         img.onerror = () => {
+            release?.();
             if (el.dataset.pendingVocab !== imagePath) return;
             el.classList.add('hidden');
         };
@@ -657,6 +660,7 @@ const playTTS = (book = getSelectedContentBook()) => {
     // If audio doesn't start playing within timeoutMs, fall through to onFail.
     // The settled flag prevents double-triggering from both timeout and error.
     const tryAudioWithTimeout = (url, label, onFail, timeoutMs = 2000) => {
+        const release = url.startsWith('blob:') ? null : window.SpeechStatus?.holdForMedia?.(timeoutMs);
         let settled = false;
         const fail = (reason) => {
             if (settled) return;
@@ -664,12 +668,14 @@ const playTTS = (book = getSelectedContentBook()) => {
             clearTimeout(timer);
             audio.pause();
             console.warn(`${label} ${reason}`);
+            release?.();
             onFail();
         };
         const audio = new Audio(url);
         audio.addEventListener('playing', () => {
             settled = true;
             clearTimeout(timer);
+            release?.();
         });
         audio.onerror = () => fail("error");
         audio.play().catch(e => fail("play failed: " + e));

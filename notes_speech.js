@@ -80,7 +80,7 @@
     if (!runtime) runtime = (async () => {
       if (!window.AdaptiveSpeech?.enabled) {
         if (typeof SPEECH_PRACTICE_ENABLED === 'undefined') await script('config.js?v=2026-11-27a');
-        await script('speech_adaptive_app.js?v=banban-zipa-1');
+        await script('speech_adaptive_app.js?v=welcome-speech-1');
       }
       if (!window.AdaptiveSpeech?.enabled) throw new Error('Adaptive speech unavailable');
       return window.AdaptiveSpeech;

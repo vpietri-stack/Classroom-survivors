@@ -41,16 +41,32 @@ const server = http.createServer((req, res) => {
           if (r.action === 'assess' && !window.__hold) queueMicrotask(() => this.emit({ transcript: 'an imperfect blind transcript', status: 'checked', totalMs: 15,
             targetWords: r.target.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu).map((text, i) => ({ text, heardClear: window.__accept === 'all' || window.__accept !== 'none' && i === 0 })) }));
         }
-        emit(data) { this.onmessage?.({ data: { id: this.requests.at(-1).id, ...data } }); }
+        emit(data) { this.onmessage?.({ data: { id: this.requests.findLast(request => request.id !== undefined).id, ...data } }); }
         terminate() { this.alive = false; }
       };
     });
     const page = await context.newPage(); page.on('pageerror', e => { errors.push(e.message); console.log(e.stack); });
     await page.goto(base + '/Classroom-survivors-preview/index.html');
     await page.waitForFunction(() => window.StudyRuntime && window.AdaptiveSpeech);
-    ok(await page.evaluate(() => __workers.length === 0), 'login does not start speech preparation');
-    await page.evaluate(() => SpeechStatus.start());
+    ok(await page.evaluate(() => __workers.length === 0), 'the sign-in screen leaves speech idle');
+    await page.evaluate(() => {
+      authActiveUser = {
+        id: 'speech-fixture', name: 'Speech fixture', role: 'student',
+        analytics: [], targets: []
+      };
+      isTestMode = true;
+      window.__releaseForegroundMedia = SpeechStatus.holdForMedia();
+      finishLogin();
+    });
     await page.waitForFunction(() => __workers.length === 1);
+    ok(await page.evaluate(() => {
+      const [priority, load] = __workers[0].requests;
+      return !document.getElementById('step-greeting').classList.contains('hidden') &&
+        priority?.action === 'media-priority' && priority.held && load?.action === 'load';
+    }), 'welcome starts speech with foreground priority already applied');
+    await page.evaluate(() => __releaseForegroundMedia());
+    ok(await page.evaluate(() => __workers[0].requests.some(r => r.action === 'media-priority' && !r.held)),
+      'speech may continue with the same worker after foreground media settles');
     await page.evaluate(() => {
       window.playTTS = () => {}; window.synthError = () => {}; window.playHappySound = () => {}; window.osc = () => {};
       window.__events = []; window.queueExerciseEvent = (...args) => __events.push(args);
@@ -74,32 +90,33 @@ const server = http.createServer((req, res) => {
       document.getElementById('studyModeOverlay').classList.remove('hidden'); startRoundC();
       roundCSlots().forEach((tile, i) => { tile.innerText = currentTTSWord[i]; }); checkRoundC();
     });
-    ok(await page.locator('#scramble-bank .speech-sentence-gate').count() === 0, 'cold model skips Study word speaking instead of showing preparation controls');
-    await page.waitForFunction(() => STUDY_STATE.currentWordIndex === 1);
-    ok(await page.evaluate(() => srStudyResults.length === 1 && __events.filter(e => e[0] === 'wordScramble').length === 1), 'skipping cold speech advances once and preserves spelling credit');
+    ok(await page.locator('#scramble-bank .speech-rec-btn').isVisible(),
+      'Study offers a microphone while the model is preparing');
+    ok(await page.evaluate(() => srStudyResults.length === 1 && __events.filter(e => e[0] === 'wordScramble').length === 1),
+      'opening cold speech preserves the spelling credit');
     await page.evaluate(() => {
       window.SpeechStatus = { isReady: () => true }; // stale preload status must not override real adaptive readiness
-      STUDY_STATE.sentences = ['This is a pen.', 'This is a dog.']; startRoundE();
+      STUDY_STATE.isTransitioning = false; STUDY_STATE.sentences = ['This is a pen.', 'This is a dog.']; startRoundE();
       Array.from(document.querySelectorAll('#sentence-drop-zone .sentence-slot')).forEach(zone => zone.appendChild(createWordTile(zone.dataset.expected, 0)));
       checkRoundE();
     });
-    ok(await page.locator('#sentence-word-bank .speech-sentence-gate').count() === 0, 'cold model skips Study sentence speaking even with a stale ready status');
-    await page.waitForFunction(() => STUDY_STATE.currentSentenceIndex === 1);
+    ok(await page.locator('#sentence-word-bank .speech-rec-btn').isVisible(),
+      'Study sentence practice remains available during preparation');
     await page.evaluate(() => {
       StudyRuntime.suspend(); SPELLING_WORDS = ['ball']; startSpellingGame('ball');
       const e = document.getElementById('spellingGame'), letters = JSON.parse(e.dataset.letters), used = new Set();
       e.dataset.placement = JSON.stringify([...'ball'].map(c => { const i=letters.findIndex((v,i)=>v===c&&!used.has(i));used.add(i);return i; }));
       buildSpellingSlots(); checkSpelling();
     });
-    ok(await page.locator('#spelling-speech-gate').count() === 0 && await page.locator('#spelling-result-action').isVisible(), 'cold model skips game word speaking and exposes the earned reward');
+    ok(await page.locator('#spelling-speech-gate .speech-rec-btn').isVisible(), 'Game word practice remains available during preparation');
     await page.evaluate(() => {
       document.getElementById('spellingGame').classList.add('hidden'); startGrammarGame('This is a pen.');
       Array.from(document.querySelectorAll('#word-dock > .draggable')).forEach(tile => tile.remove());
       'This is a pen.'.split(' ').forEach((word,i) => { const tile=document.createElement('div');tile.className='draggable placed';tile.dataset.word=word;tile.textContent=word;document.querySelectorAll('#sentence-container .drop-zone')[i].appendChild(tile); });
       checkGrammar();
     });
-    ok(await page.locator('#grammar-speech-gate').count() === 0 && await page.locator('#grammar-result-action').isVisible(), 'cold model skips game sentence speaking and keeps its reward');
-    ok(await page.evaluate(() => __workers.length === 1 && __workers[0].alive), 'skipped exercises leave the original model preparation running');
+    ok(await page.locator('#grammar-speech-gate .speech-rec-btn').isVisible(), 'Game sentence practice remains available during preparation');
+    ok(await page.evaluate(() => __workers.length === 1 && __workers[0].alive), 'opening exercises leaves the original model preparation running');
     await page.evaluate(() => __workers[0].emit({ ready: true }));
     await page.waitForFunction(() => AdaptiveSpeech.isReady());
     await page.evaluate(() => {
@@ -118,7 +135,7 @@ const server = http.createServer((req, res) => {
       await page.waitForFunction(s => document.querySelector(s + ' .speech-rec-btn').dataset.speechState === 'idle', selector);
     }
     await record('#scramble-bank');
-    ok(await page.evaluate(() => __recorderOptions.preserveOnset && __workers[0].requests.at(-1).audio.length === 4800 && __workers[0].requests.at(-1).audio[0] > 0), '300ms word reaches the adaptive checker at16kHz, with onset intact and no repetition');
+    ok(await page.evaluate(() => __recorderOptions.preserveOnset && __workers[0].requests.findLast(request => request.id !== undefined).audio.length === 4800 && __workers[0].requests.findLast(request => request.id !== undefined).audio[0] > 0), '300ms word reaches the adaptive checker at16kHz, with onset intact and no repetition');
     ok(await page.locator('#scramble-slots .correct').count() === 1 && await page.locator('#scramble-slots .speech-reading-neutral').count() === 1, 'multiword vocabulary receives separate green/purple word decisions');
     ok((await page.locator('#scramble-bank .heard-feedback').textContent()) === '读得不错！不过，有些词我们没能听清楚。你可以再试一次，也可以继续，由你决定！', 'partial recognition uses the approved encouraging message');
     ok(await page.locator('#scramble-slots .speech-reading-heard').count() === 1 && await page.locator('#scramble-slots .speech-reading-heard').textContent() === 'ice', 'checkmark state does not alter the target word text');
@@ -141,7 +158,7 @@ const server = http.createServer((req, res) => {
       checkRoundE();
     });
     await record('#sentence-word-bank');
-    ok(await page.evaluate(() => __workers.length === 1 && __workers[0].requests.at(-1).target === 'This is a pen.'), 'Study sentences use the improved adaptive worker too');
+    ok(await page.evaluate(() => __workers.length === 1 && __workers[0].requests.findLast(request => request.id !== undefined).target === 'This is a pen.'), 'Study sentences use the improved adaptive worker too');
     // Start an actual game exercise, then preserve the earned reward through speech.
     await page.evaluate(() => {
       StudyRuntime.suspend(); activeGameMode = 'Gomoku'; triggerGomoku('regular'); SPELLING_WORDS = ['ice cream', 'ball']; startSpellingGame('ice cream');
@@ -169,7 +186,7 @@ const server = http.createServer((req, res) => {
     });
     await record('#grammar-speech-gate');
     const grammarSaved = await page.evaluate(()=>GameRuntime.capture());
-    ok(await page.evaluate(() => __workers.length === 1 && __workers[0].requests.at(-1).target === 'This is a pen.'), 'game sentences use the same improved worker and accepted sentence');
+    ok(await page.evaluate(() => __workers.length === 1 && __workers[0].requests.findLast(request => request.id !== undefined).target === 'This is a pen.'), 'game sentences use the same improved worker and accepted sentence');
     await page.locator('#grammar-speech-gate .speech-practice-continue').click();
     await page.evaluate(() => document.getElementById('grammarGame').classList.add('hidden'));
     async function openHeldSpelling() {
@@ -192,7 +209,10 @@ const server = http.createServer((req, res) => {
     await mic.click();
     await page.waitForFunction(() => document.querySelector('#spelling-speech-gate .speech-rec-btn').dataset.speechState === 'recording');
     await mic.click();
-    await page.waitForFunction(() => __workers[0].requests.at(-1).action === 'assess');
+    await page.waitForFunction(() => __workers[0].requests.some(r => r.action === 'assess' && r.target === 'ball'));
+    ok(!await page.locator('#spelling-speech-gate .speech-practice-continue').isVisible(), 'Continue waits for feedback');
+    await page.clock.install();
+    await page.clock.runFor(10100);
     await page.locator('#spelling-speech-gate .speech-practice-continue').click();
     ok(await page.evaluate(() => __workers.length === 1 && __workers[0].alive && AdaptiveSpeech.isReady() && AdaptiveSpeech.isBusy()),
       'Continue detaches the exercise and leaves the warm worker available for later prompts');
@@ -208,7 +228,6 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => __visibility(true));
     ok(await page.evaluate(() => __cancelled > 0 && __workers[0].alive), 'hiding a live microphone stops capture and retains the prepared model');
     await page.evaluate(() => __visibility(false));
-    await page.clock.install();
     await page.locator('#spelling-speech-gate .speech-rec-btn').click(); await page.waitForFunction(() => document.querySelector('#spelling-speech-gate .speech-rec-btn').dataset.speechState === 'recording');
     const priorAssessments = await page.evaluate(() => __workers[0].requests.filter(request => request.action === 'assess').length);
     await page.locator('#spelling-speech-gate .speech-rec-btn').click();
@@ -220,15 +239,14 @@ const server = http.createServer((req, res) => {
     await page.locator('#spelling-speech-gate .speech-practice-continue').click();
     ok(await page.locator('#spelling-result-action').isVisible(), 'recognition timeout cannot lose the spelling reward');
     await page.evaluate(saved => StudyRuntime.restore(saved), study);
-    ok(await page.locator('#scramble-bank .speech-sentence-gate').count() === 0, 'restored word speech is also skipped when its model is unavailable');
-    await page.clock.runFor(1100);
-    ok(await page.evaluate(()=>STUDY_STATE.currentWordIndex===1&&srStudyResults.length===1), 'skipping restored word speech advances once without another spelling credit');
+    ok(await page.locator('#scramble-bank .speech-rec-btn').isVisible(), 'restored Study word speech is available while the model restarts');
+    ok(await page.evaluate(()=>srStudyResults.length===1), 'restoring cold speech preserves the spelling credit');
     await page.evaluate(()=>StudyRuntime.suspend());
     await page.evaluate(saved=>GameRuntime.restore(saved),before.saved);
-    ok(await page.locator('#spelling-speech-gate').count()===0&&await page.locator('#spelling-result-action').isVisible(), 'unavailable model during game word recovery exposes the original reward');
+    ok(await page.locator('#spelling-speech-gate .speech-rec-btn').isVisible(), 'restored game word practice remains available while speech restarts');
     await page.evaluate(saved=>GameRuntime.restore(saved),grammarSaved);
-    ok(await page.locator('#grammar-speech-gate').count()===0&&await page.locator('#grammar-result-action').isVisible(), 'unavailable model during game sentence recovery exposes the original reward');
-    ok(await page.evaluate(() => __workers.length === 2 && !__workers[0].alive && __workers[1].requests[0].action === 'load'),
+    ok(await page.locator('#grammar-speech-gate .speech-rec-btn').isVisible(), 'restored game sentence practice remains available while speech restarts');
+    ok(await page.evaluate(() => __workers.length === 2 && !__workers[0].alive && __workers[1].requests.some(request => request.action === 'load')),
       'an assessment timeout starts a replacement worker automatically');
     await page.evaluate(() => __workers[1].emit({ ready: true }));
     await page.waitForFunction(() => AdaptiveSpeech.isReady());
@@ -241,7 +259,7 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => { __visibility(true); __workers[0].emit({ error: 'background interruption' }); });
     await page.clock.runFor(600000);
     await page.evaluate(() => __visibility(false));
-    ok(await page.evaluate(() => __workers.length === 2 && __workers[1].alive && __workers[1].requests[0].action === 'load'), 'background preparation recovers automatically from saved files');
+    ok(await page.evaluate(() => __workers.length === 2 && __workers[1].alive && __workers[1].requests.some(request => request.action === 'load')), 'background preparation recovers automatically from saved files');
     await page.evaluate(() => { __workers[0].onerror(); __workers[1].emit({ ready: true }); });
     await page.waitForFunction(() => AdaptiveSpeech.isReady());
     ok(await page.evaluate(() => __workers[1].alive), 'late errors from an old worker cannot stop recovered preparation');

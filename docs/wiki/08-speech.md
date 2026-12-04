@@ -20,6 +20,12 @@ cache. After an interrupted download, a later speech assessment can restart
 preparation in the background. Recognition readiness is separate from ZIPA
 readiness.
 
+Continuing while the adaptive worker is assessing a recording detaches that
+exercise from its result. The worker remains ready for later speech prompts
+and finishes the current assessment before accepting another. A timed-out
+assessment or a stopped warm worker triggers a fresh background preparation
+from the saved model files.
+
 ## Production speech and interrupted-session recovery — 2 November 2026
 
 The teacher approved production release of the reviewed adaptive word/sentence

@@ -4,7 +4,10 @@
   'use strict';
   const enabled = typeof SPEECH_PRACTICE_ENABLED !== 'undefined' && SPEECH_PRACTICE_ENABLED;
   let worker, pending, loading, ready = false, sequence = 0, preferLocal = false, assessing = false;
+  let assessmentRequest = null;
   const listeners = new Set();
+
+  function isBusy() { return assessing || assessmentRequest !== null; }
   function error(message, code) { const e = new Error(message); e.code = code; return e; }
   function emit(pct, file) { listeners.forEach(fn => fn(pct, file)); }
   function pause() {
@@ -19,12 +22,26 @@
     const p = pending;
     if (!p || document.hidden || p.startedAt !== null || p.backgroundError) return;
     p.startedAt = performance.now();
-    p.timer = setTimeout(() => reset(error(p.action === 'load' ? 'Speech preparation timed out; saved files can resume.' : 'Speech assessment timed out', 'SPEECH_TIMEOUT')), Math.max(0, p.remaining));
+    p.timer = setTimeout(() => {
+      if (p.action === 'load') {
+        reset(error('Speech preparation timed out; saved files can resume.', 'SPEECH_TIMEOUT'));
+      } else {
+        restartWarmWorker(error('Speech assessment timed out', 'SPEECH_TIMEOUT'));
+      }
+    }, Math.max(0, p.remaining));
   }
   function reset(reason) {
     worker?.terminate(); worker = null; ready = false;
     const p = pending; pending = null;
     if (p) { clearTimeout(p.timer); p.reject(reason || error('Speech stopped', 'SPEECH_ABORTED')); }
+  }
+  function restartWarmWorker(reason) {
+    const wasReady = ready;
+    reset(reason);
+    if (wasReady) {
+      w.__speechLog?.('Restarting the speech engine: ' + reason.message);
+      void load().catch(failure => w.__speechLog?.('Speech restart failed: ' + failure.message));
+    }
   }
   function recover(message) {
     const p = pending;
@@ -51,7 +68,11 @@
       if (r.error) p.reject(error(r.error, 'SPEECH_PREPARATION'));
       else p.resolve(r);
     };
-    instance.onerror = () => { if (worker === instance && !recover('Speech worker stopped')) reset(error('Speech could not start in this browser', 'SPEECH_ENGINE')); };
+    instance.onerror = () => {
+      if (worker === instance && !recover('Speech worker stopped')) {
+        restartWarmWorker(error('Speech engine stopped', 'SPEECH_ENGINE'));
+      }
+    };
   }
   function request(action, data, ms) {
     if (pending) return Promise.reject(error('Previous speech work is still finishing', 'SPEECH_BUSY'));
@@ -95,10 +116,9 @@
     return resample(input, view.getUint32(24, true));
   }
   async function transcribe(blob, options = {}) {
-    if (assessing) throw error('Previous speech work is still finishing', 'SPEECH_BUSY');
+    if (isBusy()) throw error('Previous speech work is still finishing', 'SPEECH_BUSY');
     assessing = true;
     const signal = options.signal;
-    let abort;
     try {
       // Cancelling a gate detaches its wait but leaves reusable preparation running.
       await abortable(load(options.onProgress), signal);
@@ -112,22 +132,26 @@
         if (!quiet.phonicsAudioDetected) return quiet;
       }
       if (signal?.aborted) throw error('Speech cancelled', 'SPEECH_ABORTED');
-      abort = () => reset(error('Speech cancelled', 'SPEECH_ABORTED'));
-      signal?.addEventListener('abort', abort, { once: true });
-      const r = await request('assess', { audio, target: options.target, assessmentProfile: options.assessmentProfile }, 15000);
+      // Detach the cancelled exercise while the worker finishes its current
+      // assessment. Keep readiness and reserve the worker until it replies.
+      const work = request('assess', { audio, target: options.target, assessmentProfile: options.assessmentProfile }, 15000);
+      assessmentRequest = work;
+      const release = () => { if (assessmentRequest === work) assessmentRequest = null; };
+      work.then(release, release);
+      const r = await abortable(work, signal);
       const result = { text: r.transcript, targetWords: r.targetWords, targetStatus: r.status, pronunciation: r.pronunciation, targetCheckMs: r.totalMs, configuration: r.configuration };
       if (!phonics) return result;
       const verified = phonics.verifyPhonics({ ...result, phonicsInitials: r.phonicsInitials, phonicsWordTranscript: r.phonicsWordTranscript, phonicsWordInitials: r.phonicsWordInitials, phonicsAlternatives: r.phonicsAlternatives }, audio, options.target, initialFocus);
       return r.phonicsSoundUnassessed ? { ...verified, targetStatus: 'unavailable', phonicsSoundUnassessed: true } : verified;
-    } finally { signal?.removeEventListener('abort', abort); assessing = false; }
+    } finally { assessing = false; }
   }
   if (enabled) {
     document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
     w.addEventListener('pagehide', e => { if (e.persisted) pause(); else reset(); });
     w.addEventListener('pageshow', e => { if (e.persisted && !document.hidden) resume(); });
   }
-  w.AdaptiveSpeech = { enabled, load, transcribe, isBusy: () => assessing, isReady: () => ready,
-    resetLoad: () => { if (!assessing && !loading) reset(); } };
+  w.AdaptiveSpeech = { enabled, load, transcribe, isBusy, isReady: () => ready,
+    resetLoad: () => { if (!isBusy() && !loading) reset(); } };
 
   let starAudioCtx = null, starOverlayTimer = null, starCleanupTimer = null;
   function starSvg(filled, size) {

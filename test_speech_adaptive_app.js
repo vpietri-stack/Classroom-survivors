@@ -172,18 +172,50 @@ const server = http.createServer((req, res) => {
     ok(await page.evaluate(() => __workers.length === 1 && __workers[0].requests.at(-1).target === 'This is a pen.'), 'game sentences use the same improved worker and accepted sentence');
     await page.locator('#grammar-speech-gate .speech-practice-continue').click();
     await page.evaluate(() => document.getElementById('grammarGame').classList.add('hidden'));
+    async function openHeldSpelling() {
+      await page.evaluate(() => {
+        window.__hold = true;
+        startSpellingGame('ball');
+        const game = document.getElementById('spellingGame');
+        const letters = JSON.parse(game.dataset.letters), used = new Set();
+        game.dataset.placement = JSON.stringify([...'ball'].map(letter => {
+          const index = letters.findIndex((value, i) => value === letter && !used.has(i));
+          used.add(index);
+          return index;
+        }));
+        buildSpellingSlots();
+        checkSpelling();
+      });
+    }
+    await openHeldSpelling();
+    const mic = page.locator('#spelling-speech-gate .speech-rec-btn');
+    await mic.click();
+    await page.waitForFunction(() => document.querySelector('#spelling-speech-gate .speech-rec-btn').dataset.speechState === 'recording');
+    await mic.click();
+    await page.waitForFunction(() => __workers[0].requests.at(-1).action === 'assess');
+    await page.locator('#spelling-speech-gate .speech-practice-continue').click();
+    ok(await page.evaluate(() => __workers.length === 1 && __workers[0].alive && AdaptiveSpeech.isReady() && AdaptiveSpeech.isBusy()),
+      'Continue detaches the exercise and leaves the warm worker available for later prompts');
+    await page.evaluate(() => __workers[0].emit({ status: 'checked', transcript: 'late result' }));
+    await page.waitForFunction(() => !AdaptiveSpeech.isBusy());
+    ok(await page.locator('#spelling-speech-gate').count() === 0,
+      'the late result cannot restore the skipped gate');
+
     // Exercise cancellation and visible-time assessment budgets.
-    await page.evaluate(() => { window.__hold = true; startSpellingGame('ball'); const e = document.getElementById('spellingGame'); const letters = JSON.parse(e.dataset.letters), used = new Set(); e.dataset.placement = JSON.stringify([...'ball'].map(c => { const i = letters.findIndex((v,i) => v===c&&!used.has(i)); used.add(i); return i; })); buildSpellingSlots(); checkSpelling(); });
+    await openHeldSpelling();
+    ok(await mic.isVisible(), 'the next spelling exercise still offers speech after Continue');
     await page.locator('#spelling-speech-gate .speech-rec-btn').click(); await page.waitForFunction(() => document.querySelector('#spelling-speech-gate .speech-rec-btn').dataset.speechState === 'recording');
     await page.evaluate(() => __visibility(true));
     ok(await page.evaluate(() => __cancelled > 0 && __workers[0].alive), 'hiding a live microphone stops capture and retains the prepared model');
     await page.evaluate(() => __visibility(false));
     await page.clock.install();
     await page.locator('#spelling-speech-gate .speech-rec-btn').click(); await page.waitForFunction(() => document.querySelector('#spelling-speech-gate .speech-rec-btn').dataset.speechState === 'recording');
-    await page.locator('#spelling-speech-gate .speech-rec-btn').click(); await page.waitForFunction(() => AdaptiveSpeech.isBusy());
+    const priorAssessments = await page.evaluate(() => __workers[0].requests.filter(request => request.action === 'assess').length);
+    await page.locator('#spelling-speech-gate .speech-rec-btn').click();
+    await page.waitForFunction(count => __workers[0].requests.filter(request => request.action === 'assess').length > count, priorAssessments);
     await page.evaluate(() => __visibility(true)); await page.clock.runFor(600000);
     ok(await page.evaluate(() => __workers[0].alive), 'ten hidden minutes do not consume the warm assessment deadline');
-    await page.evaluate(() => __visibility(false)); await page.clock.runFor(5100);
+    await page.evaluate(() => __visibility(false)); await page.clock.runFor(15100);
     ok(await page.locator('#spelling-speech-gate .speech-practice-continue').isVisible() && await page.locator('#spelling-input-display .correct').count() === 0, 'assessment timeout leaves neutral feedback and optional Continue');
     await page.locator('#spelling-speech-gate .speech-practice-continue').click();
     ok(await page.locator('#spelling-result-action').isVisible(), 'recognition timeout cannot lose the spelling reward');
@@ -196,6 +228,11 @@ const server = http.createServer((req, res) => {
     ok(await page.locator('#spelling-speech-gate').count()===0&&await page.locator('#spelling-result-action').isVisible(), 'unavailable model during game word recovery exposes the original reward');
     await page.evaluate(saved=>GameRuntime.restore(saved),grammarSaved);
     ok(await page.locator('#grammar-speech-gate').count()===0&&await page.locator('#grammar-result-action').isVisible(), 'unavailable model during game sentence recovery exposes the original reward');
+    ok(await page.evaluate(() => __workers.length === 2 && !__workers[0].alive && __workers[1].requests[0].action === 'load'),
+      'an assessment timeout starts a replacement worker automatically');
+    await page.evaluate(() => __workers[1].emit({ ready: true }));
+    await page.waitForFunction(() => AdaptiveSpeech.isReady());
+
     await page.goto(base + '/Classroom-survivors-preview/index.html');
     await page.waitForFunction(() => window.AdaptiveSpeech);
     await page.evaluate(() => showGameSelection());

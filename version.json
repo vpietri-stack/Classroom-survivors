@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-04b",
+  "version": "2026-12-04c",
   "deployedAt": "2026-12-04",
-  "notes": "Publish 1 approved local review"
+  "notes": "Improve microphone permission and speech feedback flow"
 }

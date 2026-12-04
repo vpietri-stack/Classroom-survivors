@@ -9,7 +9,11 @@ recognizer after opening the microphone. A student can record while the models
 prepare. In both flows, the optional ZIPA grader starts after recognition is
 ready and can finish separately. A denied request leaves listening or continued
 practice available. Study/Game practice summaries distinguish a blocked
-microphone or other speech error from continuing without recording.
+microphone, assessment timeout, or other speech error. In Study and Game,
+Continue appears when feedback is available or when the 30-second window after
+stopping recording expires. Known microphone and assessment errors offer an
+immediate way forward. An assessment timeout detaches the exercise from the
+shared worker and leaves reusable model preparation running.
 
 # Speech Recognition & Pronunciation Scoring
 

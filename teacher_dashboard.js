@@ -336,6 +336,7 @@ function formatItemDetails(details) {
             const reason = {
                 microphone_blocked: 'Microphone blocked',
                 speech_error: 'Speech unavailable',
+                speech_timeout: 'Speech check timed out',
                 student_continue: 'Skipped by student'
             }[parsed.reason];
             return String(parsed.target || '') + '\n' +

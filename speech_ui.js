@@ -192,12 +192,12 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       if (!disposed && ticket === generation && (!btn.isConnected || owner !== recordingOwnerId)) btn.disposeSpeech();
       return !disposed && ticket === generation && btn.isConnected && owner === recordingOwnerId;
     }
-    function limitWait(ms, message) {
+    function limitWait(ms, message, code = 'SPEECH_TIMEOUT') {
       const ticket = generation;
       clearWait(); waitTimer = setTimeout(function () {
         if (!current(ticket)) return;
         generation++; if (assessment) assessment.abort(); stopRecorder(); toIdle();
-        const error = new Error(message); error.code = 'SPEECH_TIMEOUT'; if (opts.onError) opts.onError(error);
+        const error = new Error(message); error.code = code; if (opts.onError) opts.onError(error);
       }, ms);
     }
     const unwatch = watchControl(btn, function () { btn.disposeSpeech(); });
@@ -261,7 +261,9 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       clearSafety();
       hideInline();
       updateUI();
-      notify(); if (!adaptive) limitWait(30000, 'Speech assessment timed out');
+      notify();
+      const assessmentTimeoutMs = opts.assessmentTimeoutMs ?? (adaptive ? 0 : 30000);
+      if (assessmentTimeoutMs) limitWait(assessmentTimeoutMs, 'Speech assessment timed out', 'SPEECH_ASSESSMENT_TIMEOUT');
       const audioMs = recStartTs ? Date.now() - recStartTs : null;
       rec.stop().then(function (blob) {
         if (!current(ticket)) return;
@@ -724,7 +726,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       '<div class="speech-stars-bar" hidden aria-live="polite"></div>' +
       '<div class="heard-feedback" role="status" aria-live="polite"></div>' +
       '<div class="speech-gate-btns flex items-center justify-center gap-3 flex-wrap"></div>' +
-      '<p class="speech-practice-instruction">点击录音，读完后点击停止。可以再练一次，也可以继续。</p>' +
+      '<p class="speech-practice-instruction">点击录音，读完后点击停止。</p>' +
       '<div class="speech-target-words" hidden aria-label="听到的目标词"></div><div class="speech-word-tip" hidden></div><p class="speech-target-note" hidden>绿色是这次听到的词；其他词不判对错。</p>' +
       '<details hidden><summary>查看识别到的内容</summary><p></p></details>';
     if (wordTiles.length) {
@@ -737,7 +739,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
     const starsBar = wrap.querySelector('.speech-stars-bar'), wordTip = wrap.querySelector('.speech-word-tip');
     const cont = document.createElement('button'); cont.type = 'button';
     cont.className = 'speech-practice-continue game-btn bg-emerald-600 hover:bg-emerald-500 text-lg px-8 py-4 rounded-2xl shadow-lg';
-    cont.textContent = '继续 ▶'; cont.hidden = Boolean(opts.requireAllHeard || microphoneOpened);
+    cont.textContent = '继续 ▶'; cont.hidden = true;
     if (!microphoneOpened) feedback.textContent = micIntro;
     let bypassReason = null;
     const alive = function () { return !done && !disposed && wrap.isConnected; };
@@ -875,10 +877,11 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
     function technicalError(err, permission) {
       if (!alive()) return; outcome = 'unassessed'; transcript.hidden = true; feedback.hidden = false;
       if (++errors <= 2) logSpeechEvent('error', mode, { target: target, level: level, flow: 'optional_practice_v1', message: String(err && err.message || err).slice(0, 200), ua: UA }, recordings || 1);
-      bypassReason = permission ? 'microphone_blocked' : 'speech_error';
+      bypassReason = permission ? 'microphone_blocked'
+        : err?.code === 'SPEECH_ASSESSMENT_TIMEOUT' ? 'speech_timeout' : 'speech_error';
       if (permission) microphoneOpened = false;
       offer(permission ? '麦克风打不开。你可以继续。' :
-        err && err.code === 'SPEECH_TIMEOUT' ? '这次等待有点久。可以继续，稍后再练。' :
+        ['SPEECH_TIMEOUT', 'SPEECH_ASSESSMENT_TIMEOUT'].includes(err?.code) ? '这次等待有点久。可以继续，稍后再练。' :
         err && err.code === 'SPEECH_BUSY' ? '上一段录音还在结束处理中。可以稍后再练，也可以继续。' :
         '这次没能完成识别。可以再试一次，也可以继续。');
       if (permission) recBtn.setSpeechIdleText('🎙️ 试试麦克风');
@@ -899,24 +902,30 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       idleText: microphoneOpened ? '🎙️ 开始朗读' : '🎙️ 试试麦克风',
       assessmentTarget: target,
       assessmentProfile: opts.assessmentProfile,
+      assessmentTimeoutMs: 30000,
       engine: global.AdaptiveSpeech && global.AdaptiveSpeech.enabled ? global.AdaptiveSpeech : global.LocalEngine,
-      onProgress: function (pct) { if (alive()) feedback.textContent = '正在准备朗读功能 ' + Math.round(pct) + (opts.requireAllHeard ? '%，请稍候。' : '%。可以切换到其他页面，也可以继续。'); },
+      onProgress: function (pct) { if (alive()) feedback.textContent = '正在准备朗读功能 ' + Math.round(pct) + '%，请稍候。'; },
       onStateChange: function (state) {
         if (!alive()) return;
         feedback.hidden = false;
-        if (state === 'starting') { clearHints(); transcript.hidden = true; cont.hidden = false; feedback.textContent = microphoneOpened ? '正在打开麦克风…' : micIntro; }
+        if (state === 'starting') { clearHints(); transcript.hidden = true; cont.hidden = true; feedback.textContent = microphoneOpened ? '正在打开麦克风…' : micIntro; }
         if (state === 'recording') {
           microphoneOpened = true;
           bypassReason = null;
           cont.hidden = true; transcript.hidden = true; feedback.textContent = ''; clearHints();
         }
-        if (state === 'busy') { cont.hidden = false; outcome = 'unassessed'; feedback.textContent = '正在听你的录音…也可以直接继续。'; }
-        if (opts.requireAllHeard) cont.hidden = true;
-        if (opts.requireAllHeard && state === 'busy') feedback.textContent = '正在听你的录音…';
+        if (state === 'busy') {
+          cont.hidden = true; outcome = 'unassessed'; feedback.textContent = '正在听你的录音…';
+        }
         if (opts.onStateChange) opts.onStateChange(state);
       },
       onRecorded: function () { if (alive()) recordings++; },
-      onCancel: function () { offer(opts.requireAllHeard ? '录音已取消，可以重新录音。' : '录音已取消。可以重新录音，也可以继续。'); },
+      onCancel: function () {
+        if (!alive()) return;
+        feedback.textContent = '录音已取消，可以重新录音。';
+        recBtn.setSpeechIdleText(microphoneOpened ? '🎙️ 再读一次' : '🎙️ 试试麦克风');
+        if (gradedTries || errors) offer('录音已取消，可以重新录音。');
+      },
       onDispose: function () { disposed = true; if (!done) spHeartbeat({ spGate: 0, spRec: 0 }); },
       onResult: function (text, meta) {
         if (!alive()) return;
@@ -965,7 +974,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       onPermissionDenied: function (err) { technicalError(err || new Error('Permission denied'), true); }
     });
     cont.onclick = function () {
-      if (!alive()) return; done = true; cont.disabled = true;
+      if (!alive() || cont.hidden) return; done = true; cont.disabled = true;
       if (global.ClientDiagnostics) global.ClientDiagnostics.record('speech', 'practice: continue-clicked');
       const summary = { target: target, level: level, book: book, flow: 'optional_practice_v1', recordings: recordings,
         assessedAttempts: gradedTries, completion: gradedTries ? 'practised' : 'unassessed',
@@ -976,7 +985,6 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       logSpeechEvent('practice', mode, summary, recordings || null); onDone(summary);
     };
     buttons.appendChild(recBtn); buttons.appendChild(cont); spHeartbeat({ spGate: 1, spFails: 0 });
-    if (!opts.requireAllHeard && global.AdaptiveSpeech?.enabled && !global.AdaptiveSpeech.isReady()) cont.hidden = false;
     wrap.studyResumeState = function () { return { recordings, gradedTries, errors, outcome, hintedWords,
       bypassReason, recordingState:recBtn.dataset.speechState||'idle', message:feedback.textContent, feedbackHidden:feedback.hidden, transcript:transcript.querySelector('p').textContent,
       transcriptHidden:transcript.hidden, transcriptOpen:transcript.open, continueHidden:cont.hidden,

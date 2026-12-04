@@ -14,7 +14,7 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-04a';
+const APP_VERSION = '2026-12-04b';
 
 // --- SESSION TOKEN (c) design) ---
 // The server mints a signed token on login. We store it in localStorage
@@ -325,51 +325,88 @@ function queueDeviceInfoEvent() {
     try { localStorage.setItem(dayKey, new Date().toDateString()); } catch { /* non-fatal */ }
 }
 
-// --- PASSIVE GEOLOCATION CAPTURE (2026-09-25, campus-relocation survey) ------
-// A ~1km-rounded position fix, captured at every login via the browser
-// Geolocation API. Privacy: coords are rounded to 2 decimals ON THE CLIENT
-// before enqueue and again server-side (saveAnalytics extractGeoUpdates); the
-// raw GPS fix never leaves the device. Ships as a type:'geo' analytics event
-// through the normal queue (retry/beacon/ack for free); the server diverts it
-// to the student doc's top-level `geo` field — it never enters the analytics
-// array. v2 (2026-09-26): captures on EVERY login — one fix is a snapshot,
-// not a verdict (trip contamination, 2026-09-26). The SERVER dedups (same
-// cell + same Beijing day) and derives home as the unique-day consensus, so
-// repeated home fixes cost nothing and a trip can never freeze in. The
-// csGeoDone flag is diagnostic-only now — it no longer gates capture.
-// Caveats: iOS Safari re-prompts per login (accepted); WeChat Android webview
-// often lacks geolocation (silent fail, retried next login).
-function csGeoRound(v) { return Math.round(Number(v) * 100) / 100; }
-function csGeoFlagKey() { return 'csGeoDone_' + (authActiveUser && authActiveUser.id ? authActiveUser.id : ''); }
-function csGeoSetFlag(status) {
-    try { localStorage.setItem(csGeoFlagKey(), JSON.stringify({ status: status, ts: new Date().toISOString() })); } catch { /* non-fatal */ }
+// Login location requests share the browser's origin-wide permission. Reserve
+// the first request before calling geolocation so subsequent logins can only
+// obtain a fix after the browser confirms permission has already been granted.
+function csGeoRound(value) { return Math.round(Number(value) * 100) / 100; }
+
+async function csGeoPermissionState() {
+    try {
+        return (await navigator.permissions?.query?.({ name: 'geolocation' }))?.state;
+    } catch (_) { return undefined; }
 }
-function csMaybeCaptureGeo() {
-    if (!authActiveUser || isTestMode) return;
-    if (!navigator.geolocation) { csGeoSetFlag('fail'); return; }
-    navigator.geolocation.getCurrentPosition(
-        (pos) => {
-            if (!authActiveUser || !pos || !pos.coords) { csGeoSetFlag('fail'); return; }
-            const event = {
-                type: 'geo',
-                lat: csGeoRound(pos.coords.latitude),
-                lng: csGeoRound(pos.coords.longitude),
-                timestamp: new Date().toISOString(),
-                eventId: 'geo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10),
-                ownerId: authActiveUser.id,
-                ps: csPageSessionId
-            };
-            analyticsQueue.push(event);
-            persistAnalyticsQueue();
-            if (!authActiveUser.analytics) authActiveUser.analytics = [];
-            authActiveUser.analytics.push(event);
-            saveActiveUserToCache();
-            scheduleAnalyticsFlush();
-            csGeoSetFlag('ok');
-        },
-        () => { csGeoSetFlag('fail'); }, // diagnostic only — v2 captures on every login, so this fix simply retries next time
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 86400000 }
-    );
+
+async function csMaybeCaptureGeo() {
+    const user = authActiveUser;
+    if (!user || isTestMode || !navigator.geolocation) return;
+    const permission = await csGeoPermissionState();
+    if (authActiveUser !== user) return;
+
+    const statusKey = 'csGeoDone_' + user.id;
+    const requestedKey = 'csGeoRequested';
+    const knownPermission = permission === 'granted' || permission === 'denied';
+    try {
+        const alreadyRequested = localStorage.getItem(requestedKey) || localStorage.getItem(statusKey);
+        localStorage.setItem(requestedKey, '1');
+        if (!knownPermission && alreadyRequested) return;
+    } catch (_) {
+        // With no way to remember a request, only act on a known permission.
+        if (!knownPermission) return;
+    }
+
+    function remember(status) {
+        try { localStorage.setItem(statusKey, JSON.stringify({ status, ts: new Date().toISOString() })); } catch (_) {}
+    }
+
+    function enqueue(fields) {
+        const timestamp = new Date().toISOString();
+        const event = {
+            ...fields, timestamp, ownerId: user.id, ps: csPageSessionId,
+            eventId: 'geo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10)
+        };
+        analyticsQueue.push(event);
+        persistAnalyticsQueue();
+        if (!user.analytics) user.analytics = [];
+        user.analytics.push(event);
+        saveActiveUserToCache();
+        scheduleAnalyticsFlush();
+    }
+
+    function recordDenied() {
+        if (authActiveUser !== user) return;
+        let oldStatus;
+        try { oldStatus = JSON.parse(localStorage.getItem(statusKey) || 'null')?.status; } catch (_) {}
+        if (oldStatus !== 'denied') {
+            enqueue({ type: 'device', diagnostic: 'locationPermission', locationPermission: 'denied' });
+            remember('denied');
+        }
+    }
+
+    if (permission === 'denied') {
+        recordDenied();
+        return;
+    }
+
+    try {
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                if (authActiveUser !== user) return;
+                if (!position?.coords) { remember('fail'); return; }
+                enqueue({ type: 'geo', lat: csGeoRound(position.coords.latitude), lng: csGeoRound(position.coords.longitude) });
+                remember('ok');
+            },
+            async error => {
+                if (authActiveUser !== user) return;
+                if (error?.code === 1) {
+                    const current = await csGeoPermissionState();
+                    if (authActiveUser !== user) return;
+                    if (current === 'denied' || current === undefined) recordDenied();
+                    else remember('fail');
+                } else remember('fail');
+            },
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 86400000 }
+        );
+    } catch (_) { remember('fail'); }
 }
 
 /**
@@ -1869,11 +1906,8 @@ function finishLogin() {
     // device per day). Runs after the teacher redirect so only students count.
     queueDeviceInfoEvent();
 
-    // Campus-relocation survey (2026-09-25; v2 2026-09-26): passive ~1km
-    // location fix on EVERY login — the server dedups per day/cell and takes
-    // the unique-day consensus, so repeated home fixes cost nothing.
-    // Fire-and-forget; rides the normal flush.
-    csMaybeCaptureGeo();
+    // Location runs independently of login and uses the normal analytics queue.
+    void csMaybeCaptureGeo();
 
     // 2026-08-28a: ship the login event IMMEDIATELY (beacon, non-blocking) so a
     // startup kill leaves its login breadcrumb on the server instead of a total

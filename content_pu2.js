@@ -1488,7 +1488,7 @@ AVAILABLE_CONTENT["PU2"] = {
     "2": [19, 21, 22, 24],
     "3": [31, 33, 40, 43],
     "4": [45, 46, 47, 54],
-    "5": [57, 59, 60, 62, 64],
+    "5": [57, 59, 60, 62, 64, 66],
     "6": [78, 81],
     "7": [83, 85, 87, 93],
     "8": [95, 96, 97, 98, 104],
@@ -1497,3 +1497,22 @@ AVAILABLE_CONTENT["PU2"] = {
 
 // Page 64 uses Article Study and contributes no new SR content.
 TEACHING_CONTENT.PU2["5"]["64"] = { vocab: [], sentences: [], sentencePairs: [] };
+
+TEACHING_CONTENT.PU2["5"]["66"] = {
+    vocab: ["Why don't we", "Shall we", "Let's", "How about", "why"],
+    sentences: [
+        "Why is the rabbit hiding?",
+        "Why don't we ask Dad for a lift?",
+        "Shall we meet at the zoo gate?",
+        "How about watching a film at home?",
+        "Let's take a photo of the giraffe!"
+    ],
+    sentencePairs: [
+        { a: "Why are you waving?", b: "Because I can see my dad." },
+        { a: "Why don't we sit under that tree?", b: "Good idea! It's cooler there." },
+        { a: "Shall we buy two tickets?", b: "No, thanks. I've already got ours." },
+        { a: "How about watching the lion film?", b: "OK! I love films about lions." },
+        { a: "I'd like to see the dolphins.", b: "Me too. They're my favourite animals." },
+        { a: "Is the monkey behind the tree?", b: "Yes, it is. Look at its tail!" }
+    ]
+};

@@ -68,6 +68,8 @@
         { id: 'act3-u1-p3', book: 'Act3', unit: '1', page: '3', version: 1,
             title: 'Act 3 · Unit 1 · 第3页 · Where are you going?（问候与城镇里的地点）',
             reader: 'act3_u1_p3_notes.html', thumbs: [{ src: 'act3_u1_p3_assets/textbook-p3.webp', label: '第3页' }] },
+        { id: 'pu1-u8-p95', book: 'PU1', unit: '8', page: '95', version: 1, listenOnly: true,
+            title: 'Power Up 1 · Unit 8 · 第95页 · At home（家里的房间与物品）', reader: 'pu1_u8_p95_notes.html', thumbs: [{ label: 'PB p.95', src: 'pu1_u8_p95_assets/preview.webp' }] },
         { id: 'pu1-u7-p87', book: 'PU1', unit: '7', page: '87', version: 1,
         title: 'Power Up 1 · Unit 7 · 第86–87页 · Sports verbs & can for permission（运动动词与 can 表示请求许可）', reader: 'pu1_u7_p87_notes.html' },
         { id: 'pu1-u7-p83', book: 'PU1', unit: '7', page: '83', version: 1,
@@ -89,6 +91,10 @@
         title: 'Power Up 2 · Unit 5 · 第60–61页 · Action verbs & Prepositions: above, below, near, opposite（动作动词与方位介词）', reader: 'pu2_u5_p60_notes.html' },
         { id: 'pu2-u5-p62', book: 'PU2', unit: '5', page: '62', version: 1,
         title: 'Power Up 2 · Unit 5 · 第62–63页 · Animal diets, groups and continents（动物的食物、种类和分布）', reader: 'pu2_u5_p62_notes.html' },
+        { id: 'pu2-u5-p66', book: 'PU2', unit: '5', page: '66', version: 1,
+        title: 'Power Up 2 · Unit 5 · 第66页 · Asking why and making suggestions（问原因与提建议）',
+        reader: 'pu2_u5_p66_notes.html',
+        thumbs: [{ label: 'PU2 p.66 语法点读', src: 'pu2_u5_p66_assets/preview.webp' }] },
         { id: 'pu2-u8-p95', book: 'PU2', unit: '8', page: '95', version: 1,
         title: 'Power Up 2 · Unit 8 · 第95页 · A day trip（一日游词汇）', reader: 'pu2_u8_p95_notes.html' },
         { id: 'pu2-u8-p97', book: 'PU2', unit: '8', page: '97', version: 1,
@@ -208,7 +214,7 @@
         const result = {};
         for (const event of Array.isArray(events) ? events : []) {
             const marker = event && event.data && event.data.previewNote, note = marker && find(marker.id);
-            if (!note || note.libraryOnly || event.type !== 'session' || event.sessionType !== 'study' || marker.version !== note.version
+            if (!note || note.libraryOnly || note.listenOnly || event.type !== 'session' || event.sessionType !== 'study' || marker.version !== note.version
                 || marker.book !== note.book || String(marker.unit) !== note.unit || String(marker.page) !== note.page
                 || marker.wordCount !== (note.wordCount || 5) || marker.exerciseCount !== (note.exerciseCount || 5) || !Number.isFinite(Date.parse(event.timestamp))) continue;
             const completedAt = new Date(event.timestamp).toISOString();

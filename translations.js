@@ -2,6 +2,17 @@
 // Contains simplified Chinese translations for vocabulary and sentences
 
 const LOCAL_TRANSLATIONS = {
+    // Power Up 2 Unit 5 p. 66: suggestions versus asking for a reason.
+    "Why don't we": "我们……吧？（提议一起做某事）",
+    "Shall we": "我们……，好吗？（问对方是否愿意一起做）",
+    "Let's": "我们……吧！（提议一起行动）",
+    "How about": "……怎么样？（提出一个主意）",
+    "Why is the rabbit hiding?": "兔子为什么躲起来了？",
+    "Why don't we ask Dad for a lift?": "我们请爸爸开车送我们吧？",
+    "Shall we meet at the zoo gate?": "我们在动物园门口见，好吗？",
+    "How about watching a film at home?": "在家看电影怎么样？",
+    "Let's take a photo of the giraffe!": "我们给长颈鹿拍张照片吧！",
+
     // Power Up 3 Unit 1 p.7
     "o'clock": "整点",
     "midday": "正午",
@@ -5100,7 +5111,7 @@ const LOCAL_TRANSLATIONS = {
     "treasure": "宝藏",
     "costume": "戏服/化妆服",
     "surprise": "惊喜/使惊奇",
-    "why": "为什么",
+    "why": "为什么？（问原因）",
     "because": "因为",
     "do homework": "做作业",
     "watch a film": "看电影",

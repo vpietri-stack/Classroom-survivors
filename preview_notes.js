@@ -318,7 +318,7 @@
     function blocksAdvance(student, page) {
         if (!enabled() || typeof isTestMode !== 'undefined' && isTestMode || !isStudent(student)) return false;
         const note = core.atPage(page);
-        return !!note && !complete(student, note.id);
+        return !!note && !note.listenOnly && !complete(student, note.id);
     }
     function close() {
         opening?.releaseMedia?.();
@@ -354,6 +354,7 @@
         const student = user(), note = core.find(id);
         if (!enabled() || !isStudent(student) || !note) return;
         if (!review && (note.libraryOnly || !core.atPage(student) || core.atPage(student).id !== id)) return;
+        if (note.listenOnly) review = true;
         const actions = returnView
             ? [{ label: returnView.pictureBooks ? '← 故事书' : '← 返回目录', className: 'preview-notes-back-btn', onClick: () => returnView.pictureBooks ? openPictureBooks({ forceList: true }) : openLibrary(returnView) }]
             : [];
@@ -609,7 +610,7 @@
     }
     function prepareStudy(id) {
         const student = user(), note = core.find(id);
-        if (!enabled() || !isStudent(student) || !note || note.libraryOnly || !core.atPage(student) || core.atPage(student).id !== id) return null;
+        if (!enabled() || !isStudent(student) || !note || note.libraryOnly || note.listenOnly || !core.atPage(student) || core.atPage(student).id !== id) return null;
         if (!selectedClassContent || !core.atPage(selectedClassContent) || core.atPage(selectedClassContent).id !== id) return null;
         const context = { id: note.id, owner: student.id, book: note.book, unit: note.unit, page: note.page, version: note.version };
         if (note.book === 'Act3') {

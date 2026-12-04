@@ -1062,6 +1062,21 @@
         }
     };
 
+    // PU2 Unit 5 p. 66: asking for reasons and making suggestions.
+    const pu2Unit5Page66 = {
+        missing: [
+            { id: 'M29', sentences: ["___ are you buying water?", "___ I'm thirsty."], answers: ["why", "because"], prefixes: ["w", "b"], showBlankLength: true, capitalizeBlanks: [true, true] },
+            { id: 'M30', sentences: ["___ we eat our lunch here?", "Yes! ___ sit on that bench."], answers: ["shall", "let's"], prefixes: ["s", "l"], givenPositions: [[], [3]], showBlankLength: true, capitalizeBlanks: [true, true] },
+            { id: 'M31', sentences: ["___ about feeding the ducks?", "Sorry, we mustn't give them ___."], answers: ["how", "food"], prefixes: ["", "f"], showBlankLength: true, capitalizeBlanks: [true, false] }
+        ],
+        fix: [
+            { id: 'F35', sentence: "What don't we take the bus?", wrongWord: "what", wrongIndex: 0, answer: "why", capitalizeAnswer: true },
+            { id: 'F36', sentence: "How we bring our cameras?", wrongWord: "how", wrongIndex: 0, answer: "shall", capitalizeAnswer: true },
+            { id: 'F37', sentence: "How about draw a map of the zoo?", wrongWord: "draw", wrongIndex: 2, answer: "drawing" },
+            { id: 'F38', sentence: "Let's buys some popcorn!", wrongWord: "buys", wrongIndex: 1, answer: "buy" }
+        ]
+    };
+
     // PU2 Unit 6: approved weather, clothes, past be and review boards.
     const pu2Unit6Catalogs = {
         78: {
@@ -2323,7 +2338,91 @@
         ]
     };
 
-    const pageCatalogs = { 'Think1:9:84': think1Unit9Page84, 'PU1:6:78': pu1Unit6Catalogs[78], 'PU1:6:81': pu1Unit6Catalogs[81], 'PU1:5:57': pu1Unit5Catalogs[57], 'PU1:5:61': pu1Unit5Catalogs[61], 'PU1:5:63': pu1Unit5Catalogs[63], 'PU1:4:45': pu1Unit4Catalogs[45], 'PU1:4:47': pu1Unit4Catalogs[47], 'PU1:4:48': pu1Unit4Catalogs[48], 'PU1:4:54': pu1Unit4Catalogs[54], 'PU1:3:31': pu1Unit3Catalogs[31], 'PU1:3:32': pu1Unit3Catalogs[32], 'PU1:3:33': pu1Unit3Catalogs[33], 'PU1:3:34': pu1Unit3Catalogs[34], 'PU1:3:35': pu1Unit3Catalogs[35], 'PU1:3:36': pu1Unit3Catalogs[36], 'PU1:3:37': pu1Unit3Catalogs[37], 'PU1:3:43': pu1Unit3Catalogs[43], 'PU1:2:19': pu1Unit2Catalogs[19], 'PU1:2:20': pu1Unit2Catalogs[20], 'PU1:2:21': pu1Unit2Catalogs[21], 'PU1:2:22': pu1Unit2Catalogs[22], 'PU1:2:23': pu1Unit2Catalogs[23], 'PU1:2:26': pu1Unit2Catalogs[26], 'PU1:0:5': pu1Unit0Catalogs[5], 'PU1:0:7': pu1Unit0Catalogs[7], 'PU1:0:8': pu1Unit0Catalogs[8], 'PU1:1:9': pu1Unit1Catalogs[9], 'PU1:1:10': pu1Unit1Catalogs[10], 'PU1:1:11': pu1Unit1Catalogs[11], 'PU1:1:12': pu1Unit1Catalogs[12], 'PU1:1:13': pu1Unit1Catalogs[13], 'PU1:1:16': pu1Unit1Catalogs[16], 'PU1:5:59': pu1Unit5Page59, 'PU1:7:83': pu1Unit7Catalogs[83], 'PU1:7:85': pu1Unit7Catalogs[85], 'PU1:7:87': pu1Unit7Catalogs[87], 'PU1:7:91': pu1Unit7Catalogs[91], 'PU2:9:107': pu2Unit9Catalogs[107], 'PU2:9:109': pu2Unit9Catalogs[109], 'PU2:9:116': pu2Unit9Catalogs[116], 'PU2:9:119': pu2Unit9Catalogs[119], 'PU2:8:95': pu2Unit8Catalogs[95], 'PU2:8:96': pu2Unit8Catalogs[96], 'PU2:8:97': pu2Unit8Catalogs[97], 'PU2:8:98': pu2Unit8Catalogs[98], 'PU2:8:104': pu2Unit8Catalogs[104], 'PU2:7:83': pu2Unit7Catalogs[83], 'PU2:7:85': pu2Unit7Catalogs[85], 'PU2:7:87': pu2Unit7Catalogs[87], 'PU2:6:78': pu2Unit6Catalogs[78], 'PU2:6:81': pu2Unit6Catalogs[81], 'PU2:5:57': pu2Unit5Catalogs[57], 'PU2:5:59': pu2Unit5Catalogs[59], 'PU2:5:60': pu2Unit5Catalogs[60], 'PU2:5:62': pu2Unit5Catalogs[62], 'PU2:4:45': pu2Unit4Catalogs[45], 'PU2:4:46': pu2Unit4Catalogs[46], 'PU2:4:47': pu2Unit4Catalogs[47], 'PU2:4:54': pu2Unit4Catalogs[54], 'PU2:3:31': pu2Unit3Catalogs[31], 'PU2:3:33': pu2Unit3Catalogs[33], 'PU2:3:40': pu2Unit3Catalogs[40], 'PU2:2:19': pu2Unit2Catalogs[19], 'PU2:2:21': pu2Unit2Catalogs[21], 'PU2:2:22': pu2Unit2Catalogs[22], 'PU2:2:24': pu2Unit2Catalogs[24], 'PU2:1:7': pu2Unit1Catalogs[7], 'PU2:1:9': pu2Unit1Catalogs[9], 'PU2:1:10': pu2Unit1Catalogs[10], 'PU2:1:16': pu2Unit1Catalogs[16], 'PU3:1:7': pu3Unit1Catalogs[7], 'PU3:1:9': pu3Unit1Catalogs[9], 'PU3:1:11': pu3Unit1Catalogs[11], 'PU3:1:14': pu3Unit1Catalogs[14], 'PU3:2:19': pu3Unit2Catalogs[19], 'PU3:2:21': pu3Unit2Catalogs[21], 'PU3:2:23': pu3Unit2Catalogs[23], 'PU3:3:31': unit3Catalogs[31], 'PU3:3:33': unit3Catalogs[33], 'PU3:3:35': unit3Catalogs[35], 'PU3:3:36': unit3Catalogs[36], 'PU3:3:40': unit3Catalog, 'PU3:4:45': pu3Unit4Page45, 'PU3:4:54': unit4Catalog, 'PU3:5:57': unit5Catalogs[57], 'PU3:5:59': unit5Catalogs[59], 'PU3:5:66': unit5Catalogs[66], 'PU3:6:69': unit6Catalogs[69], 'PU3:6:71': unit6Catalogs[71], 'PU3:6:73': unit6Catalogs[73], 'PU3:7:83': unit7Catalogs[83], 'PU3:7:85': unit7Catalogs[85], 'PU3:7:87': unit7Catalogs[87], 'PU3:8:95': unit8Catalogs[95], 'PU3:8:97': unit8Catalogs[97], 'PU3:8:99': unit8Catalogs[99], 'PU3:9:107': unit9Catalogs[107], 'PU3:9:109': catalog, 'PU3:9:110': unit9Catalogs[110], 'PU3:9:111': unit9Catalogs[111] };
+    const pu1Unit8Catalogs = {
+        95: {
+            missing: [
+                {"id":"M1","sentences":["I sleep in my ___ in the ___."],"answers":["bed","bedroom"],"prefixes":["b","b"],"givenPositions":[[],[3]]},
+                {"id":"M2","sentences":["I wash my face in the ___.","Mum's cooking dinner in the ___."],"answers":["bathroom","kitchen"],"prefixes":["b","k"]},
+                {"id":"M3","sentences":["We watch TV in the ___ ___.","We eat dinner in the ___ ___."],"answers":["living","room","dining","room"],"prefixes":["l","r","d","r"]},
+                {"id":"M4","sentences":["The ___ is in the bathroom.","I look at my face in the ___."],"answers":["bath","mirror"],"prefixes":["b","m"]},
+                {"id":"M5","sentences":["I listen to music on the ___.","My bed is in my ___."],"answers":["radio","room"],"prefixes":["r","r"]},
+                {"id":"M6","sentences":["The bath ___ in the bathroom.","The beds ___ in the bedroom."],"answers":["is","are"]},
+                {"id":"M7","sentences":["I'm listening ___ the radio.","Dad is looking ___ his face in the mirror."],"answers":["to","at"]},
+                {"id":"M8","sentences":["___ is Mum? In the kitchen.","___ is she doing? Cooking dinner."],"answers":["where","what"]},
+            ],
+            fix: [
+                {"id":"F1","sentence":"Mum is cooking dinner in the bathroom.","wrongWord":"bathroom","answer":"kitchen"},
+                {"id":"F2","sentence":"I sleep in my bed in my kitchen.","wrongWord":"kitchen","answer":"bedroom"},
+                {"id":"F3","sentence":"The bath is in the bedroom.","wrongWord":"bedroom","answer":"bathroom"},
+                {"id":"F4","sentence":"I sleep on my mirror.","wrongWord":"mirror","answer":"bed"},
+                {"id":"F5","sentence":"I look at my face in the radio.","wrongWord":"radio","answer":"mirror"},
+                {"id":"F6","sentence":"I listen to music on the mirror.","wrongWord":"mirror","answer":"radio"},
+                {"id":"F7","sentence":"We eat dinner in the dining bedroom.","wrongWord":"bedroom","answer":"room"},
+                {"id":"F8","sentence":"My bedroom have got a bed.","wrongWord":"have","answer":"has"},
+                {"id":"F9","sentence":"There are a bath in the bathroom.","wrongWord":"are","answer":"is"},
+                {"id":"F10","sentence":"The children is sleeping in the bedroom.","wrongWord":"is","answer":"are"},
+            ],
+        },
+        97: {
+            missing: [
+                {"id":"M9","sentences":["A duck ___ swim and fly.","A fish ___ ride a bike."],"answers":["can","can't"]},
+                {"id":"M10","sentences":["She can ___ the piano.","He can ___ a horse."],"answers":["play","ride"],"prefixes":["p","r"]},
+                {"id":"M11","sentences":["My brother can ___ in the pool.","My sister can ___ to music."],"answers":["swim","dance"],"prefixes":["s","d"]},
+                {"id":"M12","sentences":["Can she ___ a picture?","Can he ___ a song?"],"answers":["draw","sing"],"prefixes":["d","s"]},
+                {"id":"M13","sentences":["They ___ play football.","They ___ playing football now."],"answers":["can","are"]},
+                {"id":"M14","sentences":["She ___ sing.","She ___ singing now."],"answers":["can","is"]},
+                {"id":"M15","sentences":["I ___ ride a bike.","I ___ riding one now."],"answers":["can","am"]},
+                {"id":"M16","sentences":["We can swim, ___ we can't fly.","Ducks can swim ___ fly."],"answers":["but","and"]},
+                {"id":"M17","sentences":["She can play ___ guitar.","He can listen ___ the radio."],"answers":["the","to"]},
+                {"id":"M18","sentences":["___ can you do?","I can ___ a bike."],"answers":["what","ride"],"prefixes":["w","r"]},
+            ],
+            fix: [
+                {"id":"F11","sentence":"She can swims.","wrongWord":"swims","answer":"swim"},
+                {"id":"F12","sentence":"He can rides a horse.","wrongWord":"rides","answer":"ride"},
+                {"id":"F13","sentence":"We can playing football.","wrongWord":"playing","answer":"play"},
+                {"id":"F14","sentence":"I can't dancing.","wrongWord":"dancing","answer":"dance"},
+                {"id":"F15","sentence":"Can you singing?","wrongWord":"singing","answer":"sing"},
+                {"id":"F16","sentence":"Can she draws a picture?","wrongWord":"draws","answer":"draw"},
+                {"id":"F17","sentence":"Is you play the piano?","wrongWord":"is","answer":"can"},
+                {"id":"F18","sentence":"My brother cans play the guitar.","wrongWord":"cans","answer":"can"},
+                {"id":"F19","sentence":"She can't plays the guitar.","wrongWord":"plays","answer":"play"},
+                {"id":"F20","sentence":"Ducks can swim and they can't fly.","wrongWord":"can't","answer":"can"},
+                {"id":"F21","sentence":"Fish can walk.","wrongWord":"can","answer":"can't"},
+                {"id":"F22","sentence":"Dogs can swim, but they can fly.","wrongWord":"can","answer":"can't","wrongIndex":5},
+                {"id":"F23","sentence":"We can listening to the radio.","wrongWord":"listening","answer":"listen"},
+                {"id":"F24","sentence":"He can play to guitar.","wrongWord":"to","answer":"the"},
+            ],
+        },
+        99: {
+            missing: [
+                {"id":"M19","sentences":["The ___ tells me the time.","I turn on the ___ to read at night."],"answers":["clock","lamp"],"prefixes":["c","l"]},
+                {"id":"M20","sentences":["I use a ___ to call my Grandma.","I use paint to make a ___."],"answers":["phone","painting"],"prefixes":["p","p"]},
+                {"id":"M21","sentences":["There's a ___ on the floor.","We walk on the ___."],"answers":["rug","floor"],"prefixes":["r","f"]},
+                {"id":"M22","sentences":["Three people can sit on my ___.","Only one person can sit in my ___."],"answers":["sofa","armchair"],"prefixes":["s","arm"]},
+                {"id":"M23","sentences":["I'm sitting ___ Tom and Kim.","The sofa is between the chair ___ the table."],"answers":["between","and"],"prefixes":["b",""]},
+                {"id":"M24","sentences":["Tom is behind me.","I'm in ___ ___ Tom."],"answers":["front","of"],"prefixes":["f",""]},
+                {"id":"M25","sentences":["The dog is in front of the cat. The cat is ___ the dog.","The lamp is next ___ the bed."],"answers":["behind","to"],"prefixes":["b",""]},
+                {"id":"M26","sentences":["The rug is ___ the floor.","The clock is ___ the wall."],"answers":["on","on"]},
+                {"id":"M27","sentences":["There ___ one bath in the bathroom.","There ___ two armchairs in the living room."],"answers":["is","are"]},
+                {"id":"M28","sentences":["A ___ is a house on the water.","A ___ is a house in a tree."],"answers":["houseboat","treehouse"],"prefixes":["houseb","treeh"]},
+            ],
+            fix: [
+                {"id":"F26","sentence":"I use the rug to call my Grandpa.","wrongWord":"rug","answer":"phone"},
+                {"id":"F27","sentence":"Three people can sit on our lamp.","wrongWord":"lamp","answer":"sofa"},
+                {"id":"F28","sentence":"The rug is on the roof. We walk on it.","wrongWord":"roof","answer":"floor"},
+                {"id":"F29","sentence":"I sit in an armclock to read.","wrongWord":"armclock","answer":"armchair"},
+                {"id":"F30","sentence":"I turn on the sofa to read at night.","wrongWord":"sofa","answer":"lamp"},
+                {"id":"F31","sentence":"I'm sitting between Tom or Kim.","wrongWord":"or","answer":"and"},
+                {"id":"F32","sentence":"The sofa is between the chair to the table.","wrongWord":"to","answer":"and"},
+                {"id":"F33","sentence":"Tom is behind me. I'm in front to Tom.","wrongWord":"to","answer":"of"},
+                {"id":"F34","sentence":"Tom is in front of me. I'm between Tom.","wrongWord":"between","answer":"behind"},
+                {"id":"F35","sentence":"There is two armchairs in the living room.","wrongWord":"is","answer":"are"},
+                {"id":"F36","sentence":"There's a lamp next of my bed.","wrongWord":"of","answer":"to"},
+            ],
+        },
+    };
+
+    const pageCatalogs = {'PU1:8:95': pu1Unit8Catalogs[95], 'PU1:8:97': pu1Unit8Catalogs[97], 'PU1:8:99': pu1Unit8Catalogs[99],  'Think1:9:84': think1Unit9Page84, 'PU1:6:78': pu1Unit6Catalogs[78], 'PU1:6:81': pu1Unit6Catalogs[81], 'PU1:5:57': pu1Unit5Catalogs[57], 'PU1:5:61': pu1Unit5Catalogs[61], 'PU1:5:63': pu1Unit5Catalogs[63], 'PU1:4:45': pu1Unit4Catalogs[45], 'PU1:4:47': pu1Unit4Catalogs[47], 'PU1:4:48': pu1Unit4Catalogs[48], 'PU1:4:54': pu1Unit4Catalogs[54], 'PU1:3:31': pu1Unit3Catalogs[31], 'PU1:3:32': pu1Unit3Catalogs[32], 'PU1:3:33': pu1Unit3Catalogs[33], 'PU1:3:34': pu1Unit3Catalogs[34], 'PU1:3:35': pu1Unit3Catalogs[35], 'PU1:3:36': pu1Unit3Catalogs[36], 'PU1:3:37': pu1Unit3Catalogs[37], 'PU1:3:43': pu1Unit3Catalogs[43], 'PU1:2:19': pu1Unit2Catalogs[19], 'PU1:2:20': pu1Unit2Catalogs[20], 'PU1:2:21': pu1Unit2Catalogs[21], 'PU1:2:22': pu1Unit2Catalogs[22], 'PU1:2:23': pu1Unit2Catalogs[23], 'PU1:2:26': pu1Unit2Catalogs[26], 'PU1:0:5': pu1Unit0Catalogs[5], 'PU1:0:7': pu1Unit0Catalogs[7], 'PU1:0:8': pu1Unit0Catalogs[8], 'PU1:1:9': pu1Unit1Catalogs[9], 'PU1:1:10': pu1Unit1Catalogs[10], 'PU1:1:11': pu1Unit1Catalogs[11], 'PU1:1:12': pu1Unit1Catalogs[12], 'PU1:1:13': pu1Unit1Catalogs[13], 'PU1:1:16': pu1Unit1Catalogs[16], 'PU1:5:59': pu1Unit5Page59, 'PU1:7:83': pu1Unit7Catalogs[83], 'PU1:7:85': pu1Unit7Catalogs[85], 'PU1:7:87': pu1Unit7Catalogs[87], 'PU1:7:91': pu1Unit7Catalogs[91], 'PU2:9:107': pu2Unit9Catalogs[107], 'PU2:9:109': pu2Unit9Catalogs[109], 'PU2:9:116': pu2Unit9Catalogs[116], 'PU2:9:119': pu2Unit9Catalogs[119], 'PU2:8:95': pu2Unit8Catalogs[95], 'PU2:8:96': pu2Unit8Catalogs[96], 'PU2:8:97': pu2Unit8Catalogs[97], 'PU2:8:98': pu2Unit8Catalogs[98], 'PU2:8:104': pu2Unit8Catalogs[104], 'PU2:7:83': pu2Unit7Catalogs[83], 'PU2:7:85': pu2Unit7Catalogs[85], 'PU2:7:87': pu2Unit7Catalogs[87], 'PU2:6:78': pu2Unit6Catalogs[78], 'PU2:6:81': pu2Unit6Catalogs[81], 'PU2:5:57': pu2Unit5Catalogs[57], 'PU2:5:59': pu2Unit5Catalogs[59], 'PU2:5:60': pu2Unit5Catalogs[60], 'PU2:5:62': pu2Unit5Catalogs[62], 'PU2:5:66': pu2Unit5Page66, 'PU2:4:45': pu2Unit4Catalogs[45], 'PU2:4:46': pu2Unit4Catalogs[46], 'PU2:4:47': pu2Unit4Catalogs[47], 'PU2:4:54': pu2Unit4Catalogs[54], 'PU2:3:31': pu2Unit3Catalogs[31], 'PU2:3:33': pu2Unit3Catalogs[33], 'PU2:3:40': pu2Unit3Catalogs[40], 'PU2:2:19': pu2Unit2Catalogs[19], 'PU2:2:21': pu2Unit2Catalogs[21], 'PU2:2:22': pu2Unit2Catalogs[22], 'PU2:2:24': pu2Unit2Catalogs[24], 'PU2:1:7': pu2Unit1Catalogs[7], 'PU2:1:9': pu2Unit1Catalogs[9], 'PU2:1:10': pu2Unit1Catalogs[10], 'PU2:1:16': pu2Unit1Catalogs[16], 'PU3:1:7': pu3Unit1Catalogs[7], 'PU3:1:9': pu3Unit1Catalogs[9], 'PU3:1:11': pu3Unit1Catalogs[11], 'PU3:1:14': pu3Unit1Catalogs[14], 'PU3:2:19': pu3Unit2Catalogs[19], 'PU3:2:21': pu3Unit2Catalogs[21], 'PU3:2:23': pu3Unit2Catalogs[23], 'PU3:3:31': unit3Catalogs[31], 'PU3:3:33': unit3Catalogs[33], 'PU3:3:35': unit3Catalogs[35], 'PU3:3:36': unit3Catalogs[36], 'PU3:3:40': unit3Catalog, 'PU3:4:45': pu3Unit4Page45, 'PU3:4:54': unit4Catalog, 'PU3:5:57': unit5Catalogs[57], 'PU3:5:59': unit5Catalogs[59], 'PU3:5:66': unit5Catalogs[66], 'PU3:6:69': unit6Catalogs[69], 'PU3:6:71': unit6Catalogs[71], 'PU3:6:73': unit6Catalogs[73], 'PU3:7:83': unit7Catalogs[83], 'PU3:7:85': unit7Catalogs[85], 'PU3:7:87': unit7Catalogs[87], 'PU3:8:95': unit8Catalogs[95], 'PU3:8:97': unit8Catalogs[97], 'PU3:8:99': unit8Catalogs[99], 'PU3:9:107': unit9Catalogs[107], 'PU3:9:109': catalog, 'PU3:9:110': unit9Catalogs[110], 'PU3:9:111': unit9Catalogs[111] };
 
     function normalize() {
         if (typeof TEACHING_CONTENT === 'undefined') return;

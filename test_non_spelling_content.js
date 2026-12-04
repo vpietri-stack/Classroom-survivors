@@ -578,3 +578,66 @@ assert.equal(enabledAt('https://vpietri-stack.github.io/Classroom-survivors-prev
 assert.equal(enabledAt('http://localhost:8123/index.html'), true, 'local development enables the mixed flow');
 assert.equal(enabledAt('https://vpietri-stack.github.io/Classroom-survivors-preview/index.html?nonspelling=0'), false, 'preview can still verify the legacy flow');
 console.log('Mixed non-spelling selection: 400 varied rounds, cooldown, proximity, vocabulary and SR compatibility passed.');
+
+// Power Up 2 p. 66 supplements the poster set with only the approved Study items.
+{
+    const draft = JSON.parse(vm.runInContext("JSON.stringify(TEACHING_CONTENT.PU2['5']['66'])", sandbox));
+    assert.deepEqual(Array.from(vm.runInContext("AVAILABLE_CONTENT.PU2['5']", sandbox)), [57, 59, 60, 62, 64, 66]);
+    assert.deepEqual(draft.vocab, ["Why don't we", "Shall we", "Let's", "How about", "why"]);
+    assert.equal(draft.sentences.length, 5);
+    assert.equal(draft.sentencePairs.length, 6);
+    for (const key of [...draft.vocab, ...draft.sentences]) assert.match(translations[key], /[\u3400-\u9fff]/u, 'Chinese hint for ' + key);
+    assert.match(translations["Why don't we"], /提议/);
+    assert.match(translations.why, /原因/);
+    const exactPage = content.buildPool('PU2', 5, 66, { pageOnly: true }).entries.map(e => e.item);
+    assert.ok(exactPage.every(item => item.book === 'PU2' && item.page === '66'));
+    const missing = exactPage.filter(item => item.type === 'missing-word');
+    assert.equal(missing.length, 3);
+    assert.deepEqual(Array.from(missing, item => Array.from(item.answers)), [['why', 'because'], ['shall', "let's"], ['how', 'food']]);
+    assert.ok(missing.every(item => item.showBlankLength));
+    assert.deepEqual(Array.from(missing[1].givenPositions[1]), [3], 'apostrophe is already supplied');
+    assert.equal(missing[2].prefixes[0], '', 'the How blank is entirely empty as specified');
+    const fixes = exactPage.filter(item => item.type === 'find-fix');
+    assert.equal(fixes.length, 4);
+    assert.deepEqual(Array.from(fixes, item => [item.wrongWord, item.wrongIndex, item.answer]),
+        [['what', 0, 'why'], ['how', 0, 'shall'], ['draw', 2, 'drawing'], ['buys', 1, 'buy']]);
+    assert.ok(!content.buildPool('PU2', 5, 64).entries.some(e => e.item.page === '66'));
+    console.log('PU2 p. 66: approved inventory, translations, fixed apostrophe and page boundaries passed.');
+}
+
+const unit8Pu1Typed = new Map();
+for (const [page, missing, fixes] of [[95,8,10], [97,10,14], [99,10,11]]) {
+    const items = content.buildPool('PU1', 8, page, {pageOnly:true}).entries.map(e=>e.item);
+    const typed = items.filter(e=>e.id && ['missing-word','find-fix'].includes(e.type));
+    assert.equal(typed.filter(e=>e.type==='missing-word').length, missing);
+    assert.equal(typed.filter(e=>e.type==='find-fix').length, fixes);
+    const exact = vm.runInContext('TEACHING_CONTENT.PU1[8]['+page+']',sandbox);
+    assert.equal(items.filter(e=>e.type==='sentence-scramble').length, exact.sentences.length);
+    assert.ok(typed.every(e=>e.book==='PU1'&&e.unit==='8'&&e.page===String(page)));
+    for (const item of typed) {
+        assert.ok(!unit8Pu1Typed.has(item.id), 'Unit 8 IDs stay unique');
+        unit8Pu1Typed.set(item.id,item);
+        if (item.type==='missing-word') {
+            assert.equal((item.sentences.join(' ').match(/___/g)||[]).length,item.answers.length,item.id);
+            for (const [i,a] of item.answers.entries()) {
+                const lead=item.prefixes?.[i]||'';
+                assert.ok(a.startsWith(lead),item.id);
+                assert.ok((item.givenPositions?.[i]||[]).every(p=>p>=lead.length&&p<a.length),item.id);
+            }
+        } else {
+            const tokens=item.sentence.split(' ').map(t=>t.replace(/[.,!?]+$/,'').toLowerCase());
+            assert.equal(Number.isInteger(item.wrongIndex)?tokens[item.wrongIndex]===item.wrongWord:tokens.filter(t=>t===item.wrongWord).length===1,true,item.id);
+        }
+    }
+}
+assert.equal(unit8Pu1Typed.size,63);
+assert.deepEqual([...unit8Pu1Typed.get('M1').givenPositions[1]],[3]);
+assert.equal(unit8Pu1Typed.get('M2').sentences[1],"Mum's cooking dinner in the ___.");
+assert.equal(unit8Pu1Typed.get('M4').answers[0],'bath');
+assert.equal(unit8Pu1Typed.get('F2').sentence,'I sleep in my bed in my kitchen.');
+assert.equal(unit8Pu1Typed.get('F22').wrongIndex,5);
+assert.equal(unit8Pu1Typed.get('M20').sentences[0],'I use a ___ to call my Grandma.');
+assert.equal(unit8Pu1Typed.has('F25'),false);
+assert.equal(unit8Pu1Typed.get('F26').sentence,'I use the rug to call my Grandpa.');
+assert.ok(content.buildPool('PU1',8,95).entries.every(e=>e.item.unit!=='8'||Number(e.item.page)<=95),'later Unit 8 content must not leak into p.95');
+console.log('PU1 Unit 8 approved exercise checks passed (63).');

@@ -1,0 +1,8 @@
+.pu1-p95-mobile-dialogues{display:none}
+@media(max-width:700px){
+  .pu1-p95-mobile-dialogues{display:grid;gap:12px;margin:12px 2px 0}
+  .pu1-p95-mobile-dialogues section{background:#fff;border:1px solid #b5dedd;border-radius:12px;padding:10px}
+  .pu1-p95-mobile-dialogues h3{margin:0 0 8px;padding:4px 10px;background:#d7f5f4;color:#086b68;border-radius:8px}
+  .pu1-p95-mobile-dialogues button{display:block;width:100%;min-height:44px;padding:8px 10px;text-align:left;background:#fff;border:1px solid #e1eae5;border-radius:8px;margin:5px 0;color:#17324b;font-weight:700}
+  .pu1-p95-mobile-dialogues button small{display:block;color:#365b63;font-weight:400;margin-top:3px}
+}

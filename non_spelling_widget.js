@@ -68,7 +68,8 @@
     const idx = Number.isInteger(binnedWord) ? binnedWord : exercise.wrongIndex;
     if (Number.isInteger(idx) && idx >= 0 && idx < tokens.length) {
       const punct = (tokens[idx].match(/[.,!?]+$/) || [''])[0];
-      tokens[idx] = exercise.answer + punct;
+      const answer = exercise.capitalizeAnswer ? exercise.answer[0].toUpperCase() + exercise.answer.slice(1) : exercise.answer;
+      tokens[idx] = answer + punct;
     }
     return tokens.join(' ');
   }
@@ -175,14 +176,15 @@
     if (index === activeBox && !locked) button.classList.add('active');
     if (verdict && current().type === 'fix') button.classList.add(verdict.word ? 'word-correct' : 'word-wrong');
     const fixed = givenPositions(index);
-    if (fixed.length) {
+    const cap = current().type === 'missing' ? current().capitalizeBlanks?.[index] : current().capitalizeAnswer;
+    if (fixed.length || current().showBlankLength) {
       let cursor = 0;
-      for (let i = 0; i < target.length; i++) {
+      for (let i = 0; i < target.length - suffix(index).length; i++) {
         const span = document.createElement('span');
         span.className = 'letter';
         const given = fixed.includes(i);
         const letter = given ? target[i] : input[index][cursor++];
-        span.textContent = letter || '−';
+        span.textContent = (cap && i === 0 ? letter?.toUpperCase() : letter) || '−';
         if (given || i < prefix(index).length) span.classList.add('nse-prefilled');
         else if (verdict) span.classList.add(letter === target[i] ? 'correct' : 'wrong');
         button.appendChild(span);
@@ -197,7 +199,7 @@
       for (let i = 0; i < count; i++) {
         const span = document.createElement('span');
         span.className = 'letter';
-        span.textContent = input[index][i] || '−';
+        span.textContent = (cap && i === 0 ? input[index][i]?.toUpperCase() : input[index][i]) || '−';
         if (i < prefix(index).length) span.classList.add('nse-prefilled');
         else if (verdict) span.classList.add(input[index][i] === target[i] ? 'correct' : 'wrong');
         button.appendChild(span);
@@ -344,7 +346,7 @@
     if (locked || !letters.includes(letter) || (current().type === 'fix' && binnedWord === null)) return;
     const target = current().type === 'missing' ? current().answers[activeBox] : current().answer;
     const fixed = givenPositions(activeBox);
-    const limit = fixed.length ? target.length - fixed.length : Math.max(12, target.length);
+    const limit = fixed.length || current().showBlankLength ? target.length - fixed.length - suffix(activeBox).length : Math.max(12, target.length);
     if (input[activeBox].length >= limit) return;
     input[activeBox] += letter;
     message('');

@@ -92,7 +92,7 @@ async function main() {
     await page.evaluate(() => { window.finishAsr = null; });
     await record('deferred');
     await page.waitForFunction(() => typeof finishAsr === 'function');
-    await page.clock.runFor(29000);
+    await page.clock.runFor(9000);
     assert.equal(await page.locator('.speech-practice-continue').isVisible(), false);
     await page.clock.runFor(1100);
     assert.equal(await page.locator('.speech-rec-btn').isDisabled(), false);

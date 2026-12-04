@@ -902,7 +902,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       idleText: microphoneOpened ? '🎙️ 开始朗读' : '🎙️ 试试麦克风',
       assessmentTarget: target,
       assessmentProfile: opts.assessmentProfile,
-      assessmentTimeoutMs: 30000,
+      assessmentTimeoutMs: 10000,
       engine: global.AdaptiveSpeech && global.AdaptiveSpeech.enabled ? global.AdaptiveSpeech : global.LocalEngine,
       onProgress: function (pct) { if (alive()) feedback.textContent = '正在准备朗读功能 ' + Math.round(pct) + '%，请稍候。'; },
       onStateChange: function (state) {

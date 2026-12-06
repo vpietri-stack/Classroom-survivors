@@ -48,6 +48,7 @@ async function checkTeacherAuth() {
         }
         verifiedRole = data.role;
         isBM = data.role === 'BM';
+        if (data.role === 'admin') window.BanBanReportInbox?.enable();
     } catch (e) {
         // No/invalid token, or server unreachable: degrade to the cached role so
         // the legacy (REQUIRE_AUTH=false) dashboard keeps working unchanged.

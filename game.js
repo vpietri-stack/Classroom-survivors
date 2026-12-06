@@ -854,6 +854,7 @@ function applyVsPromo() {
 }
 
 function showGameSelection() {
+    window.BanBanFeedback?.mark('game-picker-open');
     if (window.PhonicsStudy?.requirePreview()) return;
     window.SpeechStatus?.start?.();
     window.AssetCache?.warmGames();
@@ -1261,6 +1262,8 @@ function loadContent(recoveryContent) {
     // Use Spaced Repetition logic to get all available items up to current page
     const sortedPages = getSortedPagesForBook(book);
     const activePageIndex = sortedPages.findIndex(p => p.book === book && p.unit === unit && p.page === page.toString());
+    window.BanBanFeedback?.mark(activePageIndex < 0 ? 'lesson-content-missing' : 'lesson-content-ready');
+    window.BanBanFeedback?.issue('lesson', activePageIndex < 0);
 
     // We populate the global arrays with ALL eligible items (up to current)
     // The specific weighted selection will happen during minigame start

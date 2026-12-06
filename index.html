@@ -31,7 +31,7 @@
             // Only show the visual error overlay on localhost or when ?debug=true is present in the URL
             const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
             const showDebug = new URLSearchParams(window.location.search).has('debug');
-            if (!isLocal && !showDebug) {
+            if ((!isLocal && !showDebug) || (window.BanBanFeedback && !showDebug)) {
                 return;
             }
 
@@ -73,17 +73,38 @@
         :where(#profile-list) { display: flex; flex-wrap: wrap; gap: 1rem; }
         :where(.profile-btn) { min-width: 5rem; padding: .75rem; text-align: center; cursor: pointer; }
         :where(#studentBootStatus) a { color: inherit; text-decoration: underline; }
+        html:not([data-bb-feedback="on"]) [data-bb-only] { display: none !important; }
+        .bb-feedback-entry { text-align: left; padding-block: .25rem; }
+        .bb-feedback-action { color: inherit; background: transparent; border: 0; cursor: pointer;
+            text-decoration: underline; text-underline-offset: .15em; min-height: 44px; padding: .25rem .55rem; }
+        .bb-feedback-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        .bb-feedback-hint { font-size: .875rem; color: #e2e8f0; overflow-wrap: anywhere; }
+        #loginOverlay .bb-feedback-action { display: inline-block; width: auto; margin: 0; }
+        /* On short touch screens the footer can scroll without stealing game input. */
+        html[data-bb-feedback="on"] #profileSelectionOverlay,
+        html[data-bb-feedback="on"] #loginOverlay,
+        html[data-bb-feedback="on"] #studentBootStatus,
+        html[data-bb-feedback="on"] #startScreen,
+        html[data-bb-feedback="on"] #gameSelectionOverlay {
+            justify-content: flex-start;
+            justify-content: safe center;
+            touch-action: pan-y;
+        }
+        [data-bb-issue] { color: #fef3c7; font-size: .9rem; }
+
     </style>
 </head>
 
 <body>
 
+    <span id="bb-feedback-load-error" hidden role="status">暂时无法打开反馈，请重试。</span>
     <!-- AUTH SCREENS -->
     <div id="profileSelectionOverlay" class="overlay hidden bg-[#141414] flex-col items-center justify-center z-50">
         <h1 class="text-4xl sm:text-5xl font-bold text-white mb-10 tracking-wider">谁在玩？</h1>
         <div id="profile-list" class="flex flex-wrap justify-center gap-6 sm:gap-10 max-w-4xl mx-auto px-4">
             <!-- Profiles injected here -->
         </div>
+        <div class="bb-feedback-entry" data-bb-only><button type="button" class="bb-feedback-action" data-bb-only data-bb-report="sign-in">反馈问题</button></div>
     </div>
 
     <div id="loginOverlay" class="overlay hidden bg-[#141414] flex-col items-center justify-center z-50">
@@ -95,6 +116,9 @@
                 <input type="password" id="login-password" placeholder="密码" class="bg-[#333] text-white px-4 py-3 rounded focus:outline-none focus:ring-2 focus:ring-gray-500">
                 <button onclick="handleLoginSubmit()" class="game-btn bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded mt-4 w-full">登录</button>
                 <button onclick="cancelLogin()" id="login-cancel-btn" class="text-gray-400 hover:text-white mt-2">取消</button>
+            </div>
+            <div class="bb-feedback-entry" data-bb-only>
+                <button type="button" class="bb-feedback-action" data-bb-only data-bb-report="sign-in">反馈问题</button>
             </div>
         </div>
     </div>
@@ -128,23 +152,181 @@
     <div id="studentBootStatus" role="status">
         <p id="studentBootMessage">正在打开…</p>
         <a href="" id="studentBootRetry" hidden>重新加载</a>
+        <div data-bb-issue="lesson" hidden><button type="button" class="bb-feedback-action" data-bb-only data-bb-report="lesson">报告此问题</button></div>
     </div>
     <script>
+        // Opt in on loopback; offer feedback by default on the production custom domain.
+        // Keep production false until the live API and private triage access are verified.
+        const feedbackLive = true;
+        const feedbackLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') &&
+            new URLSearchParams(location.search).get('feedback') === '1';
+        const feedbackHosted = location.protocol === 'https:' && (
+            (location.hostname === 'vpietri-stack.github.io' && /^\/Classroom-survivors-preview(?:\/|$)/i.test(location.pathname) &&
+                new URLSearchParams(location.search).get('feedback') === '1') ||
+            (feedbackLive && location.hostname === 'banban.quest'));
+        if (feedbackLocal || feedbackHosted) {
+            (function () {
+                const trail = [], pending = new Map(), started = performance.now();
+                const steps = new Set(['page-start', 'shell-ready', 'sign-in-start', 'sign-in-response',
+                    'sign-in-rejected', 'sign-in-payload-invalid', 'cached-profile', 'lesson-ready',
+                    'lesson-content-ready', 'lesson-content-missing', 'runtime-ready', 'startup-stalled',
+                    'study-open', 'game-picker-open', 'save-ack-complete', 'save-ack-incomplete',
+                    'save-payload-invalid', 'save-failed', 'save-still-pending']);
+                const routes = new Map([['login', 'sign-in'], ['saveAnalytics', 'save-progress']]);
+                let version = 'unknown', loading;
+                function elapsed() { return Math.round(performance.now() - started); }
+                function add(event) {
+                    if (trail.length === 24) trail.shift();
+                    trail.push(Object.assign({ atMs: elapsed() }, event));
+                }
+                function mark(step) { if (steps.has(step)) add({ step }); }
+                function begin(url) {
+                    const route = routes.get(url.split('/').pop());
+                    if (!route || pending.size >= 8) return null;
+                    const request = { route, atMs: elapsed() };
+                    pending.set(request, request);
+                    return request;
+                }
+                function finish(request, response, error) {
+                    if (!request || !pending.delete(request)) return;
+                    const id = feedbackLocal && response?.headers?.get('x-request-id');
+                    const serverReceipt = !feedbackLocal && response?.headers?.get('x-banban-response-receipt');
+                    const event = {
+                        step: request.route, atMs: request.atMs, durationMs: elapsed() - request.atMs,
+                        outcome: response ? 'http' : error && error.name === 'AbortError' ? 'aborted' : 'no-response'
+                    };
+                    if (response) event.status = response.status;
+                    if (id && /^[a-z0-9._:-]{1,80}$/i.test(id)) event.requestId = id;
+                    if (serverReceipt && /^[a-f0-9]{20}\.\d{13}\.[a-f0-9]{64}$/.test(serverReceipt)) event.serverReceipt = serverReceipt;
+                    add(event);
+                }
+                const troubleshooting = new Set(['sign-in', 'lesson', 'save', 'other']);
+                const activeIssues = new Set();
+                function syncHomeReport() {
+                    const button = document.getElementById('bb-home-report');
+                    if (!button) return;
+                    const category = activeIssues.has('lesson') ? 'lesson' : activeIssues.has('save') ? 'save' : 'other';
+                    button.dataset.bbReport = category;
+                    button.textContent = category === 'other' ? '反馈问题' : '报告此问题';
+                }
+                function issue(category, active) {
+                    if (!troubleshooting.has(category)) return;
+                    if (active) activeIssues.add(category);
+                    else activeIssues.delete(category);
+                    syncHomeReport();
+                    document.querySelectorAll('[data-bb-issue="' + category + '"]').forEach(el => {
+                        el.hidden = !active;
+                    });
+                    if (category === 'sign-in') {
+                        const action = document.querySelector('#loginOverlay [data-bb-report]');
+                        if (action) action.textContent = active ? '报告此问题' : '反馈问题';
+                    }
+                }
+                function snapshot() {
+                    const ua = navigator.userAgent || '';
+                    const browser = /(?:MicroMessenger|HuaweiBrowser|EdgA?)\/([\d.]{1,28})/i.exec(ua) ||
+                        /(?:Chrome|CriOS|Firefox|FxiOS|Version)\/([\d.]{1,28})/i.exec(ua);
+                    const os = /(?:Android |Windows NT |(?:iPhone|CPU) OS |Mac OS X )[\d_.]{1,28}/i.exec(ua);
+                    return {
+                        version, browser: browser ? browser[0].replace(/^Version\//i, 'Safari/') : 'unknown',
+                        os: os ? os[0] : 'unknown',
+                        serviceWorkerControlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+                        events: trail.concat(Array.from(pending.keys(), request => ({
+                            step: request.route, atMs: request.atMs, durationMs: elapsed() - request.atMs, outcome: 'pending'
+                        }))).map(item => Object.assign({}, item))
+                    };
+                }
+                function appAsset(source) {
+                    if (!source) return null;
+                    try {
+                        const url = new URL(source, location.href);
+                        const asset = url.pathname.slice(1);
+                        if (url.origin === location.origin && /^(?=.{1,120}$)(?:[\w-]+\/)*[\w.-]+\.(?:js|css)$/.test(asset)) return asset;
+                    } catch {}
+                    return null;
+                }
+                // Class and source only. Exception messages/stacks can contain student input.
+                const types = new Set(['TypeError', 'ReferenceError', 'SyntaxError', 'RangeError', 'URIError']);
+                window.addEventListener('error', event => {
+                    const asset = appAsset(event.filename);
+                    if (!asset || !Array.from(document.scripts).some(script =>
+                        (script.hasAttribute('data-student-runtime') || script.hasAttribute('data-bb-boot-asset')) &&
+                        appAsset(script.src) === asset)) return;
+                    const name = event.error && event.error.name;
+                    add({ step: 'app-script-error', asset, errorType: types.has(name) ? name : 'Error',
+                        line: Math.max(0, Math.floor(event.lineno || 0)) });
+                });
+                window.BanBanFeedback = { local: feedbackLocal, mark, begin, finish, snapshot, issue,
+                    version(value) { if (/^[0-9a-z.-]{1,30}$/i.test(value)) version = value; },
+                    failedAsset(element) {
+                        const asset = appAsset(element.src || element.href);
+                        if (asset) add({ step: 'asset-load-failed', asset });
+                    }
+                };
+                document.documentElement.dataset.bbFeedback = 'on';
+                mark('page-start');
+                document.addEventListener('click', function (event) {
+                    const trigger = event.target.closest && event.target.closest('[data-bb-report]');
+                    if (trigger) {
+                        const message = document.getElementById('bb-feedback-load-error');
+                        if (message) message.hidden = true;
+                        const reportData = snapshot();
+                        if (!loading) loading = new Promise((resolve, reject) => {
+                            const script = document.createElement('script');
+                            script.src = 'banban_feedback_ui.js?v=1';
+                            const timer = setTimeout(() => { script.remove(); reject(); }, 8000);
+                            script.onload = () => {
+                                clearTimeout(timer);
+                                if (typeof BanBanFeedback.open === 'function') resolve(); else reject();
+                            };
+                            script.onerror = () => { clearTimeout(timer); script.remove(); reject(); };
+                            document.head.appendChild(script);
+                        }).catch(() => { loading = null; throw new Error('Feedback UI failed to load'); });
+                        trigger.disabled = true;
+                        loading.then(() => {
+                            trigger.disabled = false;
+                            BanBanFeedback.open(trigger, reportData);
+                        }).catch(() => {
+                            trigger.disabled = false;
+                            if (message) { trigger.after(message); message.hidden = false; }
+                        });
+                    }
+                    const dismiss = event.target.closest && event.target.closest('[data-bb-dismiss]');
+                    if (dismiss) {
+                        dismiss.closest('.bb-feedback-hint').hidden = true;
+                        try { localStorage.setItem('bbFeedbackHintDismissed', '1'); } catch {}
+                    }
+                });
+                document.addEventListener('DOMContentLoaded', function () {
+                    let dismissed = false;
+                    try { dismissed = localStorage.getItem('bbFeedbackHintDismissed') === '1'; } catch {}
+                    if (!dismissed) document.querySelector('.bb-feedback-hint').hidden = false;
+                    syncHomeReport();
+                }, { once: true });
+            })();
+        }
         window.studentBoot = { ready: false, failed: false, pending: null };
         window.addEventListener('error', function (event) {
-            if (event.target.dataset && 'studentRuntime' in event.target.dataset) {
+            const attrs = event.target.dataset;
+            if (attrs && ('studentRuntime' in attrs || 'bbBootAsset' in attrs)) {
+                window.BanBanFeedback?.failedAsset(event.target);
+                window.BanBanFeedback?.issue('lesson', true);
+            }
+            if (attrs && 'studentRuntime' in attrs) {
                 studentBoot.failed = true;
-                if (studentBoot.pending) showStudentBootStatus('课程加载失败。', true);
+                if (studentBoot.pending && typeof showStudentBootStatus === 'function') showStudentBootStatus('课程加载失败。', true);
             }
         }, true);
         window.setTimeout(function () {
             if (!document.getElementById('studentBootStatus').hidden) {
                 document.getElementById('studentBootRetry').hidden = false;
+                window.BanBanFeedback?.mark('startup-stalled');
+                window.BanBanFeedback?.issue('lesson', true);
             }
         }, 12000);
     </script>
-    <script src="config.js?v=2026-11-27a"></script>
-    <script src="frontend_auth.js?v=2026-12-04d"></script>
+    <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-06c"></script>
     <script>
         if (typeof startStudentShell === 'function') startStudentShell();
     </script>
@@ -266,6 +448,17 @@
                     <button id="study-resume-button" class="game-btn text-xl bg-green-600 w-full hidden" onclick="StudyRecovery.resume()">继续上次学习</button>
                 </div>
             </div>
+
+            <footer class="bb-feedback-entry" data-bb-only>
+                <div class="bb-feedback-hint" hidden>遇到问题？点这里反馈，不用发微信。
+                    <button type="button" class="bb-feedback-action" data-bb-dismiss>知道了</button>
+                </div>
+                <div data-bb-issue="lesson" hidden>课程内容未能正常打开。</div>
+                <div data-bb-issue="save" hidden>进度暂未确认保存。
+                    <button type="button" class="bb-feedback-action" onclick="flushAnalytics()">重试</button>
+                </div>
+                <button type="button" id="bb-home-report" class="bb-feedback-action" data-bb-only data-bb-report="other">反馈问题</button>
+            </footer>
 
             <!-- Step: Select Book (for non-Val students) -->
             <div id="step-book"
@@ -596,6 +789,7 @@
                 class="mt-6 text-gray-300 hover:text-white text-sm w-full text-center block">
                 <i class="fas fa-arrow-left mr-1"></i>返回 (Back)
             </button>
+            <div class="bb-feedback-entry" data-bb-only><button type="button" class="bb-feedback-action" data-bb-only data-bb-report="other">反馈问题</button></div>
         </div>
     </div>
 
@@ -828,7 +1022,7 @@
     <!-- TEMPORARY (debugging phase): on-screen speech-load diagnostics + defines
          window.__speechLog. Must load BEFORE speech_preload.js so the log hook
          exists when the model load starts. Remove once loading is reliable. -->
-    <script defer fetchpriority="low" data-student-runtime src="speech_debug.js?v=2026-10-23h"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_debug.js?v=2026-12-06c"></script>
     <!-- Prepare speech after the welcome screen paints and yield to on-demand media. -->
     <script defer fetchpriority="low" data-student-runtime src="speech_preload.js?v=welcome-speech-1"></script>
     <!-- Tower Defense HUD (top bar) -->
@@ -952,7 +1146,7 @@
         .td-play-again-btn:hover { background: #66bb6a; }
     </style>
 
-    <script defer fetchpriority="low" data-student-runtime src="game.js?v=welcome-speech-1"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game.js?v=2026-12-06c"></script>
     <script defer fetchpriority="low" data-student-runtime src="non_spelling_flow.js?v=2026-11-02c"></script>
     <!-- Mirror-aware asset cache: prefetch + IndexedDB for TD sprites, vocab
          images and hand-recorded MP3s (fast first load in CN; survives WeChat
@@ -994,7 +1188,7 @@
     <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p38_story_study.js?v=2"></script>
     <script defer fetchpriority="low" data-student-runtime src="act3_study.js?v=mic-permission-1"></script>
     <script defer fetchpriority="low" data-student-runtime src="act3_game.js?v=mic-permission-1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="study_mode.js?v=mic-permission-1"></script>
+    <script defer fetchpriority="low" data-student-runtime src="study_mode.js?v=2026-12-06c"></script>
     <script defer fetchpriority="low" data-student-runtime src="study_runtime.js?v=2026-11-27f"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_study.js?v=2026-11-19a"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_picture_book_content.js?v=2026-11-19a"></script>

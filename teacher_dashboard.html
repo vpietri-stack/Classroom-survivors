@@ -31,12 +31,24 @@
                 <button id="manageBmsBtn" onclick="openManageBmsModal()" class="dash-action-btn admin-only hidden" style="margin-right: 10px;">
                     <i class="fas fa-users-cog"></i> Manage BMs
                 </button>
+                <button type="button" id="banbanReportsBtn" class="dash-action-btn" onclick="BanBanReportInbox.open()" hidden>Bug reports</button>
                 <span id="teacherNameDisplay" class="dash-teacher-name"></span>
                 <button onclick="logoutTeacher()" class="dash-logout-btn">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </button>
             </div>
         </header>
+
+        <style>#banbanReportsBtn[hidden],#banbanReportInbox[hidden],#banbanReportInbox [hidden]{display:none!important}</style>
+        <section id="banbanReportInbox" class="settings-section" style="padding:16px;overflow-wrap:anywhere;" aria-label="BanBan bug reports" hidden>
+            <h2>BanBan bug reports</h2>
+            <button type="button" class="dash-action-btn" onclick="BanBanReportInbox.reload()">Refresh reports</button>
+            <button type="button" class="dash-action-btn" onclick="BanBanReportInbox.close()" data-report-close>Close reports</button>
+            <p data-report-status role="status"></p>
+            <ul data-report-list></ul>
+            <button type="button" class="dash-action-btn" onclick="BanBanReportInbox.older()" data-report-older hidden>Older reports</button>
+            <div data-report-detail></div>
+        </section>
 
         <!-- Filters Bar -->
         <div class="dash-filters">
@@ -573,12 +585,12 @@
             <div class="modal-footer"><button id="calendarCancelBtn" onclick="saveCalendarEdit(true)" class="dash-action-btn">Cancel class · extend targets</button><button id="calendarSaveBtn" onclick="saveCalendarEdit(false)" class="dash-action-btn primary">Save class time</button></div>
         </div>
     </div>
-    <script src="config.js?v=2026-11-27a"></script>
+    <script src="config.js?v=2026-12-06c"></script>
     <!-- frontend_auth.js carries APP_VERSION (Rule 1's stamp). WeChat iOS has no SW
          revalidation here, so a stale buster means a stale APP_VERSION and the
          version watchdog raises a FALSE red banner on the teacher's page. Keep this
          ?v= equal to version.json; the sibling busters above/below are cache-only. -->
-    <script src="frontend_auth.js?v=2026-12-04d"></script>
+    <script src="frontend_auth.js?v=2026-12-06c"></script>
     <script>var TEACHING_CONTENT = {}; var AVAILABLE_CONTENT = {};</script>
     <script src="phonics_content.js?v=2026-11-19a"></script>
     <script src="content_phonics1.js?v=2026-11-19a"></script>
@@ -591,8 +603,9 @@
     <script src="content_test.js?v=2026-08-01a"></script>
     <script src="content_act3.js?v=2026-11-27f"></script>
     <script src="non_spelling_content.js?v=2026-12-04d"></script>
-    <script src="teacher_dashboard.js?v=mic-permission-2"></script>
+    <script src="teacher_dashboard.js?v=2026-12-06c"></script>
     <script src="diagnostics_dashboard.js?v=2026-11-01a"></script>
+    <script defer src="banban_report_dashboard.js?v=1"></script>
     <script src="geo_export.js?v=2026-09-26a"></script>
     <script src="lib/leaflet/leaflet.js?v=2026-09-28a"></script>
     <script src="geo_map.js?v=2026-09-29a"></script>

@@ -1,0 +1,81 @@
+(() => {
+    'use strict';
+    let request = 0, before = null;
+    const get = () => document.getElementById('banbanReportInbox');
+    function setStatus(message) { get().querySelector('[data-report-status]').textContent = message; }
+    function make(tag, text) {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        return node;
+    }
+    async function json(path) {
+        const res = await apiFetch(API_BASE + '/bugReports' + path, { cache: 'no-store' });
+        if (res.status === 403) throw new Error('Admin access is required to read reports.');
+        if (res.status === 404) throw new Error('No such report, or this inbox is not enabled.');
+        if (!res.ok) throw new Error('Could not reach the report inbox. Try Refresh.');
+        return res.json();
+    }
+    async function list(older = false) {
+        const ticket = ++request, root = get(), index = root.querySelector('[data-report-list]');
+        root.querySelector('[data-report-older]').hidden = true;
+        if (!older) index.replaceChildren();
+        root.querySelector('[data-report-detail]').replaceChildren();
+        setStatus('Loading reports…');
+        try {
+            const page = await json(older && before ? '?before=' + encodeURIComponent(before) : '');
+            if (request !== ticket) return;
+            before = page.before;
+            for (const r of page.reports) {
+                const row = make('li', '');
+                const button = make('button', r.id + ' · ' + r.category + ' · ' + new Date(r.receivedAt).toLocaleString() +
+                    (r.hasDiagnostics ? ' · technical details' : ' · no technical details'));
+                button.type = 'button';
+                button.className = 'dash-action-btn';
+                button.addEventListener('click', () => detail(r.id));
+                row.appendChild(button);
+                index.appendChild(row);
+            }
+            setStatus(index.children.length ? index.children.length + ' reports shown' : 'No reports in the last 14 days.');
+        } catch (e) { if (request === ticket) setStatus(e.message); }
+        finally { if (request === ticket) root.querySelector('[data-report-older]').hidden = !before; }
+    }
+    async function detail(id) {
+        const ticket = ++request, content = get().querySelector('[data-report-detail]');
+        content.replaceChildren();
+        setStatus('Loading ' + id + '…');
+        try {
+            const r = await json('/' + encodeURIComponent(id));
+            if (request !== ticket) return;
+            content.append(make('h3', r.id), make('p', r.description || 'No description supplied.'));
+            if (r.diagnostics) {
+                const d = r.diagnostics;
+                content.appendChild(make('p', [d.version, d.browser, d.os, d.serviceWorkerControlled ? 'Service worker controls page (cache source unknown)' : 'No service worker control'].join(' · ')));
+                const timeline = make('ol', '');
+                for (const e of [...d.events].sort((a, b) => a.atMs - b.atMs)) {
+                    const match = r.serverMatches.find(m => m.requestId === e.requestId && m.step === e.step && m.status === e.status);
+                    const explanation = e.outcome === 'no-response' ? 'no response seen (cause unknown)' :
+                        e.outcome === 'pending' ? 'still waiting when report opened' : e.outcome || '';
+                    const values = ['+' + (e.atMs / 1000).toFixed(2) + 's', e.step, e.asset, e.errorType, e.line ? 'line ' + e.line : '',
+                        explanation, e.durationMs === undefined ? '' : e.durationMs + 'ms',
+                        e.status ? 'HTTP ' + e.status : '', match ? 'verified server response ' + match.requestId : ''];
+                    timeline.appendChild(make('li', values.filter(Boolean).join(' · ')));
+                }
+                content.appendChild(timeline);
+            } else { content.appendChild(make('p', 'Technical details were not shared.')); }
+            setStatus('Showing ' + id);
+        } catch (e) { if (request === ticket) setStatus(e.message); }
+    }
+    window.BanBanReportInbox = {
+        enable() { document.getElementById('banbanReportsBtn').hidden = false; },
+        open() { get().hidden = false; get().querySelector('[data-report-close]').focus(); list(); },
+        reload() { before = null; list(); },
+        older() { if (before) list(true); },
+        close() {
+            request++; before = null;
+            get().hidden = true;
+            get().querySelector('[data-report-list]').replaceChildren();
+            get().querySelector('[data-report-detail]').replaceChildren();
+            document.getElementById('banbanReportsBtn').focus();
+        }
+    };
+})();

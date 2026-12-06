@@ -141,6 +141,9 @@
   }
 
   function init() {
+    // With user-facing feedback enabled, do not show a separate debug control
+    // unless a developer explicitly requests it. The speech log hook stays active.
+    if (global.BanBanFeedback && new URLSearchParams(global.location.search).get('speechDebug') !== '1') return;
     buildPanel();
     render();
     setInterval(render, 500);

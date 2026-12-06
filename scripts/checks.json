@@ -2,6 +2,8 @@
   "all": [
     "test_deploy_stamp_sync.js",
     "scripts/check-notes-images.cjs",
+    "test_banban_bug_reports.js",
+    "test_banban_preview_controls.js",
     "test_production_release_gates.js",
     "test_api_cors.js",
     "test_study_resume.js",
@@ -166,6 +168,8 @@
         "test_think_parks_audio.js",
         "test_notes_speech_browser.js",
         "scripts/check-notes-images.cjs",
+    "test_banban_bug_reports.js",
+    "test_banban_preview_controls.js",
         "test_pu3_u3_p35_notes.js",
         "test_pu3_u3_p35_preview_browser.js",
         "test_pu3_u3_p35_media_browser.js",

@@ -8,7 +8,7 @@ const IS_PREVIEW_PATH = !IS_BANBAN_PRODUCTION && /^\/Classroom-survivors-preview
 const IS_RELEASED_SITE = IS_BANBAN_PRODUCTION || IS_PREVIEW_PATH ||
     /^\/Classroom-survivors(?:\/|$)/i.test(window.location.pathname);
 
-const API_BASE_URL = (
+const API_BASE_URL = window.BanBanFeedback?.local ? '/__banban_local/api' : (
     window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1'
 )

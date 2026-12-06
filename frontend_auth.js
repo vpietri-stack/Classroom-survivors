@@ -14,7 +14,8 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-04d';
+const APP_VERSION = '2026-12-06c';
+window.BanBanFeedback?.version(APP_VERSION);
 
 // --- SESSION TOKEN (c) design) ---
 // The server mints a signed token on login. We store it in localStorage
@@ -46,11 +47,15 @@ async function apiFetch(url, options = {}) {
     }
     // NOTE: we no longer append ?creatorId — the server scopes by the token.
     const diagnosticStart = Date.now();
+    const feedback = window.BanBanFeedback;
+    const diagnosticRequest = feedback?.begin(url);
     try {
         const response = await fetch(url, options);
+        feedback?.finish(diagnosticRequest, response);
         if (window.ClientDiagnostics) ClientDiagnostics.network(url, response.status, Date.now() - diagnosticStart);
         return response;
     } catch (error) {
+        feedback?.finish(diagnosticRequest, null, error);
         if (window.ClientDiagnostics) ClientDiagnostics.network(url, 0, Date.now() - diagnosticStart, error);
         throw error;
     }
@@ -809,12 +814,17 @@ async function flushAnalytics(opts = {}) {
         // duplicate. Servers older than the ack contract (or proxies faking
         // 200s) fail this check -> the queue stays persisted and the proven
         // sendBeacon path re-ships it on the next launch (server de-dups).
-        const resBody = await response.json().catch(() => null);
+        const resBody = await response.json().catch(() => {
+            window.BanBanFeedback?.mark('save-payload-invalid');
+            return null;
+        });
         const acked = new Set([
             ...((resBody && resBody.addedEventIds) || []),
             ...((resBody && resBody.duplicateEventIds) || [])
         ]);
         const accounted = events.every(e => !e.eventId || acked.has(e.eventId));
+        window.BanBanFeedback?.mark(accounted ? 'save-ack-complete' : 'save-ack-incomplete');
+        window.BanBanFeedback?.issue('save', !accounted);
         if (window.ClientDiagnostics) ClientDiagnostics.record('network', 'progress-ack: ' + acked.size + '/' + events.length + ', complete=' + accounted);
         // Confirm-then-clear (2026-09-10, Doris stuck-flag fix): on a fully
         // acked flush the persisted SR flag clears and the confirmed watermark
@@ -848,6 +858,8 @@ async function flushAnalytics(opts = {}) {
         // Network threw (blocked/offline/timeout) — track the streak for the
         // save-blocked banner, then re-queue + restore SR as before.
         if (typeof noteFlushNetworkFailure === 'function') noteFlushNetworkFailure();
+        window.BanBanFeedback?.mark('save-failed');
+        window.BanBanFeedback?.issue('save', true);
         console.warn('Failed to flush analytics:', e);
         // Re-queue failed events and restore SR pending state.
         analyticsQueue = events.concat(analyticsQueue);
@@ -1049,9 +1061,11 @@ function showStudentBootStatus(message, retry = false) {
     status.hidden = false;
     document.getElementById('studentBootMessage').textContent = message;
     document.getElementById('studentBootRetry').hidden = !retry;
+    window.BanBanFeedback?.issue('lesson', retry);
 }
 
 function markStudentStartup(stage) {
+    window.BanBanFeedback?.mark(stage);
     if (window.studentBoot && window.performance && performance.mark) {
         performance.mark('student-' + stage);
     }
@@ -1073,6 +1087,7 @@ function startStudentShell() {
             if (testMode || boot.pending) showStudentBootStatus('课程加载失败。', true);
             return;
         }
+        window.BanBanFeedback?.mark('runtime-ready');
         document.getElementById('studentRuntimeContent').hidden = false;
         document.getElementById('studentBootStatus').hidden = true;
         if (testMode) initAuth();
@@ -1404,6 +1419,17 @@ function showProfileSelection(users) {
     container.appendChild(addBtn);
 }
 
+async function readStudentLoginResponse(response) {
+    try {
+        const data = await response.json();
+        markStudentStartup('sign-in-response');
+        return data;
+    } catch (error) {
+        window.BanBanFeedback?.mark('sign-in-payload-invalid');
+        throw error;
+    }
+}
+
 async function loginWithProfile(user, clickedBtn) {
     // Prevent double-clicks while a login is already in progress
     if (window.authLoading) return;
@@ -1451,6 +1477,8 @@ async function loginWithProfile(user, clickedBtn) {
             body: JSON.stringify({ id: user.id, login: user.login, password: user.password })
         });
         if (response.status === 401) {
+            window.BanBanFeedback?.mark('sign-in-rejected');
+            window.BanBanFeedback?.issue('sign-in', true);
             // Cached password is stale — show login form instead of silent fallback
             window.authLoading = false;
             restoreProfileUI();
@@ -1462,8 +1490,7 @@ async function loginWithProfile(user, clickedBtn) {
             return;
         }
         if (response.ok) {
-            const data = await response.json();
-            markStudentStartup('sign-in-response');
+            const data = await readStudentLoginResponse(response);
             setSessionToken(data.token); // (c) persist session token
             if (data.needsPasswordChange) {
                 // Edge case: admin reset password while user was logged out
@@ -1525,6 +1552,7 @@ async function loginWithProfile(user, clickedBtn) {
     }
 
     // Fallback to cached user if offline or server error
+    window.BanBanFeedback?.mark('cached-profile');
     authActiveUser = user;
     window.authLoading = false;
     finishLogin();
@@ -1629,6 +1657,7 @@ async function handleLoginSubmit() {
     // --- Visual feedback: disable form, show spinner on button ---
     window.authLoading = true;
     markStudentStartup('sign-in-start');
+    window.BanBanFeedback?.issue('sign-in', false);
     errorDiv.classList.add('hidden');
     if (submitBtn) {
         submitBtn.disabled = true;
@@ -1662,6 +1691,8 @@ async function handleLoginSubmit() {
         });
         
         if (!response.ok) {
+            window.BanBanFeedback?.mark('sign-in-rejected');
+            window.BanBanFeedback?.issue('sign-in', true);
             const errText = await response.text();
             errorDiv.innerText = errText || "登录失败。";
             errorDiv.classList.remove('hidden');
@@ -1669,8 +1700,7 @@ async function handleLoginSubmit() {
             return;
         }
         
-        const data = await response.json();
-        markStudentStartup('sign-in-response');
+        const data = await readStudentLoginResponse(response);
         setSessionToken(data.token); // (c) persist session token
         authActiveUser = {
             id: data.id,
@@ -1701,6 +1731,7 @@ async function handleLoginSubmit() {
             saveUserToLocalAndStart(authActiveUser);
         }
     } catch (e) {
+        window.BanBanFeedback?.issue('sign-in', true);
         errorDiv.innerText = "连接服务器出错。";
         errorDiv.classList.remove('hidden');
         restoreLoginUI();

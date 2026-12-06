@@ -84,6 +84,7 @@ function showStudyNotice(msg) {
 
 // Entry point
 function initStudyMode(options = {}) {
+    window.BanBanFeedback?.mark('study-open');
     window.SpeechStatus?.start?.();
     const phonicsSelected = typeof selectedClassContent !== 'undefined' && selectedClassContent?.book === 'Phonics1';
     const picturePlan = window.PhonicsPictureBookStudy?.prepare(options);

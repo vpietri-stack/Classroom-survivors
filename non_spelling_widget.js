@@ -10,7 +10,6 @@
   const $ = id => document.getElementById(id);
   let session = [], cursor = 0, input = [], activeBox = 0, selectedWord = null, binnedWord = null;
   let letters = [], verdict = null, locked = false, solved = false, resetTimer = null, drag = null, resetDue = 0;
-  let speechGate = null, speechDone = false;
 
   function shuffle(items) {
     const copy = [...items];
@@ -23,16 +22,7 @@
   function current() { return session[cursor]; }
   function prefix(index) { return current().type === 'missing' ? (current().prefixes || [])[index] || '' : ''; }
   function suffix(index) { return current().type === 'missing' ? (current().suffixes || [])[index] || '' : ''; }
-  function givenPositions(index) { return current().givenPositions?.[index] || []; }
-  function withGivenLetters(index, missing) {
-    const letters = [...missing];
-    for (const position of givenPositions(index)) {
-      if (position >= letters.length && !verdict) break;
-      letters.splice(position, 0, current().answers[index][position]);
-    }
-    return letters.join('');
-  }
-  function fullAnswer(index) { return withGivenLetters(index, input[index]) + suffix(index); }
+  function fullAnswer(index) { return input[index] + suffix(index); }
   function makeButton(className, label, handler) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -63,67 +53,9 @@
     drag = null;
     $('bin').classList.remove('drag-over');
   }
-  function fixedSentence(exercise) {
-    const tokens = String(exercise.sentence || '').split(' ');
-    const idx = Number.isInteger(binnedWord) ? binnedWord : exercise.wrongIndex;
-    if (Number.isInteger(idx) && idx >= 0 && idx < tokens.length) {
-      const punct = (tokens[idx].match(/[.,!?]+$/) || [''])[0];
-      const answer = exercise.capitalizeAnswer ? exercise.answer[0].toUpperCase() + exercise.answer.slice(1) : exercise.answer;
-      tokens[idx] = answer + punct;
-    }
-    return tokens.join(' ');
-  }
-  function clearSpeechGate() {
-    const host = $('nse-speech-gate');
-    if (host) host.remove();
-    speechGate = null;
-  }
-  function canFixSpeech(exercise) {
-    return Boolean(externalMode && exercise && exercise.type === 'fix' && window.SpeechUI && window.SpeechUI.makeSentenceGate && window.SpeechUI.completedWordTiles && window.SpeechUI.canOfferPractice());
-  }
-  function openFixSpeech(savedSpeech) {
-    cancelTimer();
-    clearSpeechGate();
-    const exercise = current();
-    const target = fixedSentence(exercise);
-    $('bin').hidden = true;
-    $('keyboard').hidden = true;
-    $('actions').hidden = true;
-    $('result-action').hidden = true;
-    const row = document.createElement('div');
-    row.className = 'nse-sentence' + (exercise.presentation === 'game' ? ' sentence-row' : '');
-    $('sentences').replaceChildren(row);
-    const tiles = window.SpeechUI.completedWordTiles(row, target);
-    const host = document.createElement('div');
-    host.id = 'nse-speech-gate';
-    speechGate = window.SpeechUI.makeSentenceGate({
-      target,
-      wordTiles: tiles,
-      mode: exercise.presentation === 'game' ? 'game' : 'study',
-      level: '1',
-      resumeState: savedSpeech || null,
-      onDone: () => {
-        clearSpeechGate();
-        speechDone = true;
-        if (exercise.presentation === 'study') {
-          next();
-        } else {
-          $('result-action').hidden = false;
-          requestAnimationFrame(() => {
-            if (!solved || !isActive()) return;
-            $('result-action').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-          });
-        }
-      }
-    });
-    host.appendChild(speechGate);
-    $('result-action').before(host);
-  }
   function resetAnswer() {
     cancelTimer();
     clearDrag();
-    clearSpeechGate();
-    speechDone = false;
     input = current().type === 'missing' ? current().answers.map((_, index) => prefix(index)) : [''];
     activeBox = 0;
     selectedWord = binnedWord = null;
@@ -135,7 +67,7 @@
   function startExercise() {
     const exercise = current();
     const targets = exercise.type === 'missing' ? exercise.answers : [exercise.answer];
-    letters = shuffle([...new Set(targets.map((target, index) => [...target].slice(prefix(index).length, target.length - suffix(index).length).filter((_, position) => !givenPositions(index).includes(position + prefix(index).length)).join('')).join('').toLowerCase())]);
+    letters = shuffle([...new Set(targets.map((target, index) => target.slice(prefix(index).length, target.length - suffix(index).length)).join('').toLowerCase())]);
     $('summary').hidden = true;
     $('sentences').hidden = false;
     $('actions').hidden = false;
@@ -175,21 +107,7 @@
     button.setAttribute('aria-pressed', String(index === activeBox));
     if (index === activeBox && !locked) button.classList.add('active');
     if (verdict && current().type === 'fix') button.classList.add(verdict.word ? 'word-correct' : 'word-wrong');
-    const fixed = givenPositions(index);
-    const cap = current().type === 'missing' ? current().capitalizeBlanks?.[index] : current().capitalizeAnswer;
-    if (fixed.length || current().showBlankLength) {
-      let cursor = 0;
-      for (let i = 0; i < target.length - suffix(index).length; i++) {
-        const span = document.createElement('span');
-        span.className = 'letter';
-        const given = fixed.includes(i);
-        const letter = given ? target[i] : input[index][cursor++];
-        span.textContent = (cap && i === 0 ? letter?.toUpperCase() : letter) || '−';
-        if (given || i < prefix(index).length) span.classList.add('nse-prefilled');
-        else if (verdict) span.classList.add(letter === target[i] ? 'correct' : 'wrong');
-        button.appendChild(span);
-      }
-    } else if (!input[index] && !verdict) {
+    if (!input[index] && !verdict) {
       const placeholder = document.createElement('span');
       placeholder.className = 'nse-empty';
       placeholder.setAttribute('aria-hidden', 'true');
@@ -199,7 +117,7 @@
       for (let i = 0; i < count; i++) {
         const span = document.createElement('span');
         span.className = 'letter';
-        span.textContent = (cap && i === 0 ? input[index][i]?.toUpperCase() : input[index][i]) || '−';
+        span.textContent = input[index][i] || '−';
         if (i < prefix(index).length) span.classList.add('nse-prefilled');
         else if (verdict) span.classList.add(input[index][i] === target[i] ? 'correct' : 'wrong');
         button.appendChild(span);
@@ -345,9 +263,7 @@
   function typeLetter(letter) {
     if (locked || !letters.includes(letter) || (current().type === 'fix' && binnedWord === null)) return;
     const target = current().type === 'missing' ? current().answers[activeBox] : current().answer;
-    const fixed = givenPositions(activeBox);
-    const limit = fixed.length || current().showBlankLength ? target.length - fixed.length - suffix(activeBox).length : Math.max(12, target.length);
-    if (input[activeBox].length >= limit) return;
+    if (input[activeBox].length >= Math.max(12, target.length)) return;
     input[activeBox] += letter;
     message('');
     render();
@@ -435,9 +351,7 @@
       exercise.firstAttempt = exercise.attempts === 1;
       renderProgress();
       message(exercise.firstAttempt ? '答对了！' : '答对了！稍后再复习这题。', 'success');
-      if (canFixSpeech(exercise)) {
-        openFixSpeech(null);
-      } else if (exercise.presentation === 'study') later(next, STUDY_ADVANCE_MS);
+      if (exercise.presentation === 'study') later(next, STUDY_ADVANCE_MS);
       else requestAnimationFrame(() => {
         if (current() !== exercise || !solved || !isActive()) return;
         $('result-action').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -503,19 +417,13 @@
   function getState() { return { cursor, input: [...input], activeBox, selectedWord, binnedWord, locked, solved,
     letters:letters.slice(), verdict:verdict&&{...verdict}, attempts:current()&&current().attempts,
     firstAttempt:current()&&current().firstAttempt, remainingMs:resetDue?Math.max(0,resetDue-Date.now()):null,
-    speechActive:!!speechGate, speechDone:!!speechDone, speechState:speechGate&&speechGate.studyResumeState?speechGate.studyResumeState():null,
     message:$('feedback')&&$('feedback').textContent, messageKind:$('feedback')&&$('feedback').classList.contains('success')?'success':$('feedback')&&$('feedback').classList.contains('error')?'error':'' }; }
   function restoreState(saved) {
     if(!saved||!Array.isArray(saved.input))return;
-    cancelTimer();clearSpeechGate();input=saved.input.slice();activeBox=saved.activeBox;selectedWord=saved.selectedWord;binnedWord=saved.binnedWord;
-    locked=!!saved.locked;solved=!!saved.solved;speechDone=!!saved.speechDone;letters=saved.letters.slice();verdict=saved.verdict;
+    cancelTimer();input=saved.input.slice();activeBox=saved.activeBox;selectedWord=saved.selectedWord;binnedWord=saved.binnedWord;
+    locked=!!saved.locked;solved=!!saved.solved;letters=saved.letters.slice();verdict=saved.verdict;
     current().attempts=saved.attempts||0;current().firstAttempt=saved.firstAttempt;current().complete=solved;
     render();message(saved.message||'',saved.messageKind||'');
-    if(solved&&current().type==='fix'&&saved.speechActive){
-      if(canFixSpeech(current())){openFixSpeech(saved.speechState);return;}
-      if(current().presentation==='study')later(next,100);
-      return;
-    }
     if(locked&&(!solved||current().presentation==='study'))later(solved?next:resetAnswer,Math.max(0,Math.min(saved.remainingMs==null?100:saved.remainingMs,3000)));
   }
   function isActive() {
@@ -533,8 +441,6 @@
   }
   function destroy() {
     cancelTimer();
-    clearSpeechGate();
-    speechDone = false;
     if (widgetRoot) {
       clearDrag();
       widgetRoot.remove();
@@ -560,7 +466,6 @@
     if (cursor >= session.length || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Enter' && event.target.closest && event.target.closest('#new-set, #themeToggleBtn, #bin, #clear, #backspace')) return;
     if (event.key === 'Enter') {
-      if (speechGate) return;
       event.preventDefault();
       if (solved) next(); else check();
     } else if (event.key === 'Backspace') {

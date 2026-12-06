@@ -1,7 +1,0 @@
-.p66-list{margin-top:10px;border:1px solid #c9dfd8;border-radius:12px;background:#fffefa;color:#17324b}
-.p66-list summary{padding:12px 14px;color:#086b68;font-size:14px;cursor:pointer;font-weight:700}
-.p66-list-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 10px 10px}
-.p66-list button{min-height:44px;padding:10px 12px;text-align:left;border:1px solid #cee0d9;border-radius:8px;background:#f3f9f6;color:#17324b;overflow-wrap:anywhere}
-.p66-list button[aria-current]{border-color:#b96e1c;background:#fff2ce}
-.p66-list b,.p66-list span{display:block;line-height:1.45}.p66-list b{font-size:14px}.p66-list span{font-size:12px;color:#46646b}
-@media(max-width:600px){.p66-list-items{grid-template-columns:minmax(0,1fr)}}

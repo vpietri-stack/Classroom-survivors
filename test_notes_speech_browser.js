@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  try{
   const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
-   window.testSpeech={calls:[],cancelled:0,revoked:0,loads:0};
+   window.testSpeech={calls:[],cancelled:0,revoked:0};
    const revoke=URL.revokeObjectURL.bind(URL);URL.revokeObjectURL=url=>{testSpeech.revoked++;revoke(url);};
    HTMLMediaElement.prototype.play=function(){return Promise.resolve();};
    window.Recorder=class{
@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{
     cancel(){testSpeech.cancelled++;}
     async stop(){return new Blob([new Uint8Array(16000)],{type:'audio/wav'});}
    };
-   window.AdaptiveSpeech={enabled:true,load:()=>{testSpeech.loads++;return testSpeech.modelLoad ||= new Promise(resolve=>{testSpeech.finishLoad=resolve;});},transcribe:async(blob,options)=>{
+   window.AdaptiveSpeech={enabled:true,load:async cb=>cb(100),transcribe:async(blob,options)=>{
     testSpeech.calls.push({target:options.target,signal:options.signal});
     const result={targetStatus:'ready',targetWords:options.target.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu).map((text,i)=>({text,heardClear:i===0}))};
     if(testSpeech.delay)return new Promise(resolve=>testSpeech.resolve=()=>resolve(result));return result;
@@ -32,12 +32,8 @@ const server=http.createServer((req,res)=>{
   await page.goto('http://127.0.0.1:'+server.address().port+'/interactive_notes_poc.html');
   ok(await page.locator('#notes-mic').isDisabled(),'no microphone target until a hotspot is selected');
   await page.locator('[data-clip="intro-puppy"]').first().click();
-  ok((await page.locator('#notes-mic').textContent()).includes('试试麦克风'),'first note offers the microphone check');
-  ok(await page.evaluate(()=>testSpeech.loads===0),'selecting a note does not download the model');
   await page.locator('#notes-mic').click();await page.waitForFunction(()=>document.getElementById('notes-mic').getAttribute('aria-pressed')==='true');
-  ok(await page.locator('#notes-mic').textContent()==='■ 停止录音','same microphone button starts recording even during model loading');
-  await page.waitForFunction(()=>Boolean(testSpeech.finishLoad));
-  await page.evaluate(()=>testSpeech.finishLoad());
+  ok(await page.locator('#notes-mic').textContent()==='■ 停止录音','same microphone button starts and stops');
   await page.locator('#notes-mic').click();await page.waitForFunction(()=>document.querySelector('.notes-heard'));
   ok(await page.evaluate(()=>testSpeech.calls[0].target==='The puppy is surprising.'),'uses the exact selected sentence as target');
   ok(await page.locator('.notes-heard').count()===1&&await page.locator('.notes-heard').textContent()==='The','only clearly heard words turn green');
@@ -69,7 +65,7 @@ const server=http.createServer((req,res)=>{
   ok(await page.locator('#notes-mic').isDisabled(),'punctuation-only targets remain ineligible');
   await page.locator('[data-clip="interested-in"]').first().evaluate(el=>el.scrollIntoView({block:'center'}));await page.locator('[data-clip="interested-in"]').first().click();
   ok(await page.locator('#notes-mic').isEnabled(),'existing multiword phrase enables recording again');
-  await page.evaluate(()=>{testSpeech.delay=false;testSpeech.denied=true;});await page.locator('#notes-mic').click();await page.waitForFunction(()=>document.getElementById('notes-speech-status').textContent.includes('麦克风打不开'));
+  await page.evaluate(()=>{testSpeech.delay=false;testSpeech.denied=true;});await page.locator('#notes-mic').click();await page.waitForFunction(()=>document.getElementById('notes-speech-status').textContent.includes('允许'));
   ok(await page.locator('#replay').isEnabled(),'microphone denial leaves original listening controls usable');
   await page.setViewportSize({width:320,height:800});
   ok(await page.evaluate(()=>document.documentElement.scrollWidth<=320),'player fits a 320px phone');
@@ -83,36 +79,6 @@ const server=http.createServer((req,res)=>{
    await hotspot.click();
    ok(await page.locator('#notes-mic').isEnabled(), reader+' loads optional speech and accepts a selected target');
   }
-  const localBase = 'http://127.0.0.1:' + server.address().port;
-  await page.route('https://banban.quest/**', async route => {
-   const url = new URL(route.request().url());
-   const response = await route.fetch({url: localBase + url.pathname + url.search});
-   await route.fulfill({response});
-  });
-  await page.route('https://gh-proxy.com/**', route => route.abort());
-  for (const reader of ['act3_u2_p12_notes.html', 'pu1_u7_p85_notes.html']) {
-   await page.goto('https://banban.quest/' + reader);
-   const mic = page.locator('#notes-mic');
-   await mic.waitFor({state: 'visible'});
-   ok(await mic.isDisabled(), reader + ' shows speech controls at the root custom domain');
-   await page.evaluate(() => {
-    window.dispatchEvent(new CustomEvent('notes-select', {detail: {id: 'banban-fixture', text: 'Hello.'}}));
-   });
-   ok(await mic.isEnabled(), reader + ' enables the microphone after target selection on banban.quest');
-  }
-  await page.route('https://banban.quest/notes-test-host.html', route => route.fulfill({
-   contentType: 'text/html',
-   body: '<script>window.PreviewNotes={isReader: child => child === document.querySelector("iframe")?.contentWindow};</script>'
-    + '<iframe src="/think1_u9_reader.html?page=wild" width="900" height="800"></iframe>'
-  }));
-  await page.goto('https://banban.quest/notes-test-host.html');
-  const scanReader = page.frameLocator('iframe');
-  const scanMic = scanReader.locator('#notes-mic');
-  await scanMic.waitFor({state: 'attached'});
-  ok(await scanMic.isHidden(), 'Think 1 keeps the speaking panel collapsed until a cue is selected');
-  await scanReader.locator('#hotspots .hotspot').first().click();
-  await scanMic.waitFor({state: 'visible'});
-  ok(await scanMic.isEnabled(), 'Think 1 opens an enabled microphone after cue selection on banban.quest');
   ok(errors.length===0,'no browser runtime errors');
   console.log(checks+' notes speech browser checks passed');
  }finally{await browser.close();server.close();}

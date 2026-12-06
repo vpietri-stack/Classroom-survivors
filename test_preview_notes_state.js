@@ -49,13 +49,9 @@ for(let i=0;i<200;i++) {
 ok(seenTypes.size === 4 && seenBoards.size >= 30, 'random sampling reaches all types and existing boards');
 const m8 = pool.find(e=>e.item.type==='missing-word' && e.item.id==='M8').item;
 ok(m8.answers.join('/') === 'frightened/frightening' && m8.prefixes.join('/') === 'f/f', 'existing answers and locked prefixes unchanged');
-for (const [hostname, pathname, prefix] of [
-  ['vpietri-stack.github.io', '/Classroom-survivors/', 'production:'],
-  ['vpietri-stack.github.io', '/Classroom-survivors-preview/', 'preview:'],
-  ['banban.quest', '/', 'production:']
-]) {
+for (const [pathname, prefix] of [['/Classroom-survivors/', 'production:'], ['/Classroom-survivors-preview/', 'preview:']]) {
   const saved = {};
-  const context = { window: null, PreviewNotesState: core, console, location: { pathname, hostname, protocol: 'https:' },
+  const context = { window: null, PreviewNotesState: core, console, location: { pathname, hostname: 'vpietri-stack.github.io', protocol: 'https:' },
     authActiveUser: { id: 'same-student', role: 'student', previewNotes: {} },
     document: { getElementById: () => null }, addEventListener() {},
     localStorage: { getItem: () => null, setItem: (key, value) => { saved[key] = value; } } };
@@ -64,61 +60,7 @@ for (const [hostname, pathname, prefix] of [
   ok(context.PreviewNotes.enabled(), 'registered notes enabled at deployed site path ' + pathname);
   context.PreviewNotes.markComplete(marker);
   ok(!!saved['csPreviewNotes:' + prefix + 'same-student'], 'completion cache stays in its deployed environment');
-  context.location.hostname = 'vpietri-stack.github.io';
   context.location.pathname = '/another-project/';
   ok(!context.PreviewNotes.enabled(), 'unrelated hosted paths stay disabled');
-}
-{
-  const saved = {};
-  const dynamicCatalog = core.catalog.concat([
-    { id: 'pu4-u10-p100', book: 'PU4', unit: '10', page: '100', version: 1, title: 'Power Up 4 · Unit 10 · 第100页', reader: 'pu3_u2_p19_notes.html' },
-    { id: 'pu3-u10-p120', book: 'PU3', unit: '10', page: '120', version: 1, title: 'Power Up 3 · Unit 10 · 第120页', reader: 'pu3_u2_p19_notes.html' }
-  ]);
-  const dynamicCore = { ...core, catalog: dynamicCatalog };
-  const context = { window: null, PreviewNotesState: dynamicCore, console, location: { pathname: '/Classroom-survivors/', hostname: 'vpietri-stack.github.io', protocol: 'https:' },
-    authActiveUser: { id: 'student-a', role: 'student', previewNotes: {} },
-    document: { getElementById: () => null }, addEventListener() {},
-    localStorage: { getItem: () => null, setItem: (key, value) => { saved[key] = value; } } };
-  context.window = context; vm.createContext(context);
-  vm.runInContext(fs.readFileSync('preview_notes.js', 'utf8'), context);
-  ok(context.PreviewNotes.bookLabel('Think0') === 'Think S', 'Think0 book displays as Think S');
-  ok(context.PreviewNotes.bookLabel('PU1') === 'Power Up 1' && context.PreviewNotes.bookLabel('PU3') === 'Power Up 3', 'Power Up books keep readable names');
-  const tree = context.PreviewNotes.buildCatalogTree();
-  ok(tree.books.map(b => b.book).join(',') === 'Phonics1,Act3,PU1,PU2,PU3,Think0,Think1,PU4', 'catalog tree orders books cleanly and automatically includes future books');
-  const pu3Units = tree.books.find(b => b.book === 'PU3').units.map(u => u.unit);
-  ok(pu3Units.join(',') === '0,1,2,3,4,5,6,7,8,9,10', 'units sort numerically including unit 0 and unit 10');
-  const thinkUnits = tree.books.find(b => b.book === 'Think0').units[0].notes.map(n => n.page);
-  ok(thinkUnits.join(',') === '44,WB-41', 'student book pages appear before workbook pages within a unit');
-  for (const note of core.catalog) {
-    const meta = context.PreviewNotes.unitMeta(note.book, note.unit);
-    const phonicsGenericUnitLabel = note.book === 'Phonics1' && note.unit === '2' && !meta;
-    ok((meta && meta.en && meta.zh) || phonicsGenericUnitLabel, 'unit metadata is bilingual or uses the generic Phonics Unit 2 label for ' + note.id);
-    const phonicsLetterTitle = note.book === 'Phonics1' && /^Phonics 1 · Unit \d+ · Page \d+ - [A-Z] [a-z]$/.test(note.title);
-    ok((/[\u4e00-\u9fff]/.test(note.title) || phonicsLetterTitle) && /[A-Za-z]/.test(note.title), 'catalog note title is bilingual or a phonics letter label for ' + note.id);
-  }
-  const { ALLOWED_IDS } = require('./friendly_farm_loader.js');
-  ok(ALLOWED_IDS.size === 30, 'friendly_farm_loader exposes 30 allowed lesson ids');
-  for (const id of ALLOWED_IDS) {
-    const note = core.catalog.find(n => n.id === id);
-    ok(note && note.libraryOnly === true, id + ' exists in catalog as libraryOnly');
-    ok(note.reader === 'friendly_farm_notes.html?id=' + id, id + ' uses shared comic reader URL');
-    ok(!core.atPage(note.book, note.unit, note.page), id + ' never gates student placement atPage');
-    const fakeEntry = { [id]: { version: note.version, completedAt: '2026-01-01T00:00:00.000Z' } };
-    ok(!core.normalize(fakeEntry)[id], id + ' is ignored by normalize');
-    const fakeEvent = [{ type: 'session', sessionType: 'study', timestamp: '2026-01-01T00:00:00.000Z', data: { previewNote: { id, version: note.version, book: note.book, unit: note.unit, page: note.page, wordCount: 5, exerciseCount: 5 } } }];
-    ok(!core.fromEvents(fakeEvent)[id], id + ' is ignored by fromEvents');
-  }
-  const previewNotesSrc = fs.readFileSync('preview_notes.js', 'utf8');
-  for (const note of core.catalog) {
-    if (Array.isArray(note.thumbs)) {
-      ok(note.thumbs.length > 0 && note.thumbs.every(thumb => thumb.label && thumb.src && fs.existsSync(thumb.src)),
-        'catalog thumbnails have labels and assets for ' + note.id);
-    } else {
-      ok(previewNotesSrc.includes(`'${note.id}':`) || previewNotesSrc.includes(`"${note.id}":`),
-        'NOTE_THUMBS has thumbnail entry for ' + note.id);
-    }
-  }
-  const srcMatch = previewNotesSrc.match(/images\/notes_thumbs\/[^'"]+\.webp/g) || [];
-  ok(srcMatch.length >= 86 && srcMatch.every(rel => fs.existsSync(rel)), 'all book page thumbnails exist on disk');
 }
 console.log(checks+' preview-note state/content checks passed');

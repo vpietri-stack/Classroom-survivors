@@ -1537,40 +1537,6 @@ body.kid-friendly .translation-hint {
     gap: 10px;
 }
 
-/* Keep wrapped rows in flow so the minigame scrolls as a single panel. */
-#grammarGame:not(.nse-typed) .minigame-container > * {
-    flex-shrink: 0;
-}
-
-@media (max-width: 480px) {
-    #grammarGame:not(.nse-typed) {
-        /* The theme and diagnostics buttons sit over the bottom corners. */
-        padding-bottom: 76px;
-    }
-}
-
-#grammar-uno-timer {
-    display: none;
-}
-
-#grammarGame.uno-sentence-scramble:not(.nse-typed) #grammar-timer,
-#grammarGame.uno-sentence-scramble:not(.nse-typed):not(.hidden) ~ #unoESLOverlay {
-    display: none;
-}
-
-#grammarGame.uno-sentence-scramble:not(.nse-typed) #grammar-uno-timer {
-    display: inline-block;
-    padding: 2px 12px;
-    border-radius: 10px;
-    background: #253047;
-    color: #fdd835;
-    line-height: 1.4;
-}
-
-#grammarGame.uno-sentence-scramble:not(.nse-typed) #grammar-uno-timer.uno-timer-urgent {
-    color: #fca5a5;
-}
-
 #word-dock {
     background: rgba(241, 245, 249, 0.9);
     border: 2px dashed #cbd5e1;

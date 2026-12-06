@@ -1,55 +1,3 @@
-## Act3 vocabulary and sentence audio
-
-Act3 Units 1–2 use book-specific Chinese glosses and illustrations where defined.
-Other vocabulary uses the shared lookup. In Round E, Act3 plays the bundled
-teacher-voice clone of the exact sentence before falling back to standard TTS.
-Current-page prefetch uses the same Act3 asset paths as playback.
-
-## Act3 Unit 1 page 3 vocabulary and grammar preview
-
-The page 3 assignment opens the five illustrated vocabulary and dialogue
-sheets in the shared tap-to-listen reader. Tapping words, examples, and speakers
-plays cached British English clips with Chinese captions. Vocabulary uses Youdao.
-Sentences and dialogue use Fish Audio Free, with a pinned voice for each
-speaking character. Starting Study from the
-preview uses the existing five Act3 rounds and spaced-repetition selection.
-The preview completion marker is issued after five vocabulary items and five
-sentence scrambles in that session. Publishing must verify assignment and
-completion persistence against the candidate API.
-
-## Act3 Unit 1 page 4 vocabulary and grammar preview
-
-The page 4 assignment opens three sheets for town places and “next to”.
-The reader uses British Youdao word audio and the same Fish Audio character
-voices as page 3. The existing Act3 Study flow records preview completion.
-
-## Act3 Unit 1 page 5 vocabulary and grammar preview
-
-The page 5 assignment opens four illustrated jobs vocabulary sheets and one
-dialogue sheet. Tapping a speech bubble plays its turn, and tapping the scene
-plays the full exchange. The reader uses the page 3 voice cast, British Youdao
-for isolated vocabulary, and the existing Act3 Study completion flow.
-
-## Act3 Unit 1 page 6 vocabulary and grammar preview
-
-The page 6 assignment opens three vocabulary sheets and two illustrated
-dialogue sheets contrasting where someone is going with who they will see.
-The reader uses British Youdao word audio, the established Fish Audio
-character voices, and the existing Act3 Study completion flow.
-
-## Act3 Unit 2 page 11 vocabulary and grammar preview
-
-This assignment opens three illustrated sheets on school vocabulary and
-my / our. The tap-to-listen reader uses British Youdao for vocabulary and Fish
-Audio Free for sentences, with a distinct British teacher voice for the last
-library conversation. Start Study follows the existing Act3 flow.
-
-## Phonics 1 local candidate (19 November 2026)
-
-`Phonics1` Unit 1 pages 1–4 assign A a, B b, C c, and D d through the normal teacher selector. Their registered readers use the teacher’s recordings and open before the corresponding Study. `phonics_study.js` renders the approved four-word A–D flow inside the full app’s Study overlay, using its speech gate, handwriting round, sounds, theme control, analytics queue, session credit, and recovery. Letters follow the selected words and have no SR entries. Only first-presentation word outcomes in phonics Round C update `phonics1:word:<word>` keys. The remaining word pool advances when fewer than four words are eligible, with the next preview required before Study or games. At the final authored page, cooldown entries fill a short pool.
-
-The recovery snapshot stores phonics state inside the existing bounded `state` object. Internal round IDs use the existing A/C/E/D identifiers to preserve the API contract. New four-word/four-exercise completion markers are registered in the shared note catalog. Local review uses the hosted preview/test API. Publishing must verify these catalog markers, SR, credit, recovery, and assignment updates against the candidate API. This section documents a local candidate.
-
 ## PU1 Unit 5 page 59 grammar preview (5 November 2026)
 
 `pu1-u5-p59` opens `pu1_u5_p59_notes.html` for assigned page-59 students. The
@@ -98,32 +46,6 @@ boards strictly from the already approved page-35 bank. Normal completion grants
 one Study credit, preserves the old page-40 typed SR keys and unlocks the lesson
 in the review library. The same version-1 note ID is registered in the isolated
 preview API catalog. Production is a separate release.
-
-## PU2 Unit 2 pages 24–25 vocabulary preview
-
-Assign the three-panel preview through page 24. The former page 25 practice is available on page 24, with its existing typed exercise progress keys intact. At login, a stored PU2 Unit 2 page 25 assignment opens page 24 without rewriting the stored assignment. The teacher picker offers page 24 for new assignments.
-
-## PU2 Unit 2 pages 22–23 vocabulary and grammar preview
-
-The catalog entry `pu2-u2-p22` assigns six illustrated vocabulary and
-grammar pages to app page 22. The reader uses the existing on-demand WebP
-and audio pack loader, with British Youdao terms (Sound of Text fallback)
-and Fish Audio examples, titles, and dialogue. The shared preview flow uses the existing page-22
-vocabulary and non-spelling bank for Study. The must and mustn’t rule
-items move from p.25 to p.22. M19–M21 and F21–F24 retain their p.25 SR
-identities. The protective-gear bank stays on p.25.
-
-## PU3 Unit 8 pages 98–99 vocabulary and grammar preview
-
-App page 99 opens the five supplied infographics on town vocabulary and movement
-prepositions. The reader uses full-size WebP and five British English audio packs,
-loaded by page through the mirror-aware asset cache. Preview Study draws five
-words and five exercises from the combined page 99 bank and uses the existing
-completion, credit and review flow.
-
-Page 99 combines the former page 98 vocabulary, sentences, pairs and typed boards
-with its existing content. Existing page 98 placements open page 99 on login,
-and the moved typed boards retain their page 98 SR keys.
 
 ## PU3 Unit 8 page 97 grammar preview
 
@@ -403,7 +325,6 @@ The bars above were tuned against synthetic pen paths, and nothing was ever kept
 - `renderRoundF (~1017)`: question rows (`.sentence-a` + `.sentence-b-slot`), shuffled answer dock `#sentence-b-dock`. Tiles MOVE between dock and slots (same DOM node) — the dock never depletes.
 - `selectBTile (~1061)` selects (yellow ring); `handleSlotClick (~1071)` places into a slot or returns a placed tile via `returnTileToDock (~1092)`.
 - `checkRoundF (~1099)`: text-match per slot; each pair's SR result is queued once (`pairQueued`) with `firstAttempt = pairAttempts === 1`; failures recorded at the first wrong check per pair. All correct → 1.5s advance to the next sub-round; else 2s `resetRoundF (~1183)`.
-- Live and restored boards share the same completion handler. A saved mixed matching board follows the current exercise in the saved plan. If a legacy board has lost its round number, it resumes as E3 with its existing tiles and attempt history and finishes after the board is solved.
 
 ## CHECK → reveal → reset (shared anti-cheese pattern)
 
@@ -535,12 +456,12 @@ Due matching pairs remain reviewable even when cooldown partners are needed to
 fill the three-pair board. Those partially cooled boards may win on SR priority,
 but cannot be pulled solely to meet the type-variety quota.
 
-PU3 Unit 1 assigns telling time to page 7, question words and number review to
-page 9, and action verbs and past ability to page 11. Page 14 has the two
-Anastasia boards in regular Study alongside the separate story preview.
-The 20 missing-word and 22 find/fix boards retain their page-16 SR keys.
-Page 16 remains available for cumulative review with no directly assigned items.
-The typed keyboard accepts straight or curly apostrophes in contractions.
+PU3 Unit 1 page 16 now contains the 20 missing-word and 22 find/fix boards approved
+on 2026-10-14. Past/present ability boards contrast could/couldn't with can/can't
+in statements, replacing the rejected yes/no drills. The target-only reusable
+keyboard includes an apostrophe for contractions; physical straight/curly
+apostrophes both enter the same ASCII character used by the authored answers.
+Vocabulary, legacy sentences/pairs and Unit 9 content are retained unchanged.
 
 PU3 Unit 2 page 28 contains the 16 missing-word and 20 find/fix boards approved
 on 2026-10-14. M2 pairs the café where breakfast happens with the pancakes which
@@ -583,7 +504,7 @@ PU2 Unit 4 adds 30 M/40 F boards on pages 45 (4 M/6 F), 46 (4 M/4 F), 47 (7 M/12
 
 The shared typed widget retains its twelve-character minimum input allowance, expanding it to the target length for longer words such as granddaughter (13 letters). Both physical and on-screen keyboards can complete these targets in Study and game challenges.
 
-PU2 Unit 5 adds 28 M/34 F boards on pages 57 (6/8), 59 (10/14), 60 (8/8) and 62 (4/4). Teacher edits use long hair/speak, meat/fish/plants diet blanks, named animal groups, brown/polar bears, and the approved poopoo repair. F11 targets the final bigger token (wrongIndex 10). The preposition lesson (above/below/near/opposite vocab, four sentences, four pairs, M23/M24 and F27-F30) sits on page 60 alongside the -ing verbs; page 62 retains the diet sentences/pairs and M25-M28/F31-F34 with an empty vocab list (its vocab rounds review earlier pages). Prefixes remain locked; earlier units remain unchanged.
+PU2 Unit 5 adds 28 M/34 F boards on pages 57 (6/8), 60 (16/18) and 62 (6/8). Teacher edits use long hair/speak, meat/fish/plants diet blanks, named animal groups, brown/polar bears, and the approved poopoo repair. F11 targets the final bigger token (wrongIndex 10). Prefixes remain locked; legacy arrays and earlier units remain unchanged.
 
 PU2 Unit 6 adds 23 M/29 F boards on existing pages 78 (19/23) and 81 (4/6). Fog boards M5/F5 are excluded without renumbering IDs. M13 contrasts was with the whole-word contraction it's; M14 contrasts were with we're. Full contraction blanks include apostrophe keys, while vocabulary initials stay locked. F25/F26 pin the final possessive token. Legacy arrays and earlier units remain unchanged.
 
@@ -594,11 +515,6 @@ PU2 Unit 8 adds 29 M/39 F boards on existing pages 95 (4/6), 96 (7/10), 97 (5/6)
 PU2 Unit 9 adds 28 M/34 F boards on pages 107 (6/8), 109 (8/10), 116 (8/8), 119 (6/8). All sixteen teacher notes are applied: angry dogs, extra grammar blanks, single-row M13, boring contrast, one-of-the-most chunks, revised F6-F8 and excluded F22/F23. Requested boards now have up to seven blanks with mixed locked prefixes. M8 retains film (correcting firm); M17 retains the necessary is after This. Legacy arrays and earlier units remain unchanged.
 
 ### Preview notes and page-scoped Study (production approved 2026-10-28)
-
-Registered notes and their production cache namespace are enabled at both the
-legacy GitHub Pages project path and the `banban.quest` site root. The browser
-still stores each origin's cache separately. Server-saved completion follows
-the student account.
 
 `PreviewNotes.onLogin()` opens the registered PU3 U9 p111 four-page reader for
 an unfinished student, whether assigned manually or reached through SR advance.
@@ -618,79 +534,23 @@ prefixes change. Only a fully finished five-word/five-board session carries
 `data.previewNote` on its **single ordinary `sessionType:'study'` event**, so SR
 and weekly targets count it normally and only once. Partial exits retain normal
 observed SR outcomes but do not complete the note. The main-menu `预习笔记`
-button is shown for all logged-in students and opens a Book (`Think0` labeled as `Think S`) -> Unit -> Note library derived automatically from `PreviewNotesState.catalog` (jumping straight to the student's assigned unit when that unit has notes, with a shortcut back to it from the all-books menu). Completed and browsed notes open in listening-only review mode, while an uncompleted note at the student's assigned page keeps `开始预习`. Entries marked `libraryOnly: true` (including the 30 PU1–PU3 Units 0–9 comic-story notes) appear in the library only, open strictly in `review` mode (`点读查看` / `返回主界面`), and never auto-open, gate placement (`atPage`), launch Study, or record completion markers. A student-scoped
+button appears only after the first completed preview Study session. The library reopens completed notes in listening-only review mode. A student-scoped
 local mirror covers pending offline delivery; the durable server map is returned
 with the normal login. See [data model](11-data-model.md).
 
 
-Think 1 Unit 9 registers six library-only scan readers for SB pp.85, 88, 90
-and 91 and WB pp.86 and 87. Each catalog card uses its own textbook thumbnail.
-The shared `think1_u9_reader.html` opens one scan with position-based sentence
-hotspots. The two full pages keep the surrounding exercises visible while
-restricting hotspots to the assigned passages and writing tips. The player
-opens from a hotspot and offers variable-speed sentence playback, segmented
-clips, Chinese highlighting and BaiduFanyi word and expression audio. The scan
-starts at reading size with horizontal scrolling on narrow screens and a fit
-control. Scan data and audio packs load on demand through `AssetCache` and the
-reader uses the existing library-only route without Study or completion.
-
-Think 1 Unit 9 p.84 is the assignable practice placement for the whole unit.
-It has 55 vocabulary entries, 27 scrambles, 16 sentence matches, 16 find-and-fix
-items and 14 two-sentence missing-word boards in the ordinary practice pool.
-
-PU3 Unit 3 p31 registers the four-page A healthy body listening reader,
-including the Indonesia panel. Its introductory Study reuses the nine existing
-body words and the five existing page-31 boards (one scramble, one match,
-one missing-word board, and two find/fix boards).
-
 ## Permanent session lifecycle (2026-10-30)
 
 After content checks, a real Study start allocates a practice run ID. Exercises and the existing completed-study event link to it. Completion, menu exit, account change and same-tab unfinished-page recovery produce distinct lifecycle records; inferred recovery is only a clue. These records do not grant target/SR credit. Stage breadcrumbs contain no ink, audio or submitted answers.
+
+## PU3 Unit 8 page 97 preview API
+The shared preview catalog accepts pu3-u8-p97 Study completion at PU3/8/97 (five words and five exercises), preserving retry deduplication and existing lesson completions. This registration is for the isolated staging API; production requires separate approval.
 
 
 ## PU2 Unit 1 The Race
 
 Page 14 opens the literature reader for pages 14–15, with 14 illustrated vocabulary items and five story sections. Recognition uses groups of 5, 5 and 4, followed by five paragraph gap-fills with full reset on error. Completion records 14 words and five exercises, earns Study credit, supports existing checkpoint recovery and leaves SR untouched. The story recording is split into 26 clips bundled for lazy, mirror-aware loading; images use lazy grouped packs. Youdao supplies vocabulary audio except for two Sound of Text fallbacks. Page 14 also has ordinary Study/game material.
 
-## PU3 Unit 1 page 7 preview
-
-The Telling the time reader opens for PU3 Unit 1 p.7. Its three illustrated pages have British English audio for vocabulary, clock faces and examples. Preview Study uses the page 7 vocabulary and exercise pool. Reused missing-word and find/fix boards share their page 16 SR keys, and the cumulative page 16 material remains available.
-
-## PU3 Unit 1 page 9 question words
-
-Page 9 opens eight interactive grammar infographics with British-English
-audio for the question words and illustrated question-and-answer examples.
-The introductory Study draws five words and five page-9 boards from existing
-Unit 1 question-word practice. Page 16 keeps its cumulative review, and the
-shared missing-word and find-and-fix boards keep their page-16 SR keys.
-
-## PU3 Unit 1 pages 10–11 vocabulary and grammar preview
-
-Page 11 opens the six infographic pages in `pu3_u1_p11_notes.html`, covering
-circus action verbs and the contrast between present and past ability.
-Follow-up Study draws five words from the nine action verbs and five boards
-from the existing Unit 1 action and ability exercises assigned to page 11.
-Page 16 remains cumulative, and the reused typed boards retain page-16 SR keys.
-
 ## PU3 Unit 1 The Circus Child preview
 
 The page-14 article lesson registers `pu3-u1-p14`: all 27 approved words in six recognition sets, followed by four story gap-fill boards. The final recognition set has two words. It reuses article Study credit, completion and recovery without adding SR entries. Four cropped textbook sections and 30 original narration clips support the reader. Page 16 remains available.
-
-## PU1 Unit 7 page 87 (11 November 2026)
-
-Page 87 opens the five approved sports vocabulary and permission grammar infographics with 58 British-English clips. Follow-up Study uses five vocabulary items and five exercises from page 87. Unit 7 exercises formerly assigned to page 92 now sit on pages 83, 85, 87 and 91. Page 92 remains a cumulative review boundary for existing assignments. Moved typed exercises retain their original review keys.
-
-
-## PU1 Unit 7 Body Power
-
-Page 88 registers 21 approved illustrated vocabulary items and three section gap-fills. The reader uses one cropped pupil-book page 89 scan, with titles, wrapped sentences and the question bubble directly tappable. ArticleStudy owns recognition, recovery and Study credit. Its items stay in the lesson manifest and never enter regular Study/game content or SR. Narration uses Fish Audio S2.1 Pro Free through OpenRouter with the teacher’s reference voice. Vocabulary uses Youdao with Sound of Text fallback. Assets use the persistent mirror-aware cache and lazy loading.
-
-PU1 Unit 7 page 88 also has an empty curriculum placement entry so it appears in teacher and student page selectors. The article manifest supplies its preview Study material.
-
-The teacher assignment cascade reads AVAILABLE_CONTENT, maintained separately from TEACHING_CONTENT. PU1 Unit 7 includes 88 in both so the Body Power placement is selectable.
-
-Body Power cloze matching uses a regular-expression literal to preserve word boundaries. It blanks repeated occurrences in headings and paragraphs, uses whole taught phrases where possible, and leaves the intervening words of make … strong visible while blanking make, bones, muscles and strong individually.
-
-Body Power library thumbnails cover PB 88–89 and AB 88–89. Sentence 6 reuses the UK-pronounced Vitamin D phrase from sentence 7. Narration bundle and persistent cache revision refresh together.
-
-PU3 Unit 8 page 102 registers The Road to Hope as a scanned article lesson. Its 37 illustrated recognition items and four scan-based gap-fills are scoped to ArticleStudy. Its curriculum entry is empty, and the reader uses the Pupil’s Book 3.27 audio in tappable sentence and speech-turn clips.

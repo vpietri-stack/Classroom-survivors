@@ -1,14 +1,3 @@
-## Resume/notes interaction coverage (6 November 2026)
-
-`test_resume_notes_browser.js` creates real Study/Gomoku checkpoints and exercises
-the real login, prompt buttons, restoration and main-menu navigation against
-isolated mocked APIs. It checks each decline, both declines in order, both
-acceptance paths with deferred notes, delayed Game lookup, preserved resume
-buttons and snapshots, assigned-page restoration, menu ordering, once-per-login
-automatic display, and unchanged completion/library eligibility. It saves the
-combined-menu screenshot under `.checks/resume-notes/` and runs in the full and
-notes suites. Fixtures do not use real student accounts or recordings.
-
 ## Student startup coverage
 
 The startup browser fixture holds lesson scripts and styles, checks the real form reaches a mocked login endpoint, then releases the assets and verifies the assigned lesson and distinct timing marks.
@@ -106,16 +95,6 @@ resolution, non-mutating reads, interval/lapse preservation and sparse deltas.
 
 `test_deploy_stamp_sync.js` asserts the three deploy stamps are byte-identical (`version.json` version == `frontend_auth.js` `APP_VERSION` == `index.html` `frontend_auth.js?v=`). It is intentionally the first command in the chain so drift fails the whole run. Never reorder, never bypass. (Why: red update banner for all users — see [Auth/Versioning](04-auth-versioning.md).)
 
-The production gate and notes tests cover the custom-domain root alongside
-the legacy and preview paths. The isolated client integration checks actual
-preflights for both public frontend origins and localhost, and verifies that a
-similar-looking domain receives no CORS allowance from Functions.
-`test_api_cors.js` checks the API path and Functions host settings for preflights, and the Functions
-hook for both public origins, unfamiliar origins and the analytics unload beacon.
-Hosted Azure owns a separate preflight path that local Functions cannot verify.
-For browser verification, disable Playwright routing before making API calls.
-Routing can synthesize successful preflights and hide the edge response.
-
 ## Harness styles (know which one you're extending)
 
 | Harness | Files | How it works |
@@ -127,7 +106,7 @@ Routing can synthesize successful preflights and hide the edge response.
 
 jsdom harness details that bite: the script order list inside each test **must mirror index.html** — adding a new production script means updating the tests' `order` arrays; tests eval scripts as one concatenated blob so cross-file top-level bindings resolve; `file://` URL is used so relative asset paths resolve.
 
-**Any page code that calls the API must have `apiFetch` stubbed in the Playwright harnesses.** From `file://` a real call goes to the production Functions app and dies on CORS (the browser origin is `null`), which surfaces as a `runtime: no JS errors` failure — and worse, the test has just talked to live infrastructure. This bit when the handwriting round started asking `/api/handwritingCaptureConfig`; both handwriting harnesses now install a stub that records the requests instead of sending them, which is also how the collection's "nothing leaves the device when capture is off" and "traces never ride `saveAnalytics`" assertions are proven.
+**Any page code that calls the API must have `apiFetch` stubbed in the Playwright harnesses.** From `file://` a real call goes to the production Functions app and dies on CORS (the allowlist is `vpietri-stack.github.io` / `azurestaticapps.net`), which surfaces as a `runtime: no JS errors` failure — and worse, the test has just talked to live infrastructure. This bit when the handwriting round started asking `/api/handwritingCaptureConfig`; both handwriting harnesses now install a stub that records the requests instead of sending them, which is also how the collection's "nothing leaves the device when capture is off" and "traces never ride `saveAnalytics`" assertions are proven.
 
 ## Contract tests that pin cross-layer promises
 
@@ -305,8 +284,18 @@ it never sends student data to live or preview APIs.
 
 test_practice_telemetry.js covers consecutive runs, completion dedup, mismatched game completion, explicit/inferred exits, BFCache, accounts/tabs, bounded redacted errors and storage failures. test_client_diagnostics_v2.js covers global admin control/expiry/opt-outs, immutable retries, quota vs throttling, history pagination and legacy reads. Browser diagnostics tests verify bounded nonblocking capture, measured RU/storage timing and failed/throttled uploads. Backend integration still requires the isolated local Functions host; never run auth fixture mutations against production.
 
+## Study recovery checks (preview, 2026-11-01)
+
+This API-staging tree adds test_study_resume.js (shared validation, completion receipts and signed API concurrency) to root npm test. The independent preview frontend tree additionally runs test_study_resume_state.js (SR once and production gate) and test_study_resume_browser.js (real Chrome renderer crash, initial recognition, partial spelling/ink/sentence/typed boards, speech idle recovery, delayed timers, offline/reconnect, empty-storage browser, competing login choice, account isolation, games preserving the offer and exactly one new Study completion). Existing preview-note browser fixtures use resume=0 to exercise legacy notes independently. The speech extraction harness includes Study's actual timer helpers.
+
+Release verification additionally uses temporary, cleaned-up fixture accounts in the isolated local/preview Cosmos containers and actual login/studyResume/saveAnalytics HTTP paths. Verify served preview bytes and the deployed Chinese resume flow. Never mutate a real learner's progress to test recovery.
+
+## Game recovery verification (preview, 2026-11-01)
+
+This API staging tree includes test_game_resume.js in root npm test. The independent preview frontend npm test includes test_game_resume.js (signed authorization, bounded validation, ETag/writer concurrency, tombstones and duplicate credit) and test_game_resume_browser.js (real Chrome renderer crashes, Gomoku boards/difficulty/speed clock, all UNO hands/deck, interrupted questions/speech, animation and stacked-penalty replay once, partial typed/sentence/matching state, remote/offline continuation, account isolation and single completion). Study recovery tests remain in the suite. Verify real isolated HTTP/Cosmos credits with a cleaned temporary fixture, then repeat normal login and both games on the actual hosted preview. Never test by changing real student progress.
+
+Completion ordering: gameRecoveryCredits retains the last 40 run IDs whose SR counter increment actually applied. The completion event receipt alone never suppresses a delayed first increment; duplicate/newer-sequence deliveries cannot grant it twice. Event-first and progress-first cases are checked separately.
+
 The production notes release checks registered WebP images, manifest dimensions, the 450 KB image and 1.5 MB lesson budgets, and optional recording controls in all three readers.
 
 `node test_pu3_circus_preview_browser.js` checks the PU3 U1 p14 article reader, all 27 recognition items including the short final set, four gap-fill boards, restored answers, completion credit and unchanged SR. External requests are intercepted.
-
-`node test_friendly_farm_notes_browser.js` checks that `libraryOnly` PU1–PU3 comic-story notes never auto-open or block Study, open in `review` mode with speech practice enabled, persist and reload offline via `AssetCache` (`friendly-farm-v1/`), and handle invalid `?id=` parameters without runtime errors. `scripts/check-notes-images.cjs` also verifies all 30 Friendly Farm bundles' WebP/hotspot bounds, `audio-1.bin` slice offsets, thumbnail dimensions, and budget limits, as well as article-study readers (`BodyPower` / unpacked `_story.html` lessons without `image-index.json`).

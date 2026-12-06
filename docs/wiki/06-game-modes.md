@@ -40,7 +40,7 @@ flowchart TD
     G1 --> MINI
 ```
 
-`showGameSelection (~803)` is the canonical "return to menu" that also acts as a reset: it hides every screen, cancels pending UNO stop timers, stops `MainScene`/`UnoScene`, calls `exitHiDpi()` (boot.js) to restore the shared canvas to CSS-px RESIZE, hides the canvas + VS buttons, clears the minigame countdown, sets `activeGameMode = null`, then shows `#gameSelectionOverlay` and calls `applyVsPromo()` (the once-per-user "new improved VS" badge — [Vampire Survivors](07-vampire-survivors.md)) and reapplies the Tower Defense menu gate.
+`showGameSelection (~803)` is the canonical "return to menu" that also acts as a reset: it hides every screen, cancels pending UNO stop timers, stops `MainScene`/`UnoScene`, calls `exitHiDpi()` (boot.js) to restore the shared canvas to CSS-px RESIZE, hides the canvas + VS buttons, clears the minigame countdown, sets `activeGameMode = null`, then shows `#gameSelectionOverlay` and calls `applyVsPromo()` (the once-per-user "new improved VS" badge — [Vampire Survivors](07-vampire-survivors.md)) and `applyTowerDefenseGate()`.
 
 `goBackFromGameSelection (~2336)` hides the submenu and shows `#startScreen` with `step-greeting` visible — it is the **dashboard return**, also used by `exitStudyMode` ([Study Mode](05-study-mode.md)).
 
@@ -69,7 +69,6 @@ So "spelling" exists twice with different mechanics: study **Round C** is the 10
 - `clearGrammar (~1781)` has **no frozen guard on purpose**: it cancels `_grammarResetTimer`, restores every placed tile to the dock, unfreezes — CLEAR works during the reveal. The 5s wrong-answer reset inside `checkGrammar (~1811)` must likewise restore tiles (a bare `.remove()` permanently loses words once the dock depletes).
 - `checkGrammar` grades against ANY `validOptions` entry first (accepts valid reorderings), falls back to per-slot `dataset.expected`. On success it records SR **at check time** (before the speech gate — the gate must never affect SR state), then renders `window.SpeechUI.makeSentenceGate(...)` into the dock with `mode:'game'`; `onDone` calls `handleMinigameSuccess('grammar')`. Without speech readiness it goes straight to success.
 - Wrong → `frozen="true"`, 5s restore timer, unfreeze.
-- On narrow screens the answer rows, word bank, and controls keep their natural heights inside the scrollable panel. In UNO sentence scramble, the countdown uses the panel header so it cannot cover the answer slots.
 
 ### Word rec & sentence match
 - `startWordRecGame` picks a weighted vocab item, builds 5 choices, and runs a 5s bar (`recTimer`, 50ms ticks); a wrong pick red-shakes and re-rolls the round. Word-level speech was removed — the minigame succeeds immediately on the right pick.
@@ -110,7 +109,7 @@ Vertical Plants-vs-Zombies-style "School vs Zombies" lane defense. `TowerDefense
 
 **ESL contract (do not break):** HUD 📖 ANSWER button → `tdStartESL()` (~1763, shows `#tdSlowOverlay`) → `scene.startESL() (~1434)` sets `eslSlowActive=true` and calls `startMiniGame('spelling','towerdefense')` → `claimReward` routes to `tdCreditCoins(success ? 50 : 0)` (`game.js ~1132`) → `scene.onESLComplete (~1442)`: +50 coins, slow lingers 2s, overlay hides.
 
-**Gate** (`config.js` and `index.html`): `TD_ENABLED` is runtime URL-derived — the button starts disabled with "Coming soon", then enables on the preview path, localhost, or `file://`. `?td=0` turns it off on those targets. Production blocks direct launches as well as button clicks. Merge-safe: no per-branch flag to carry. `THREE_TD_ENABLED` (config.js ~61) similarly gates the `three_td.html` button, but hides it entirely instead of greying. Handoff detail (art plan, sprite wiring, balance status) lives in `TD_HANDOFF_QODERCN.md` at the repo root — read it before touching TD.
+**Gate** (`config.js ~45`, `applyTowerDefenseGate` tower_defense.js ~1788): `TD_ENABLED` is runtime URL-derived — `?td=1`/`?td=0` overrides, localhost/`file://` enabled, path starting `/classroom-survivors-preview` enabled, live site disabled (button disabled + greyed + "Coming soon", trigger a no-op). Merge-safe: no per-branch flag to carry. `THREE_TD_ENABLED` (config.js ~61) similarly gates the `three_td.html` button, but hides it entirely instead of greying. Handoff detail (art plan, sprite wiring, balance status) lives in `TD_HANDOFF_QODERCN.md` at the repo root — read it before touching TD.
 
 ## Gomoku (`gomoku.js`, 781 lines)
 

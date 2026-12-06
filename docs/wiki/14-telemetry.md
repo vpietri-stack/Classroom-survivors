@@ -4,14 +4,6 @@ When existing opt-in client diagnostics are enabled, the boot event can include 
 
 # Telemetry & Data Delivery
 
-BanBan requests location permission once per browser profile and origin. Later
-student logins request a rounded fix only when the browser reports a current
-grant. If the grant expires or permission is unknown after the first request,
-login proceeds without another automatic prompt. A denial is recorded as a
-`device` analytics event with `diagnostic: 'locationPermission'` and
-`locationPermission: 'denied'`. The denial event carries no coordinates.
-Previously saved location status counts as a prior request.
-
 Optional speech practice (production 2026-10-28d) emits one final `speech_practice` summary on Continue, with practice/unassessed completion and targetHintCount; it earns no speech mastery or pronunciation grade. Attempt telemetry uses the fixed first-try threshold with actual retries in practiceAttempt. Late/account-switched results are discarded. Existing consent/quota/date gates remain solely responsible for temporary raw capture; this release does not reopen collection.
 
 

@@ -245,11 +245,25 @@ TEACHING_CONTENT["PU3"] = {
         }
     },
     "1": {
-        "7": {
-            srPage: "16",
+        "16": {
             vocab: [
-                "o'clock", "half past", "quarter past", "midday", "midnight",
-                "breakfast", "a snack", "lunch", "dinner"
+                // Telling the time
+                "o'clock", 'half past', 'midday', 'midnight',
+
+                // Activity verbs
+                'catch', 'dance', 'laugh', 'shout', 'dress up', 'jump', 'hop', 'skip', 'climb',
+
+                // Numbers 13–19
+                'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen',
+
+                // Numbers 20–90 (tens)
+                'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety',
+
+                // Question words (review)
+                'who', 'what', 'when', 'where', 'which', 'why', 'how',
+
+                // Past ability
+                "am - was", "is - was", "are - were", "can - could", "can't - couldn't"
             ],
             sentences: [
                 "What time is it? It's three o'clock.",
@@ -257,41 +271,6 @@ TEACHING_CONTENT["PU3"] = {
                 "What time is it? It's half past seven.",
                 "What time is it? It's midday.",
                 "What time is it? It's midnight.",
-                "I have breakfast at seven o'clock.",
-                "We play outside at quarter past ten.",
-                "We have dinner at half past six."
-            ],
-            sentencePairs: [
-                { a: "What time is it?", b: "It's half past twelve." },
-                { a: "What time do you have breakfast?", b: "At half past seven in the morning." },
-                { a: "What time do you have dinner?", b: "At half past six in the evening." }
-            ]
-        },
-        "9": {
-            srPage: "16",
-            vocab: [
-                'who', 'what', 'when', 'where', 'which', 'why', 'how',
-                'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen',
-                'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'
-            ],
-            sentences: [
-                "How many apples are there? There are thirteen.",
-                "How many children are there? There are seventeen.",
-                "There are twenty books on the shelf.",
-                "There are fifty students in the school.",
-                "There are ninety pages in the book."
-            ],
-            sentencePairs: [
-                { a: "How many books are there?", b: "There are twenty books." }
-            ]
-        },
-        "11": {
-            srPage: "16",
-            vocab: [
-                'catch', 'dance', 'laugh', 'shout', 'dress up', 'jump', 'hop', 'skip', 'climb',
-                "am - was", "is - was", "are - were", "can - could", "can't - couldn't"
-            ],
-            sentences: [
                 "I could hop on one leg when I was four.",
                 "I couldn't skip when I was young.",
                 "She could climb a tree when she was six.",
@@ -304,70 +283,41 @@ TEACHING_CONTENT["PU3"] = {
                 "When I was young, I could run very fast.",
                 "When she was four, she couldn't skip.",
                 "Who could hop on one leg? I could!",
-                "What could you do when you were five?"
+                "What could you do when you were five?",
+                "How many apples are there? There are thirteen.",
+                "How many children are there? There are seventeen.",
+                "There are twenty books on the shelf.",
+                "There are fifty students in the school.",
+                "There are ninety pages in the book."
             ],
             sentencePairs: [
+                { a: "What time is it?", b: "It's half past twelve." },
+                { a: "What time do you have breakfast?", b: "At half past seven in the morning." },
                 { a: "Could you skip when you were four?", b: "No, I couldn't." },
                 { a: "Could she climb a tree when she was six?", b: "Yes, she could." },
                 { a: "What could you do when you were young?", b: "I could hop on one leg." },
                 { a: "Could he dance when he was five?", b: "No, he couldn't." },
-                { a: "When could you catch a ball?", b: "I could catch a ball when I was seven." }
+                { a: "When could you catch a ball?", b: "I could catch a ball when I was seven." },
+                { a: "How many books are there?", b: "There are twenty books." }
             ]
-        },
-        "14": { srPage: "16", vocab: [], sentences: [], sentencePairs: [] },
-        // Keep existing P16 placements as cumulative review.
-        "16": { vocab: [], sentences: [], sentencePairs: [] }
+        }
     },
     "2": {
-        "19": {
+        "28": {
             vocab: [
-                "milkshake",
-                "strawberry",
-                "noodles",
-                "yoghurt",
-                "chocolate sauce",
-                "cereal",
-                "pancakes",
-                "coffee",
-                "tea",
-                "soup",
-                "rice",
-                "salad"
-            ],
-            sentences: [
-                "I'm eating a bowl of cereal.",
-                "There are two pancakes on my plate.",
-                "I'm putting strawberries in my yoghurt.",
-                "There's a bottle of chocolate sauce on the table.",
-                "Mum is drinking a cup of tea.",
-                "Dad would like a cup of coffee.",
-                "I'm drinking a strawberry milkshake.",
-                "There's a bowl of noodles on the table.",
-                "I'm making a salad for lunch.",
-                "Would you like a glass of milk?",
-                "Would you like some chocolate sauce on your pancakes?"
-            ],
-            sentencePairs: [
-                {"a":"Would you like some milk with your cereal?","b":"Yes, please."},
-                {"a":"Would you like a cup of tea?","b":"No, thank you. Can I get a cup of coffee, please?"},
-                {"a":"What would you like on your pancakes?","b":"Some chocolate sauce, please."},
-                {"a":"What do you usually have for breakfast?","b":"I usually have cereal with milk."},
-                {"a":"What's in your yoghurt?","b":"There are some strawberries in it."},
-                {"a":"What's in the bowl?","b":"Noodles."},
-                {"a":"Is Dad drinking tea?","b":"No, he's drinking coffee."},
-                {"a":"Would you like noodles or salad?","b":"Salad, please."}
-            ]
-        },
-        "21": {
-            vocab: [
-                "who",
-                "which",
-                "where",
-                "place",
-                "woman",
-                "mountain",
-                "kitchen",
-                "lunch"
+                // Food and drink
+                'milkshake', 'strawberry', 'noodles', 'yoghurt', 'chocolate sauce', 'cereal',
+                'pancakes', 'coffee', 'tea', 'soup', 'rice', 'salad',
+
+                // Past simple irregular verbs
+                "build - built", "grow up - grew up", "teach - taught", "see - saw",
+                "drive - drove", "give - gave", "write - wrote", "tell - told", "take - took", "have - had",
+
+                // Relative clause words
+                'who', 'which', 'where', 'when',
+
+                // Other
+                'place', 'woman', 'mountain', 'kitchen', 'funfair', 'lunch'
             ],
             sentences: [
                 "It's the place where I studied.",
@@ -379,30 +329,7 @@ TEACHING_CONTENT["PU3"] = {
                 "She's the girl who gave me a milkshake.",
                 "That's the park where we had a picnic.",
                 "It's the café which sells the best pancakes.",
-                "He's the boy who wrote the story."
-            ],
-            sentencePairs: [
-                {"a":"What's this place?","b":"It's the place where I studied."},
-                {"a":"Who is cooking in the kitchen?","b":"My mum is."},
-                {"a":"Which mountains did you climb?","b":"The tall ones with snow on them."}
-            ]
-        },
-        "23": {
-            vocab: [
-                "build - built",
-                "grow up - grew up",
-                "teach - taught",
-                "see - saw",
-                "drive - drove",
-                "give - gave",
-                "write - wrote",
-                "tell - told",
-                "take - took",
-                "have - had",
-                "when",
-                "funfair"
-            ],
-            sentences: [
+                "He's the boy who wrote the story.",
                 "When we finished lunch, we went to the funfair.",
                 "When I saw the strawberries, I bought some.",
                 "When she drove to the shop, she bought some cereal.",
@@ -415,14 +342,16 @@ TEACHING_CONTENT["PU3"] = {
                 "They saw a woman making chocolate sauce."
             ],
             sentencePairs: [
-                {"a":"What did you do when you finished lunch?","b":"When we finished lunch, we went to the funfair."},
-                {"a":"Who taught you how to swim?","b":"My dad taught me."},
-                {"a":"Where did you grow up?","b":"I grew up in this town."},
-                {"a":"What did she give you?","b":"She gave me a milkshake."},
-                {"a":"What did you have for dinner?","b":"We had rice and noodles."}
+                { a: "What's this place?", b: "It's the place where I studied." },
+                { a: "Who is cooking in the kitchen?", b: "My mum is." },
+                { a: "Which mountains did you climb?", b: "The tall ones with snow on them." },
+                { a: "What did you do when you finished lunch?", b: "When we finished lunch, we went to the funfair." },
+                { a: "Who taught you how to swim?", b: "My dad taught me." },
+                { a: "Where did you grow up?", b: "I grew up in this town." },
+                { a: "What did she give you?", b: "She gave me a milkshake." },
+                { a: "What did you have for dinner?", b: "We had rice and noodles." }
             ]
-        },
-        "28": { vocab: [], sentences: [], sentencePairs: [] }
+        }
     },
     "3": {
         "40": {
@@ -490,11 +419,6 @@ TEACHING_CONTENT["PU3"] = {
         }
     },
     "4": {
-        "45": {
-            vocab: ["jungle", "plant", "waterfall", "sky", "moon", "star", "world", "island", "wave"],
-            sentences: [],
-            sentencePairs: []
-        },
         "54": {
             vocab: [
                 // Natural features
@@ -882,10 +806,9 @@ TEACHING_CONTENT["PU3"] = {
                 { a: "What are they going to do tomorrow?", b: "They're going to play football." }
             ]
         },
-        "99": {
+        "98": {
             vocab: [
-                "airport", "buildings", "bank", "money", "post office", "stamps", "chemist's", "theatre", "museum", "university", "hotel", "restaurant",
-                "across", "into", "out of", "over", "past", "through", "round"
+                "airport", "buildings", "bank", "money", "post office", "stamps", "chemist's", "theatre", "museum", "university", "hotel", "restaurant"
             ],
             sentences: [
                 "We're going to go to the aiport to catch a plane.",
@@ -897,15 +820,7 @@ TEACHING_CONTENT["PU3"] = {
                 "We're going to the art museum tomorrow.",
                 "My big brother is going to start university in September.",
                 "We're going to stay at a hotel in the north of the city.",
-                "They're going to eat at a Chinese restaurant for dinner.",
-                "My dog ran across the park.",
-                "A bird flew over the house.",
-                "The children ran into the sea.",
-                "The man walked past the shop.",
-                "We drove through the tunnel.",
-                "The cat jumped over the fence.",
-                "Go round the back of the building.",
-                "She got out of the car and walked away."
+                "They're going to eat at a Chinese restaurant for dinner."
             ],
             sentencePairs: [
                 { a: "We go to the aiport ", b: "to catch a plane." },
@@ -917,7 +832,24 @@ TEACHING_CONTENT["PU3"] = {
                 { a: "We're going to the museum tomorrow, ", b: "to see some art." },
                 { a: "My big brother is going to study engineering ", b: "at Tsinghua university." },
                 { a: "We're going to stay at a hotel near the beach", b: "during our holiday." },
-                { a: "They're going to eat at a ", b: "Chinese restaurant for dinner." },
+                { a: "They're going to eat at a ", b: "Chinese restaurant for dinner." }
+            ]
+        },
+        "99": {
+            vocab: [
+                "across", "into", "out of", "over", "past", "through", "round"
+            ],
+            sentences: [
+                "My dog ran across the park.",
+                "A bird flew over the house.",
+                "The children ran into the sea.",
+                "The man walked past the shop.",
+                "We drove through the tunnel.",
+                "The cat jumped over the fence.",
+                "Go round the back of the building.",
+                "She got out of the car and walked away."
+            ],
+            sentencePairs: [
                 { a: "My dog ran across", b: "the park." },
                 { a: "A bird flew", b: "over the house." },
                 { a: "The children ran into", b: "the sea." },
@@ -926,7 +858,7 @@ TEACHING_CONTENT["PU3"] = {
                 { a: "The cat jumped over", b: "the fence." },
                 { a: "Go round", b: "the back of the building." },
                 { a: "She got", b: "out of the car." }
-            ],
+            ]
         },
     },
     "9": {
@@ -1220,24 +1152,16 @@ TEACHING_CONTENT["PU3"] = {
 
 AVAILABLE_CONTENT["PU3"] = {
     "0": [5],
-    "1": [7, 9, 11, 14, 16],
-    "2": [19, 21, 23, 28],
-    "3": [31, 33, 35, 36, 38],
-    "4": [45, 54],
+    "1": [14, 16],
+    "2": [28],
+    "3": [31, 33, 35, 36],
+    "4": [54],
     "5": [57, 59, 66],
     "6": [69, 71, 73],
     "7": [83, 85, 87],
-    "8": [95, 97, 99, 100, 102],
+    "8": [95, 97, 98, 99],
     "9": [107, 109, 110, 111, 112]
 };
 
-// Page 100 uses Article Study and contributes no new SR content.
-TEACHING_CONTENT.PU3["8"]["100"] = { vocab: [], sentences: [], sentencePairs: [] };
-TEACHING_CONTENT.PU3["8"]["102"] = { vocab: [], sentences: [], sentencePairs: [] };
-
-// pu3-u9-p114 uses Article Study and contributes no new SR content.
-AVAILABLE_CONTENT["PU3"]["9"] = [107, 109, 110, 111, 112, 114];
-TEACHING_CONTENT["PU3"]["9"]["114"] = { vocab: [], sentences: [], sentencePairs: [] };
-
-// Page 38 uses Article Study and contributes no new SR content.
-TEACHING_CONTENT.PU3["3"]["38"] = { vocab: [], sentences: [], sentencePairs: [] };
+// Article Study owns recognition and story exercises; no new SR items.
+TEACHING_CONTENT.PU3["1"]["14"] = { vocab: [], sentences: [], sentencePairs: [] };

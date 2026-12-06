@@ -1,9 +1,3 @@
-## Greeting menu order (6 November 2026)
-
-The student greeting always orders its buttons as 我想直接练习, 我想边学边玩,
-预习笔记 (for all logged-in students), then Game/Study resume buttons (when available).
-Notes button visibility is refreshed independently of resume prompt decisions.
-
 ## PU3 Unit 3 lesson grouping (5 November 2026)
 
 Preview assignments use pages 31 (body vocabulary), 33 (printed pp.32–33,
@@ -109,14 +103,10 @@ flowchart TD
 
 | Export | Behavior |
 |---|---|
-| `API_BASE_URL` | Local Functions on localhost/127.0.0.1, the preview API at the preview project path, and the production API on both production addresses. |
+| `API_BASE_URL` (config.js:6) | `http://localhost:7074/api` on localhost/127.0.0.1, else `https://brave-bush-0438ab000.7.azurestaticapps.net/api`. |
 | `getAppKey()` (config.js:20) | One-time promise fetching git-ignored `app-config.json` → `APP_API_KEY`; empty string on failure (dev fallback: API accepts empty key). The key is injected at CI deploy time (workflow step "Inject client app config"). |
 | `TD_ENABLED` (config.js:45) | Runtime, merge-safe: `?td=` param → localhost/file:// → true only on the `/Classroom-survivors-preview/` path. Cannot be a per-branch constant, because merging preview→main would carry the wrong value. |
 | `THREE_TD_ENABLED` (config.js:61) | Same detection; when false the 3D menu button is *removed from the DOM* (index.html inline script ~887–898), not greyed out. |
-
-`banban.quest` uses the same released speech, mixed exercises, Study recovery
-and game recovery as the legacy GitHub Pages project path. The prototype
-gates and preview API stay tied to the preview project path.
 
 ## 4. Class config (`class_config.js`)
 
@@ -146,7 +136,7 @@ AVAILABLE_CONTENT["PU1"] = { "<unit>": [page, page, …] };   // ~1678 in conten
 | Pack | File | Units | Notes |
 |---|---|---|---|
 | PU1 | `content_pu1.js` (1689 ln) | 0–9 | PetrovisKids(?) level-1 book — see pack header comments |
-| PU2 | `content_pu2.js` (1493 ln) | 0–9 | |
+| PU2 | `content_pu2.js` (1475 ln) | 0–9 | |
 | PU3 | `content_pu3.js` | 0–9 | Unit 9: adjectives (p107), before/when/after clauses (p109), holidays (p110) and -ed/-ing feelings (p111). Page 109 contains the teacher-approved 3 vocabulary items, 24 sentence scrambles and 12 two-clause matching pairs; all 24 sentence translations are in `translations.js`. |
 | Think0 | `content_think0.js` (755 ln) | 0–4 | Unit 4 = "City Life" (p45), added 2026-10-02a |
 | Think1 | `content_think1.js` (624 ln) | 0–7 | |
@@ -302,7 +292,7 @@ The GFW reality: GitHub Pages assets (sprites ~5 MB, MP3s) are throttled from ma
 and WeChat evicts the HTTP cache. `asset_cache.js` solves it with the mirror pattern proven by
 the 41 MB Whisper download (header comment asset_cache.js:1–29):
 
-1. **Mirror-first fetch** (`sources()`): on `*.github.io` and `banban.quest`, try
+1. **Mirror-first fetch** (`sources()`, asset_cache.js:196): on `*.github.io` pages, try
    `https://gh-proxy.com/https://raw.githubusercontent.com/<owner>/<repo>/main/…` first, then
    same-origin. Elsewhere: same-origin only.
 2. **IndexedDB permanent cache** (`asset-cache` DB, `files` store; `cacheGet`/`cachePut`,

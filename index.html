@@ -57,7 +57,7 @@
     <meta name="description"
         content="A fun ESL learning game where you survive waves of enemies by spelling words, recognizing sounds, and forming sentences. Learn English while playing!">
     <meta name="referrer" content="no-referrer">
-    <title>BanBan</title>
+    <title>Classroom Survivors: ESL Edition (Phaser)</title>
 
     <style>
         .hidden, [hidden] { display: none !important; }
@@ -143,8 +143,8 @@
             }
         }, 12000);
     </script>
-    <script src="config.js?v=2026-11-27a"></script>
-    <script src="frontend_auth.js?v=2026-12-04d"></script>
+    <script src="config.js?v=2026-11-02c"></script>
+    <script src="frontend_auth.js?v=2026-11-06b"></script>
     <script>
         if (typeof startStudentShell === 'function') startStudentShell();
     </script>
@@ -154,7 +154,7 @@
     <link fetchpriority="low" href="fonts/fonts.css?v=1" rel="stylesheet">
     <!-- Self-hosted Font Awesome (was cdnjs.cloudflare.com) -->
     <link fetchpriority="low" rel="stylesheet" href="lib/fontawesome/css/all.min.css?v=1">
-    <link fetchpriority="low" data-student-runtime rel="stylesheet" href="style.css?v=2026-12-02a">
+    <link fetchpriority="low" data-student-runtime rel="stylesheet" href="style.css?v=2026-10-23f">
     <link fetchpriority="low" rel="stylesheet" href="non_spelling_exercises.css?v=2026-10-15a">
 
     <main id="studentRuntimeContent" hidden>
@@ -258,12 +258,10 @@
                         onclick="initStudyMode()">我想直接练习</button>
                     <button class="game-btn text-2xl bg-orange-600 hover:bg-orange-500 w-full"
                         onclick="showGameSelection()">我想边学边玩</button>
-                    <button id="preview-notes-button" class="game-btn text-xl bg-teal-700 hover:bg-teal-600 w-full hidden"
-                        onclick="PreviewNotes.openLibrary()">预习笔记</button>
-                    <button id="picture-books-button" class="game-btn text-xl bg-teal-700 hover:bg-teal-600 w-full hidden"
-                        onclick="PreviewNotes.openPictureBooks()">故事书</button>
                     <button id="game-resume-button" class="game-btn text-xl bg-green-600 w-full hidden" onclick="GameRecovery.resume()">继续上次游戏</button>
                     <button id="study-resume-button" class="game-btn text-xl bg-green-600 w-full hidden" onclick="StudyRecovery.resume()">继续上次学习</button>
+                    <button id="preview-notes-button" class="game-btn text-xl bg-teal-700 hover:bg-teal-600 w-full hidden"
+                        onclick="PreviewNotes.openLibrary()">预习笔记</button>
                 </div>
             </div>
 
@@ -370,7 +368,6 @@
     <div id="studyModeOverlay"
         class="overlay hidden bg-gradient-to-br from-slate-900 to-slate-800 z-50 flex flex-col items-center overflow-y-auto">
         <div class="w-full max-w-4xl flex flex-col items-center px-2 sm:px-4 py-2">
-            <div id="act3-game-timer" class="hidden text-sm text-yellow-300" aria-live="off"></div>
             <h2 id="study-title" class="text-xl sm:text-3xl text-yellow-400 font-bold mb-1">Study Mode</h2>
             <p id="study-instruction" class="text-base sm:text-lg text-gray-300 mb-3 text-center">Instruction</p>
 
@@ -380,7 +377,7 @@
         </div>
 
         <button
-            id="study-close" onclick="exitStudyMode()"
+            onclick="exitStudyMode()"
             aria-label="Close" class="fixed top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full bg-gray-800/80 text-gray-400 hover:text-white hover:bg-gray-700 text-xl z-50 transition-colors"><i
                 class="fas fa-times"></i></button>
     </div>
@@ -453,9 +450,8 @@
     <!-- Grammar Game -->
     <div id="grammarGame" class="overlay hidden p-2 sm:p-4" style="z-index: 50;">
         <div class="minigame-container flex flex-col gap-2">
-            <div class="text-yellow-500 font-bold text-lg sm:text-xl text-center">
-                <span id="grammar-timer" class="animate-pulse">00:00</span>
-                <div id="grammar-uno-timer"></div>
+            <div class="text-yellow-500 font-bold text-lg sm:text-xl text-center animate-pulse">
+                <span id="grammar-timer">00:00</span>
             </div>
             <h3 class="text-lg sm:text-2xl font-bold mb-0 text-indigo-700 text-center">Complete the Sentence!</h3>
             <div id="grammar-translation" class="translation-hint hidden"></div>
@@ -582,10 +578,9 @@
                     class="game-btn text-2xl bg-rose-600 hover:bg-rose-500 w-full py-4 rounded-xl shadow-lg transform active:scale-95 transition-all"
                     onclick="openPhaserGame(this, 'triggerUno')">🃏 UNO</button>
                 <button
-                    id="towerDefenseBtn" disabled
-                    class="game-btn text-2xl w-full py-4 rounded-xl shadow-lg transform active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:grayscale"
-                    onclick="openPhaserGame(this, 'triggerTowerDefense')">🏫 Tower Defense (Defend the Base)<span
-                        class="td-coming-soon block text-sm font-normal mt-1 opacity-80">即将推出 (Coming soon)</span></button>
+                    id="towerDefenseBtn"
+                    class="game-btn text-2xl w-full py-4 rounded-xl shadow-lg transform active:scale-95 transition-all"
+                    onclick="openPhaserGame(this, 'triggerTowerDefense')">🏫 Tower Defense (Defend the Base)</button>
                 <button
                     id="threeTdBtn"
                     class="game-btn text-2xl bg-emerald-600 hover:bg-emerald-500 w-full py-4 rounded-xl shadow-lg transform active:scale-95 transition-all hidden"
@@ -784,41 +779,38 @@
         </div>
     </div>
 
-    <script defer fetchpriority="low" data-student-runtime src="translations.js?v=2026-12-04d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="sr_engine.js?v=2026-11-11a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="translations.js?v=2026-11-05d"></script>
+    <script defer fetchpriority="low" data-student-runtime src="sr_engine.js?v=2026-11-02c"></script>
     <script defer fetchpriority="low" data-student-runtime src="practice_telemetry.js?v=2026-11-02c"></script>
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/studyResumeCore.js?v=2026-11-01c"></script>
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/gameResumeCore.js?v=2026-11-01f"></script>
-    <script defer fetchpriority="low" data-student-runtime src="game_recovery.js?v=2026-11-27f"></script>
-    <script defer fetchpriority="low" data-student-runtime src="study_recovery.js?v=2026-11-19a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game_recovery.js?v=2026-11-05d"></script>
+    <script defer fetchpriority="low" data-student-runtime src="study_recovery.js?v=2026-11-05d"></script>
     <link rel="stylesheet" href="study_recovery.css?v=2026-11-01c">
-    <script defer fetchpriority="low" data-student-runtime src="teaching_content.js?v=2026-11-27f"></script>
-    <script defer fetchpriority="low" data-student-runtime src="phonics_content.js?v=2026-11-19a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_phonics1.js?v=2026-11-19a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_pu1.js?v=2026-12-01b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_pu2.js?v=2026-12-04d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_pu3.js?v=2026-12-01b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_think0.js?v=2026-11-12d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_think1.js?v=2026-11-25c"></script>
+    <script defer fetchpriority="low" data-student-runtime src="teaching_content.js?v=2026-11-06b"></script>
+    <script defer fetchpriority="low" data-student-runtime src="content_pu1.js?v=2026-11-03e"></script>
+    <script defer fetchpriority="low" data-student-runtime src="content_pu2.js?v=2026-11-05d"></script>
+    <script defer fetchpriority="low" data-student-runtime src="content_pu3.js?v=2026-11-06b"></script>
+    <script defer fetchpriority="low" data-student-runtime src="content_think0.js?v=2026-11-05d"></script>
+    <script defer fetchpriority="low" data-student-runtime src="content_think1.js?v=2026-10-17a"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_think2.js?v=2026-07-25a"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_test.js?v=2026-07-25a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_act3.js?v=2026-11-27f"></script>
-    <script defer fetchpriority="low" data-student-runtime src="non_spelling_content.js?v=2026-12-04d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="non_spelling_widget.js?v=2026-12-04d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/previewNotesCore.js?v=2026-12-04d-thumbs1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="preview_notes.js?v=2026-12-04d"></script>
-    <link rel="stylesheet" href="preview_notes.css?v=2026-11-19a">
+    <script defer fetchpriority="low" data-student-runtime src="non_spelling_content.js?v=2026-11-06b"></script>
+    <script defer fetchpriority="low" data-student-runtime src="non_spelling_widget.js?v=2026-11-02c"></script>
+    <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/previewNotesCore.js?v=2026-11-06b"></script>
+    <script defer fetchpriority="low" data-student-runtime src="preview_notes.js?v=2026-11-06b"></script>
+    <link rel="stylesheet" href="preview_notes.css?v=1">
     <script defer fetchpriority="low" data-student-runtime src="class_config.js?v=2026-11-03e"></script>
     <script defer fetchpriority="low" data-student-runtime src="boot.js?v=startup-1"></script>
     <script defer fetchpriority="low" data-student-runtime src="bgm.js?v=2"></script>
-    <script defer fetchpriority="low" data-student-runtime src="gomoku.js?v=2026-11-27f"></script>
+    <script defer fetchpriority="low" data-student-runtime src="gomoku.js?v=2026-11-02c"></script>
 
     <!-- ===== Speech-recognition engine (self-contained, global: LocalEngine / Recorder / Scorer) ===== -->
     <script defer fetchpriority="low" data-student-runtime src="speech_scorer.js?v=4"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_recorder.js?v=2026-11-02c"></script>
-    <script defer fetchpriority="low" data-student-runtime src="speech_engine.js?v=2026-11-27a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=welcome-speech-1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="speech_ui.js?v=mic-permission-3"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_engine.js?v=12"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=2026-11-01f"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_ui.js?v=2026-11-02c"></script>
     <!-- TEMPORARY (research, 2026-10-11 → 2026-10-26): stores the WAV the
          recogniser received for CONSENTED students only, so candidate ASR
          models can be evaluated against real classroom voices. Inert unless the
@@ -829,8 +821,8 @@
          window.__speechLog. Must load BEFORE speech_preload.js so the log hook
          exists when the model load starts. Remove once loading is reliable. -->
     <script defer fetchpriority="low" data-student-runtime src="speech_debug.js?v=2026-10-23h"></script>
-    <!-- Prepare speech after the welcome screen paints and yield to on-demand media. -->
-    <script defer fetchpriority="low" data-student-runtime src="speech_preload.js?v=welcome-speech-1"></script>
+    <!-- Speech status is ready at startup. Activity entry points prepare the model. -->
+    <script defer fetchpriority="low" data-student-runtime src="speech_preload.js?v=startup-1"></script>
     <!-- Tower Defense HUD (top bar) -->
     <div id="tdHUD" class="hidden fixed top-0 left-0 right-0 z-40 flex justify-between items-center px-3 py-1 td-hud-bar">
         <div class="td-hud-item">🪙 <span id="tdCoins">0</span></div>
@@ -952,12 +944,12 @@
         .td-play-again-btn:hover { background: #66bb6a; }
     </style>
 
-    <script defer fetchpriority="low" data-student-runtime src="game.js?v=welcome-speech-1"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game.js?v=startup-1"></script>
     <script defer fetchpriority="low" data-student-runtime src="non_spelling_flow.js?v=2026-11-02c"></script>
     <!-- Mirror-aware asset cache: prefetch + IndexedDB for TD sprites, vocab
          images and hand-recorded MP3s (fast first load in CN; survives WeChat
          cache eviction). Must load BEFORE tower_defense.js reads AssetCache. -->
-    <script defer fetchpriority="low" data-student-runtime src="asset_cache.js?v=welcome-speech-1"></script>
+    <script defer fetchpriority="low" data-student-runtime src="asset_cache.js?v=2026-11-06b"></script>
     <!-- Handwriting round (study Round C): mask geometry + trace box. Must load
          before study_mode.js, which calls hwEnsureFont()/hwCreateTraceBox(). -->
     <script defer fetchpriority="low" data-student-runtime src="handwriting_model/preprocess.js?v=2026-10-23c"></script>
@@ -968,56 +960,25 @@
          removal checklist in docs/wiki/05-study-mode.md). Inert unless the server
          enables it for this student. -->
     <script defer fetchpriority="low" data-student-runtime src="handwriting_sample_capture.js?v=2026-10-12a"></script>
-    <link rel="stylesheet" href="think_parks_study.css?v=2026-11-19a">
+    <link rel="stylesheet" href="think_parks_study.css?v=1">
     <script defer fetchpriority="low" data-student-runtime src="think_parks_lesson.js?v=1"></script>
     <script defer fetchpriority="low" data-student-runtime src="think_parks_audio.js?v=2"></script>
     <script defer fetchpriority="low" data-student-runtime src="jasmins_diary_lesson.js?v=2"></script>
-    <script defer fetchpriority="low" data-student-runtime src="think0_wb41_lesson.js?v=2026-11-12d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="think_parks_study.js?v=2026-11-12d"></script>
+    <script defer fetchpriority="low" data-student-runtime src="think_parks_study.js?v=6"></script>
     <script defer fetchpriority="low" data-student-runtime src="pu2_race_lesson.js?v=1"></script>
     <script defer fetchpriority="low" data-student-runtime src="pu2_race_study.js?v=1"></script>
     <script defer fetchpriority="low" data-student-runtime src="pu3_circus_lesson.js?v=1"></script>
     <script defer fetchpriority="low" data-student-runtime src="pu3_circus_study.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u9_p114_story_lesson.js?v=2026-11-11b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u9_p114_story_study.js?v=2026-11-11b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu1_u7_p90_lesson.js?v=2026-11-19a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu1_u7_p90_study.js?v=2026-11-24i"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u8_p100_lesson.js?v=2026-11-24i"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu1_u5_p64_lesson.js?v=2026-12-01b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu2_u5_p64_lesson.js?v=2026-11-30c"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u8_p102_lesson.js?v=2026-12-01b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu1_u7_p88_lesson.js?v=2"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu1_u7_p88_study.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p36_story_lesson.js?v=2026-11-12d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p36_story_study.js?v=2026-11-12d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p38_story_lesson.js?v=3"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p38_story_study.js?v=2"></script>
-    <script defer fetchpriority="low" data-student-runtime src="act3_study.js?v=mic-permission-1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="act3_game.js?v=mic-permission-1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="study_mode.js?v=mic-permission-1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="study_runtime.js?v=2026-11-27f"></script>
-    <script defer fetchpriority="low" data-student-runtime src="phonics_study.js?v=2026-11-19a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="phonics_picture_book_content.js?v=2026-11-19a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="picture_book_page_turn.js?v=2026-11-19a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="phonics_picture_book_study.js?v=2026-11-19a"></script>
-    <link rel="stylesheet" href="phonics_picture_book_study.css?v=2026-11-19a">
-    <link rel="stylesheet" href="phonics_study.css?v=2026-11-19a">
+    <script defer fetchpriority="low" data-student-runtime src="study_mode.js?v=startup-1"></script>
+    <script defer fetchpriority="low" data-student-runtime src="study_runtime.js?v=startup-1"></script>
     <template id="phaser-scripts">
         <script src="phaser.min.js"></script>
-        <script src="vampire_survivors.js?v=welcome-speech-1"></script>
-        <script src="uno.js?v=2026-12-02a"></script>
-        <script src="tower_defense.js?v=welcome-speech-1"></script>
+        <script src="vampire_survivors.js?v=2026-11-01a"></script>
+        <script src="uno.js?v=2026-11-02c"></script>
+        <script src="tower_defense.js?v=2026-07-28c"></script>
     </template>
-    <script defer fetchpriority="low" data-student-runtime src="game_runtime.js?v=mic-permission-1"></script>
-    <script id="game-selection-gates">
-        function applyTowerDefenseGate() {
-            if (typeof TD_ENABLED === 'undefined' || !TD_ENABLED) return;
-            const button = document.getElementById('towerDefenseBtn');
-            button.querySelector('.td-coming-soon')?.remove();
-            button.disabled = false;
-        }
-        applyTowerDefenseGate();
-
+    <script defer fetchpriority="low" data-student-runtime src="game_runtime.js?v=startup-1"></script>
+    <script>
         // School Defense 3D (three.js POC) menu entry: revealed ONLY where
         // THREE_TD_ENABLED (config.js) is true — preview deploy, localhost,
         // file://, or ?3d=1. On the live site the button simply doesn't exist

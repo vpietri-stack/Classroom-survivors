@@ -1,4 +1,10 @@
-// Login geolocation permission policy and privacy-safe queue entries.
+// Tests for passive geolocation capture (2026-09-25 student-geolocation spec):
+//   1. csGeoRound — client-side ~1km rounding BEFORE enqueue (privacy).
+//   2. csMaybeCaptureGeo — v2 (2026-09-26): NO ok-gate; capture happens EVERY
+//      login (success and failure both retry; the server dedups same cell +
+//      same Beijing day). The csGeoDone flag is diagnostic-only. Test mode and
+//      missing geolocation stay no-ops (fail flag aside).
+//   3. Success enqueues a type:'geo' event with rounded coords + eventId.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -25,21 +31,13 @@ const navigatorStub = {
   // sendBeacon stub (from test_session_flush_deadline.js): the beacon flush
   // path records its POST here instead of silently skipping.
   sendBeacon: () => true,
-  get permissions() {
-    if (context.geoPermission === 'unknown') return undefined;
-    return { query: async () => ({ state: context.geoPermission }) };
-  },
   get geolocation() {
     if (context.geoBehavior === 'absent') return undefined;
     return {
       getCurrentPosition(ok, err) {
         context.geoCalls++;
         if (context.geoBehavior === 'success') ok({ coords: { latitude: 25.045678, longitude: 102.712345 } });
-        else if (context.geoBehavior === 'pending') context.finishGeo = ok;
-        else if (context.geoBehavior === 'denyOnPrompt') {
-          context.geoPermission = 'denied';
-          context.geoError = err({ code: 1 });
-        } else context.geoError = err({ code: 3 });
+        else err({ code: 1, message: 'denied' });
       }
     };
   }
@@ -48,8 +46,7 @@ const navigatorStub = {
 const context = {
   store: {}, // localStorage backing store (see localStorageStub above)
   geoCalls: 0,
-  geoBehavior: 'success',
-  geoPermission: 'prompt',
+  geoBehavior: 'success', // 'success' | 'fail' | 'absent'
   document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, createElement: () => ({ style: {}, classList: { add() {}, remove() {} }, appendChild() {} }), body: { appendChild() {} } },
   navigator: navigatorStub,
   localStorage: localStorageStub,
@@ -74,84 +71,75 @@ const driver = `
 var isTestMode = false;
 ${src}
 
-(async function runTests() {
-  function reset(permission, outcome = 'success') {
-    store = {};
-    geoCalls = 0;
-    geoPermission = permission;
-    geoBehavior = outcome;
-    geoError = undefined;
-    analyticsQueue.length = 0;
-    authActiveUser = { id: 'stu1', fullName: 'Synthetic learner' };
-  }
-  const deniedEvents = () => analyticsQueue.filter(event => event.diagnostic === 'locationPermission');
-  const fixes = () => analyticsQueue.filter(event => event.type === 'geo');
+(function runTests() {
+  // --- csGeoRound ---
+  report('rounds to 2 decimals', csGeoRound(25.045678) === 25.05 && csGeoRound(102.712345) === 102.71);
+  report('negative coords round symmetric', csGeoRound(-25.045678) === -25.05);
 
-  report('rounds coordinates to two decimals before sending', csGeoRound(25.045678) === 25.05 && csGeoRound(-25.045678) === -25.05);
-  reset('prompt');
+  // --- no user: no-op ---
   authActiveUser = null;
-  await csMaybeCaptureGeo();
-  report('no active user: no request', geoCalls === 0);
-  authActiveUser = { id: 'stu1' };
+  csMaybeCaptureGeo();
+  report('no active user: geolocation never called', geoCalls === 0);
+
+  // --- test mode: no-op ---
+  authActiveUser = { id: 'stu1', fullName: 'A' };
   isTestMode = true;
-  await csMaybeCaptureGeo();
-  report('test mode: no request', geoCalls === 0);
+  csMaybeCaptureGeo();
+  report('test mode: geolocation never called', geoCalls === 0);
   isTestMode = false;
 
-  reset('prompt', 'timeout');
-  await csMaybeCaptureGeo();
-  await csMaybeCaptureGeo();
-  authActiveUser = { id: 'stu2' };
-  await csMaybeCaptureGeo();
-  report('one automatic prompt per origin across logins and accounts', geoCalls === 1);
+  // --- success path ---
+  analyticsQueue.length = 0;
+  csMaybeCaptureGeo();
+  var geoEvts = analyticsQueue.filter(function(e){ return e.type === 'geo'; });
+  report('success: one geo event enqueued', geoEvts.length === 1);
+  report('success: coords rounded BEFORE enqueue', geoEvts[0] && geoEvts[0].lat === 25.05 && geoEvts[0].lng === 102.71);
+  report('success: event has eventId/ownerId/timestamp', !!(geoEvts[0] && geoEvts[0].eventId && geoEvts[0].ownerId === 'stu1' && geoEvts[0].timestamp));
+  var flag = JSON.parse(localStorage.getItem('csGeoDone_stu1') || 'null');
+  report('success: ok flag persisted', flag && flag.status === 'ok');
 
-  reset('prompt', 'denyOnPrompt');
-  await csMaybeCaptureGeo();
-  await geoError;
-  await csMaybeCaptureGeo();
-  const denied = deniedEvents()[0];
-  report('denial during the first request is stored and never prompts again', geoCalls === 1 &&
-    deniedEvents().length === 1 && denied.type === 'device' && denied.locationPermission === 'denied' &&
-    denied.ownerId === 'stu1' && !('lat' in denied) && !('lng' in denied));
+  // --- v2: NO ok gate — every login captures again (server dedups) ---
+  var callsBefore = geoCalls;
+  csMaybeCaptureGeo();
+  report('v2: captures again on next login even after success', geoCalls === callsBefore + 1);
+  var okFlag = JSON.parse(localStorage.getItem('csGeoDone_stu1') || 'null');
+  report('v2: ok flag still written for diagnostics', okFlag && okFlag.status === 'ok');
 
-  reset('denied');
-  await csMaybeCaptureGeo();
-  await csMaybeCaptureGeo();
-  report('browser-reported denial is recorded once without calling geolocation', geoCalls === 0 && deniedEvents().length === 1);
-  geoPermission = 'granted';
-  await csMaybeCaptureGeo();
-  await csMaybeCaptureGeo();
-  report('a grant made in browser settings restores collection on every login', geoCalls === 2 && fixes().length === 2);
-  report('location fixes are rounded and attributed to the active student', fixes().every(event =>
-    event.lat === 25.05 && event.lng === 102.71 && event.ownerId === 'stu1' && event.eventId && event.timestamp));
-  geoPermission = 'prompt';
-  await csMaybeCaptureGeo();
-  report('an expired grant does not trigger a new login prompt', geoCalls === 2);
+  // --- failure path: flag set, retries every login ---
+  store = {};
+  analyticsQueue.length = 0;
+  geoBehavior = 'fail';
+  callsBefore = geoCalls; // re-snapshot: the v2 success re-capture above moved the counter
+  csMaybeCaptureGeo();
+  flag = JSON.parse(localStorage.getItem('csGeoDone_stu1') || 'null');
+  report('failure: fail flag persisted', flag && flag.status === 'fail');
+  report('failure: nothing enqueued', analyticsQueue.filter(function(e){ return e.type === 'geo'; }).length === 0);
+  csMaybeCaptureGeo(); // next "login"
+  report('failure: retries on every login', geoCalls === callsBefore + 2);
 
-  reset('unknown', 'timeout');
-  await csMaybeCaptureGeo();
-  await csMaybeCaptureGeo();
-  report('a browser with no permission query gets at most one request', geoCalls === 1);
+  // --- fail -> later success flips flag ---
+  geoBehavior = 'success';
+  csMaybeCaptureGeo();
+  flag = JSON.parse(localStorage.getItem('csGeoDone_stu1') || 'null');
+  report('fail-then-success: flag becomes ok', flag && flag.status === 'ok');
 
-  reset('prompt');
-  localStorage.setItem('csGeoDone_stu1', JSON.stringify({ status: 'fail' }));
-  await csMaybeCaptureGeo();
-  report('legacy location status suppresses a repeated prompt', geoCalls === 0);
+  // --- no geolocation API: fail flag, no throw ---
+  store = {};
+  geoBehavior = 'absent';
+  try { csMaybeCaptureGeo(); report('missing geolocation API: no throw, fail flag set',
+      JSON.parse(localStorage.getItem('csGeoDone_stu1') || 'null').status === 'fail'); }
+  catch (e) { report('missing geolocation API: no throw, fail flag set', false); }
 
-  reset('granted', 'pending');
-  await csMaybeCaptureGeo();
-  authActiveUser = { id: 'stu2' };
-  finishGeo({ coords: { latitude: 25.045678, longitude: 102.712345 } });
-  report('a late location fix is dropped on account switch', fixes().length === 0);
-
-  reset('granted', 'absent');
-  await csMaybeCaptureGeo();
-  report('missing geolocation API does not affect login', geoCalls === 0);
+  // Tear down the debounced analytics flush timer armed by the success paths
+  // above (scheduleAnalyticsFlush -> setTimeout(flushAnalytics, 2000)). Without
+  // this it fires AFTER the summary prints, emitting a stray "saveAnalytics 200
+  // without full event ack" warning against the bare fetch stub and lingering
+  // ~2s. analyticsFlushTimer is a blob-global (teaching_content.js), so it is
+  // always declared here; clearTimeout(null) is a safe no-op.
   clearTimeout(analyticsFlushTimer);
 })();
 `;
 
-vm.runInContext(driver, context).then(() => {
-  console.log(`\n${context.__pass} passed, ${context.__fail} failed`);
-  if (context.__fail > 0) process.exitCode = 1;
-}).catch(error => { console.error(error); process.exitCode = 1; });
+vm.runInContext(driver, context);
+console.log(`\n${context.__pass} passed, ${context.__fail} failed`);
+if (context.__fail > 0) process.exit(1);

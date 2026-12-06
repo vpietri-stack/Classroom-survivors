@@ -100,7 +100,7 @@ directly with a `?v=` cache-buster; files share state through the global JS name
 | `translations.js` | 5318 | One flat object `LOCAL_TRANSLATIONS` (~5.1k `"english": "中文"` entries), grouped by comment banners; consumed by `getLocalTranslation()` in `game.js:10`. |
 | `teaching_content.js` | 667 | Declares `TEACHING_CONTENT = {}` / `AVAILABLE_CONTENT = {}` + shared wizard state + per-account localStorage scoping + SR selection helpers (`getStudyContentSR`, `getGameItemSR`, …). |
 | `content_pu1.js` | 1689 | Pack PU1: `TEACHING_CONTENT["PU1"]` (units 0–9) + `AVAILABLE_CONTENT["PU1"]` (~1678). |
-| `content_pu2.js` | 1493 | Pack PU2 (units 0–9). |
+| `content_pu2.js` | 1475 | Pack PU2 (units 0–9). |
 | `content_pu3.js` | 939 | Pack PU3 (units 0–9). |
 | `content_think0.js` | 755 | Pack Think0 (units 0–4). |
 | `content_think1.js` | 624 | Pack Think1 (units 0–7). |
@@ -251,15 +251,9 @@ curriculum/widget/styles, rather than duplicating exercise implementations.
 
 New lessons follow [Creating another preview lesson](../preview-notes-authoring.md).
 
-The PU2 Unit 8 page 95 reader, `pu2_u8_p95_notes.html`, pairs four WebP
-infographics with British English audio packs. Its registration uses the existing
-page 95 vocabulary and typed exercises for Study.
-
 The PU2 Unit 5 page 59 superlatives reader is `pu2_u5_p59_notes.html`.
 Its registered preview starts a page 59 Study session. Typed exercises moved
 from page 60 retain their original SR keys through `srPage: "60"`.
 
 Page 59 bundles the saved British English MP3s for playback within the tap.
 Its audio manifest records the Sound of Text and Youdao sources.
-
-Power Up 1–3 Units 0–9 story pages (30 lessons across *The Friendly Farm* and *Diversicus*) register in `previewNotesCore.js` with `libraryOnly: true` and share `friendly_farm_notes.html`, `friendly_farm_loader.js`, `friendly_farm_assets/<id>/` (`page.webp`, `audio-1.bin`, `data.js`), and `150x189` thumbnails in `images/notes_thumbs/`.

@@ -2,13 +2,10 @@
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright-core');
 const pu1=process.argv.includes('--pu1');
-const pu1p87=process.argv.includes('--pu1-p87');
 const pu1p59=process.argv.includes('--pu1-p59');
 const pu3p35=process.argv.includes('--pu3-p35');
 const pu3p97=process.argv.includes('--pu3-p97');
-const pu2p60=process.argv.includes('--pu2-p60');
-const pu2p24Legacy=process.argv.includes('--pu2-p24-legacy');
-const lesson=pu2p24Legacy?{book:'PU2',unit:'2',page:'24',id:'pu2-u2-p24',pageCount:3}:pu2p60?{book:'PU2',unit:'5',page:'60',previous:'59',id:'pu2-u5-p60',pageCount:3,missing:'M17',secondMissing:'M23',fix:'F23',srKey:'non-spelling:find-fix:pu2:5:60:f23'}:pu1p87?{book:'PU1',unit:'7',page:'87',previous:'85',id:'pu1-u7-p87',pageCount:5,missing:'M17',secondMissing:'M26',fix:'F30',srKey:'non-spelling:find-fix:pu1:7:92:f30'}:pu1p59?{book:'PU1',unit:'5',page:'59',previous:'57',id:'pu1-u5-p59',pageCount:3,missing:'M6',secondMissing:'M8',fix:'F7',srKey:'non-spelling:find-fix:pu1:5:59:f7'}:pu3p97?{book:'PU3',unit:'8',page:'97',previous:'95',id:'pu3-u8-p97',pageCount:1,missing:'M7',secondMissing:'M8',fix:'F5',srKey:'non-spelling:find-fix:pu3:8:97:f5'}:pu3p35?{book:'PU3',unit:'3',page:'35',previous:'33',id:'pu3-u3-p35',pageCount:6,missing:'M11',secondMissing:'M12',fix:'F16',srKey:'non-spelling:find-fix:pu3:3:40:f16'}:pu1?{book:'PU1',unit:'7',page:'85',previous:'83',id:'pu1-u7-p85',pageCount:3,missing:'M9',secondMissing:'M16',fix:'F20',srKey:'non-spelling:find-fix:pu1:7:84:f20'}:{book:'PU3',unit:'9',page:'111',previous:'110',id:'pu3-u9-p111',pageCount:4,missing:'M1',secondMissing:'M8',fix:'F14',srKey:'non-spelling:find-fix:pu3:9:111:f14'};
+const lesson=pu1p59?{book:'PU1',unit:'5',page:'59',previous:'57',id:'pu1-u5-p59',pageCount:3,missing:'M6',secondMissing:'M8',fix:'F7',srKey:'non-spelling:find-fix:pu1:5:59:f7'}:pu3p97?{book:'PU3',unit:'8',page:'97',previous:'95',id:'pu3-u8-p97',pageCount:1,missing:'M7',secondMissing:'M8',fix:'F5',srKey:'non-spelling:find-fix:pu3:8:97:f5'}:pu3p35?{book:'PU3',unit:'3',page:'35',previous:'33',id:'pu3-u3-p35',pageCount:6,missing:'M11',secondMissing:'M12',fix:'F16',srKey:'non-spelling:find-fix:pu3:3:40:f16'}:pu1?{book:'PU1',unit:'7',page:'85',previous:'83',id:'pu1-u7-p85',pageCount:3,missing:'M9',secondMissing:'M16',fix:'F20',srKey:'non-spelling:find-fix:pu1:7:84:f20'}:{book:'PU3',unit:'9',page:'111',previous:'110',id:'pu3-u9-p111',pageCount:4,missing:'M1',secondMissing:'M8',fix:'F14',srKey:'non-spelling:find-fix:pu3:9:111:f14'};
 lesson.placement={book:lesson.book,unit:lesson.unit,page:lesson.page};
 const root=__dirname,qa=path.join(os.tmpdir(),'classroom-preview-notes-integration',lesson.id);fs.mkdirSync(qa,{recursive:true});
 let count=0;function ok(value,label){assert.ok(value,label);count++;console.log('PASS '+label);}
@@ -16,7 +13,7 @@ const server=http.createServer((req,res)=>{
   const file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
   const p=file.endsWith(path.sep)?path.join(file,'index.html'):file;
-  fs.readFile(p,(error,bytes)=>{if(error){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',({'js':'text/javascript','css':'text/css','html':'text/html','png':'image/png','webp':'image/webp','woff2':'font/woff2','mp3':'audio/mpeg'})[path.extname(p).slice(1)]||'application/octet-stream');res.end(bytes);});
+  fs.readFile(p,(error,bytes)=>{if(error){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',({'js':'text/javascript','css':'text/css','html':'text/html','png':'image/png','woff2':'font/woff2','mp3':'audio/mpeg'})[path.extname(p).slice(1)]||'application/octet-stream');res.end(bytes);});
 });
 async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
  await page.evaluate(({id,placement,notes})=>{
@@ -44,29 +41,11 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   await page.goto(base+'/index.html?resume=0&testMode=true&studentBook='+lesson.book+'&studentUnit='+lesson.unit+'&studentPage='+lesson.page);
   await page.waitForFunction(()=>window.PreviewNotes&&window.NonSpellingFlow);
   if(pu1){await fixture(page,'notes-legacy',{book:'PU1',unit:'7',page:'84'});ok(await page.evaluate(()=>authActiveUser.page==='85'&&selectedClassContent.page==='85'),'legacy page 84 assignment resolves to page 85 before loading content');}
-  if (pu2p24Legacy) {
-   await page.setViewportSize({width:390,height:844});
-   await fixture(page,'notes-legacy',{book:'PU2',unit:'2',page:25});
-   ok(await page.evaluate(()=>authActiveUser.page==='24'&&selectedClassContent.page==='24'),'legacy page 25 resolves to page 24 before loading student content');
-   const frame=page.locator('#preview-notes-overlay iframe');
-   await frame.waitFor();
-   ok((await frame.getAttribute('src')).includes('pu2_u2_p24_notes.html'),'old assignment opens the page 24 preview reader');
-   const reader=page.frameLocator('#preview-notes-overlay iframe');
-   await reader.locator('.note-page').first().waitFor();
-   ok(await reader.locator('.note-page').count()===3,'all three preview images load');
-   await reader.locator('#reader-study-start').click();
-   await page.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.round==='A');
-   ok(await page.evaluate(()=>STUDY_STATE.words.length===5&&STUDY_STATE.nonSpellingExercises.length===5&&STUDY_STATE.nonSpellingExercises.every(e=>e.book==='PU2'&&e.unit==='2'&&e.page==='24')),'legacy assignment opens page 24 Study vocabulary and exercises');
-   ok(await page.evaluate(()=>!window.__saved.some(({url})=>url.includes('updateStudent'))),'no student assignment record was rewritten');
-   ok(errors.length===0,'no browser runtime errors: '+errors.join(','));
-   await context.close();
-   return;
-  }
   await fixture(page);
   await page.locator('#preview-notes-overlay iframe').waitFor();
   ok(true,'manual preview-page assignment automatically opens notes after real finishLogin');
   ok((await page.locator('#preview-notes-overlay iframe').getAttribute('allow')).includes('microphone'),'notes readers allow optional microphone use');
-  ok(await page.locator('#preview-notes-button').isVisible(),'all students can access the preview notes library even before completing any note');
+  ok(await page.locator('#preview-notes-button').isHidden(),'library button stays hidden until a preview Study is completed');
   const reader=page.frameLocator('#preview-notes-overlay iframe');
   await reader.locator('.note-page').first().waitFor();
   ok(await reader.locator('.note-page').count()===lesson.pageCount,'integrated reader includes all approved original pages');
@@ -151,45 +130,15 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   const notes=await page.evaluate(()=>authActiveUser.previewNotes);
   await fixture(page,'notes-a',lesson.placement,notes);
   ok(await page.locator('#preview-notes-overlay').count()===0,'completed page uses normal login');
-  await page.locator('#preview-notes-button').click();
-  ok((await page.locator('#preview-notes-overlay h2').textContent()) === '预习笔记 · ' + lesson.book.replace(/^PU(\d+)$/, 'Power Up $1') + ' · Unit ' + lesson.unit, 'clicking notes button opens assigned unit');
-  await page.locator('.preview-notes-library button[data-note-id="' + lesson.id + '"]').click();
+  await page.locator('#preview-notes-button').click();await page.locator('.preview-notes-library button').click();
   ok((await page.frameLocator('#preview-notes-overlay iframe').locator('#reader-study-start').textContent())==='返回主界面','studied notes reopen in listening-only review mode');
-  await page.locator('.preview-notes-back-btn').click();
-  await page.waitForFunction(() => [...document.querySelectorAll('.preview-notes-thumb img')].every(img => img.complete && img.naturalWidth > 0));
-  ok(await page.locator('.preview-notes-note-card[data-note-id="' + lesson.id + '"] .preview-notes-thumb').count() >= 2, 'note card renders PB and AB book page thumbnails');
-  await page.screenshot({path:path.join(qa,'library-assigned-unit.png')});
-  await page.locator('.preview-notes-nav button', { hasText: '全部教材' }).click();
-  await page.screenshot({path:path.join(qa,'library-all-books.png')});
-  ok(await page.locator('.preview-notes-book-card[data-book="Think0"]').textContent().then(t => t.includes('Think S') && !t.includes('Think0')), 'Think0 renders as Think S in the books menu');
-  await page.locator('.preview-notes-book-card[data-book="PU1"]').click();
-  await page.screenshot({path:path.join(qa,'library-pu1-units.png')});
-  ok((await page.locator('.preview-notes-unit-card[data-unit="5"]').textContent()).includes('Happy birthday!') && (await page.locator('.preview-notes-unit-card[data-unit="5"]').textContent()).includes('生日快乐'), 'unit selection shows bilingual printed textbook unit title');
-  await page.locator('.preview-notes-unit-card[data-unit="5"]').click();
-  await page.waitForFunction(() => [...document.querySelectorAll('.preview-notes-thumb img')].every(img => img.complete && img.naturalWidth > 0));
-  await page.screenshot({path:path.join(qa,'library-pu1-u5-notes.png')});
-  ok(await page.locator('.preview-notes-note-card[data-note-id="pu1-u5-p61"] .preview-notes-thumb').count() === 4, 'spread note renders PB and AB p.60-61 thumbnails side by side');
-  await page.locator('.preview-notes-nav button', { hasText: '全部教材' }).click();
-  await page.locator('.preview-notes-shortcut-btn').click();
-  ok((await page.locator('#preview-notes-overlay h2').textContent()).includes('Unit ' + lesson.unit), 'shortcut button returns student directly to their assigned unit');
-  await page.locator('.preview-notes-nav button', { hasText: '全部教材' }).click();
-  await page.locator('.preview-notes-book-card[data-book="Think0"]').click();
-  await page.locator('.preview-notes-unit-card[data-unit="4"]').click();
-  await page.locator('.preview-notes-note-card[data-note-id="think0-u4-p44"]').click();
-  await page.frameLocator('#preview-notes-overlay iframe').getByRole('button', { name: '返回主界面', exact: true }).waitFor();
-  ok(true, 'uncompleted notes in other units open in read-only review mode');
   await page.evaluate(()=>PreviewNotes.close());
   await fixture(page,'notes-b');ok(await page.locator('#preview-notes-overlay').isVisible(),'another student does not inherit completion');
   await page.evaluate(()=>PreviewNotes.close());
-  await fixture(page,'notes-no-unit',{book:'Think2',unit:'1',page:'19'},{});
-  await page.locator('#preview-notes-button').click();
-  ok((await page.locator('#preview-notes-overlay h2').textContent()).includes('全部教材') && await page.locator('.preview-notes-shortcut-btn').count()===0,'assigned unit without notes opens all-books menu and hides current-unit shortcut');
-  await page.evaluate(()=>PreviewNotes.close());
   await fixture(page,'notes-server-only',lesson.placement,notes);
   ok(await page.locator('#preview-notes-overlay').count()===0,'server completion works on a fresh account cache');
-  const earlierNotes=pu1p87?{'pu1-u7-p85':{version:1,completedAt:'2026-11-03T01:00:00Z'}}:pu2p60?{'pu2-u5-p59':{version:1,completedAt:'2026-11-11T01:00:00Z'}}:pu3p35?{'pu3-u3-p31':{version:1,completedAt:'2026-11-15T01:00:00Z'},'pu3-u3-p33':{version:1,completedAt:'2026-11-25T01:00:00Z'}}:{};
-  await fixture(page,'notes-advance',{book:lesson.book,unit:lesson.unit,page:lesson.previous},earlierNotes);
-  ok(await page.locator('#preview-notes-button').isVisible(),'library button stays visible for all students');
+  await fixture(page,'notes-advance',{book:lesson.book,unit:lesson.unit,page:lesson.previous});
+  ok(await page.locator('#preview-notes-button').isHidden(),'students on other pages with no completed preview have no empty library button');
   await page.evaluate(()=>{
    PreviewNotes.close();
    const current=getCurrentSession();
@@ -197,9 +146,7 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
    for(const type of ['vocab','sentences','sentencePairs'])for(const e of buildItemPool(sorted.slice(0,end+1),type).flatPool)authActiveUser.srState[type][e.key]={lastResult:'success',dueAfterSession:current+999,interval:999};
    finishLogin();
   });
-  const advancement = await page.waitForFunction(note=>String(authActiveUser?.page)===String(note.page)&&!!document.querySelector('#preview-notes-overlay iframe'),lesson,{timeout:8000}).then(()=>true,()=>false);
-  const advancementState = await page.evaluate(()=>({page:authActiveUser?.page,overlay:!!document.querySelector('#preview-notes-overlay iframe')}));
-  ok(advancement,'automatic SR advancement stops at the registered page and opens its preview: '+JSON.stringify(advancementState));
+  ok(await page.evaluate(()=>authActiveUser.page===testNote.page)&&await page.locator('#preview-notes-overlay').isVisible(),'automatic SR advancement stops at the registered page and opens its preview');
   await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(qa,'automatic-intro-phone.png')});
   ok(errors.length===0,'no browser runtime errors: '+errors.join(','));
   console.log(count+' preview-note integration checks passed; '+qa);

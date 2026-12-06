@@ -1,6 +1,6 @@
-## PU1 page 85 production release (3 November 2026)
+## Retained preview API base refresh (3 November 2026)
 
-The teacher approved promotion of the corrected PU1 Unit 7 page 85 lesson. The production release includes its reader, bundled audio, optional pronunciation and the page 85 Study content with the shared completion catalog.
+Before deploying the PU1 page-85 note catalog, merge the current production base into this preview API branch to resolve its package/test conflicts and restore PR-1 deployment eligibility. Keep the production check runner and its additional game-recovery gate test; retain the branch's delayed-credit receipt behavior and preview environment. This is a branch refresh, not a production deployment.
 
 # Deployment & Release Discipline
 
@@ -88,61 +88,15 @@ flowchart LR
     SWA --> API["https://brave-bush-0438ab000.7.azurestaticapps.net/api"]
 ```
 
-The SWA stub links to the legacy Pages address above. `config.js` routes
-production sessions to the SWA API. Azure Static Web Apps answers hosted
-browser preflights and the Functions check the origin on API requests.
-There is **no dedicated Pages workflow file**.
+The Pages site URL above is verified against the repo itself: the SWA workflow's stub
+`index.html` literally points to it (workflow line 35), `config.js:11` targets the SWA API
+hostname, and `staticwebapp.config.json` sets `Access-Control-Allow-Origin:
+https://vpietri-stack.github.io`. Note there is **no dedicated Pages workflow file** —
 GitHub Pages deploy-from-branch is configured in repo Settings (source: `main`, root), evidenced
 by `.nojekyll` at root and the absence of any `pages-build` workflow; the only tracked workflow
 is the Azure SWA one.
 
 <!-- VERIFY: the exact Pages configuration (branch + folder) lives in GitHub repo Settings, not in the repo — confirm in the UI if precision is required. A preview repo serves /Classroom-survivors-preview/ (config.js:52 keys TD gating off that path). -->
-
-## Custom-domain cutover
-
-1. Verify `banban.quest` in the GitHub account's Pages settings using its TXT
-   record in Porkbun. Keep that record after verification and capture the
-   existing apex and `www` records before changing web routing.
-2. Release the approved compatibility change while the old address still
-   serves production. Complete the release wrapper's integration and hosted
-   checks first. On the hosted Azure API, send real browser-style OPTIONS
-   requests to `login` and `saveAnalytics` with `Origin`,
-   `Access-Control-Request-Method: POST`, and
-   `Access-Control-Request-Headers: content-type,x-app-key,x-auth-token`.
-   Check that preflights from `https://vpietri-stack.github.io` and
-   `https://banban.quest` permit the requested method and headers. Azure
-   answers these requests at its edge and may return `*` on `OPTIONS`.
-   Verify an unauthenticated GET to `login` returns 401 with exactly the
-   requesting origin for each of the two sites. Send one GET with an
-   unrelated origin and expect 403 with neither that origin nor `*` allowed.
-   The Nov 27 deployment passed isolated Functions checks and still broke
-   both browser origins at the Azure edge. The restored static rules
-   re-enabled the GitHub Pages origin. Check hosted headers before touching DNS.
-3. Set the *repository* Pages custom domain to `banban.quest`. The branch
-   publishing source writes a root `CNAME` commit. Pull its resulting production
-   ref before the next release. In Porkbun replace the parking records for the
-   apex with four A records (`185.199.108.153`, `185.199.109.153`,
-   `185.199.110.153`, and `185.199.111.153`). Set `www` to CNAME
-   `vpietri-stack.github.io`. Confirm the authoritative answers and turn on
-   Enforce HTTPS when it is available. Verify that HTTP and `www` end up on
-   the HTTPS apex and that both old homepage URLs still reach the app.
-4. On mainland Wi-Fi and Android mobile data with VPN off, open the link
-   from WeChat. Confirm sign-in with an existing synthetic account, current
-   assignment, previous synced progress, a newly saved exercise visible in the
-   dashboard, lesson audio and a first-use speech exercise. Also check the
-   iPad and desktop. Families should expect one fresh sign-in. Finish and
-   sync old-origin practice before switching because browser-local queues,
-   unfinished attempts and downloads stay scoped to the old origin.
-5. If the service misses the agreed rollback deadline, remove the Pages
-   custom domain and confirm the source branch no longer has its `CNAME`.
-   Restore the previous DNS records and retain domain ownership verification.
-   Check the legacy app and API again
-   before announcing availability. Cached redirects can take time to clear.
-   If the compatibility release itself regresses the old app, revert that
-   release through the normal production workflow before changing the domain.
-
-[GitHub Pages custom-domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
-and [domain verification](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages).
 
 ## 1. GitHub Actions workflows
 
@@ -460,6 +414,16 @@ existing draft PR #1 and its isolated preview environment open.
 ## Authorized all-student diagnostic trial (2026-10-30)
 
 Publish only diagnostic/lifecycle changes on each environment's existing history, preserving independent curricula, speech experiments, API routes and data containers. Validate the isolated preview API and Pages first, then production. Synchronize stamps and changed-script queries. After production host verification, node api/client_diagnostics_ops.js --database Val-EslApp --action enable-all --days 7 starts the approved seven-day window; status measures partial heartbeat RU/performance and reserved volume, stop-all pauses it. The trial expires automatically; low-volume lifecycle persists. This rollout does not provision throughput or alter learner progress.
+
+## Study recovery preview boundary (2026-11-01)
+
+This rollout is preview-only. Frontend is based on preview/main and published only to the Classroom-survivors-preview repository. The API is deployed through existing draft PR #1/admin-dashboard-update to SWA environment 1; never merge that PR merely to update staging. Keep separate histories and all preview speech/curriculum work.
+
+Environment 1 uses Val-EslApp / Students-admin-dashboard-preview with STUDY_RESUME_ENABLED=true and COSMOS_STUDY_RESUME_CONTAINER=study_resume_preview. Local verification uses Val-EslApp-Test / Students / study_resume_test. Containers share database throughput, partition by /studentId and exclude checkpoint contents from indexes. Production has no recovery flag/container setting and frontend config never enables recovery on the production path. User review precedes any later production activation.
+
+## Gomoku / UNO recovery preview extension (2026-11-01)
+
+Keep the existing isolated preview deployment: frontend from preview/main to the preview repository only; backend through draft PR #1/admin-dashboard-update to SWA environment 1 only. Add GAME_RESUME_ENABLED=true on environment 1 and reuse study_resume_preview; no new throughput/container is provisioned. Local tests use study_resume_test in Val-EslApp-Test. Production has no game recovery setting. Synchronize stamps and changed script queries, verify served bytes plus both hosted game flows, and await user review before any production rollout.
 
 Production 2026-11-03j promotes the ten optimized WebP assets and optional adaptive speech on the three registered notes readers. Build on production main and verify hosted assets after deployment. Image budgets are enforced by the release suite.
 

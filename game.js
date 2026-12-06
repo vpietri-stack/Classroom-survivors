@@ -6,35 +6,28 @@ let GRAMMAR_SENTENCES = [];
 
 // --- GLOBAL STATE (activeGameMode, game declared in boot.js) ---
 
-function getSelectedContentBook() {
-    return typeof selectedClassContent === 'undefined' ? undefined : selectedClassContent?.book;
-}
-
 // --- TRANSLATION SYSTEM (LOCAL) ---
-function getLocalTranslation(text, book = getSelectedContentBook()) {
-    if (!text) return '';
+function getLocalTranslation(text) {
+    if (!text || typeof LOCAL_TRANSLATIONS === 'undefined') return '';
     const key = text.trim();
-    if (book === 'Act3' && typeof ACT3_TRANSLATIONS !== 'undefined' && Object.prototype.hasOwnProperty.call(ACT3_TRANSLATIONS, key)) {
-        return ACT3_TRANSLATIONS[key];
-    }
-    return typeof LOCAL_TRANSLATIONS === 'undefined' ? '' : LOCAL_TRANSLATIONS[key] || '';
+    return LOCAL_TRANSLATIONS[key] || '';
 }
 
-function showTranslation(elementId, text, book) {
+function showTranslation(elementId, text) {
     const el = document.getElementById(elementId);
     if (!el) return;
 
     el.textContent = "";
     el.classList.add('hidden');
 
-    const cn = getLocalTranslation(text, book);
+    const cn = getLocalTranslation(text);
     if (cn) {
         el.textContent = cn;
         el.classList.remove('hidden');
     }
 }
 
-function showVocabImage(elementId, word, book = getSelectedContentBook()) {
+function showVocabImage(elementId, word) {
     const el = document.getElementById(elementId);
     if (!el) return;
 
@@ -48,8 +41,7 @@ function showVocabImage(elementId, word, book = getSelectedContentBook()) {
     // belief no such files existed; the vocab-naming block in
     // test_asset_manifest.js now pins this against drifting again.
     const filename = word.trim().toLowerCase().replace(/ /g, '-');
-    const act3Path = book === 'Act3' && typeof getAct3VocabImagePath === 'function' ? getAct3VocabImagePath(word) : '';
-    const imagePath = act3Path || `images/vocab/${filename}.png`;
+    const imagePath = `images/vocab/${filename}.png`;
 
     // Resolve through AssetCache (gh-proxy mirror + IndexedDB): instant blob:
     // URL when cached, downloads-and-caches otherwise (fast in CN, survives
@@ -62,16 +54,13 @@ function showVocabImage(elementId, word, book = getSelectedContentBook()) {
     resolved.then(src => {
         if (el.dataset.pendingVocab !== imagePath) return; // superseded
         // Use an off-DOM image to preload and check existence
-        const release = src === imagePath ? window.SpeechStatus?.holdForMedia?.(15000) : null;
         const img = new Image();
         img.onload = () => {
-            release?.();
             if (el.dataset.pendingVocab !== imagePath) return;
             el.src = src;
             el.classList.remove('hidden');
         };
         img.onerror = () => {
-            release?.();
             if (el.dataset.pendingVocab !== imagePath) return;
             el.classList.add('hidden');
         };
@@ -645,14 +634,7 @@ const synthSplash = () => {
     o.start(now + 0.05); o.stop(now + 0.23);
 };
 let currentTTSWord = "";
-let activeAct3Recording = null;
-let act3RecordingRequest = 0;
-const playTTS = (book = getSelectedContentBook()) => {
-    const recordingRequest = ++act3RecordingRequest;
-    if (activeAct3Recording) {
-        activeAct3Recording.pause();
-        activeAct3Recording = null;
-    }
+const playTTS = () => {
     if (!currentTTSWord) return;
     const text = currentTTSWord;
 
@@ -660,27 +642,22 @@ const playTTS = (book = getSelectedContentBook()) => {
     // If audio doesn't start playing within timeoutMs, fall through to onFail.
     // The settled flag prevents double-triggering from both timeout and error.
     const tryAudioWithTimeout = (url, label, onFail, timeoutMs = 2000) => {
-        const release = url.startsWith('blob:') ? null : window.SpeechStatus?.holdForMedia?.(timeoutMs);
         let settled = false;
         const fail = (reason) => {
             if (settled) return;
             settled = true;
             clearTimeout(timer);
-            audio.pause();
             console.warn(`${label} ${reason}`);
-            release?.();
             onFail();
         };
         const audio = new Audio(url);
         audio.addEventListener('playing', () => {
             settled = true;
             clearTimeout(timer);
-            release?.();
         });
         audio.onerror = () => fail("error");
         audio.play().catch(e => fail("play failed: " + e));
         const timer = setTimeout(() => fail("timeout"), timeoutMs);
-        return audio;
     };
 
     // Preferred order (field feedback 2026-07-28): the hand-recorded MP3s are
@@ -746,30 +723,7 @@ const playTTS = (book = getSelectedContentBook()) => {
         }
     };
 
-    const act3Path = book === 'Act3' && typeof getAct3SentenceAudioPath === 'function'
-        ? getAct3SentenceAudioPath(text)
-        : '';
-    if (!act3Path) {
-        playCachedMP3();
-        return;
-    }
-
-    const plainUrl = act3Path.split('/').map(encodeURIComponent).join('/');
-    const cached = window.AssetCache?.getBlobUrl
-        ? AssetCache.getBlobUrl(act3Path, { race: true })
-        : Promise.resolve(null);
-    const isCurrent = () => recordingRequest === act3RecordingRequest && currentTTSWord === text;
-    const playRecording = url => {
-        if (!isCurrent()) return;
-        activeAct3Recording = tryAudioWithTimeout(url || plainUrl, "Act 3 recording", () => {
-            if (isCurrent()) playCachedMP3();
-        }, 5000);
-    };
-    const timer = setTimeout(() => playRecording(null), 2500);
-    cached.catch(() => null).then(url => {
-        clearTimeout(timer);
-        if (!activeAct3Recording) playRecording(url);
-    });
+    playCachedMP3();
 };
 
 // --- PHASER STATE (game declared in boot.js) ---
@@ -854,12 +808,10 @@ function applyVsPromo() {
 }
 
 function showGameSelection() {
-    if (window.PhonicsStudy?.requirePreview()) return;
     window.SpeechStatus?.start?.();
     window.AssetCache?.warmGames();
     if(window.GameRecovery)GameRecovery.pause();
     if(window.GameRuntime&&GameRuntime.isActive())GameRuntime.suspend();
-    window.Act3Game?.close();
     // Reset all screens
     const screens = ['startScreen', 'gomokuScreen', 'gomokuGameOverScreen', 'gameOverScreen', 'gameIntroOverlay', 'vsCharSelect', 'studentManagerOverlay', 'studyModeOverlay', 'unoScreen', 'unoGameOverScreen', 'spellingGame', 'wordRecGame', 'sentenceMatchGame', 'levelUpMenu'];
     screens.forEach(id => {
@@ -1126,7 +1078,6 @@ function startMinigameCountdown(scene) {
         if (recTimer) recTimer.textContent = timeString;
         if (grammarTimer) grammarTimer.textContent = timeString;
         if (sentencematchTimer) sentencematchTimer.textContent = timeString;
-        window.Act3Game?.updateTimer();
 
         // NOTE: no survival-time deduction here. The VS scene is PAUSED while
         // a minigame is open, so accumulatedTime is already frozen — the old
@@ -1148,7 +1099,6 @@ function startMiniGame(type, context) {
     startMinigameCountdown(scene);
 
     try {
-        if (window.Act3Game?.start(context)) return;
         if ((type === 'scramble' || type === 'sentencematch') && window.NonSpellingFlow && NonSpellingFlow.startGame()) return;
         if (type === 'spelling') startSpellingGame();
         else if (type === 'wordrec') startWordRecGame();
@@ -1165,7 +1115,6 @@ function startMiniGame(type, context) {
 
 function claimReward(success) {
     if(window.GameRuntime&&!GameRuntime.claim())return;
-    window.Act3Game?.finish(success);
     if (window.NonSpellingFlow) NonSpellingFlow.cleanupGame();
     // Stop countdown timer
     if (minigameCountdownInterval) {
@@ -1585,7 +1534,7 @@ function clearSpelling() {
 }
 
 function mountGameWordSpeechGate(saved) {
-    if (!window.SpeechUI || !SpeechUI.canOfferPractice()) { document.getElementById('spelling-result-action').classList.remove('hidden'); return; }
+    if (!window.SpeechUI || !SpeechUI.isReady()) { document.getElementById('spelling-result-action').classList.remove('hidden'); return; }
     const gameEl = document.getElementById('spellingGame');
     const target = gameEl.dataset.targetWord;
     const result = document.getElementById('spelling-result-action');
@@ -1625,7 +1574,7 @@ function checkSpelling() {
         gameEl.dataset.feedbackMode = "true";
         buildSpellingSlots();
         handleMinigameSuccess('spelling');
-        if (window.SpeechUI && SpeechUI.adaptiveEnabled() && SpeechUI.canOfferPractice()) mountGameWordSpeechGate();
+        if (window.SpeechUI && SpeechUI.adaptiveEnabled() && SpeechUI.isReady()) mountGameWordSpeechGate();
     } else {
         // Not all slots filled? give a soft nudge but don't reveal.
         if (placedCount < targetLetters.length) { synthError(); return; }
@@ -1765,7 +1714,6 @@ function startGrammarGame(selectedSentence) {
 
     // Store valid possibilities for validation
     const grammarGameEl = document.getElementById('grammarGame');
-    grammarGameEl.classList.toggle('uno-sentence-scramble', rewardContext === 'uno');
     grammarGameEl.dataset.validOptions = JSON.stringify(possibilities);
     grammarGameEl.dataset.targetSentence = primarySentence;
     showTranslation('grammar-translation', primarySentence);
@@ -1833,8 +1781,7 @@ function startGrammarGame(selectedSentence) {
     });
 
     grammarGameEl.dataset.frozen = "false";
-    grammarGameEl.classList.remove('hidden');
-    grammarGameEl.querySelector('.minigame-container').scrollTop = 0;
+    document.getElementById('grammarGame').classList.remove('hidden');
 }
 
 // Place the dock tile `sourceEl` into the earliest empty drop-zone, then REMOVE
@@ -2011,7 +1958,7 @@ function checkGrammar() {
         // Speech step: now that the sentence is built correctly, ask the student
         // to say it aloud (Whisper). Skipped silently if the model isn't ready
         // yet, so it never blocks the reward or shows a spinner.
-        if (window.SpeechUI && window.SpeechUI.makeSentenceGate && SpeechUI.canOfferPractice()) {
+        if (window.SpeechUI && window.SpeechUI.makeSentenceGate && SpeechUI.isReady()) {
             const actions = document.getElementById('grammar-actions');
             if (actions) actions.classList.add('hidden');
             // Place the speech gate INTO the now-empty word-dock so the user doesn't scroll.
@@ -2438,7 +2385,6 @@ function goBackFromGameSelection() {
     const stepContainers = document.querySelectorAll('.step-container');
     stepContainers.forEach(container => container.classList.add('hidden'));
     document.getElementById('step-greeting').classList.remove('hidden');
-    if (window.PreviewNotes) PreviewNotes.onMainMenu();
 }
 
 

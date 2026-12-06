@@ -35,7 +35,6 @@ async function checkTeacherAuth() {
     // in via the main app, so privileged calls (getStudents, manageBms) stay
     // authorized under REQUIRE_AUTH=true. We use GET /login (refresh) which
     // derives the role from that token — no plaintext password needed here.
-    let verifiedRole;
     try {
         const res = await apiFetch(`${API_BASE}/login`, { method: 'GET' });
         if (!res.ok) throw new Error('No valid session');
@@ -46,7 +45,6 @@ async function checkTeacherAuth() {
             window.location.href = 'index.html';
             return;
         }
-        verifiedRole = data.role;
         isBM = data.role === 'BM';
     } catch (e) {
         // No/invalid token, or server unreachable: degrade to the cached role so
@@ -58,7 +56,7 @@ async function checkTeacherAuth() {
     }
 
     document.getElementById('teacherNameDisplay').innerText = teacher.name;
-    if (typeof initAdminUI === 'function') initAdminUI(verifiedRole);
+    if (typeof initAdminUI === 'function') initAdminUI();
     await refreshDashboardData();
 }
 
@@ -333,14 +331,8 @@ function formatItemDetails(details) {
     const parsed = parseExerciseDetails(details);
     if (parsed) {
         if (parsed.flow === 'optional_practice_v1' && ['transcript_match_only', 'target_aware_hints'].includes(parsed.assessment)) {
-            const reason = {
-                microphone_blocked: 'Microphone blocked',
-                speech_error: 'Speech unavailable',
-                speech_timeout: 'Speech check timed out',
-                student_continue: 'Skipped by student'
-            }[parsed.reason];
             return String(parsed.target || '') + '\n' +
-                (parsed.completion === 'practised' ? 'Practice recorded' : reason || 'Continued without assessment') +
+                (parsed.completion === 'practised' ? 'Practice recorded' : 'Continued without assessment') +
                 ' · ' + (Number(parsed.recordings) || 0) + ' recording(s) · No pronunciation grade';
         }
         const sentences = parsed.sentences || (parsed.sentence ? [parsed.sentence] : []);
@@ -394,10 +386,6 @@ function nonSpellingDetailsIndex(student) {
 }
 
 function describeSRItem(cat, key, index) {
-    if (cat === 'vocab' && String(key).startsWith('phonics1:word:')) {
-        const word = key.slice('phonics1:word:'.length);
-        return { category: cat, label: 'Phonics 1', text: word, html: _esc(word) };
-    }
     const typed = cat === 'sentences' && nonSpellingCategory(key);
     if (!typed) return { category: cat, label: { vocab: 'Vocabulary', sentences: 'Sentences', sentencePairs: 'Sentence Pairs' }[cat], text: key, html: _esc(key) };
     const parts = key.split(':');

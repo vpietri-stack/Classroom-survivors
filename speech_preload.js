@@ -1,6 +1,6 @@
 /* =========================================================================
  * speech_preload.js  —  invisible, eager model preload.
- * The welcome screen, Study and Game start preparation ahead of speech rounds.
+ * Study and game entry points start model preparation ahead of speech rounds.
  * Exposes window.SpeechStatus for the UI to read (Round B / game mode).
  * ========================================================================= */
 (function (global) {
@@ -19,13 +19,6 @@
     _started: false,
 
     isReady: function () { return this.state === 'ready'; },
-    holdForMedia: function (maxWaitMs) {
-      const release = engine?.holdForMedia?.();
-      if (!release) return () => {};
-      if (!maxWaitMs) return release;
-      const timer = setTimeout(release, maxWaitMs);
-      return () => { clearTimeout(timer); release(); };
-    },
 
     // Begin preload (idempotent).
     start: function () {

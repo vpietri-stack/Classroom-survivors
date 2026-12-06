@@ -33,14 +33,7 @@ async function resume(p){await p.locator('#game-resume-yes').click();await p.wai
  p=await crash(ctx,p);await p.waitForTimeout(800);await resume(p);ok(await p.evaluate(ms=>Math.abs(Date.now()-unoESLTimerStart-ms)<650,before.snapshot.state.eslElapsed),'UNO exercise deadline resumes with its saved remaining time');
  // A sentence and a microphone operation restore without repeating the grammar credit.
  await p.evaluate(()=>{NonSpellingFlow.cleanupGame();['spellingGame','wordRecGame','sentenceMatchGame'].forEach(id=>document.getElementById(id).classList.add('hidden'));GameRuntime.newQuestion();startGrammarGame('I want a pen.');});
- for(const word of ['I','want'])await p.locator('#word-dock>.draggable').filter({hasText:new RegExp('^'+word+'$')}).first().click();
- await p.evaluate(()=>GameRecovery.capture());
- await p.waitForFunction(()=>{
-   const key=Object.keys(localStorage).find(k=>k.startsWith('csGameResume_v1_')&&k.endsWith('_'+authActiveUser.id));
-   const mini=key&&JSON.parse(localStorage.getItem(key))?.snapshot?.ui?.mini;
-   return mini?.id==='grammarGame'&&!mini.typed&&mini.data?.validOptions&&mini.slots?.slice(0,2).map(s=>s.tile?.text).join(' ')==='I want';
- });
- before=await saved(p);p=await crash(ctx,p);await resume(p);
+ for(const word of ['I','want'])await p.locator('#word-dock>.draggable').filter({hasText:new RegExp('^'+word+'$')}).first().click();await p.waitForTimeout(80);before=await saved(p);p=await crash(ctx,p);await resume(p);
  ok(await p.evaluate(()=>[...document.querySelectorAll('#sentence-container .drop-zone')].slice(0,2).map(e=>e.firstElementChild.dataset.word).join(' ')==='I want'),'UNO restores the partial sentence and remaining tile order');
  await p.evaluate(()=>{window.Recorder=class{static isSupported(){return true;}start(){return Promise.resolve();}cancel(){}stop(){return Promise.resolve(null);}};SpeechStatus={isReady:()=>true};unoESLTimerStart=Date.now();});
  for(const word of ['a','pen.'])await p.locator('#word-dock>.draggable').filter({hasText:new RegExp('^'+word.replace('.','\\.')+'$')}).first().click();await p.evaluate(()=>checkGrammar());await p.locator('#grammar-speech-gate .speech-rec-btn').click();await p.waitForFunction(()=>document.querySelector('#grammar-speech-gate .speech-rec-btn').dataset.speechState==='recording');await p.waitForTimeout(80);p=await crash(ctx,p);await p.evaluate(()=>SpeechStatus={isReady:()=>true});await resume(p);

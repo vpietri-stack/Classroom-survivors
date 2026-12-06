@@ -1,12 +1,15 @@
 # Backend API: Azure Functions
 
+Preview catalog (5 November 2026): `pu3-u3-p35` registers PU3 Unit 3 app page 35
+at version 1, with the standard five-word/five-exercise Study completion marker.
+The six-image reader is shipped separately on the preview frontend. Existing
+saveAnalytics normalization, atomic completion and duplicate-event handling apply;
+no production deployment or student-record migration is part of this change.
+
 Production note catalog (5 November 2026) adds `pu1-u5-p59`, `pu3-u3-p35` and
 `pu3-u8-p97` at version 1. All use the existing five-word/five-exercise completion
 marker and saveAnalytics idempotency. Frontend and Functions ship the same catalog;
 no schema, container, authentication or student-record migration changes.
-
-The PU3 Unit 8 pages 98–99 candidate registers `pu3-u8-p99` at assignment page
-99 with version 1 and the same five-word/five-exercise completion marker.
 
 Production 2 November: approved Study/Gomoku/UNO recovery and adaptive speech are enabled. See [Speech](08-speech.md) and [Deployment](13-deployment.md) for scope and storage isolation.
 
@@ -30,14 +33,14 @@ All HTTP triggers use `authLevel: 'anonymous'` — real gating is two applicatio
 | `addStudent.js` | POST | `addStudent` | Create student doc (+ `bmActivity` audit log) | App key + privileged token |
 | `updateStudent.js` | POST | `updateStudent` | Edit whitelisted fields (`book, unit, page, classTime, password, needsPasswordChange, fullName, login, targets, teacher, vsPromoSeen`) + audit log | App key + privileged token — **or** a student's own token for `book`/`unit`/`page` on its own id (self-service auto-advance, 2026-09-16a) |
 | `setTargets.js` | POST | `setTargets` | Bulk-assign practice targets `{startTime, endTime, targetSessions}` to many students; replaces fully-covered existing targets | App key + privileged token |
-| `manageBms.js` | GET, POST | `manageBms` | GET `?action=list` (BM names and IDs) / `?action=logs` (`bmActivity` docs). POST `add` / `changePassword` (admin reset of a BM account) / `delete`. Mutations use the BM document’s stored partition key. | App key + signed admin token |
+| `manageBms.js` | GET, POST | `manageBms` | GET `?action=list` (BM accounts) / `?action=logs` (`bmActivity` docs). POST `add` / `changePassword` (self only) / `delete` | App key + privileged token (self-scoped for `changePassword`) |
 | `changePassword.js` | POST | `changePassword` | Self-service password change; stores **scrypt hash**, clears `needsPasswordChange` | App key + self-or-role token |
 | `updateAvatar.js` | POST | `updateAvatar` | Set `user.avatar` (self only). `sanitizeAvatar` (exported pure) rejects non-strings, >32 chars, or any `<>&"'\`` — the field renders inside the teacher dashboard's innerHTML (2026-09-27 XSS hotfix; client also escapes) | App key + self-or-role token |
 | `speechSampleConsent.js` | GET | `speechSampleConsent` | ⏳ **Temporary (until 2026-10-26).** Tells the signed-in client whether it may record+upload speech samples, so audio never leaves a non-consented device. Returns `{consented, open, endsAt}`; fails closed on any error | App key + token |
 | `saveSpeechSample.js` | POST | `saveSpeechSample` | ⏳ **Temporary (until 2026-10-26).** Stores one consented student's WAV + scorer metadata into the `speech_samples` container. Window-, consent-, size- and cap-enforced server-side; 410 once the window closes | App key + token (consent keyed on `token.sub`) |
 | `handwritingCaptureConfig.js` | GET | `handwritingCaptureConfig` | ⏳ **Temporary (until 2027-01-31).** Tells the signed-in client whether it may record+upload handwriting traces, so a student who is not being recorded never sends anything. Returns `{enabled, open, endsAt, maxPerDay}`; fails closed on any error | App key + token |
 | `saveHandwritingSample.js` | POST | `saveHandwritingSample` | ⏳ **Temporary (until 2027-01-31).** Stores one word's pen strokes + the verdicts the shipped geometry reached, into the `handwriting_samples` container. Window-, enable-, size- and daily-cap-enforced server-side; 410 once the window closes. Deliberately NOT routed through `saveAnalytics` (see [Study mode](05-study-mode.md)) | App key + token (identity from `token.sub`) |
-| `corsOptions.js` | OPTIONS | (one per API route) | Preflight responders via `app.http('options_<route>')` loop | none |
+| `corsHooks.js` | OPTIONS | (one per API route) | Preflight responders via `app.http('options_<route>')` loop | none |
 | `corsHooks.js` (hook) | — | — | `app.hook.postInvocation` wraps every HTTP response with CORS headers (`withCors`) | — |
 
 **Key design facts:**
@@ -51,7 +54,7 @@ All HTTP triggers use `authLevel: 'anonymous'` — real gating is two applicatio
 
 ### Layer 1 — App key (`shared/validateApiKey.js`)
 
-Validates `X-App-Key` header (or `?appKey=` for sendBeacon) against env `APP_API_KEY`. **The key ships to the browser in `app-config.json`, so it is not a real secret** — it only deters casual direct API callers. Accepts ANY of: correct key · request Origin/Referer matching own origins (`banban.quest`, `vpietri-stack.github.io`, `*.azurestaticapps.net`) · localhost Origin without a key · no key configured (dev fallback). Note: only Origin/Referer are checked for localhost — `request.url` inside the Functions host is always the internal `http://localhost:<port>`, so trusting it would whitelist everything.
+Validates `X-App-Key` header (or `?appKey=` for sendBeacon) against env `APP_API_KEY`. **The key ships to the browser in `app-config.json`, so it is not a real secret** — it only deters casual direct API callers. Accepts ANY of: correct key · request Origin/Referer matching own origins (`vpietri-stack.github.io`, `*.azurestaticapps.net`) · localhost Origin without a key · no key configured (dev fallback). Note: only Origin/Referer are checked for localhost — `request.url` inside the Functions host is always the internal `http://localhost:<port>`, so trusting it would whitelist everything.
 
 The key is injected at deploy time by the GitHub Actions workflow from repo secret `APP_CLIENT_KEY` (workflow step "Inject client app config"). `app-config.json` is gitignored and never committed.
 
@@ -66,21 +69,7 @@ The key is injected at deploy time by the GitHub Actions workflow from repo secr
 
 ### Layer 3 — CORS (`shared/cors.js`, `staticwebapp.config.json`)
 
-Browser origins are `https://banban.quest`, `https://vpietri-stack.github.io`
-(the legacy production and preview project paths share an origin), and the
-existing HTTP localhost/127.0.0.1 development origins. The Functions allowlist
-returns the matching origin with `Vary: Origin`. Azure Static Web Apps
-answers hosted browser preflights itself. The `/api/*` routing rule and the
-Functions host defaults both advertise the supported request headers with `*`
-and no credential allowance. Live probes matched the old Functions host headers
-even after the Static Web Apps path rule changed. Actual Functions responses
-specify a concrete origin, including a GitHub Pages fallback for denied and
-origin-less requests, so they never inherit the wildcard from the preflight.
-`corsOptions.js` still handles direct Functions preflights.
-`corsHooks.js` rejects other browser origins before handlers run and applies
-the origin-specific response headers. Requests without an Origin use the
-existing auth path. An opaque `text/plain` analytics unload beacon also
-uses that path, with its existing token checks and no CORS response allowance.
+Allowed origin: `https://vpietri-stack.github.io` (both production and preview repos share the origin — no path component) + `localhost`/`127.0.0.1` prefixes for dev. `corsHooks.js` registers OPTIONS handlers per route and a post-invocation hook adding CORS headers to all responses; `staticwebapp.config.json` duplicates the headers at the SWA edge for `/api/*`.
 
 ## `saveAnalytics` deep dive (the most important endpoint)
 
@@ -177,8 +166,6 @@ Any agent that changes code covered by this page must update this page in the sa
 
 ## Target report export
 
-`GET /getTargetReports?teacher=...&from=YYYY-MM-DD&to=YYYY-MM-DD` returns period reports for a signed administrator or BM. It counts attendance from marked group receipts and combines deduplicated live and archived session events with dated manual credits. A student document records new manual credits in `manualPracticeCredits` alongside the target patch. Earlier credits are reconstructed from dated target changes where the audit record exists and the target can be identified. Reports count only sessions eligible under the shared target rules and allocate later manual corrections to the date entered.
-
 When an attended/missed-unmet class was rescheduled earlier, recording attendance closes the preceding target at the actual class start if its old deadline would overlap the new period. The other group's periods remain unchanged.
 
 Multi-group support: `updateStudent` accepts validated `classGroups` (up to 20 `{teacher,classTime}` memberships). Membership edits bind existing targets where their group can be determined, without changing periods/goals/offsets. Target writes use conditional patches; manual edits can supply `expectedTargets` and get 409 when their snapshot is stale. `setTargets` accepts `target.groupKey`, or `target.teacher`/`target.classTime` for batches, verifies membership and replaces contained periods only within that group. Successful results include the updated targets array. Calendar generation projects all memberships; future rosters update even for rescheduled classes while times and historical rosters remain preserved. Earlier pending attendance is enforced per student **and group**. The report query includes primary and secondary teachers, then expands one row per deduplicated membership and selects only that group's target.
@@ -196,3 +183,17 @@ clientDiagnostics retains signed self-upload and privileged history access. POST
 
 
 Hosted preview isolation is configured through Azure environment 1: Val-EslApp/Students-admin-dashboard-preview for profiles and Val-EslApp/client_diagnostics_preview for traces. Production uses Val-EslApp/Students and Val-EslApp/client_diagnostics. Val-EslApp-Test is the separate local integration-test database. Preview container setup shares existing throughput and never provisions an extra offer.
+
+## studyResume (preview, 2026-11-01)
+
+GET/POST /api/studyResume requires a valid signed session even if legacy profile auth is optional. Students can read/write only their own checkpoint; privileged accounts may read a scoped student. POST supports begin, claim, checkpoint and complete. Atomic ETag writes plus baseVersion protect replacing/claiming; writerId and seq reject a stale page and acknowledge an identical retry without rewriting. Completed runs return 410; competing writers return 409. The route is included in CORS OPTIONS.
+
+Disabled unless STUDY_RESUME_ENABLED=true AND COSMOS_STUDY_RESUME_CONTAINER is explicitly configured. It uses COSMOS_DB_NAME and /studentId partitioning. A checkpoint is capped at 60,000 UTF-8 bytes with bounded traversal and rejects HTML/credential-like keys. Normal saveAnalytics records studyRecoveryCompletion in the same profile ETag transaction as an accepted completed Study event; GET suppresses stale checkpoints even if the client never sent complete. Re-delivery cannot award another completion. This feature does not alter exercise/session credit rules.
+
+## gameResume (preview, 2026-11-01)
+
+Signed GET/POST /api/gameResume mirrors Study's begin/claim/checkpoint/complete revision, ETag, writer ownership and completed-tombstone rules. Student writes remain self-only; privileged scoped reads are supported. It is disabled unless GAME_RESUME_ENABLED=true and COSMOS_STUDY_RESUME_CONTAINER is explicitly set. The existing functional container is reused with fixed document ID game, independent of study. CORS OPTIONS includes the route.
+
+Snapshots are schema 1, capped at 60,000 UTF-8 bytes, and validate board/card/continuation shapes with bounded traversal and credential/HTML rejection. saveAnalytics records gameRecoveryCompletion atomically with newly accepted Gomoku/UNO completion. A duplicate recovered completion cannot increment sessionCount again even when a stale device sends a newer SR sequence; ordinary non-recovered credit is unchanged.
+
+Completion ordering: gameRecoveryCredits retains the last 40 run IDs whose SR counter increment actually applied. The completion event receipt alone never suppresses a delayed first increment; duplicate/newer-sequence deliveries cannot grant it twice. Event-first and progress-first cases are checked separately.

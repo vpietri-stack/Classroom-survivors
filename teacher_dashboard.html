@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Dashboard for BanBan - View student progress, manage content, and set targets.">
-    <title>Dashboard — BanBan</title>
+    <meta name="description" content="Dashboard for Classroom Survivors ESL App - View student progress, manage content, and set targets.">
+    <title>Dashboard — Classroom Survivors</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -78,7 +78,6 @@
             <button onclick="openBulkTargetsModal()" class="dash-action-btn"><i class="fas fa-bullseye"></i> Set Targets</button>
             <button onclick="openBulkContentModal()" class="dash-action-btn"><i class="fas fa-book"></i> Edit Content</button>
             <button onclick="openTargetReports()" class="dash-action-btn"><i class="fas fa-file-export"></i> Export Target Reports</button>
-            <button onclick="openTargetReports(true)" class="dash-action-btn"><i class="fas fa-calendar-alt"></i> Export Period Reports</button>
         </div>
 
         <section id="classCalendarPanel" class="calendar-panel hidden" aria-label="Class calendar">
@@ -426,6 +425,7 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Login ID</th>
+                                <th>Password</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -573,33 +573,30 @@
             <div class="modal-footer"><button id="calendarCancelBtn" onclick="saveCalendarEdit(true)" class="dash-action-btn">Cancel class · extend targets</button><button id="calendarSaveBtn" onclick="saveCalendarEdit(false)" class="dash-action-btn primary">Save class time</button></div>
         </div>
     </div>
-    <script src="config.js?v=2026-11-27a"></script>
+    <script src="config.js?v=2026-10-28d"></script>
     <!-- frontend_auth.js carries APP_VERSION (Rule 1's stamp). WeChat iOS has no SW
          revalidation here, so a stale buster means a stale APP_VERSION and the
          version watchdog raises a FALSE red banner on the teacher's page. Keep this
          ?v= equal to version.json; the sibling busters above/below are cache-only. -->
-    <script src="frontend_auth.js?v=2026-12-04d"></script>
+    <script src="frontend_auth.js?v=2026-11-06b"></script>
     <script>var TEACHING_CONTENT = {}; var AVAILABLE_CONTENT = {};</script>
-    <script src="phonics_content.js?v=2026-11-19a"></script>
-    <script src="content_phonics1.js?v=2026-11-19a"></script>
-    <script src="content_pu1.js?v=2026-12-01b"></script>
-    <script src="content_pu2.js?v=2026-12-04d"></script>
-    <script src="content_pu3.js?v=2026-12-01b"></script>
-    <script src="content_think0.js?v=2026-11-12d"></script>
-    <script src="content_think1.js?v=2026-11-25c"></script>
+    <script src="content_pu1.js?v=2026-11-03e"></script>
+    <script src="content_pu2.js?v=2026-11-05b"></script>
+    <script src="content_pu3.js?v=2026-11-06b"></script>
+    <script src="content_think0.js?v=2026-11-05a"></script>
+    <script src="content_think1.js?v=2026-10-17a"></script>
     <script src="content_think2.js?v=2026-08-01a"></script>
     <script src="content_test.js?v=2026-08-01a"></script>
-    <script src="content_act3.js?v=2026-11-27f"></script>
-    <script src="non_spelling_content.js?v=2026-12-04d"></script>
-    <script src="teacher_dashboard.js?v=mic-permission-2"></script>
+    <script src="non_spelling_content.js?v=2026-11-06b"></script>
+    <script src="teacher_dashboard.js?v=2026-10-28d"></script>
     <script src="diagnostics_dashboard.js?v=2026-11-01a"></script>
     <script src="geo_export.js?v=2026-09-26a"></script>
     <script src="lib/leaflet/leaflet.js?v=2026-09-28a"></script>
     <script src="geo_map.js?v=2026-09-29a"></script>
-    <script src="admin_dashboard.js?v=2026-12-03b"></script>
+    <script src="admin_dashboard.js?v=2026-11-06b"></script>
     <script src="api/src/functions/shared/classCalendarCore.js?v=2026-10-27a"></script>
     <script src="class_calendar.js?v=2026-10-27a"></script>
-    <script src="api/src/functions/shared/targetReportsCore.js?v=2026-11-30b"></script>
-    <script src="target_reports.js?v=2026-12-01a"></script>
+    <script src="api/src/functions/shared/targetReportsCore.js?v=2026-10-13h"></script>
+    <script src="target_reports.js?v=2026-10-19f"></script>
 </body>
 </html>

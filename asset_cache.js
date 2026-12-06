@@ -37,55 +37,13 @@
   // Version token per path prefix — bump ONE group when its files change and
   // only that group re-downloads. Unmatched paths fall into the 'misc' group.
   var GROUP_VERSIONS = [
-    { prefix: 'pu3_u8_p100_assets/', token: 'pu3-u8-p100-v1' },
-    { prefix: 'pu3_u8_p102_assets/', token: 'pu3-u8-p102-v2' },
-    { prefix: 'pu1_u7_p90_assets/', token: 'pu1-u7-p90-v2' },
-    { prefix: 'pu1_u5_p64_assets/', token: 'pu1-u5-p64-story-v1' },
-    { prefix: 'pu2_u5_p64_assets/', token: 'pu2-u5-p64-v1' },
-    { prefix: 'pu1_u7_p88_assets/', token: 'pu1-u7-p88-v2' },
     { prefix: 'sprites/td/',   token: 'td-sprites-v1' },
     { prefix: 'sprites/vs/',   token: 'vs-sprites-v3' },
     { prefix: 'images/vocab/', token: 'vocab-v1' },
-    { prefix: 'media/act3/', token: 'act3-v1' },
-    { prefix: 'act3_u2_p14_assets/', token: 'act3-u2-p14-v1' },
-    { prefix: 'act3_u2_p13_assets/', token: 'act3-u2-p13-v1' },
-    { prefix: 'act3_u2_p12_assets/', token: 'act3-u2-p12-v1' },
-    { prefix: 'act3_u2_p11_assets/', token: 'act3-u2-p11-v1' },
-    { prefix: 'act3_u1_p6_assets/', token: 'act3-u1-p6-v1' },
-    { prefix: 'act3_u1_p5_assets/', token: 'act3-u1-p5-v1' },
-    { prefix: 'act3_u1_p4_assets/', token: 'act3-u1-p4-v1' },
-    { prefix: 'act3_u1_p3_assets/', token: 'act3-u1-p3-v1' },
-    { prefix: 'think0_wb41_assets/', token: 'think0-wb41-v1' },
     { prefix: 'think_parks_assets/', token: 'think-parks-v1' },
     { prefix: 'pu2_race_assets/', token: 'pu2-race-v1' },
-    { prefix: 'pu3_u1_p11_assets/', token: 'pu3-u1-p11-v1' },
     { prefix: 'pu3_circus_assets/', token: 'pu3-circus-v1' },
-    { prefix: 'pu3_u1_p7_assets/', token: 'pu3-u1-p7-v1' },
-    { prefix: 'pu3_u1_p9_assets/', token: 'pu3-u1-p9-v1' },
-    { prefix: 'pu3_u9_p114_story_assets/', token: 'pu3-u9-p114-v1' },
-    { prefix: 'pu3_u3_p36_story_assets/', token: 'pu3-u3-p36-v1' },
-    { prefix: 'pu3_u3_p38_story_assets/', token: 'pu3-u3-p38-v2' },
-    { prefix: 'pu1_u7_p83_assets/', token: 'pu1-u7-p83-v3' },
-    { prefix: 'pu1_u7_p87_assets/', token: 'pu1-u7-p87-v1' },
-    { prefix: 'pu3_u3_p33_assets/', token: 'pu3-u3-p33-v1' },
     { prefix: 'pu3_u3_p35_assets/', token: 'pu3-u3-p35-v2' },
-    { prefix: 'pu3_u4_p45_assets/', token: 'pu3-u4-p45-v1' },
-    { prefix: 'pu3_u8_p99_assets/', token: 'pu3-u8-p99-v1' },
-    { prefix: 'pu1_u5_p61_assets/', token: 'pu1-u5-p61-v1' },
-    { prefix: 'pu1_u5_p63_assets/', token: 'pu1-u5-p63-v1' },
-    { prefix: 'pu2_u5_p60_assets/', token: 'pu2-u5-p60-v1' },
-    { prefix: 'pu2_u5_p62_assets/', token: 'pu2-u5-p62-v1' },
-    { prefix: 'pu2_u2_p21_assets/', token: 'pu2-u2-p21-v1' },
-    { prefix: 'pu2_u2_p24_assets/', token: 'pu2-u2-p24-v1' },
-    { prefix: 'pu2_u2_p22_assets/', token: 'pu2-u2-p22-v2' },
-    { prefix: 'pu2_u2_p19_assets/', token: 'pu2-u2-p19-v1' },
-    { prefix: 'pu2_u8_p95_assets/', token: 'pu2-u8-p95-v1' },
-    { prefix: 'pu3_u2_p23_assets/', token: 'pu3-u2-p23-v1' },
-    { prefix: 'pu2_u8_p98_assets/', token: 'pu2-u8-p98-v1' },
-    { prefix: 'pu2_u8_p97_assets/', token: 'pu2-u8-p97-v1' },
-    { prefix: 'pu3_u2_p21_assets/', token: 'pu3-u2-p21-v1' },
-    { prefix: 'pu3_u2_p19_assets/', token: 'pu3-u2-p19-v1' },
-    { prefix: 'friendly_farm_assets/', token: 'friendly-farm-v1' },
     { prefix: 'audio_mp3/',    token: 'audio-v1' },
     { prefix: 'music/',        token: 'music-v1' },
     { prefix: 'sfx/',          token: 'sfx-v1' }
@@ -237,14 +195,12 @@
   }
 
   // --- Mirrors (same host logic as speech_engine's rawRepoBase) --------------
-  // On GitHub Pages (including banban.quest): gh-proxy first, then same-origin.
+  // On *.github.io: gh-proxy (CN-fast, CORS:*) first, same-origin fallback.
   // Anywhere else (localhost / file:// / future hosts): same-origin only.
   function sources() {
     var h = (location.hostname || '').toLowerCase();
     var out = [];
-    if (h === 'banban.quest') {
-      out.push('https://gh-proxy.com/https://raw.githubusercontent.com/vpietri-stack/Classroom-survivors/main/');
-    } else if (h.endsWith('.github.io')) {
+    if (h.endsWith('.github.io')) {
       var owner = h.slice(0, -'.github.io'.length);
       var repo = (location.pathname || '').split('/').filter(Boolean)[0];
       if (owner && repo) {
@@ -258,9 +214,7 @@
   // Paths are stored raw ("audio_mp3/Yes, he does.mp3"); encode per segment
   // for the actual request URL (spaces/commas in the hand-recorded filenames).
   function encodePath(path) {
-    var q = path.indexOf('?');
-    var base = q === -1 ? path : path.slice(0, q);
-    return base.split('/').map(encodeURIComponent).join('/') + (q === -1 ? '' : path.slice(q));
+    return path.split('/').map(encodeURIComponent).join('/');
   }
 
   function fetchWithTimeout(url) {
@@ -324,21 +278,15 @@
   function getBlobUrl(path, options) {
     if (urlMap[path]) return Promise.resolve(urlMap[path]);
     if (missing[path]) return Promise.resolve(null);
-    // On-demand media takes precedence, even when sharing an existing prefetch.
-    var release;
-    if (!options?.background) {
-      try {
-        release = (global.SpeechStatus || global.parent?.SpeechStatus)?.holdForMedia?.(30000);
-      } catch (_) { /* a standalone or cross-origin reader has no shared worker */ }
-    }
-    if (!inflight[path]) inflight[path] = getCached(path).then(function (u) {
+    if (inflight[path]) return inflight[path];
+    inflight[path] = getCached(path).then(function (u) {
       if (u) return u;
       return fetchAndCache(path, sources(), options).catch(function () {
         missing[path] = true;
         return null;
       });
     }).finally(function () { delete inflight[path]; });
-    return release ? inflight[path].finally(release) : inflight[path];
+    return inflight[path];
   }
 
   function prefetch(paths, label) {
@@ -347,7 +295,7 @@
     return Promise.all(paths.map(function (path) {
       return getCached(path).then(function (u) {
         if (u) { hits++; return; }
-        return getBlobUrl(path, { background: true }).then(function (got) { got ? downloads++ : fails++; });
+        return getBlobUrl(path).then(function (got) { got ? downloads++ : fails++; });
       });
     })).then(function () {
       log((label || 'prefetch') + ': ' + paths.length + ' files in ' +
@@ -383,18 +331,14 @@
       if (!pageData) return;
       prefetchedPages[pageKey] = true;
       var paths = [];
-      var act3 = scc.book === 'Act3';
       (pageData.vocab || []).forEach(function (w) {
         var word = (typeof w === 'string') ? w : (w && w.word) || '';
         if (!word) return;
-        var act3Image = act3 && typeof getAct3VocabImagePath === 'function' && getAct3VocabImagePath(word);
-        paths.push(act3Image || vocabImagePath(word));
+        paths.push(vocabImagePath(word));
         paths.push(audioPath(word));
       });
       (pageData.sentences || []).forEach(function (s) {
-        if (typeof s !== 'string' || !s) return;
-        var act3Audio = act3 && typeof getAct3SentenceAudioPath === 'function' && getAct3SentenceAudioPath(s);
-        paths.push(act3Audio || audioPath(s));
+        if (typeof s === 'string' && s) paths.push(audioPath(s));
       });
       (pageData.sentencePairs || []).forEach(function (p) {
         if (p && p.a) paths.push(audioPath(p.a));

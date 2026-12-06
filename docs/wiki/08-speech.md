@@ -1,52 +1,8 @@
 ## Student startup
 
-After sign-in, the Hello screen paints before starting the shared recognizer.
-Study entry, the game menu and session restoration also ensure preparation has
-started. The diagnostic Retry control can still start preparation directly.
-
-The app asks the recognizer and pronunciation grader to fetch one verified range
-at a time at low browser priority. On-demand lesson media, initial reader loads
-and game sprite loads pause new speech ranges until the media is ready. An
-already-started range can finish and be saved. Cached model preparation also
-waits before starting compilation if media is loading. The browser and worker
-can still finish work that was already scheduled.
-
-The first speaking exercise offers **试试麦克风**. The browser can ask for access
-as soon as the student taps, including while the recognizer is downloading.
-Speech-enabled notes load the recorder code when the reader opens and warm the
-recognizer after opening the microphone. A student can record while the models
-prepare. In both flows, the optional ZIPA grader starts after recognition is
-ready and can finish separately. A denied request leaves listening or continued
-practice available. Study/Game practice summaries distinguish a blocked
-microphone, assessment timeout, or other speech error. In Study and Game,
-Continue appears when feedback is available or when the 10-second window after
-stopping recording expires. Known microphone and assessment errors offer an
-immediate way forward. An assessment timeout detaches the exercise from the
-shared worker and leaves reusable model preparation running.
+Study entry, the game menu and session restoration start the shared speech model. Signing in does not initiate a model download. The diagnostic Retry control can still start preparation directly.
 
 # Speech Recognition & Pronunciation Scoring
-
-At `banban.quest`, speech-enabled notes mount their shared microphone controls at
-the root URL. The adaptive downloader uses the production GitHub repository for
-mirrors even though the custom-domain URL has no repository path. Large
-canonical assets try the GitHub proxy before GitHub Pages and raw GitHub, and
-every range is still checked against its manifest hash. The browser caches
-verified assets per site, so the move from the old GitHub address requires a
-fresh download on the new origin.
-
-The 70 MB ZIPA sound grader prepares in the background after the recognizer
-becomes ready. It uses the same verified range downloader with 1 MiB segments,
-starting with the mirror on BanBan. The worker can resume from saved segments
-when it is reopened and can still use verified whole parts from the earlier
-cache. After an interrupted download, a later speech assessment can restart
-preparation in the background. Recognition readiness is separate from ZIPA
-readiness.
-
-Continuing while the adaptive worker is assessing a recording detaches that
-exercise from its result. The worker remains ready for later speech prompts
-and finishes the current assessment before accepting another. A timed-out
-assessment or a stopped warm worker triggers a fresh background preparation
-from the saved model files.
 
 ## Production speech and interrupted-session recovery — 2 November 2026
 
@@ -181,11 +137,7 @@ flowchart TD
 - **`env.allowRemoteModels = false`** (`speech_engine.js:356-358`) — huggingface.co is *never* contacted.
 
 ### Weight hosting / mirror fallback (GFW-aware)
-`MODEL_SOURCES` is probed via a 6s `config.json` fetch in `pickSource`.
-The legacy project URL and `banban.quest` use the same mirror order below.
-At the custom domain, Whisper uses the local copy of its matched JS and WASM
-runtime pair. Cached model weights are scoped to the browser origin.
-
+`MODEL_SOURCES` (`speech_engine.js:222-231`), probed via a 6s `config.json` fetch (`pickSource`, :297):
 1. **ModelScope** (`modelscope.cn`, Alibaba) — mainland CDN, CORS open, ~2.4 MB/s from CN (measured 2026-07-27)
 2. **gh-proxy.com** — serves the full 30 MB decoder (jsDelivr 403s at 20 MB; hf-mirror redirects to blocked HF; ghproxy.net dead at 0.01 MB/s)
 3. **Same-origin** (GitHub Pages)
@@ -421,11 +373,3 @@ When a remote incident trial is enabled for the active student, the existing __s
 The recorder observes microphone request, AudioContext creation, recording start/stop, close request and encoding; optional-practice Continue is also recorded during detailed capture. Permanent checkpoints retain only the latest audio stage. These hooks do not alter recognition/recording and collect no additional audio.
 
 Production 2026-11-03j enables the existing optional adaptive notes speech controller for PU3 U9 p111, PU1 U7 p85 and PU2 U5 p59. Single words, phrases and sentences are eligible. Readers reuse the parent worker when embedded. Recordings and feedback remain local and optional.
-
-The six Think 1 Unit 9 scan readers also use `notes_speech.js` and the app’s
-adaptive grader. Selecting a scan cue or a playback segment sets the recording
-target. The controller’s optional `renderFeedback` adapter colors the words
-within the selected target while keeping the expression and word controls
-interactive. The standard controller handles recording replay, cancellation,
-stars and chimes. Reference word playback interrupts active recording, and
-closing the scan player disposes of the current recording.

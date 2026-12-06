@@ -142,5 +142,5 @@
   $('replay').addEventListener('click', () => { if (current) play(current); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('pagehide', () => { stop(); audioCache.forEach(url => URL.revokeObjectURL(url)); audioCache.clear(); });
-  window.InteractiveNotesPOC = { pause: stop, playClip: play, snapshot: () => ({ pageCount: lesson.pages.length, currentClip: current, playing, mode: 'listening-only' }) };
+  window.InteractiveNotesPOC = { pause: stop, snapshot: () => ({ pageCount: lesson.pages.length, currentClip: current, playing, mode: 'listening-only' }) };
 })();

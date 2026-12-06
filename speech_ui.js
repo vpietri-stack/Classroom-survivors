@@ -29,17 +29,8 @@
 .speech-target-words{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0;}
 .speech-target-word{display:inline-block;padding:7px 11px;border-radius:10px;background:rgba(100,116,139,.08);color:inherit;font-size:19px;}
 .speech-target-word.heard{background:#e1f3e3;color:#24663e;}
-.speech-stars-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 8px;padding:6px 14px;border-radius:12px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.25);font-size:15px;}
-.speech-stars{letter-spacing:2px;font-size:20px;color:#fbbf24;text-shadow:0 1px 4px rgba(251,191,36,.35);}
-.speech-stars-headline{color:#e2e8f0;font-weight:700;font-size:14px;}
-.speech-target-word.grade-green{background:#dcfce7;color:#166534;border:1px solid #86efac;}
-.speech-target-word.grade-yellow{background:#fef9c3;color:#854d0e;border:1px solid #fde047;}
-.speech-target-word.grade-red{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
-.speech-word-tip{margin:6px auto 0;max-width:420px;padding:6px 12px;border-radius:10px;background:rgba(254,249,195,.95);color:#713f12;font-size:13px;font-weight:600;}
 .speech-reading-tile.speech-reading-neutral{background:linear-gradient(180deg,#818cf8,#6366f1)!important;color:white!important;border-color:#4338ca!important;box-shadow:0 3px 0 #4338ca!important;animation:none!important;}
 .speech-reading-tile.correct{background:linear-gradient(180deg,#4ade80,#16a34a)!important;color:white!important;border-color:#15803d!important;box-shadow:0 3px 0 #15803d!important;animation:none!important;}
-body .draggable.correct.speech-reading-tile.grade-yellow,body .draggable.speech-reading-tile.grade-yellow,body .study-word-tile.placed.speech-reading-tile.grade-yellow,body .study-word-tile.speech-reading-tile.grade-yellow,body .speech-reading-tile.grade-yellow{background:linear-gradient(180deg,#fde047,#eab308)!important;background-color:#eab308!important;color:#422006!important;border-color:#ca8a04!important;box-shadow:0 3px 0 #ca8a04!important;animation:none!important;}
-body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-reading-tile.grade-red,body .study-word-tile.placed.speech-reading-tile.grade-red,body .study-word-tile.speech-reading-tile.grade-red,body .speech-reading-tile.grade-red{background:linear-gradient(180deg,#fca5a5,#ef4444)!important;background-color:#ef4444!important;color:#fff!important;border-color:#dc2626!important;box-shadow:0 3px 0 #dc2626!important;animation:none!important;}
 .speech-reading-heard,.speech-target-word.heard{position:relative;padding-right:27px!important;}
 .speech-reading-heard::after,.speech-target-word.heard::after{content:'✓';position:absolute;right:3px;bottom:3px;width:17px;height:17px;line-height:17px;border-radius:50%;background:#fff;color:#15803d;font:900 14px/17px sans-serif;text-align:center;box-shadow:0 1px 2px #16653455;}
 .speech-target-note{font-size:12px;margin:6px 0;}
@@ -192,12 +183,12 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       if (!disposed && ticket === generation && (!btn.isConnected || owner !== recordingOwnerId)) btn.disposeSpeech();
       return !disposed && ticket === generation && btn.isConnected && owner === recordingOwnerId;
     }
-    function limitWait(ms, message, code = 'SPEECH_TIMEOUT') {
+    function limitWait(ms, message) {
       const ticket = generation;
       clearWait(); waitTimer = setTimeout(function () {
         if (!current(ticket)) return;
         generation++; if (assessment) assessment.abort(); stopRecorder(); toIdle();
-        const error = new Error(message); error.code = code; if (opts.onError) opts.onError(error);
+        const error = new Error(message); error.code = 'SPEECH_TIMEOUT'; if (opts.onError) opts.onError(error);
       }, ms);
     }
     const unwatch = watchControl(btn, function () { btn.disposeSpeech(); });
@@ -261,9 +252,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       clearSafety();
       hideInline();
       updateUI();
-      notify();
-      const assessmentTimeoutMs = opts.assessmentTimeoutMs ?? (adaptive ? 0 : 30000);
-      if (assessmentTimeoutMs) limitWait(assessmentTimeoutMs, 'Speech assessment timed out', 'SPEECH_ASSESSMENT_TIMEOUT');
+      notify(); if (!adaptive) limitWait(30000, 'Speech assessment timed out');
       const audioMs = recStartTs ? Date.now() - recStartTs : null;
       rec.stop().then(function (blob) {
         if (!current(ticket)) return;
@@ -288,7 +277,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
             return;
           }
           const t0 = Date.now();
-          return engine.transcribe(blob, { signal: assessment.signal, onProgress: opts.onProgress, assessmentProfile: opts.assessmentProfile, ...(opts.assessmentTarget ? { target: opts.assessmentTarget } : {}) }).then(function (r) {
+          return engine.transcribe(blob, { signal: assessment.signal, onProgress: opts.onProgress, ...(opts.assessmentTarget ? { target: opts.assessmentTarget } : {}) }).then(function (r) {
             if (!current(ticket)) return;
             toIdle();
             spHeartbeat({ spLastMs: Date.now() - t0 }); // last transcribe duration
@@ -305,7 +294,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
               blob: blob,
               ownerId: recordingOwnerId,
               sampleRate: stats ? stats.sampleRate : null,
-              targetWords: r.targetWords, targetStatus: r.targetStatus, pronunciation: r.pronunciation, targetCheckMs: r.targetCheckMs, phonicsVerified: r.phonicsVerified, phonicsSoundUnassessed: r.phonicsSoundUnassessed
+              targetWords: r.targetWords, targetStatus: r.targetStatus, targetCheckMs: r.targetCheckMs
             });
           });
         });
@@ -334,7 +323,6 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
     document.addEventListener('visibilitychange', hiddenCapture);
 
     btn.addEventListener('click', function () {
-      if (global.SpeechStarFx) global.SpeechStarFx.unlockAudio();
       if (state === 'idle') startRecording();
       else if (state === 'recording') finishRecording();
       // 'busy' (transcribing): ignore taps.
@@ -462,14 +450,14 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
   // text is identical on every try.
   // On a pass it plays the success sound, shows the score, and swaps in a
   // Continue button so the student controls when to advance.
-  // Adaptive practice can open the microphone while its model prepares.
+  // Callers should only build this when SpeechStatus.isReady() is already true.
   //   opts: { target, level = 2, mode = 'study', book, onDone }
   //   mode tags telemetry events ('study' | 'game').
   //   book overrides the auto-resolved student book (scorer leniency tier);
   //   when omitted the gate reads authActiveUser.book itself via currentBook().
   //   onDone() is the single "advance" callback — fired on Continue (pass) OR Skip.
   function makeSentenceGate(opts) {
-    if (opts?.requiredWords || (typeof SPEECH_PRACTICE_ENABLED !== 'undefined' && SPEECH_PRACTICE_ENABLED)) return makePracticeGate(opts);
+    if (typeof SPEECH_PRACTICE_ENABLED !== 'undefined' && SPEECH_PRACTICE_ENABLED) return makePracticeGate(opts);
     opts = opts || {};
     injectAssets();
     const target = opts.target || '';
@@ -710,72 +698,38 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
 
   // Practice progression is independent of the recogniser's match decision.
   // No learner-facing percentage, word grades, retry leniency or mastery claim.
-  let microphoneOpened = false;
-  const micIntro = '如果弹出提示，请点「允许」。';
-
   function makePracticeGate(opts) {
     opts = opts || {}; injectAssets();
     const target = opts.target || '', level = opts.level || 2, mode = opts.mode || 'study', book = opts.book || currentBook();
     const wordTiles = Array.from(opts.wordTiles || []).filter(Boolean);
-    const expectedWordCount = (opts.requiredWords ? opts.requiredWords : (target.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || [])).length;
+    const expectedWordCount = (target.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || []).length;
     const onDone = typeof opts.onDone === 'function' ? opts.onDone : function () {};
     let done = false, disposed = false, recordings = 0, gradedTries = 0, errors = 0, outcome = 'not_recorded', hintedWords = 0;
     const wrap = document.createElement('div');
     wrap.className = 'speech-sentence-gate speech-practice mt-4 text-center';
     wrap.innerHTML = '<div class="text-lg mb-2">🎙️ 朗读练习：<b class="text-emerald-300" lang="en"></b></div>' +
-      '<div class="speech-stars-bar" hidden aria-live="polite"></div>' +
       '<div class="heard-feedback" role="status" aria-live="polite"></div>' +
       '<div class="speech-gate-btns flex items-center justify-center gap-3 flex-wrap"></div>' +
-      '<p class="speech-practice-instruction">点击录音，读完后点击停止。</p>' +
-      '<div class="speech-target-words" hidden aria-label="听到的目标词"></div><div class="speech-word-tip" hidden></div><p class="speech-target-note" hidden>绿色是这次听到的词；其他词不判对错。</p>' +
+      '<p class="speech-practice-instruction">点击录音，读完后点击停止。可以再练一次，也可以继续。</p>' +
+      '<div class="speech-target-words" hidden aria-label="听到的目标词"></div><p class="speech-target-note" hidden>绿色是这次听到的词；其他词不判对错。</p>' +
       '<details hidden><summary>查看识别到的内容</summary><p></p></details>';
     if (wordTiles.length) {
       wrap.querySelector('b').parentElement.remove();
       wrap.querySelector('.speech-target-words').remove();
       wrap.querySelector('.speech-target-note').remove();
     } else wrap.querySelector('b').textContent = target;
-    if (opts.requireAllHeard) wrap.querySelector('.speech-practice-instruction').textContent = opts.requiredWords ? '听一听，读一读。重要的词变绿就可以继续；试三次后可以跳过。' : '点击录音，读完后点击停止。每一部分变绿后继续；三次未通过后可跳过。';
     const buttons = wrap.querySelector('.speech-gate-btns'), feedback = wrap.querySelector('.heard-feedback'), transcript = wrap.querySelector('details');
-    const starsBar = wrap.querySelector('.speech-stars-bar'), wordTip = wrap.querySelector('.speech-word-tip');
     const cont = document.createElement('button'); cont.type = 'button';
     cont.className = 'speech-practice-continue game-btn bg-emerald-600 hover:bg-emerald-500 text-lg px-8 py-4 rounded-2xl shadow-lg';
     cont.textContent = '继续 ▶'; cont.hidden = true;
-    if (!microphoneOpened) feedback.textContent = micIntro;
-    let bypassReason = null;
     const alive = function () { return !done && !disposed && wrap.isConnected; };
-    function buildInlineStars(s) {
-      if (global.SpeechStarFx && typeof global.SpeechStarFx.renderInlineStars === 'function') {
-        return global.SpeechStarFx.renderInlineStars(s);
-      }
-      const ns = 'http://www.w3.org/2000/svg';
-      const wrapStars = document.createElement('span');
-      wrapStars.className = 'speech-stars-inline';
-      wrapStars.style.cssText = 'display:inline-flex;align-items:center;gap:2px;vertical-align:-3px;';
-      wrapStars.setAttribute('aria-label', s + '颗星');
-      for (let i = 0; i < 3; i++) {
-        const svg = document.createElementNS(ns, 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '18'); svg.setAttribute('height', '18'); svg.setAttribute('aria-hidden', 'true');
-        const path = document.createElementNS(ns, 'path');
-        path.setAttribute('d', 'M12 2.2l2.92 6.08 6.7.92-4.88 4.7 1.18 6.66L12 17.36 6.08 20.56l1.18-6.66L2.38 9.2l6.7-.92L12 2.2z');
-        path.setAttribute('fill', i < s ? '#fbbf24' : 'rgba(148,163,184,0.22)');
-        path.setAttribute('stroke', i < s ? '#d97706' : '#64748b');
-        path.setAttribute('stroke-width', '1.4'); path.setAttribute('stroke-linejoin', 'round');
-        svg.appendChild(path); wrapStars.appendChild(svg);
-      }
-      return wrapStars;
-    }
     function clearHints() {
       hintedWords = 0;
-      feedback.hidden = false;
-      starsBar.hidden = true; starsBar.replaceChildren();
-      if (wordTip) { wordTip.hidden = true; wordTip.textContent = ''; }
       if (wordTiles.length) {
         wordTiles.forEach(tile => {
-          tile.classList.remove('!bg-green-500', '!bg-red-500', 'correct', 'wrong', 'speech-reading-heard', 'grade-yellow', 'grade-red');
+          tile.classList.remove('!bg-green-500', '!bg-red-500', 'correct', 'wrong', 'speech-reading-heard');
           tile.classList.add('speech-reading-tile', 'speech-reading-neutral');
           tile.setAttribute('aria-label', tile.textContent + '：未判断');
-          delete tile.dataset.speechTip;
-          tile.removeAttribute('title');
         });
       } else {
         wrap.querySelector('.speech-target-words').hidden = true;
@@ -784,18 +738,6 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
     }
     function showHints(meta) {
       clearHints(); if (!meta || !Array.isArray(meta.targetWords) || !meta.targetWords.length) return;
-      const pron = meta.pronunciation;
-      if (pron && pron.hasSpeech && pron.stars > 0) {
-        const s = Math.max(1, Math.min(3, Math.round(pron.stars)));
-        const hasRed = meta.targetWords.some(w => w.grade === 'red');
-        const hasYellow = meta.targetWords.some(w => w.grade === 'yellow');
-        const starSpan = document.createElement('span'); starSpan.className = 'speech-stars'; starSpan.appendChild(buildInlineStars(s));
-        const headSpan = document.createElement('span'); headSpan.className = 'speech-stars-headline';
-        headSpan.textContent = s === 3 ? (hasYellow ? '太棒了！读得很流畅，黄色的词可以再清楚一点' : '太棒了！每个词都很清楚') : s === 2 ? (hasRed && hasYellow ? '不错！黄色和红色的词可以再清楚一点' : hasRed ? '不错！红色的词可以再清楚一点' : '不错！黄色的词可以再清楚一点') : '加油！再读一次会更清楚';
-        starsBar.replaceChildren(starSpan, headSpan);
-        starsBar.hidden = false;
-        if (global.SpeechStarFx) global.SpeechStarFx.play(s);
-      }
       if (wordTiles.length) {
         // Match in sentence order, including repeated words and punctuation.
         // A tile containing several words is green only if each word was heard.
@@ -806,86 +748,39 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         let offset = 0;
         wordTiles.forEach(tile => {
           const n = tokens(tile.dataset.word || tile.textContent).length;
-          const slice = meta.targetWords.slice(offset, offset + n);
-          const heard = n > 0 && slice.every(w => w.heardClear);
+          const heard = n > 0 && meta.targetWords.slice(offset, offset + n).every(w => w.heardClear);
           if (heard) {
             tile.classList.remove('speech-reading-neutral');
-            if (slice.some(w => w.grade === 'yellow')) {
-              tile.classList.add('correct', 'speech-reading-heard', 'grade-yellow');
-              tile.setAttribute('aria-label', tile.textContent + '：差一点，再清楚一点');
-            } else {
-              tile.classList.add('!bg-green-500', 'correct', 'speech-reading-heard');
-              tile.setAttribute('aria-label', tile.textContent + '：这次听清了');
-            }
-          } else if (slice.some(w => w.grade === 'red')) {
-            tile.classList.remove('speech-reading-neutral');
-            tile.classList.add('grade-red');
-            tile.setAttribute('aria-label', tile.textContent + '：请再试一次');
-          } else if (slice.some(w => w.grade === 'yellow')) {
-            tile.classList.remove('speech-reading-neutral');
-            tile.classList.add('grade-yellow');
-            tile.setAttribute('aria-label', tile.textContent + '：差一点，再清楚一点');
+            tile.classList.add('!bg-green-500', 'correct', 'speech-reading-heard');
+            tile.setAttribute('aria-label', tile.textContent + '：这次听清了');
           }
-          const tipWord = slice.find(w => (w.grade === 'yellow' || w.grade === 'red') && w.tip);
-          if (tipWord && wordTip) {
-            tile.title = tipWord.tip;
-            tile.dataset.speechTip = tipWord.text + '：' + tipWord.tip;
-            if (!tile.dataset.speechTipBound) {
-              tile.dataset.speechTipBound = '1';
-              tile.addEventListener('click', () => {
-                if (tile.dataset.speechTip && wordTip) { wordTip.textContent = tile.dataset.speechTip; wordTip.hidden = false; }
-              });
-            }
-          }
-          hintedWords += slice.filter(w => w.heardClear && (!opts.requiredWords || opts.requiredWords.includes(w.text.toLowerCase()))).length;
+          hintedWords += meta.targetWords.slice(offset, offset + n).filter(w => w.heardClear).length;
           offset += n;
         });
         return;
       }
       const list = wrap.querySelector('.speech-target-words'); list.replaceChildren();
-      for (const word of meta.targetWords.slice(0, 40)) {
-        const chip = document.createElement('span');
-        const gradeCls = word.grade === 'green' ? ' grade-green' : word.grade === 'yellow' ? ' grade-yellow' : word.grade === 'red' ? ' grade-red' : '';
-        chip.className = 'speech-target-word' + (word.heardClear ? ' heard' : '') + gradeCls;
-        chip.textContent = word.text;
-        if ((word.grade === 'yellow' || word.grade === 'red') && word.tip && wordTip) {
-          chip.style.cursor = 'pointer';
-          chip.title = word.tip;
-          chip.addEventListener('click', () => { wordTip.textContent = word.text + '：' + word.tip; wordTip.hidden = false; });
-        }
-        list.appendChild(chip);
-        if (word.heardClear && (!opts.requiredWords || opts.requiredWords.includes(word.text.toLowerCase()))) hintedWords++;
-      }
-      const note = wrap.querySelector('.speech-target-note');
-      note.textContent = pron && pron.hasSpeech ? '绿色读得很清楚，黄色可再饱满一点，红色请再试一次；点击黄色/红色词可看小提示。' : '绿色是这次听到的词；其他词不判对错。';
-      list.hidden = false; note.hidden = false;
+      for (const word of meta.targetWords.slice(0, 40)) { const chip = document.createElement('span'); chip.className = 'speech-target-word' + (word.heardClear ? ' heard' : ''); chip.textContent = word.text; list.appendChild(chip); if (word.heardClear) hintedWords++; }
+      list.hidden = false; wrap.querySelector('.speech-target-note').hidden = false;
     }
     function offer(message) {
       if (!alive()) return;
-      feedback.hidden = false; feedback.textContent = message; cont.hidden = false;
-      if (opts.requireAllHeard) cont.hidden = hintedWords < expectedWordCount && gradedTries < 3 && errors === 0;
-      if (opts.requiredWords) cont.textContent = errors ? '继续（只听） ▶' : hintedWords < expectedWordCount && gradedTries >= 3 ? '跳过这一页 ▶' : '继续 ▶';
+      feedback.textContent = message; cont.hidden = false;
       recBtn.setSpeechIdleText('🎙️ 再读一次');
     }
     function readingMessage() {
       if (expectedWordCount > 0 && hintedWords === expectedWordCount) return '太棒了！你读得非常好！';
-      if (opts.requiredWords && gradedTries < 3 && !errors) return '读得不错，再试试这些词吧！';
-      if (opts.requireAllHeard && gradedTries < 3 && !errors) return '再试一次，让每一部分都变绿。已尝试 ' + gradedTries + ' / 3 次。';
       if (hintedWords > 0) return '读得不错！不过，有些词我们没能听清楚。你可以再试一次，也可以继续，由你决定！';
       return '抱歉，这次我们没能听清你读的内容。你可以再试一次，也可以继续，由你决定！';
     }
     function technicalError(err, permission) {
-      if (!alive()) return; outcome = 'unassessed'; transcript.hidden = true; feedback.hidden = false;
+      if (!alive()) return; outcome = 'unassessed'; transcript.hidden = true;
       if (++errors <= 2) logSpeechEvent('error', mode, { target: target, level: level, flow: 'optional_practice_v1', message: String(err && err.message || err).slice(0, 200), ua: UA }, recordings || 1);
-      bypassReason = permission ? 'microphone_blocked'
-        : err?.code === 'SPEECH_ASSESSMENT_TIMEOUT' ? 'speech_timeout' : 'speech_error';
-      if (permission) microphoneOpened = false;
-      offer(permission ? '麦克风打不开。你可以继续。' :
-        ['SPEECH_TIMEOUT', 'SPEECH_ASSESSMENT_TIMEOUT'].includes(err?.code) ? '这次等待有点久。可以继续，稍后再练。' :
+      if (permission && !wrap.querySelector('.mic-help')) wrap.insertAdjacentHTML('beforeend', micHelpHTML());
+      offer(permission ? '麦克风还没有打开。可以按下方提示设置，也可以继续。' :
+        err && err.code === 'SPEECH_TIMEOUT' ? '这次等待有点久。可以继续，稍后再练。' :
         err && err.code === 'SPEECH_BUSY' ? '上一段录音还在结束处理中。可以稍后再练，也可以继续。' :
         '这次没能完成识别。可以再试一次，也可以继续。');
-      if (permission) recBtn.setSpeechIdleText('🎙️ 试试麦克风');
-      if (opts.onTechnicalError) opts.onTechnicalError(err, permission);
     }
     function capture(text, meta, result, name) {
       if (!global.SpeechSampleCapture || typeof global.SpeechSampleCapture.maybeCapture !== 'function') return;
@@ -899,48 +794,26 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       }); } catch (_) { /* existing consent/quota/date policy owns research capture */ }
     }
     const recBtn = makeRecordButton({
-      idleText: microphoneOpened ? '🎙️ 开始朗读' : '🎙️ 试试麦克风',
+      idleText: '🎙️ 开始朗读',
       assessmentTarget: target,
-      assessmentProfile: opts.assessmentProfile,
-      assessmentTimeoutMs: 10000,
       engine: global.AdaptiveSpeech && global.AdaptiveSpeech.enabled ? global.AdaptiveSpeech : global.LocalEngine,
-      onProgress: function (pct) { if (alive()) feedback.textContent = '正在准备朗读功能 ' + Math.round(pct) + '%，请稍候。'; },
+      onProgress: function (pct) { if (alive()) feedback.textContent = '正在准备朗读功能 ' + Math.round(pct) + '%。可以切换到其他页面，也可以继续。'; },
       onStateChange: function (state) {
         if (!alive()) return;
-        feedback.hidden = false;
-        if (state === 'starting') { clearHints(); transcript.hidden = true; cont.hidden = true; feedback.textContent = microphoneOpened ? '正在打开麦克风…' : micIntro; }
-        if (state === 'recording') {
-          microphoneOpened = true;
-          bypassReason = null;
-          cont.hidden = true; transcript.hidden = true; feedback.textContent = ''; clearHints();
-        }
-        if (state === 'busy') {
-          cont.hidden = true; outcome = 'unassessed'; feedback.textContent = '正在听你的录音…';
-        }
-        if (opts.onStateChange) opts.onStateChange(state);
+        if (state === 'starting') { clearHints(); transcript.hidden = true; cont.hidden = false; feedback.textContent = '正在打开麦克风…'; }
+        if (state === 'recording') { cont.hidden = true; transcript.hidden = true; feedback.textContent = ''; clearHints(); }
+        if (state === 'busy') { cont.hidden = false; outcome = 'unassessed'; feedback.textContent = '正在听你的录音…也可以直接继续。'; }
       },
       onRecorded: function () { if (alive()) recordings++; },
-      onCancel: function () {
-        if (!alive()) return;
-        feedback.textContent = '录音已取消，可以重新录音。';
-        recBtn.setSpeechIdleText(microphoneOpened ? '🎙️ 再读一次' : '🎙️ 试试麦克风');
-        if (gradedTries || errors) offer('录音已取消，可以重新录音。');
-      },
+      onCancel: function () { offer('录音已取消。可以重新录音，也可以继续。'); },
       onDispose: function () { disposed = true; if (!done) spHeartbeat({ spGate: 0, spRec: 0 }); },
       onResult: function (text, meta) {
         if (!alive()) return;
-        if (opts.resolveTargetWords) meta = { ...meta, targetWords: opts.resolveTargetWords(text, meta) };
-        if (opts.requireAllHeard && meta.targetStatus === 'unavailable') {
-          if (meta.phonicsSoundUnassessed) showHints(meta);
-          technicalError(new Error('Speech assessment unavailable'), false);
-          if (meta.phonicsSoundUnassessed) feedback.textContent = '有些部分听到了！短音暂时没能检查。你可以再试一次，也可以继续。';
-          return;
-        }
         showHints(meta);
         if (isHallucination(text)) {
           outcome = 'unassessed'; transcript.hidden = true; capture(text, meta, null, 'hallucination');
           logSpeechEvent('gated', mode, { target: target, level: level, reason: 'hallucination', flow: 'optional_practice_v1', ua: UA }, recordings);
-          if (hintedWords || opts.requireAllHeard) { gradedTries++; outcome = 'target_heard'; }
+          if (hintedWords) { gradedTries++; outcome = 'target_heard'; }
           offer(readingMessage()); return;
         }
         gradedTries++;
@@ -959,14 +832,9 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         capture(text, meta, result, 'graded');
         transcript.querySelector('p').textContent = '我听到的可能是：“' + String(text || '').slice(0, 1000) + '”'; transcript.hidden = false;
         offer(readingMessage());
-        if (meta && meta.pronunciation && meta.pronunciation.hasSpeech && meta.pronunciation.stars > 0) {
-          feedback.hidden = true; feedback.textContent = '';
-        }
-        if (opts.onAssessment) opts.onAssessment(text, meta);
       },
       onGated: function (reason, meta) {
         if (!alive()) return; outcome = 'unassessed'; transcript.hidden = true; capture('', meta, null, reason);
-        if (opts.requireAllHeard) errors++;
         logSpeechEvent('gated', mode, { target: target, level: level, reason: reason, flow: 'optional_practice_v1', audioMs: meta && meta.audioMs, durMs: meta && meta.durMs, ua: UA }, recordings || 1);
         offer(readingMessage());
       },
@@ -974,28 +842,30 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       onPermissionDenied: function (err) { technicalError(err || new Error('Permission denied'), true); }
     });
     cont.onclick = function () {
-      if (!alive() || cont.hidden) return; done = true; cont.disabled = true;
+      if (!alive()) return; done = true; cont.disabled = true;
       if (global.ClientDiagnostics) global.ClientDiagnostics.record('speech', 'practice: continue-clicked');
       const summary = { target: target, level: level, book: book, flow: 'optional_practice_v1', recordings: recordings,
         assessedAttempts: gradedTries, completion: gradedTries ? 'practised' : 'unassessed',
         matchedTarget: outcome === 'matched' ? true : outcome === 'different' ? false : null,
-        assessment: 'target_aware_hints', targetHintCount: hintedWords, ua: UA,
-        ...(!gradedTries && (bypassReason || !recordings) ? { reason: bypassReason || 'student_continue' } : {}) };
+        assessment: 'target_aware_hints', targetHintCount: hintedWords, ua: UA };
       recBtn.disposeSpeech(); spHeartbeat({ spGate: 0, spRec: 0 });
       logSpeechEvent('practice', mode, summary, recordings || null); onDone(summary);
     };
     buttons.appendChild(recBtn); buttons.appendChild(cont); spHeartbeat({ spGate: 1, spFails: 0 });
+    if (global.AdaptiveSpeech && global.AdaptiveSpeech.enabled && !global.AdaptiveSpeech.isReady()) {
+      cont.hidden = false;
+      feedback.textContent = '朗读功能正在准备。可以稍后再练，也可以继续。';
+    }
+    queryMicPermission().then(function (state) { if (alive() && state === 'denied') technicalError(new Error('Permission denied'), true); });
     wrap.studyResumeState = function () { return { recordings, gradedTries, errors, outcome, hintedWords,
-      bypassReason, recordingState:recBtn.dataset.speechState||'idle', message:feedback.textContent, feedbackHidden:feedback.hidden, transcript:transcript.querySelector('p').textContent,
+      recordingState:recBtn.dataset.speechState||'idle', message:feedback.textContent, transcript:transcript.querySelector('p').textContent,
       transcriptHidden:transcript.hidden, transcriptOpen:transcript.open, continueHidden:cont.hidden,
-      starsHtml:starsBar.innerHTML, starsHidden:starsBar.hidden,
       tileClasses:wordTiles.map(tile=>tile.className), tileLabels:wordTiles.map(tile=>tile.getAttribute('aria-label')||'') }; };
     if(opts.resumeState) {
       const saved=opts.resumeState;recordings=saved.recordings||0;gradedTries=saved.gradedTries||0;errors=saved.errors||0;
-      outcome=saved.outcome||'not_recorded';hintedWords=saved.hintedWords||0;bypassReason=saved.bypassReason||null;
+      outcome=saved.outcome||'not_recorded';hintedWords=saved.hintedWords||0;
       transcript.querySelector('p').textContent=saved.transcript||'';transcript.hidden=!!saved.transcriptHidden;transcript.open=!!saved.transcriptOpen;
-      cont.hidden=!!saved.continueHidden;feedback.textContent=saved.message||'';feedback.hidden=!!saved.feedbackHidden;
-      starsBar.innerHTML=saved.starsHtml||'';starsBar.hidden=saved.starsHidden!==false;
+      cont.hidden=!!saved.continueHidden;feedback.textContent=saved.message||'';
       (saved.tileClasses||[]).forEach((cls,i)=>{if(wordTiles[i]){wordTiles[i].className=cls;if(saved.tileLabels&&saved.tileLabels[i])wordTiles[i].setAttribute('aria-label',saved.tileLabels[i]);}});
       if(['starting','recording','busy'].includes(saved.recordingState)) { cont.hidden=false;feedback.textContent='录音已中断，可以重新录音，也可以继续。'; }
     }
@@ -1039,10 +909,6 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
     isReady: function () {
       return global.AdaptiveSpeech && global.AdaptiveSpeech.enabled ? global.AdaptiveSpeech.isReady() :
         !!(global.SpeechStatus && global.SpeechStatus.isReady());
-    },
-    canOfferPractice: function () {
-      return global.AdaptiveSpeech?.enabled && global.Recorder?.isSupported
-        ? global.Recorder.isSupported() : global.SpeechUI.isReady();
     },
     injectAssets: injectAssets,
     makeRecordButton: makeRecordButton,

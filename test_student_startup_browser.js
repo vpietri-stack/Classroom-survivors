@@ -75,7 +75,6 @@ const server = http.createServer(async (req, res) => {
         assert.equal(loginRequests, 1);
         assert.equal(await page.evaluate(() => typeof loadContent), 'undefined');
         assert.equal(await page.locator('#step-greeting').isVisible(), false);
-        assert.deepEqual(heavy, [], "No heavy startup work before the welcome screen");
         releaseLesson();
 
         await page.getByText('Hello, Startup fixture!').waitFor();
@@ -85,14 +84,10 @@ const server = http.createServer(async (req, res) => {
         }));
         assert.deepEqual(result.lesson, { book: 'PU1', unit: '1', page: '11' });
         assert.deepEqual(result.marks, ['student-shell-ready', 'student-sign-in-start', 'student-sign-in-response', 'student-lesson-ready']);
-        if (!heavy.includes('/speech_adaptive_worker.js')) {
-            await page.waitForRequest(request => new URL(request.url()).pathname === '/speech_adaptive_worker.js');
-        }
         await page.reload();
         await page.getByText('Startup fixture', { exact: true }).waitFor();
         assert.equal(await login.isVisible(), false);
-        assert.ok(heavy.includes('/speech_adaptive_worker.js'), 'Speech warms after the welcome screen');
-        assert.ok(!heavy.includes('/phaser.min.js'), 'Game engine remains deferred');
+        assert.deepEqual(heavy, []);
         assert.deepEqual(errors, []);
         console.log('PASS sign-in works while lesson assets are held, the assigned lesson opens after release, and saved profiles render on reload');
     } finally {

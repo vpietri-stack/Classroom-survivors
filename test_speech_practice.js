@@ -41,18 +41,7 @@ async function main() {
       await page.locator('#recInlineStop').click();
       if (kind !== 'deferred') await page.waitForFunction(() => !document.querySelector('.speech-rec-btn').disabled);
     }
-    await page.evaluate(() => { window.AdaptiveSpeech = { enabled: true, isReady: () => false }; });
-    assert(await page.evaluate(() => SpeechUI.canOfferPractice()));
-    await open('permission');
-    assert((await page.locator('.speech-rec-btn').textContent()).includes('试试麦克风'));
-    assert((await page.locator('.heard-feedback').innerText()).includes('允许'));
-    await page.locator('.speech-rec-btn').click();
-    await page.waitForFunction(() => document.querySelector('.heard-feedback').textContent.includes('麦克风打不开'));
-    await page.locator('.speech-practice-continue').click();
-    assert.equal(await page.evaluate(() => finished.pop().reason), 'microphone_blocked');
-    await page.evaluate(() => { delete window.AdaptiveSpeech; events.length = 0; });
-    await open('different');
-    assert.equal(await page.locator('.speech-practice-continue').isVisible(), false); checks++;
+    await open('different'); assert.equal(await page.locator('.speech-practice-continue').isVisible(), false); checks++;
     await record('different', false);
     assert.equal(await page.locator('.speech-practice-continue').isVisible(), true);
     assert(!/%|错误:/.test(await page.locator('.heard-feedback').innerText())); checks++;
@@ -78,32 +67,15 @@ async function main() {
       await page.waitForFunction(() => !document.querySelector('.speech-practice-continue').hidden);
       await page.locator('.speech-practice-continue').click(); assert.equal(await page.evaluate(() => finished.at(-1).matchedTarget), null); checks++;
     }
-    await page.evaluate(() => {
-      window.AdaptiveSpeech = { ...LocalEngine, enabled: true, isReady: () => false };
-      window.finishAsr = null;
-    });
-    await record('deferred');
-    await page.waitForFunction(() => typeof finishAsr === 'function');
-    assert.equal(await page.locator('.speech-practice-continue').isVisible(), false);
-    await page.evaluate(() => finishAsr({ text: 'A real reading.' }));
+    await record('deferred'); const before = await page.evaluate(() => ({ events: events.length, samples: samples.length, done: finished.length }));
     await page.locator('.speech-practice-continue').click();
-    assert.equal(await page.evaluate(() => finished.at(-1).completion), 'practised'); checks++;
-
-    await page.evaluate(() => { window.finishAsr = null; });
-    await record('deferred');
-    await page.waitForFunction(() => typeof finishAsr === 'function');
-    await page.clock.runFor(9000);
-    assert.equal(await page.locator('.speech-practice-continue').isVisible(), false);
-    await page.clock.runFor(1100);
-    assert.equal(await page.locator('.speech-rec-btn').isDisabled(), false);
     assert(await page.evaluate(() => lastSignal.aborted));
-    assert((await page.locator('.heard-feedback').innerText()).includes('等待'));
-    const before = await page.evaluate(() => ({ events: events.length, samples: samples.length }));
-    await page.locator('.speech-practice-continue').click();
-    assert.equal(await page.evaluate(() => finished.at(-1).reason), 'speech_timeout');
-    await page.evaluate(() => { finishAsr({ text: 'late result' }); delete window.AdaptiveSpeech; });
-    assert.equal(await page.evaluate(() => events.length), before.events + 1);
-    assert.equal(await page.evaluate(() => samples.length), before.samples); checks++;
+    await page.evaluate(() => finishAsr({ text: 'late result' }));
+    assert.equal(await page.evaluate(() => events.length), before.events + 1); assert.equal(await page.evaluate(() => samples.length), before.samples);
+    assert.equal(await page.evaluate(() => finished.length), before.done + 1); checks++;
+    await record('deferred'); await page.clock.runFor(30001);
+    assert.equal(await page.locator('.speech-rec-btn').isDisabled(), false); assert(await page.evaluate(() => lastSignal.aborted));
+    assert((await page.locator('.heard-feedback').innerText()).includes('等待')); await page.locator('.speech-practice-continue').click(); checks++;
     await open('pending'); await page.locator('.speech-rec-btn').click(); await page.clock.runFor(15001);
     assert.equal(await page.locator('.speech-rec-btn').isDisabled(), false); assert.equal(await page.locator('.speech-practice-continue').isVisible(), true);
     await page.evaluate(() => allowMic()); assert.equal(await page.locator('.rec-inline.show').count(), 0); checks++;
@@ -129,7 +101,7 @@ async function main() {
       const source = fs.readFileSync(path.join(__dirname, file), 'utf8'), start = source.indexOf('function ' + name + '('), end = source.indexOf('\nfunction ', start + 1);
       return source.slice(start, end < 0 ? undefined : end);
     }
-    await page.addScriptTag({ content: fs.readFileSync(path.join(__dirname,'study_mode.js'),'utf8').split('const STUDY_STATE =')[0] + caller('study_mode.js', 'recordStudySentenceSR') + caller('study_mode.js', 'checkRoundE') });
+    await page.addScriptTag({ content: fs.readFileSync(path.join(__dirname,'study_mode.js'),'utf8').split('const STUDY_STATE =')[0] + caller('study_mode.js', 'checkRoundE') });
     await page.evaluate(() => {
       SPEECH_PRACTICE_ENABLED = true; window.SpeechStatus = { isReady: () => true }; window.kind = 'different';
       document.body.innerHTML = '<div><div id="sentence-drop-zone"></div><div id="sentence-word-bank"></div><div>controls</div></div>';
@@ -152,8 +124,6 @@ async function main() {
     // A fresh attempt clears earlier greens immediately, even before permission resolves.
     await page.evaluate(() => { kind = 'pending'; }); await page.locator('.speech-rec-btn').click();
     assert.equal(await page.locator('#sentence-drop-zone .speech-reading-neutral').count(), 5); checks++;
-    assert.equal(await page.locator('.speech-practice-continue').isVisible(), false);
-    await page.clock.runFor(15001);
     await page.locator('.speech-practice-continue').click();
     assert.equal(await page.evaluate(() => studyAdvances), 1); assert.equal(await page.evaluate(() => srStudyResults.length), 1); checks++;
     await page.addScriptTag({ content: caller('game.js', 'checkGrammar') });

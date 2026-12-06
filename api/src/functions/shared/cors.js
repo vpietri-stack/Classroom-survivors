@@ -1,12 +1,11 @@
 /**
- * Both Pages addresses are allowed during the domain cutover.
- * The legacy production and preview project paths share one browser origin.
+ * CORS helpers for browser clients (GitHub Pages, local dev servers).
+ * GitHub Pages origin has no path — both production and preview repos share
+ * https://vpietri-stack.github.io
  */
 
-const LEGACY_ORIGIN = 'https://vpietri-stack.github.io';
 const ALLOWED_ORIGINS = new Set([
-    LEGACY_ORIGIN,
-    'https://banban.quest',
+    'https://vpietri-stack.github.io',
 ]);
 
 const ALLOWED_ORIGIN_PREFIXES = [
@@ -22,9 +21,12 @@ function isAllowedOrigin(origin) {
 
 function getCorsHeaders(request) {
     const origin = request?.headers?.get?.('Origin') || '';
+    const allowOrigin = isAllowedOrigin(origin)
+        ? origin
+        : 'https://vpietri-stack.github.io';
+
     return {
-        ...(isAllowedOrigin(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
-        'Vary': 'Origin',
+        'Access-Control-Allow-Origin': allowOrigin,
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, X-App-Key, X-Creator-Id, X-Auth-Token, Authorization',
         'Access-Control-Max-Age': '86400',
@@ -33,16 +35,10 @@ function getCorsHeaders(request) {
 
 function withCors(request, response) {
     if (!response || typeof response !== 'object') return response;
-    const cors = getCorsHeaders(request);
-    if (request?.method !== 'OPTIONS') {
-        // Use a concrete origin even for denied and origin-less responses so
-        // Azure's wildcard preflight default cannot be applied to API data.
-        cors['Access-Control-Allow-Origin'] ??= LEGACY_ORIGIN;
-    }
     return {
         ...response,
         headers: {
-            ...cors,
+            ...getCorsHeaders(request),
             ...(response.headers || {}),
         },
     };

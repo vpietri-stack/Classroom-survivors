@@ -5,6 +5,8 @@ const vm = require('node:vm');
 
 const functionsDir = path.join(__dirname, 'api', 'src', 'functions');
 const hooks = {};
+const env = {};
+const signKey = 'a'.repeat(64);
 const app = {
     hook: {
         preInvocation(handler) { hooks.before = handler; },
@@ -12,12 +14,13 @@ const app = {
     }
 };
 vm.runInNewContext(fs.readFileSync(path.join(functionsDir, 'corsHooks.js'), 'utf8'), {
+    process: { env },
     require(name) {
         return name === '@azure/functions' ? { app } : require(path.join(functionsDir, name));
     }
 });
 
-async function invoke({ origin, method = 'POST', functionName = 'login', contentType = 'application/json' }) {
+async function invoke({ origin, method = 'POST', functionName = 'login', contentType = 'application/json', diagnostic = false }) {
     const headers = new Headers({ 'Content-Type': contentType });
     if (origin !== undefined) headers.set('Origin', origin);
     let called = false;
@@ -32,6 +35,7 @@ async function invoke({ origin, method = 'POST', functionName = 'login', content
     hooks.before(context);
     context.result = await context.functionHandler();
     hooks.after(context);
+    if (diagnostic) return context.result.headers;
     return { called, status: context.result.status, allowOrigin: context.result.headers['Access-Control-Allow-Origin'] };
 }
 
@@ -68,6 +72,16 @@ async function main() {
     assert.deepEqual(await invoke({ origin: 'https://other.example', method: 'OPTIONS' }),
         { called: true, status: 401, allowOrigin: undefined });
 
+    Object.assign(env, { BANBAN_RPT_ENABLED: 'true', BANBAN_RPT_ORIGIN: 'https://banban.quest', BANBAN_RPT_SIGN_KEY: signKey });
+    const signed = await invoke({ origin: 'https://banban.quest', diagnostic: true });
+    assert.match(signed['X-BanBan-Response-Receipt'], /^[a-f0-9]{20}\.[0-9]{13}\.[a-f0-9]{64}$/);
+    assert.match(signed['Access-Control-Expose-Headers'], /X-BanBan-Response-Receipt/);
+    for (const req of [
+        { origin: legacyOrigin }, { origin: 'https://banban.quest', functionName: 'bugReports' },
+        { origin: 'null', functionName: 'saveAnalytics', contentType: 'text/plain' }
+    ]) {
+        assert.equal((await invoke({ ...req, diagnostic: true }))['X-BanBan-Response-Receipt'], undefined);
+    }
     console.log('Azure API path policy, origin enforcement, and analytics beacon path passed.');
 }
 

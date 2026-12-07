@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-07a",
+  "version": "2026-12-07b",
   "deployedAt": "2026-12-07",
-  "notes": "Keep the avatar picker above the student home screen"
+  "notes": "Keep preview-note catalog navigation visible while scrolling"
 }

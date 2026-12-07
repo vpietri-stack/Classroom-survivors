@@ -91,6 +91,36 @@
     box-sizing: border-box;
 }
 
+/* Only library navigation lives in this middle slot; readers keep their original header. */
+#preview-notes-overlay > .preview-notes-library-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
+    grid-template-areas: "title library exit";
+}
+
+.preview-notes-library-header > h2 {
+    grid-area: title;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.preview-notes-library-header > .preview-notes-nav {
+    grid-area: library;
+    justify-content: center;
+}
+
+.preview-notes-library-header > .preview-notes-header-actions {
+    grid-area: exit;
+    justify-self: end;
+}
+
+@media (max-width: 600px), (max-width: 760px) and (orientation: portrait) {
+    #preview-notes-overlay > .preview-notes-library-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "title exit" "library library";
+    }
+}
+
 .preview-notes-nav {
     display: flex;
     flex-wrap: wrap;
@@ -107,7 +137,6 @@
 }
 
 #preview-notes-overlay .preview-notes-nav-jump {
-    margin-left: auto;
     background: #e3f4ef;
     color: #065a57;
     border-color: #7ebdb1;
@@ -401,9 +430,6 @@
         justify-content: flex-start;
     }
 
-    #preview-notes-overlay .preview-notes-nav-jump {
-        margin-left: 0;
-    }
 }
 
 /* The story shortcut bypasses the curriculum tree, while reusing its reader. */

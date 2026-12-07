@@ -623,6 +623,11 @@ local mirror covers pending offline delivery; the durable server map is returned
 with the normal login. See [data model](11-data-model.md).
 
 
+Book- and unit-level catalog navigation lives in the fixed overlay header, outside
+the scrolling note list. On narrow screens the catalog buttons wrap below the
+title and main-menu exit. The exit remains a separate control; the note reader's
+own return-to-catalog action is unchanged.
+
 Think 1 Unit 9 registers six library-only scan readers for SB pp.85, 88, 90
 and 91 and WB pp.86 and 87. Each catalog card uses its own textbook thumbnail.
 The shared `think1_u9_reader.html` opens one scan with position-based sentence

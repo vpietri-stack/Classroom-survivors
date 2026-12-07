@@ -334,7 +334,7 @@
         if (text !== undefined) node.textContent = text;
         return node;
     }
-    function shell(title, actions = []) {
+    function shell(title, actions = [], libraryNavigation = null) {
         close();
         const overlay = el('section'); overlay.id = 'preview-notes-overlay';
         overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', title);
@@ -346,8 +346,15 @@
         });
         const back = el('button', 'preview-notes-close-btn', '返回主界面'); back.type = 'button'; back.onclick = close;
         controls.append(back);
-        header.append(heading, controls); overlay.append(header); document.body.append(overlay);
-        document.body.classList.add('preview-notes-open'); viewer = overlay; back.focus();
+        header.append(heading);
+        if (libraryNavigation) {
+            header.classList.add('preview-notes-library-header');
+            header.append(libraryNavigation);
+        }
+        header.append(controls);
+        overlay.append(header); document.body.append(overlay);
+        document.body.classList.add('preview-notes-open'); viewer = overlay;
+        (libraryNavigation?.querySelector('button') || back).focus();
         return overlay;
     }
     function openNote(id, review, returnView) {
@@ -414,7 +421,27 @@
             : view === 'book'
                 ? '预习笔记 · ' + selectedBook.label
                 : '预习笔记 · 全部教材';
-        const overlay = shell(headerTitle);
+        const nav = tree.books.length && view !== 'books' ? el('nav', 'preview-notes-nav') : null;
+        if (nav) {
+            nav.setAttribute('aria-label', '预习笔记目录导航');
+            const addNavButton = (label, go, extraClass = '') => {
+                const btn = el('button', 'preview-notes-nav-btn' + extraClass, label);
+                btn.type = 'button';
+                btn.onclick = go;
+                nav.append(btn);
+            };
+            if (view === 'unit') {
+                addNavButton('← 本教材其他单元', () => openLibrary({ view: 'book', book: selectedBook.book }));
+            }
+            addNavButton(view === 'book' ? '← 全部教材' : '📚 全部教材', () => openLibrary({ view: 'books' }));
+            const viewingAssignment = assignment && selectedBook.book === assignment.book
+                && (view === 'book' || selectedUnit.unit === assignment.unit);
+            if (hasAssignedUnit && !viewingAssignment) {
+                addNavButton('回到当前单元', () => openLibrary({ view: 'unit', book: assignment.book, unit: assignment.unit }),
+                    ' preview-notes-nav-jump');
+            }
+        }
+        const overlay = shell(headerTitle, [], nav);
         const scroll = el('div', 'preview-notes-scroll');
         const list = el('div', 'preview-notes-library');
 
@@ -451,19 +478,6 @@
             });
             list.append(grid);
         } else if (view === 'book') {
-            const nav = el('div', 'preview-notes-nav');
-            const backBooks = el('button', 'preview-notes-nav-btn', '← 全部教材');
-            backBooks.type = 'button';
-            backBooks.onclick = () => openLibrary({ view: 'books' });
-            nav.append(backBooks);
-            if (hasAssignedUnit && assignment.book !== selectedBook.book) {
-                const jump = el('button', 'preview-notes-nav-btn preview-notes-nav-jump', '回到当前单元');
-                jump.type = 'button';
-                jump.onclick = () => openLibrary({ view: 'unit', book: assignment.book, unit: assignment.unit });
-                nav.append(jump);
-            }
-            list.append(nav);
-
             const intro = el('div', 'preview-notes-section-head');
             intro.append(el('h3', '', selectedBook.label + ' · 请选择单元'));
             intro.append(el('p', '', '点击对应单元，查看该单元的预习笔记。'));
@@ -492,22 +506,6 @@
             list.append(grid);
         } else {
             const isAssignedUnitView = !!(assignment && assignment.book === selectedBook.book && assignment.unit === selectedUnit.unit);
-            const nav = el('div', 'preview-notes-nav');
-            const backBook = el('button', 'preview-notes-nav-btn', '← 本教材其他单元');
-            backBook.type = 'button';
-            backBook.onclick = () => openLibrary({ view: 'book', book: selectedBook.book });
-            const allBooks = el('button', 'preview-notes-nav-btn', '📚 全部教材');
-            allBooks.type = 'button';
-            allBooks.onclick = () => openLibrary({ view: 'books' });
-            nav.append(backBook, allBooks);
-            if (hasAssignedUnit && !isAssignedUnitView) {
-                const jump = el('button', 'preview-notes-nav-btn preview-notes-nav-jump', '回到当前单元');
-                jump.type = 'button';
-                jump.onclick = () => openLibrary({ view: 'unit', book: assignment.book, unit: assignment.unit });
-                nav.append(jump);
-            }
-            list.append(nav);
-
             const intro = el('div', 'preview-notes-section-head');
             const titleLine = el('div', 'preview-notes-card-title-row');
             const uMeta = unitMeta(selectedBook.book, selectedUnit.unit);

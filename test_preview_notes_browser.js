@@ -43,6 +43,55 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   await page.route('**/*',route=>{const u=route.request().url();return u.startsWith(base)&&!u.includes('/models/')&&!u.includes('/lib/wasm/')?route.continue():route.abort();});
   await page.goto(base+'/index.html?resume=0&testMode=true&studentBook='+lesson.book+'&studentUnit='+lesson.unit+'&studentPage='+lesson.page);
   await page.waitForFunction(()=>window.PreviewNotes&&window.NonSpellingFlow);
+  if (process.argv.includes('--library-navigation')) {
+   const dialog = page.locator('#preview-notes-overlay');
+   const topButton = (label) => dialog.getByRole('button', {name: label});
+   const noteScroll = dialog.locator('.preview-notes-scroll');
+   const scrollToBottom = () => noteScroll.evaluate(el => {
+    el.scrollTop = el.scrollHeight;
+    return el.scrollTop;
+   });
+   async function tapInPlace(button, label, click = true) {
+    assert.equal(await button.count(), 1, label + ' appears exactly once');
+    const point = await button.evaluate(el => {
+     const b = el.getBoundingClientRect();
+     const x = b.left + b.width / 2, y = b.top + b.height / 2;
+     return { x, y, hit: el.contains(document.elementFromPoint(x, y)),
+      inside: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight };
+    });
+    ok(point.hit && point.inside, label + ' is visible and tappable without moving the scroller');
+    if (click) await page.mouse.click(point.x, point.y);
+   }
+   for (const [width, height] of [[1440, 650], [768, 520], [390, 600], [320, 480], [640, 360]]) {
+    await page.setViewportSize({width, height});
+    await fixture(page);
+    await page.evaluate(() => PreviewNotes.close());
+    await page.locator('#preview-notes-button').click();
+    await dialog.locator('h2').getByText('预习笔记 · Power Up 2 · Unit 5', {exact:true}).waitFor();
+    ok((await scrollToBottom()) > 0, width + 'px: actual Power Up 2 Unit 5 cards scroll');
+    await tapInPlace(topButton(/本教材其他单元/), width + 'px: other units', false);
+    await tapInPlace(topButton(/全部教材/), width + 'px: all books', false);
+    await tapInPlace(topButton('返回主界面'), width + 'px: main menu', false);
+    await page.screenshot({path:path.join(qa, 'navigation-scrolled-' + width + 'x' + height + '.png')});
+    await tapInPlace(topButton(/本教材其他单元/), width + 'px: other units navigates');
+    ok(await dialog.locator('.preview-notes-unit-card[data-unit="5"]').count() === 1, 'back opens the unit list for that book');
+    await scrollToBottom();
+    await tapInPlace(topButton(/全部教材/), 'book-level all books navigates');
+    ok(await dialog.locator('.preview-notes-book-card[data-book="PU2"]').count() === 1, 'all-books catalog opens, not the main menu');
+    await dialog.locator('.preview-notes-book-card[data-book="PU1"]').click();
+    await scrollToBottom();
+    await tapInPlace(topButton('回到当前单元'), 'assigned-unit shortcut in a different book');
+    ok((await dialog.locator('h2').textContent()).endsWith('Power Up 2 · Unit 5'), 'shortcut returns to the assigned unit');
+    await scrollToBottom();
+    await tapInPlace(topButton(/全部教材/), 'unit-level all books navigates');
+    ok(await dialog.locator('.preview-notes-book-card[data-book="PU2"]').count() === 1, 'unit-level all books opens the catalog directly');
+    await tapInPlace(topButton('返回主界面'), 'intentional main-menu exit');
+    ok(await dialog.count() === 0, 'main-menu exit closes the notes overlay intentionally');
+   }
+   ok(errors.length===0, 'no browser runtime errors: ' + errors.join(','));
+   await context.close();
+   return;
+  }
   if(pu1){await fixture(page,'notes-legacy',{book:'PU1',unit:'7',page:'84'});ok(await page.evaluate(()=>authActiveUser.page==='85'&&selectedClassContent.page==='85'),'legacy page 84 assignment resolves to page 85 before loading content');}
   if (pu2p24Legacy) {
    await page.setViewportSize({width:390,height:844});

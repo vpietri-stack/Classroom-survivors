@@ -298,7 +298,11 @@ delta, automatic/manual placement, the iframe Chinese action, full regular
 Study progression through all four non-spelling types, ordinary target credit,
 partial exits, account isolation and review-library access. The browser harness
 uses a loopback static server and mocked network/handwriting-recognition outcomes;
-it never sends student data to live or preview APIs.
+it never sends student data to live or preview APIs. Run
+`node test_preview_notes_nav_browser.js` to scroll
+the real PU2 Unit 5 library at desktop, tablet and phone widths, hit-test the
+fixed navigation without auto-scrolling, and verify all catalog routes and the
+separate main-menu exit.
 
 
 ## All-student diagnostic rollout coverage (2026-10-30)

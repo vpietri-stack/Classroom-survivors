@@ -699,3 +699,19 @@ Body Power cloze matching uses a regular-expression literal to preserve word bou
 Body Power library thumbnails cover PB 88–89 and AB 88–89. Sentence 6 reuses the UK-pronounced Vitamin D phrase from sentence 7. Narration bundle and persistent cache revision refresh together.
 
 PU3 Unit 8 page 102 registers The Road to Hope as a scanned article lesson. Its 37 illustrated recognition items and four scan-based gap-fills are scoped to ArticleStudy. Its curriculum entry is empty, and the reader uses the Pupil’s Book 3.27 audio in tappable sentence and speech-turn clips.
+
+
+## PU3 Unit 2 p.24: food and breakfast preview
+
+Page 24 opens the original illustrated macronutrient article, one interactive Venn diagram with 14 food profiles,
+and the cropped Pupil’s Book p.25 breakfast reading (no added title). Reader hit areas
+are registered by printed line; the bottom panel supplies Chinese and source-recorded
+audio. ArticleStudy uses its own 18 vocabulary items and five scanned, positioned
+cloze boards. The two positions for dip … into … are one answer; the intervening word
+stays visible. No entries are added to the regular Study/game/SR pools. Selecting a food updates the single label and caption in place, and also opens
+its pronunciation and Chinese meaning in the Reader. Highlighting the food is
+independent of the Reader's active clip. The label cells and explanations have
+Reader audio and Chinese meanings only; they do not create vocabulary cards or
+Study items. Nutrition values illustrate generic foods, not specific products.
+The seven added profiles use rounded [USDA FoodData Central](https://fdc.nal.usda.gov/)
+values in the same teaching-label format as the first seven.

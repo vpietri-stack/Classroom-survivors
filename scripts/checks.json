@@ -70,6 +70,8 @@
     "test_pu1_u7_preview_browser.js",
     "scripts/checks.test.mjs",
     "test_pu3_unit3_distribution.js",
+    "test_pu3_u2_food_release.js",
+    "test_pu3_u2_food_browser.js",
     "test_pu1_u5_p59_media_browser.js",
     "test_pu1_u5_p59_notes.js",
     "test_pu1_u5_p59_preview_browser.js",

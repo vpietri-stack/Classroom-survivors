@@ -1221,7 +1221,7 @@ TEACHING_CONTENT["PU3"] = {
 AVAILABLE_CONTENT["PU3"] = {
     "0": [5],
     "1": [7, 9, 11, 14, 16],
-    "2": [19, 21, 23, 28],
+    "2": [19, 21, 23, 24, 28],
     "3": [31, 33, 35, 36, 38],
     "4": [45, 54],
     "5": [57, 59, 66],
@@ -1234,6 +1234,7 @@ AVAILABLE_CONTENT["PU3"] = {
 // Page 100 uses Article Study and contributes no new SR content.
 TEACHING_CONTENT.PU3["8"]["100"] = { vocab: [], sentences: [], sentencePairs: [] };
 TEACHING_CONTENT.PU3["8"]["102"] = { vocab: [], sentences: [], sentencePairs: [] };
+TEACHING_CONTENT.PU3["2"]["24"] ??= { vocab: [], sentences: [], sentencePairs: [] };
 
 // pu3-u9-p114 uses Article Study and contributes no new SR content.
 AVAILABLE_CONTENT["PU3"]["9"] = [107, 109, 110, 111, 112, 114];

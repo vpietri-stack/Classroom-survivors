@@ -1,0 +1,444 @@
+{
+  "image": "breakfast-scan.webp",
+  "width": 1480,
+  "height": 676,
+  "sentences": [
+    {
+      "id": "breakfast-s01",
+      "text": "People often have breakfast at around seven o’clock in China because children usually go to school before eight o’clock.",
+      "zh": "在中国，人们经常在大约七点吃早餐，因为孩子们通常在八点前去上学。",
+      "boxes": [
+        [
+          0.0682432,
+          0.1331361,
+          0.5540541,
+          0.0591716
+        ],
+        [
+          0.0682432,
+          0.1952663,
+          0.5027027,
+          0.0621302
+        ],
+        [
+          0.0682432,
+          0.2573964,
+          0.2074324,
+          0.0606509
+        ]
+      ],
+      "audio": "breakfast-s01.mp3",
+      "start": 11.94,
+      "end": 22.03,
+      "chunks": [
+        {
+          "text": "People often have breakfast at around seven o’clock in China",
+          "start": 0,
+          "end": 5.26
+        },
+        {
+          "text": "because children usually go to school before eight o’clock.",
+          "start": 5.26,
+          "end": 10.09
+        }
+      ]
+    },
+    {
+      "id": "breakfast-s02",
+      "text": "People often buy breakfast from a street stall and they eat it as they travel to work or school.",
+      "zh": "人们经常在路边摊买早餐，然后在上班或上学的路上吃。",
+      "boxes": [
+        [
+          0.2864865,
+          0.2573964,
+          0.3398649,
+          0.0606509
+        ],
+        [
+          0.0689189,
+          0.3210059,
+          0.5202703,
+          0.0591716
+        ],
+        [
+          0.3716216,
+          0.3831361,
+          0.1581081,
+          0.0547337
+        ]
+      ],
+      "audio": "breakfast-s02.mp3",
+      "start": 23.2,
+      "end": 30.53,
+      "chunks": [
+        {
+          "text": "People often buy breakfast from a street stall",
+          "start": 0,
+          "end": 3.78
+        },
+        {
+          "text": "and they eat it as they travel to work or school.",
+          "start": 3.78,
+          "end": 7.33
+        }
+      ]
+    },
+    {
+      "id": "breakfast-s03",
+      "text": "China is a very large country and the breakfasts are different in different cities.",
+      "zh": "中国很大，各个城市的早餐各不相同。",
+      "boxes": [
+        [
+          0.5398649,
+          0.3831361,
+          0.0614865,
+          0.0547337
+        ],
+        [
+          0.3716216,
+          0.4408284,
+          0.2445946,
+          0.0650888
+        ],
+        [
+          0.3716216,
+          0.5059172,
+          0.2527027,
+          0.0547337
+        ],
+        [
+          0.3716216,
+          0.566568,
+          0.2405405,
+          0.056213
+        ],
+        [
+          0.3716216,
+          0.6257396,
+          0.0648649,
+          0.0636095
+        ]
+      ],
+      "audio": "breakfast-s03.mp3",
+      "start": 31.81,
+      "end": 38.65,
+      "chunks": [
+        {
+          "text": "China is a very large country",
+          "start": 0,
+          "end": 2.74
+        },
+        {
+          "text": "and the breakfasts are different in different cities.",
+          "start": 2.74,
+          "end": 6.84
+        }
+      ]
+    },
+    {
+      "id": "breakfast-s04",
+      "text": "The most popular breakfast is soya milk with youtiao.",
+      "zh": "最受欢迎的早餐是豆浆配油条。",
+      "boxes": [
+        [
+          0.447973,
+          0.6257396,
+          0.4804054,
+          0.0636095
+        ],
+        [
+          0.3709459,
+          0.6908284,
+          0.0831081,
+          0.0606509
+        ]
+      ],
+      "audio": "breakfast-s04.mp3",
+      "start": 40.05,
+      "end": 45.15,
+      "chunks": [
+        {
+          "text": "The most popular breakfast is soya milk",
+          "start": 0,
+          "end": 3.61
+        },
+        {
+          "text": "with youtiao.",
+          "start": 3.61,
+          "end": 5.1
+        }
+      ]
+    },
+    {
+      "id": "breakfast-s05",
+      "text": "Youtiao are like long fried doughnuts.",
+      "zh": "油条就像长条形的油炸甜甜圈。",
+      "boxes": [
+        [
+          0.4655405,
+          0.6908284,
+          0.4087838,
+          0.0606509
+        ]
+      ],
+      "audio": "breakfast-s05.mp3",
+      "start": 46.4,
+      "end": 50.48,
+      "chunks": [
+        {
+          "text": "Youtiao",
+          "start": 0,
+          "end": 1.17
+        },
+        {
+          "text": "are like long fried doughnuts.",
+          "start": 1.17,
+          "end": 4.08
+        }
+      ]
+    },
+    {
+      "id": "breakfast-s06",
+      "text": "People dip them into the soya milk.",
+      "zh": "人们把油条蘸在豆浆里吃。",
+      "boxes": [
+        [
+          0.3709459,
+          0.7529586,
+          0.3783784,
+          0.0591716
+        ]
+      ],
+      "audio": "breakfast-s06.mp3",
+      "start": 50.98,
+      "end": 53.95,
+      "chunks": [
+        {
+          "text": "People dip them",
+          "start": 0,
+          "end": 1.44
+        },
+        {
+          "text": "into the soya milk.",
+          "start": 1.44,
+          "end": 2.97
+        }
+      ]
+    },
+    {
+      "id": "breakfast-s07",
+      "text": "Other people prefer rice noodles or buns with meat.",
+      "zh": "还有人更喜欢米线或肉包子。",
+      "boxes": [
+        [
+          0.7601351,
+          0.7529586,
+          0.1317568,
+          0.0591716
+        ],
+        [
+          0.3709459,
+          0.8136095,
+          0.4121622,
+          0.0606509
+        ]
+      ],
+      "audio": "breakfast-s07.mp3",
+      "start": 54.99,
+      "end": 59.7,
+      "chunks": [
+        {
+          "text": "Other people prefer rice noodles",
+          "start": 0,
+          "end": 2.77
+        },
+        {
+          "text": "or buns with meat.",
+          "start": 2.77,
+          "end": 4.71
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "street-stall",
+      "sentenceId": "breakfast-s02",
+      "answer": "street stall",
+      "parts": [
+        {
+          "answer": "street stall",
+          "boxes": [
+            [
+              0.0939189,
+              0.3210059,
+              0.1222973,
+              0.0591716
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "popular",
+      "sentenceId": "breakfast-s04",
+      "answer": "most popular",
+      "parts": [
+        {
+          "answer": "most popular",
+          "boxes": [
+            [
+              0.4966216,
+              0.6257396,
+              0.1297297,
+              0.0636095
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "soya-milk",
+      "sentenceId": "breakfast-s04",
+      "answer": "soya milk",
+      "parts": [
+        {
+          "answer": "soya milk",
+          "boxes": [
+            [
+              0.775,
+              0.6257396,
+              0.0972973,
+              0.0636095
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "youtiao",
+      "sentenceId": "breakfast-s04",
+      "answer": "youtiao",
+      "parts": [
+        {
+          "answer": "youtiao",
+          "boxes": [
+            [
+              0.3716216,
+              0.6908284,
+              0.0743243,
+              0.0606509
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fried-doughnut",
+      "sentenceId": "breakfast-s05",
+      "answer": "fried doughnuts",
+      "parts": [
+        {
+          "answer": "fried doughnuts",
+          "boxes": [
+            [
+              0.6966216,
+              0.6908284,
+              0.1716216,
+              0.0606509
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dip-into",
+      "sentenceId": "breakfast-s06",
+      "answer": "dip … into …",
+      "parts": [
+        {
+          "answer": "dip",
+          "boxes": [
+            [
+              0.4452703,
+              0.7529586,
+              0.0337838,
+              0.0591716
+            ]
+          ]
+        },
+        {
+          "answer": "into",
+          "boxes": [
+            [
+              0.5493243,
+              0.7529586,
+              0.0398649,
+              0.0591716
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prefer",
+      "sentenceId": "breakfast-s07",
+      "answer": "prefer",
+      "parts": [
+        {
+          "answer": "prefer",
+          "boxes": [
+            [
+              0.3716216,
+              0.8136095,
+              0.0635135,
+              0.0606509
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rice-noodles",
+      "sentenceId": "breakfast-s07",
+      "answer": "rice noodles",
+      "parts": [
+        {
+          "answer": "rice noodles",
+          "boxes": [
+            [
+              0.4452703,
+              0.8136095,
+              0.127027,
+              0.0606509
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buns-with-meat",
+      "sentenceId": "breakfast-s07",
+      "answer": "buns with meat",
+      "parts": [
+        {
+          "answer": "buns with meat",
+          "boxes": [
+            [
+              0.6141892,
+              0.8136095,
+              0.1628378,
+              0.0606509
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "edition": "Power Up 3 Pupil's Book",
+    "printedPage": 25,
+    "track": "1.27",
+    "audioSha256": "479a58c795ffee0619ff7018971ae4d9ba8e20f77d6ba6d3185488eeea509c2b"
+  }
+}

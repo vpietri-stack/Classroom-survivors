@@ -1,0 +1,132 @@
+{
+  "i1": [
+    {
+      "text": "Think about a meal",
+      "start": 0,
+      "end": 1.3
+    },
+    {
+      "text": "with rice, eggs, and vegetables.",
+      "start": 1.3,
+      "end": 4.859
+    }
+  ],
+  "i2": [
+    {
+      "text": "Your body needs",
+      "start": 0,
+      "end": 1.4
+    },
+    {
+      "text": "protein, carbs, and fats.",
+      "start": 1.4,
+      "end": 4.232
+    }
+  ],
+  "p4": [
+    {
+      "text": "Chicken breast, lean fish, eggs, tofu, and beans",
+      "start": 0,
+      "end": 5.68
+    },
+    {
+      "text": "all give you protein.",
+      "start": 5.68,
+      "end": 7.497
+    }
+  ],
+  "c2": [
+    {
+      "text": "You use energy",
+      "start": 0,
+      "end": 1.28
+    },
+    {
+      "text": "to run, play, and think.",
+      "start": 1.28,
+      "end": 4.336
+    }
+  ],
+  "c4": [
+    {
+      "text": "Candy and sweet drinks",
+      "start": 0,
+      "end": 2.08
+    },
+    {
+      "text": "give you lots of sugar",
+      "start": 2.08,
+      "end": 3.82
+    },
+    {
+      "text": "but not much else.",
+      "start": 3.82,
+      "end": 5.878
+    }
+  ],
+  "c5": [
+    {
+      "text": "It's okay to have them once in a while,",
+      "start": 0,
+      "end": 3.05
+    },
+    {
+      "text": "but not too much.",
+      "start": 3.05,
+      "end": 5.042
+    }
+  ],
+  "f4": [
+    {
+      "text": "Fatty cuts of meat,",
+      "start": 0,
+      "end": 1.81
+    },
+    {
+      "text": "like pork belly,",
+      "start": 1.81,
+      "end": 3.5
+    },
+    {
+      "text": "give you fat and protein.",
+      "start": 3.5,
+      "end": 5.825
+    }
+  ],
+  "f6": [
+    {
+      "text": "It's okay to have one once in a while,",
+      "start": 0,
+      "end": 3.31
+    },
+    {
+      "text": "but not every day.",
+      "start": 3.31,
+      "end": 5.068
+    }
+  ],
+  "e2": [
+    {
+      "text": "In the diagram,",
+      "start": 0,
+      "end": 1.43
+    },
+    {
+      "text": "beans are where protein and carbs meet.",
+      "start": 1.43,
+      "end": 5.303
+    }
+  ],
+  "e4": [
+    {
+      "text": "Milk is in the middle",
+      "start": 0,
+      "end": 1.68
+    },
+    {
+      "text": "because it gives us all three.",
+      "start": 1.68,
+      "end": 4.624
+    }
+  ]
+}

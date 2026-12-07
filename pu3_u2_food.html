@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Up 3 · Unit 2 · 预习</title>
+<link rel="stylesheet" href="interactive_notes_poc.css?v=2026-11-03a">
+<link rel="stylesheet" href="pu3_u2_food.css?v=3">
+<script defer src="pu3_u2_food_lesson.js?v=3"></script>
+<script defer src="pu3_u2_food_reader.js?v=3"></script>
+<script defer src="notes_speech.js?v=welcome-speech-1"></script>
+<body>
+<header class="toolbar">
+ <div class="toolbar-title"><span>Power Up 3 · Unit 2 · pp. 24–25</span><b>预习笔记</b></div>
+ <nav aria-label="预习部分"><a href="#words">1. 词汇</a><a href="#article">2. 阅读</a></nav>
+ <p>点击词卡、文章句子、图中的食物或营养标签，可听发音并查看中文意思。</p>
+</header>
+<main>
+ <section id="words"><h2>1. 词汇</h2><div id="cards" class="cards"></div></section>
+ <section id="article"><h2>2. 阅读</h2><div id="parts"></div></section>
+ <div class="reader-study-action"><button type="button" id="reader-study-start">开始学习</button></div>
+</main>
+<aside id="food-player" class="player food-player" aria-label="阅读和听力面板" hidden>
+ <div class="food-selection"><p id="nowPlaying" lang="en"></p><button type="button" id="closePlayer" aria-label="关闭阅读面板">×</button></div>
+ <p id="food-translation"></p>
+ <div id="foodTerms" class="food-playback"></div>
+ <div id="foodChunks" class="food-playback" role="group" aria-label="分段听"></div>
+ <div class="food-playback">
+   <label>语速 <select id="speed"><option value="0.75">慢速</option><option value="1" selected>正常</option><option value="1.15">较快</option></select></label>
+   <button type="button" id="replay">再听整句</button><button type="button" id="stop">停止</button>
+   <small id="playerStatus" role="status"></small>
+ </div>
+</aside>
+</body>
+</html>

@@ -1,0 +1,552 @@
+[
+  {
+    "image": "article-intro.webp",
+    "title": "Start here",
+    "dimensions": [
+      1080,
+      516
+    ],
+    "sentences": [
+      {
+        "id": "title",
+        "text": "What's on Your Plate?",
+        "zh": "你的盘子里有什么？",
+        "hotspots": [
+          [
+            49.5,
+            49,
+            604.0,
+            60
+          ],
+          [
+            51.5,
+            138,
+            241.0,
+            60
+          ]
+        ],
+        "audio": "macro-title.mp3"
+      },
+      {
+        "id": "i1",
+        "text": "Think about a meal with rice, eggs, and vegetables.",
+        "zh": "想想一顿有米饭、鸡蛋和蔬菜的饭。",
+        "hotspots": [
+          [
+            51.5,
+            236,
+            624.0,
+            37
+          ],
+          [
+            50.5,
+            283,
+            177.0,
+            37
+          ]
+        ],
+        "audio": "macro-i1.mp3"
+      },
+      {
+        "id": "i2",
+        "text": "Your body needs protein, carbs, and fats.",
+        "zh": "你的身体需要蛋白质、碳水化合物和脂肪。",
+        "hotspots": [
+          [
+            50.5,
+            334,
+            654.0,
+            37
+          ]
+        ],
+        "audio": "macro-i2.mp3"
+      },
+      {
+        "id": "i3",
+        "text": "We call them macronutrients.",
+        "zh": "我们把它们叫作宏量营养素。",
+        "hotspots": [
+          [
+            50.5,
+            385,
+            475.0,
+            29
+          ]
+        ],
+        "audio": "macro-i3.mp3"
+      },
+      {
+        "id": "i4",
+        "text": "They do different jobs.",
+        "zh": "它们各有不同的作用。",
+        "hotspots": [
+          [
+            51.5,
+            436,
+            362.0,
+            37
+          ]
+        ],
+        "audio": "macro-i4.mp3"
+      }
+    ],
+    "gaps": [
+      [
+        [
+          255.0,
+          236,
+          104.0,
+          37,
+          "a meal"
+        ]
+      ],
+      [
+        [
+          268.0,
+          385,
+          246.0,
+          29,
+          "macronutrients"
+        ]
+      ]
+    ],
+    "answers": [
+      "a meal",
+      "macronutrients"
+    ]
+  },
+  {
+    "image": "article-protein.webp",
+    "title": "Protein",
+    "dimensions": [
+      1080,
+      324
+    ],
+    "sentences": [
+      {
+        "id": "p1",
+        "text": "Protein helps you grow.",
+        "zh": "蛋白质帮助你长大。",
+        "hotspots": [
+          [
+            51.5,
+            43,
+            454.0,
+            38
+          ]
+        ],
+        "audio": "macro-p1.mp3"
+      },
+      {
+        "id": "p2",
+        "text": "It helps build your muscles.",
+        "zh": "它有助于肌肉生长。",
+        "hotspots": [
+          [
+            51.5,
+            95,
+            444.0,
+            37
+          ]
+        ],
+        "audio": "macro-p2.mp3"
+      },
+      {
+        "id": "p3",
+        "text": "You need enough protein each day.",
+        "zh": "你每天都需要摄入足够的蛋白质。",
+        "hotspots": [
+          [
+            50.5,
+            146,
+            559.0,
+            37
+          ]
+        ],
+        "audio": "macro-p3.mp3"
+      },
+      {
+        "id": "p4",
+        "text": "Chicken breast, lean fish, eggs, tofu, and beans all give you protein.",
+        "zh": "鸡胸肉、脂肪较少的鱼、鸡蛋、豆腐和豆子都能提供蛋白质。",
+        "hotspots": [
+          [
+            51.5,
+            197,
+            743.0,
+            37
+          ],
+          [
+            51.5,
+            244,
+            316.0,
+            37
+          ]
+        ],
+        "audio": "macro-p4.mp3"
+      }
+    ],
+    "gaps": [
+      [
+        [
+          53,
+          43,
+          144.0,
+          38,
+          "Protein"
+        ]
+      ],
+      [
+        [
+          356.0,
+          95,
+          128.0,
+          37,
+          "muscles"
+        ]
+      ]
+    ],
+    "answers": [
+      "Protein",
+      "muscles"
+    ]
+  },
+  {
+    "image": "article-carbs.webp",
+    "title": "Carbs",
+    "dimensions": [
+      1080,
+      473
+    ],
+    "sentences": [
+      {
+        "id": "c1",
+        "text": "Carbs give you energy.",
+        "zh": "碳水化合物给你提供能量。",
+        "hotspots": [
+          [
+            51.5,
+            43,
+            427.0,
+            38
+          ]
+        ],
+        "audio": "macro-c1.mp3"
+      },
+      {
+        "id": "c2",
+        "text": "You use energy to run, play, and think.",
+        "zh": "跑步、玩耍和思考都需要能量。",
+        "hotspots": [
+          [
+            50.5,
+            95,
+            618.0,
+            37
+          ]
+        ],
+        "audio": "macro-c2.mp3"
+      },
+      {
+        "id": "c3",
+        "text": "Oats, brown rice, beans, fruit, and vegetables all give you carbs.",
+        "zh": "燕麦、糙米、豆子、水果和蔬菜都能提供碳水化合物。",
+        "hotspots": [
+          [
+            51.5,
+            146,
+            764.0,
+            37
+          ],
+          [
+            51.5,
+            193,
+            238.0,
+            37
+          ]
+        ],
+        "audio": "macro-c3.mp3"
+      },
+      {
+        "id": "c4",
+        "text": "Candy and sweet drinks give you lots of sugar but not much else.",
+        "zh": "糖果和甜饮料含糖很多，但提供的其他营养不多。",
+        "hotspots": [
+          [
+            51.5,
+            244,
+            726.0,
+            37
+          ],
+          [
+            50.5,
+            291,
+            296.0,
+            29
+          ]
+        ],
+        "audio": "macro-c4.mp3"
+      },
+      {
+        "id": "c5",
+        "text": "It's okay to have them once in a while, but not too much.",
+        "zh": "偶尔吃一点或喝一点没关系，但不要太多。",
+        "hotspots": [
+          [
+            51.5,
+            342,
+            896.0,
+            37
+          ]
+        ],
+        "audio": "macro-c5.mp3"
+      },
+      {
+        "id": "c6",
+        "text": "Choose fruit and vegetables more often.",
+        "zh": "平时多选择水果和蔬菜。",
+        "hotspots": [
+          [
+            51.5,
+            393,
+            631.0,
+            37
+          ]
+        ],
+        "audio": "macro-c6.mp3"
+      }
+    ],
+    "gaps": [
+      [
+        [
+          53,
+          43,
+          110.0,
+          38,
+          "Carbs"
+        ]
+      ],
+      [
+        [
+          336.0,
+          43,
+          129.0,
+          38,
+          "energy"
+        ]
+      ],
+      [
+        [
+          232.0,
+          244,
+          201.0,
+          37,
+          "sweet drinks"
+        ]
+      ],
+      [
+        [
+          409.0,
+          342,
+          236.0,
+          37,
+          "once in a while"
+        ]
+      ]
+    ],
+    "answers": [
+      "Carbs",
+      "energy",
+      "sweet drinks",
+      "once in a while"
+    ]
+  },
+  {
+    "image": "article-fats.webp",
+    "title": "Fats",
+    "dimensions": [
+      1080,
+      473
+    ],
+    "sentences": [
+      {
+        "id": "f1",
+        "text": "Fats help your body work.",
+        "zh": "脂肪帮助身体正常运转。",
+        "hotspots": [
+          [
+            51.5,
+            43,
+            496.0,
+            38
+          ]
+        ],
+        "audio": "macro-f1.mp3"
+      },
+      {
+        "id": "f2",
+        "text": "You need some fat, too.",
+        "zh": "你也需要摄入一些脂肪。",
+        "hotspots": [
+          [
+            50.5,
+            95,
+            374.0,
+            35
+          ]
+        ],
+        "audio": "macro-f2.mp3"
+      },
+      {
+        "id": "f3",
+        "text": "Nuts, olive oil, and fatty fish like salmon give you fats.",
+        "zh": "坚果、橄榄油和三文鱼等脂肪较多的鱼都能提供脂肪。",
+        "hotspots": [
+          [
+            51.5,
+            146,
+            716.0,
+            37
+          ],
+          [
+            50.5,
+            193,
+            139.0,
+            37
+          ]
+        ],
+        "audio": "macro-f3.mp3"
+      },
+      {
+        "id": "f4",
+        "text": "Fatty cuts of meat, like pork belly, give you fat and protein.",
+        "zh": "五花肉等脂肪较多的肉可以提供脂肪和蛋白质。",
+        "hotspots": [
+          [
+            51.5,
+            244,
+            731.0,
+            37
+          ],
+          [
+            51.5,
+            291,
+            198.0,
+            37
+          ]
+        ],
+        "audio": "macro-f4.mp3"
+      },
+      {
+        "id": "f5",
+        "text": "Doughnuts have lots of fat and sugar.",
+        "zh": "甜甜圈含有很多脂肪和糖。",
+        "hotspots": [
+          [
+            51.5,
+            342,
+            595.0,
+            37
+          ]
+        ],
+        "audio": "macro-f5.mp3"
+      },
+      {
+        "id": "f6",
+        "text": "It's okay to have one once in a while, but not every day.",
+        "zh": "偶尔吃一个没关系，但不用天天吃。",
+        "hotspots": [
+          [
+            51.5,
+            393,
+            873.0,
+            37
+          ]
+        ],
+        "audio": "macro-f6.mp3"
+      }
+    ],
+    "gaps": [
+      [
+        [
+          53,
+          43,
+          81.0,
+          38,
+          "Fats"
+        ]
+      ]
+    ],
+    "answers": [
+      "Fats"
+    ]
+  },
+  {
+    "image": "article-diagram.webp",
+    "title": "Understanding the diagram",
+    "dimensions": [
+      1080,
+      277
+    ],
+    "sentences": [
+      {
+        "id": "e1",
+        "text": "Some foods give us more than one macronutrient.",
+        "zh": "有些食物能提供不止一种宏量营养素。",
+        "hotspots": [
+          [
+            51.5,
+            44,
+            794.0,
+            37
+          ]
+        ],
+        "audio": "macro-e1.mp3"
+      },
+      {
+        "id": "e2",
+        "text": "In the diagram, beans are where protein and carbs meet.",
+        "zh": "在图里，豆子在蛋白质和碳水化合物两个圆重叠的地方。",
+        "hotspots": [
+          [
+            51.5,
+            95,
+            900.0,
+            37
+          ]
+        ],
+        "audio": "macro-e2.mp3"
+      },
+      {
+        "id": "e3",
+        "text": "Salmon is where protein and fats meet.",
+        "zh": "三文鱼在蛋白质和脂肪两个圆重叠的地方。",
+        "hotspots": [
+          [
+            51.5,
+            146,
+            623.0,
+            37
+          ]
+        ],
+        "audio": "macro-e3.mp3"
+      },
+      {
+        "id": "e4",
+        "text": "Milk is in the middle because it gives us all three.",
+        "zh": "牛奶在中间，因为它能提供这三种营养素。",
+        "hotspots": [
+          [
+            51.5,
+            197,
+            782.0,
+            37
+          ]
+        ],
+        "audio": "macro-e4.mp3"
+      }
+    ],
+    "gaps": [],
+    "answers": []
+  }
+]

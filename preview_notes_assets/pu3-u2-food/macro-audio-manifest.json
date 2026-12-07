@@ -1,0 +1,177 @@
+[
+  {
+    "file": "macro-title.mp3",
+    "duration": 1.959,
+    "bytes": 10317,
+    "text": "What's on Your Plate?",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-i1.mp3",
+    "duration": 4.859,
+    "bytes": 24837,
+    "text": "Think about a meal with rice, eggs, and vegetables.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-i2.mp3",
+    "duration": 4.232,
+    "bytes": 21717,
+    "text": "Your body needs protein, carbs, and fats.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-i3.mp3",
+    "duration": 2.666,
+    "bytes": 13917,
+    "text": "We call them macronutrients.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-i4.mp3",
+    "duration": 2.116,
+    "bytes": 11157,
+    "text": "They do different jobs.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-p1.mp3",
+    "duration": 2.064,
+    "bytes": 10797,
+    "text": "Protein helps you grow.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-p2.mp3",
+    "duration": 1.933,
+    "bytes": 10197,
+    "text": "It helps build your muscles.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-p3.mp3",
+    "duration": 3.37,
+    "bytes": 17397,
+    "text": "You need enough protein each day.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-p4.mp3",
+    "duration": 7.497,
+    "bytes": 38037,
+    "text": "Chicken breast, lean fish, eggs, tofu, and beans all give you protein.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-c1.mp3",
+    "duration": 2.351,
+    "bytes": 12237,
+    "text": "Carbs give you energy.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-c2.mp3",
+    "duration": 4.336,
+    "bytes": 22197,
+    "text": "You use energy to run, play, and think.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-c3.mp3",
+    "duration": 6.975,
+    "bytes": 35397,
+    "text": "Oats, brown rice, beans, fruit, and vegetables all give you carbs.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-c4.mp3",
+    "duration": 5.878,
+    "bytes": 29877,
+    "text": "Candy and sweet drinks give you lots of sugar but not much else.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-c5.mp3",
+    "duration": 5.042,
+    "bytes": 25797,
+    "text": "It's okay to have them once in a while, but not too much.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-c6.mp3",
+    "duration": 3.266,
+    "bytes": 16917,
+    "text": "Choose fruit and vegetables more often.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-f1.mp3",
+    "duration": 2.247,
+    "bytes": 11757,
+    "text": "Fats help your body work.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-f2.mp3",
+    "duration": 2.116,
+    "bytes": 11157,
+    "text": "You need some fat, too.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-f3.mp3",
+    "duration": 5.878,
+    "bytes": 29877,
+    "text": "Nuts, olive oil, and fatty fish like salmon give you fats.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-f4.mp3",
+    "duration": 5.825,
+    "bytes": 29637,
+    "text": "Fatty cuts of meat, like pork belly, give you fat and protein.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-f5.mp3",
+    "duration": 3.187,
+    "bytes": 16437,
+    "text": "Doughnuts have lots of fat and sugar.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-f6.mp3",
+    "duration": 5.068,
+    "bytes": 25917,
+    "text": "It's okay to have one once in a while, but not every day.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-e1.mp3",
+    "duration": 4.049,
+    "bytes": 20757,
+    "text": "Some foods give us more than one macronutrient.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-e2.mp3",
+    "duration": 5.303,
+    "bytes": 26997,
+    "text": "In the diagram, beans are where protein and carbs meet.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-e3.mp3",
+    "duration": 3.788,
+    "bytes": 19437,
+    "text": "Salmon is where protein and fats meet.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "macro-e4.mp3",
+    "duration": 4.624,
+    "bytes": 23637,
+    "text": "Milk is in the middle because it gives us all three.",
+    "source": "fish-audio/s2.1-pro-free:free"
+  }
+]

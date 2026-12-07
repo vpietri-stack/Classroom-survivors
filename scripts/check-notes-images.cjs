@@ -47,6 +47,20 @@ function checkNotesImages() {
             checkArticleWebPs(note, context.window.KangarooStoryLesson, path.join(root, 'pu2_u5_p64_assets'));
             continue;
         }
+        if (note.id === 'pu3-u2-p24-food') {
+            const entries = JSON.parse(fs.readFileSync(path.join(root, 'pu3_u2_food.images.json'), 'utf8'));
+            let total = 0;
+            assert.equal(entries.length, 38);
+            for (const { file, width, height } of entries) {
+                const bytes = fs.readFileSync(path.join(root, file));
+                assert.ok(bytes.length <= PAGE_LIMIT, file);
+                assert.deepEqual(webpDimensions(bytes), [width, height], file);
+                total += bytes.length;
+            }
+            assert.ok(total <= LESSON_LIMIT, 'PU3 food lesson image budget');
+            console.log(note.id + ': ' + entries.length + ' WebP images, ' + total + ' bytes');
+            continue;
+        }
         if (note.id === 'pu3-u8-p102-story') {
             const context = { window: {} };
             vm.runInNewContext(fs.readFileSync(path.join(root, 'pu3_u8_p102_lesson.js'), 'utf8'), context, { timeout: 1000 });

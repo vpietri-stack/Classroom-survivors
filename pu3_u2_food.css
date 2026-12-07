@@ -1,0 +1,58 @@
+html{scroll-padding-top:5rem}
+body.food-listening main{padding-bottom:15rem}
+#food-player[hidden],#foodChunks[hidden],#foodTerms[hidden]{display:none}
+#article{min-width:0}
+#words .card img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:.6rem;margin-bottom:.4rem}
+#words .card span{display:block}
+#words .card .food-en{font-weight:700}
+#parts{display:grid;gap:.65rem;max-width:920px;margin-inline:auto}
+.food-scan{position:relative;min-width:0;margin:0;background:#fffaf0;border-radius:.55rem}
+.food-scan img{display:block;width:100%;height:auto}
+.food-hotspot{position:absolute;appearance:none;background:transparent;border:0;margin:0;padding:0;border-radius:3px;cursor:pointer;color:inherit;touch-action:manipulation}
+.food-hotspot:hover,.food-hotspot:focus-visible{background:#e2b21930;outline:1px solid #845200}
+.food-hotspot.active{background:#f4bf343d;outline:1px solid #996600;z-index:1}
+.food-examples{display:grid;gap:0;padding:.35rem 0 1.1rem;color:#28302d}
+.food-example{margin:0;border:1px solid #e5dbc4;border-radius:.75rem;padding:clamp(.5rem,2vw,1.3rem);background:#fffdf7}
+.food-venn{width:min(100%,560px);margin-inline:auto;display:block;background:#fffef8;border-radius:.5rem}
+.food-venn text{font-family:system-ui,sans-serif;font-weight:650;fill:#1a332c}
+.food-caption{margin:.6rem 0;font-size:clamp(.9rem,2.2vw,1rem);text-align:center}
+.food-label{border-collapse:collapse;margin:.75rem auto .3rem;width:min(100%,420px);color:#172c25;background:white;font-size:clamp(.76rem,2.8vw,.95rem)}
+.food-label caption{font-weight:bold;font-size:1.07em;margin-bottom:.2rem}
+.food-label :is(th,td){padding:.26rem .45rem;border:1px solid #9baaa3;text-align:left}
+.food-label :is(th,td):not(:first-child){text-align:right}
+.food-label .macro-Protein{background:#daecfa}
+.food-label .macro-Carbohydrate{background:#fff1bc}
+.food-label .macro-Fat{background:#fbd9ca}
+.food-player{display:block;position:fixed;z-index:20;bottom:env(safe-area-inset-bottom,0px);left:50%;transform:translateX(-50%);width:min(calc(100% - 1rem),1040px);background:#fffdf5;color:#18352f;border:1px solid #cbd6c8;border-radius:.7rem .7rem 0 0;box-shadow:0 -4px 20px #1b37232b;padding:.55rem .7rem;max-height:58vh;overflow:auto}
+.food-player p{margin:.15rem 0 .38rem}
+.food-player #nowPlaying{font:1.04rem/1.35 Georgia,serif}
+.food-player #food-translation{font-size:.91rem}
+.food-player .food-selection{display:flex;align-items:flex-start;gap:.6rem;justify-content:space-between}
+.food-player :is(button,select){cursor:pointer;min-height:30px;padding:.2rem .5rem;color:#144c3d;background:#eef5e8;border:1px solid #bbcbbc;border-radius:.35rem}
+.food-player .food-playback{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;margin:.15rem 0}
+.food-player button[aria-pressed=true]{background:#ffe5a0}
+.food-player :is(.notes-heard,.notes-grade-yellow,.notes-grade-red){text-decoration:underline;text-decoration-thickness:2px}
+.food-player .notes-heard{color:#0e7249}.food-player .notes-grade-yellow{color:#ab6400}.food-player .notes-grade-red{color:#ad2331}
+@media(max-width:520px){#parts{gap:.45rem}.food-player #nowPlaying{font-size:1rem}.food-venn{min-height:240px}}
+
+#words .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr));gap:.7rem}
+#words .card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:#fffdf5;border:1px solid #d8dfd0;border-radius:.7rem;padding:.48rem;color:#173e35}
+@media(max-width:520px){#words .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.food-player{padding-left:1rem}}
+
+/* Reader targets inherit text/table layout; focus does not depend on color. */
+.food-text-tap{border:0;background:transparent;color:inherit;padding:0;border-radius:.22rem;cursor:pointer;text-align:inherit;font:inherit;line-height:inherit}
+.food-text-tap:hover,.food-text-tap:focus-visible,.food-text-tap.reading-now{background:#ffe29f;color:#213126;outline:1px solid #93611e;outline-offset:1px}
+.food-label :is(th,td){padding:0}
+.food-label :is(th,td) .food-text-tap{display:block;width:100%;padding:.32rem .45rem}
+.food-category,.food-venn-item{cursor:pointer}
+.food-target{fill:transparent;stroke:transparent;stroke-width:3}
+.food-venn-item:not(.food-featured) text{fill:#334740}
+.food-featured text{fill:#702e14;font-weight:800}
+.food-venn :is(.food-category,.food-venn-item):is(:hover,:focus-visible,.reading-now) .food-target{fill:#fff4bf80;stroke:#835117}
+.food-venn :is(.food-category,.food-venn-item) *:not(.food-target){pointer-events:none}
+#words .card.reading-now{outline:2px solid #93611e}
+
+.food-venn-item:not(.food-featured) .food-selection-ring{visibility:hidden}
+.food-examples>h2{font-family:system-ui,sans-serif;font-size:clamp(1.08rem,3vw,1.35rem);line-height:1.5;margin:0 0 .65rem}
+.food-nutrition-note{font-size:.78rem;color:#43584f;text-align:center;margin:.6rem .1rem .15rem}
+.food-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

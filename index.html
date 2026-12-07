@@ -66,6 +66,8 @@
             align-items: center; justify-content: center; overflow: auto;
             box-sizing: border-box; padding: 1rem; color: white; background: #141414; font-family: system-ui, sans-serif;
         }
+        /* Keep the avatar picker above the already-open student home screen. */
+        #avatarSelectionOverlay { z-index: 60; }
         :where(#loginOverlay, #changePasswordOverlay) > div { width: min(100%, 24rem); }
         :where(#loginOverlay, #changePasswordOverlay) input,
         :where(#loginOverlay, #changePasswordOverlay) button { box-sizing: border-box; display: block; width: 100%; margin-block: .6rem; padding: .7rem; }
@@ -326,7 +328,7 @@
         }, 12000);
     </script>
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
-    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-06c"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-07a"></script>
     <script>
         if (typeof startStudentShell === 'function') startStudentShell();
     </script>

@@ -31,6 +31,7 @@ const server = http.createServer(async (req, res) => {
         let releaseLesson;
         const lessonGate = new Promise(resolve => { releaseLesson = resolve; });
         let loginRequests = 0;
+        const avatarUpdates = [];
         await page.route('**/*', async route => {
             const url = new URL(route.request().url());
             if (/\/(phaser\.min\.js|speech_adaptive_worker\.js|speech_assets\/|models\/|lib\/wasm\/)/.test(url.pathname)) {
@@ -46,6 +47,7 @@ const server = http.createServer(async (req, res) => {
                 if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
                 const login = url.pathname === '/api/login';
                 if (login) loginRequests++;
+                if (url.pathname === '/api/updateAvatar') avatarUpdates.push(route.request().postDataJSON());
                 return route.fulfill({ headers, json: login ? {
                     id: 'startup-fixture', fullName: 'Startup fixture', role: 'student',
                     avatar: '\u{1F642}', book: 'PU1', unit: '1', page: '11'
@@ -88,13 +90,26 @@ const server = http.createServer(async (req, res) => {
         if (!heavy.includes('/speech_adaptive_worker.js')) {
             await page.waitForRequest(request => new URL(request.url()).pathname === '/speech_adaptive_worker.js');
         }
+        const avatarPicker = page.locator('#avatarSelectionOverlay');
+        await page.getByRole('button', { name: '\u6362\u5934\u50cf', exact: true }).click();
+        await avatarPicker.waitFor();
+        const dog = avatarPicker.locator('button').nth(1);
+        assert.equal(await dog.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        }), true, 'Avatar buttons receive taps above the open student home screen');
+        await dog.click({ timeout: 4000 });
+        await avatarPicker.waitFor({ state: 'hidden' });
+        assert.deepEqual(avatarUpdates, [{ id: 'startup-fixture', avatar: '\u{1F436}' }]);
+        assert.equal(await page.locator('#greeting-avatar').innerText(), '\u{1F436}');
         await page.reload();
         await page.getByText('Startup fixture', { exact: true }).waitFor();
         assert.equal(await login.isVisible(), false);
+        assert.ok(await page.locator('#profile-list').getByText('\u{1F436}', { exact: true }).isVisible(), 'Chosen avatar persists on the saved sign-in profile');
         assert.ok(heavy.includes('/speech_adaptive_worker.js'), 'Speech warms after the welcome screen');
         assert.ok(!heavy.includes('/phaser.min.js'), 'Game engine remains deferred');
         assert.deepEqual(errors, []);
-        console.log('PASS sign-in works while lesson assets are held, the assigned lesson opens after release, and saved profiles render on reload');
+        console.log('PASS sign-in works while lesson assets are held, the assigned lesson opens after release, and the avatar picker saves the selected avatar across reload');
     } finally {
         await browser.close();
         server.close();

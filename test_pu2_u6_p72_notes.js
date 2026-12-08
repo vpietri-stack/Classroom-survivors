@@ -6,7 +6,7 @@ a.equal(entry.id,d.id);
 a.equal(atPage({book:'PU2',unit:'6',page:'73'}),undefined);
 a.equal(atPage({book:'PU2',unit:'6',page:'71'}).id,'pu2-u6-p71');
 a.notEqual(atPage({book:'PU3',unit:'6',page:'72'}).id,d.id);
-a.equal(entry.thumbs.length,2);
+a.deepEqual(entry.thumbs.map(t=>t.label),['PB p.72','PB p.73','AB p.72','AB p.73']);
 for(const t of entry.thumbs)a.ok(fs.statSync(t.src).size>3000);
 a.ok(fs.existsSync(entry.reader));
 a.equal(d.pages.length,6);

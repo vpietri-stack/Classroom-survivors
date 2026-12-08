@@ -593,7 +593,7 @@ The shared typed widget retains its twelve-character minimum input allowance, ex
 
 PU2 Unit 5 adds 28 M/34 F boards on pages 57 (6/8), 59 (10/14), 60 (8/8) and 62 (4/4). Teacher edits use long hair/speak, meat/fish/plants diet blanks, named animal groups, brown/polar bears, and the approved poopoo repair. F11 targets the final bigger token (wrongIndex 10). The preposition lesson (above/below/near/opposite vocab, four sentences, four pairs, M23/M24 and F27-F30) sits on page 60 alongside the -ing verbs; page 62 retains the diet sentences/pairs and M25-M28/F31-F34 with an empty vocab list (its vocab rounds review earlier pages). Prefixes remain locked; earlier units remain unchanged.
 
-PU2 Unit 6 adds 23 M/29 F boards on existing pages 78 (19/23) and 81 (4/6). Fog boards M5/F5 are excluded without renumbering IDs. M13 contrasts was with the whole-word contraction it's; M14 contrasts were with we're. Full contraction blanks include apostrophe keys, while vocabulary initials stay locked. F25/F26 pin the final possessive token. Legacy arrays and earlier units remain unchanged.
+PU2 Unit 6 spreads 23 Missing Words and 29 Find & Fix boards across p. 69 weather (6/6), p. 71 was/were (7/10), pp. 72-73 clothes and there was/were (6/7, assign under p. 72), and p. 81 cumulative review (4/6, unchanged). P. 72 reuses the T-shirt and shorts cards. P. 78 is no longer offered for new assignments; existing placements and resumes retain their original material and all moved boards keep their original p. 78 SR keys. P. 70 Friendly Farm stays library-only. M5/F5 remain excluded; the full contractions in M13/M14 and possessive target indexes in F25/F26 are unchanged.
 
 PU2 Unit 7 adds 28 M/36 F boards on existing pages 83 (6/8), 85 (10/12) and 87 (12/16). M1 uses the approved bread/cheese/sandwich wording, three blanks and locked ch/ch/s hints. Other boards practise food/containers, present-versus-past verbs, regular spelling patterns and did/did-not with the base verb. Legacy arrays and earlier units remain unchanged.
 
@@ -755,3 +755,15 @@ Page 71 opens three bilingual grammar posters covering should and shouldn't, adv
 ### PU3 Unit 6 pages 72–73: Technology and skills
 
 The paired page 72 assignment opens three technology vocabulary posters and three be good at grammar posters. Page 73 remains the second half, not a separate key. The reader uses dictionary audio for isolated vocabulary, teacher narration for headings/rules, and Tom and Mia for examples and dialogue. Preview-only material does not add Study or game items. Existing page 73 placements continue to resolve to 72.
+
+### PU2 Unit 6 page 69: Our weather
+
+Page 69 opens four weather posters before regular Study. The reader contrasts nouns, ongoing actions and adjectives; dictionary clips cover individual words, the teacher voice explains contrasts, and Tom and Mia voice matching child examples. The common-error panel voices correct models only. Preview-only vocabulary and examples do not enter Study or the game pool.
+
+### PU2 Unit 6 page 71: First past tense
+
+Page 71 opens four illustrated grammar posters before regular Study: now versus yesterday, present and past forms of be, negatives, and questions with short answers. The teacher voice reads the rules and comparison examples; Tom and Mia voice the illustrated dialogue; dictionary audio covers isolated time expressions. Page 73 remains the lesson for there was and there were. Preview content does not add Study items.
+
+### PU2 Unit 6 pages 72-73: Clothes and what was in the room
+
+The paired p. 72 assignment opens three clothing vocabulary posters and three grammar posters comparing the bedroom now with yesterday. The reader uses dictionary pronunciation for isolated terms, teacher narration for headings and rules, and Tom and Mia for the illustrated examples and dialogue. P. 73 is the second half of the preview, not a separate dashboard key. The reader hands off to the existing p. 72 Study pool; no preview-only words or example sentences are added to Study or games.

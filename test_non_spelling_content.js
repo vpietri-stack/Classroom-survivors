@@ -354,7 +354,7 @@ assert.equal(pu2Unit6.filter(e => e.answers).length, 23);
 assert.equal(pu2Unit6.filter(e => e.answer).length, 29);
 assert.ok(!pu2Unit6.some(e => e.id === 'M5' || e.id === 'F5'));
 assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6].map(e => e.key)).size, 336);
-for (const [page, missing, fix] of [[78,19,23],[81,4,6]]) {
+for (const [page, missing, fix] of [[69,6,6],[71,7,10],[72,6,7],[81,4,6]]) {
     const items = pu2Unit6.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
     assert.equal(items.filter(e => e.answer).length, fix);
@@ -366,6 +366,18 @@ for (const [page, missing, fix] of [[78,19,23],[81,4,6]]) {
     }
 }
 assert.ok(!content.buildPool('PU2', 5, 62).entries.some(e => e.item.unit === '6'));
+assert.deepEqual(Array.from(vm.runInContext("AVAILABLE_CONTENT.PU2['6']", sandbox)), [69,71,72,81]);
+assert.equal(content.buildPool('PU2', 6, 78).entries.length, 0, 'legacy page is not selectable for new assignments');
+const relocatedKeys = pu2Unit6.filter(e => e.page !== '81').map(e => e.key).sort();
+assert.ok(relocatedKeys.every(key => key.includes(':pu2:6:78:')), 'moved boards keep their review identities');
+for (const kind of ['authActiveUser','selectedClassContent']) {
+    vm.runInContext(kind + " = {book:'PU2', unit:6, page:78}", sandbox);
+    assert.deepEqual(content.buildPool('PU2', 6, 78, {pageOnly:true}).entries.filter(e => e.item.id).map(e => e.key).sort(),
+        relocatedKeys, 'legacy placement and resumed page preserve all 42 boards with no duplicates');
+    assert.equal(content.buildPool('PU2', 6, 81).entries.filter(e => e.item.unit === '6' && e.item.id).length, 52);
+    vm.runInContext(kind + ' = null', sandbox);
+}
+assert.equal(content.buildPool('PU2', 6, 69, {pageOnly:true}).entries.length, 12, 'weather has no past-tense scramble or dialogue');
 for (const [id, sentences, answers] of [
     ['M13', ['It ___ cold yesterday.','___ hot today.'], ['was',"it's"]],
     ['M14', ['We ___ on holiday last week.','___ at school today.'], ['were',"we're"]]

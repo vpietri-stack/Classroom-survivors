@@ -37,6 +37,9 @@
   // Version token per path prefix — bump ONE group when its files change and
   // only that group re-downloads. Unmatched paths fall into the 'misc' group.
   var GROUP_VERSIONS = [
+    { prefix: 'pu2_u6_p69_assets/', token: 'pu2-u6-p69-v1' },
+    { prefix: 'pu2_u6_p71_assets/', token: 'pu2-u6-p71-v1' },
+    { prefix: 'pu2_u6_p72_assets/', token: 'pu2-u6-p72-v1' },
     { prefix: 'pu3_u6_p69_assets/', token: 'pu3-u6-p69-v1' },
     { prefix: 'pu3_u6_p71_assets/', token: 'pu3-u6-p71-v1' },
     { prefix: 'pu3_u6_p72_assets/', token: 'pu3-u6-p72-v1' },

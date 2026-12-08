@@ -960,19 +960,19 @@ TEACHING_CONTENT["PU2"] = {
         }
     },
     "6": {
-        "78": {
+        "69": {
             vocab: [
-                'cloud', 'cloudy', 'rainbow', 'rain', 'rainy', 'snow', 'snowy', 'sun', 'sunny', 'wind', 'windy', 'fog', 'foggy', 'hot', 'cold',
-                'boots', 'coat', 'scarf', 'sweater', 'gloves', 'hat', 'raincoat', 'umbrella',
+                'cloud', 'cloudy', 'rainbow', 'rain', 'rainy', 'snow', 'snowy', 'sun', 'sunny', 'wind', 'windy', 'fog', 'foggy', 'hot', 'cold', 'umbrella'
+            ]
+        },
+        "71": {
+            vocab: [
                 "am - was", "is - was", "are - were", "am not - wasn't", "isn't - wasn't", "aren't - weren't", 'yesterday', 'last night', 'last week'
             ],
             sentences: [
                 "It was sunny yesterday.",
                 "It was rainy last night.",
                 "It was cold and snowy.",
-                "There was a rainbow.",
-                "There was a scarf on the chair.",
-                "There were some boots on the floor.",
                 "I was at home yesterday.",
                 "We were at the park last week.",
                 "She was cold.",
@@ -988,10 +988,22 @@ TEACHING_CONTENT["PU2"] = {
                 { a: "Were you at school yesterday?", b: "No, I wasn't." },
                 { a: "Was she at the school?", b: "Yes, she was." },
                 { a: "Were they home?", b: "Yes, they were." },
-                { a: "Were there any clouds?", b: "Yes, there were." },
-                { a: "Was there a rainbow?", b: "No, there wasn't." },
                 { a: "Was he in the bin?", b: "Yes, he was." },
                 { a: "What was the weather like?", b: "It was cloudy and windy." }
+            ]
+        },
+        "72": {
+            vocab: [
+                'boots', 'coat', 'scarf', 'sweater', 'gloves', 'hat', 'raincoat', 'T-shirt', 'shorts'
+            ],
+            sentences: [
+                "There was a rainbow.",
+                "There was a scarf on the chair.",
+                "There were some boots on the floor."
+            ],
+            sentencePairs: [
+                { a: "Were there any clouds?", b: "Yes, there were." },
+                { a: "Was there a rainbow?", b: "No, there wasn't." }
             ]
         },
         "81": {
@@ -1489,7 +1501,7 @@ AVAILABLE_CONTENT["PU2"] = {
     "3": [31, 33, 40, 43],
     "4": [45, 46, 47, 54],
     "5": [57, 59, 60, 62, 64, 66],
-    "6": [78, 81],
+    "6": [69, 71, 72, 81],
     "7": [83, 85, 87, 93],
     "8": [95, 96, 97, 98, 104],
     "9": [107, 109, 116, 119]
@@ -1516,3 +1528,14 @@ TEACHING_CONTENT.PU2["5"]["66"] = {
         { a: "Is the monkey behind the tree?", b: "Yes, it is. Look at its tail!" }
     ]
 };
+
+// Existing page 78 assignments keep their original lesson scope without offering
+// the retired page for new assignments (p. 78 itself is Movers listening).
+{
+    const u6 = TEACHING_CONTENT.PU2["6"];
+    u6["78"] = {
+        vocab: [...u6["69"].vocab, ...u6["72"].vocab.filter(word => word !== 'T-shirt' && word !== 'shorts'), ...u6["71"].vocab],
+        sentences: [...u6["71"].sentences, ...u6["72"].sentences],
+        sentencePairs: [...u6["71"].sentencePairs, ...u6["72"].sentencePairs]
+    };
+}

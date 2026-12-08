@@ -52,6 +52,19 @@ const archivedFix = { type: 'exercise', eventId: 'fix', exerciseType: 'findAndFi
             return route.fulfill({ contentType: file.endsWith('.html') ? 'text/html' : file.endsWith('.css') ? 'text/css' : file.endsWith('.js') ? 'text/javascript' : 'application/octet-stream', body: fs.readFileSync(file) });
         });
         await page.goto('https://dashboard.test/teacher_dashboard.html');
+        const assignmentOptions = await page.evaluate(() => {
+            const pick = (id, value) => {
+                populatePageSelect(id, 'PU2', '6', value);
+                return [...document.getElementById(id).options].filter(o => o.value)
+                    .map(o => [o.value, o.text, o.selected, o.disabled]);
+            };
+            return { add: pick('addPage', ''), bulk: pick('bulkPage', ''),
+                legacy: pick('settingsPage', '78'), paired: pick('settingsPage', '72') };
+        });
+        assert.deepEqual(assignmentOptions.add.map(o => o.slice(0,2)), [['69','69'],['71','71'],['72','72\u201373'],['81','81']]);
+        assert.deepEqual(assignmentOptions.bulk, assignmentOptions.add);
+        assert.deepEqual(assignmentOptions.legacy.at(-1), ['78','78 (existing assignment)',true,true]);
+        assert.deepEqual(assignmentOptions.paired.find(o => o[0] === '72'), ['72','72\u201373',true,false]);
         await page.locator('#studentsTableBody tr').filter({ hasText: 'Example Student' }).click();
         await page.getByRole('button', { name: 'Exercises', exact: true }).click();
         assert.match(await page.locator('#exercisesTableBody').innerText(), /Missing Words/);

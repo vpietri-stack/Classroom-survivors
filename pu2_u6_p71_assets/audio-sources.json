@@ -1,0 +1,390 @@
+[
+  {
+    "id": "today",
+    "text": "Today",
+    "seconds": 1.658,
+    "source": "Youdao (British English)",
+    "bytes": 10605
+  },
+  {
+    "id": "cold-yesterday",
+    "text": "It was cold yesterday.",
+    "seconds": 2.116,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721142-25nyqWneefTBVWCUVo75",
+    "bytes": 13341
+  },
+  {
+    "id": "yesterday",
+    "text": "Yesterday",
+    "seconds": 1.523,
+    "source": "Youdao (British English)",
+    "bytes": 9741
+  },
+  {
+    "id": "hot-today",
+    "text": "It is hot today.",
+    "seconds": 1.724,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721145-JO337KpnApdwC9Qg0WSF",
+    "bytes": 10893
+  },
+  {
+    "id": "school-now",
+    "text": "I am at school now.",
+    "seconds": 1.698,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721147-eC29fvpaL4Dt9ogxZPRJ",
+    "bytes": 10749
+  },
+  {
+    "id": "home-yesterday",
+    "text": "I was at home yesterday.",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721147-H6sLgQSli5NTjuIeau9D",
+    "bytes": 12621
+  },
+  {
+    "id": "last-night",
+    "text": "last night",
+    "seconds": 0.936,
+    "source": "Youdao (British English)",
+    "bytes": 10374
+  },
+  {
+    "id": "title-1",
+    "text": "Today or Yesterday?",
+    "seconds": 2.612,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721146-LPZXmMPXk3j7g2GbZ6VK",
+    "bytes": 16221
+  },
+  {
+    "id": "last-week",
+    "text": "last week",
+    "seconds": 1.104,
+    "source": "Youdao (British English)",
+    "bytes": 7149
+  },
+  {
+    "id": "happy-now",
+    "text": "I am happy today.",
+    "seconds": 1.724,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721150-0tcbEd5i6ZlVpkySoGCi",
+    "bytes": 10893
+  },
+  {
+    "id": "happy-past",
+    "text": "I was happy yesterday.",
+    "seconds": 1.829,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721150-bSb83zp6hWySsc7VfcdW",
+    "bytes": 11613
+  },
+  {
+    "id": "she-past",
+    "text": "She was at school yesterday.",
+    "seconds": 2.247,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721156-kdH1kFMAnn9JgAQnsQu5",
+    "bytes": 14061
+  },
+  {
+    "id": "they-now",
+    "text": "They are at home now.",
+    "seconds": 1.463,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721158-EsxlP93G2bQLYwNFfCdZ",
+    "bytes": 9309
+  },
+  {
+    "id": "they-past",
+    "text": "They were at home last night.",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721165-OyoLeb0kapAgUKZ9TeOt",
+    "bytes": 12621
+  },
+  {
+    "id": "title-2",
+    "text": "Am, Is, Are → Was, Were",
+    "seconds": 4.989,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721152-E64Y7IVxQcrp63mFgF1U",
+    "bytes": 30477
+  },
+  {
+    "id": "she-now",
+    "text": "She is at school now.",
+    "seconds": 2.534,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721245-xIheVFhiBRdWaG8ZH5V3",
+    "bytes": 15789
+  },
+  {
+    "id": "not-windy-now",
+    "text": "It isn’t windy today.",
+    "seconds": 2.351,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721174-9QBzMhwEuciVVchQap6o",
+    "bytes": 14637
+  },
+  {
+    "id": "title-3",
+    "text": "Wasn’t or Weren’t?",
+    "seconds": 2.429,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721174-6MSUjiNjgH2yXQv3TjDg",
+    "bytes": 15213
+  },
+  {
+    "id": "not-windy-past",
+    "text": "It wasn’t windy yesterday.",
+    "seconds": 2.482,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721177-eTsBfj8OhsqNPo2BW1sg",
+    "bytes": 15501
+  },
+  {
+    "id": "not-home-now",
+    "text": "We aren’t at home now.",
+    "seconds": 1.698,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721178-K2pqIVaP7jyNRrg6cwHY",
+    "bytes": 10749
+  },
+  {
+    "id": "not-home-past",
+    "text": "We weren’t at home last night.",
+    "seconds": 1.881,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721180-RWWgmexM4aaEqbpC5Awb",
+    "bytes": 11901
+  },
+  {
+    "id": "rule-was",
+    "text": "I / he / she / it → was",
+    "seconds": 5.277,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721165-j7O1Gbu7af3otIsWjhCK",
+    "bytes": 32205
+  },
+  {
+    "id": "not-school",
+    "text": "I wasn’t at school yesterday.",
+    "seconds": 2.116,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721190-YoBbI9vWiehxo9PUQRaC",
+    "bytes": 13341
+  },
+  {
+    "id": "at-home",
+    "text": "I was at home.",
+    "seconds": 1.411,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721194-v2cQgIFM0AgZZ078q3Vp",
+    "bytes": 9021
+  },
+  {
+    "id": "rule-were",
+    "text": "you / we / they → were",
+    "seconds": 4.232,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721172-seD0M5LbIMMh15wPpRoY",
+    "bytes": 26013
+  },
+  {
+    "id": "wasnt-contraction",
+    "text": "was not → wasn’t",
+    "seconds": 2.534,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721183-ggJZExM6HBWhs3D3xgtN",
+    "bytes": 15789
+  },
+  {
+    "id": "werent-contraction",
+    "text": "were not → weren’t",
+    "seconds": 2.247,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721185-7s56NO0ehbSgpmg7pTrL",
+    "bytes": 14061
+  },
+  {
+    "id": "are-question",
+    "text": "Are you at school now?",
+    "seconds": 1.646,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721207-D4UUsnGeDIPye8B3W5Kv",
+    "bytes": 10461
+  },
+  {
+    "id": "title-4",
+    "text": "Were You at School?",
+    "seconds": 1.593,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721199-qGIyXNdUkFvwgGufWsRr",
+    "bytes": 10173
+  },
+  {
+    "id": "are-statement",
+    "text": "You are at school now.",
+    "seconds": 2.194,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721201-lDb41MFXWzS8pnOyJhLN",
+    "bytes": 13773
+  },
+  {
+    "id": "were-question",
+    "text": "Were you at school yesterday?",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721217-0xHfZtlq3u8jidxyTHLw",
+    "bytes": 12621
+  },
+  {
+    "id": "answer-i-yes",
+    "text": "Yes, I was.",
+    "seconds": 1.881,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721220-QIdmNkbmxAlspXuJZgyP",
+    "bytes": 11901
+  },
+  {
+    "id": "answer-i-no",
+    "text": "No, I wasn’t.",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721221-vevnYnwCxKtXBkOj9t3C",
+    "bytes": 12621
+  },
+  {
+    "id": "sunny-question",
+    "text": "Was it sunny yesterday?",
+    "seconds": 1.881,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721222-x6svizhHrDeht2qdGqEw",
+    "bytes": 11901
+  },
+  {
+    "id": "answer-it-yes",
+    "text": "Yes, it was.",
+    "seconds": 1.881,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721223-o2xnoJyhOJHwBPlYuHW0",
+    "bytes": 11901
+  },
+  {
+    "id": "were-question-rule",
+    "text": "Were you at school yesterday?",
+    "seconds": 2.142,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721213-fgEymtBTRYiZDsvuGSse",
+    "bytes": 13485
+  },
+  {
+    "id": "answer-it-no",
+    "text": "No, it wasn’t.",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721225-tLbYtMOCEyXdYcIiGUZA",
+    "bytes": 12621
+  },
+  {
+    "id": "were-statement",
+    "text": "You were at school yesterday.",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721210-gF5120GJJkmGx20rfBV4",
+    "bytes": 12621
+  },
+  {
+    "id": "weather-answer",
+    "text": "It was cloudy.",
+    "seconds": 1.28,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721230-y2I26govmJtrh8BafMel",
+    "bytes": 8301
+  },
+  {
+    "id": "weather-question",
+    "text": "What was the weather like yesterday?",
+    "seconds": 2.429,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796721228-SSS7KWpJZgxlyZzhLonj",
+    "bytes": 15213
+  }
+]

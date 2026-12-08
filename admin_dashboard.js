@@ -86,21 +86,22 @@ function populatePageSelect(selId, book, unit, currentVal) {
     const sel = document.getElementById(selId);
     sel.innerHTML = '<option value="">—</option>';
     if (!book || !unit || !AVAILABLE_CONTENT[book] || !AVAILABLE_CONTENT[book][unit]) return;
-    const pairedPU3Unit6 = book === 'PU3' && String(unit) === '6';
-    if (pairedPU3Unit6 && String(currentVal) === '73') currentVal = '72';
+    const pairedUnit6 = ['PU2', 'PU3'].includes(book) && String(unit) === '6';
+    if (pairedUnit6 && String(currentVal) === '73') currentVal = '72';
     AVAILABLE_CONTENT[book][unit].forEach(p => {
         const ps = String(p);
         const label = book === 'PU3' && String(unit) === '4' && ps === '48' ? '48–49' :
             book === 'PU3' && String(unit) === '5' && ps === '60' ? '60–61' :
             book === 'PU3' && String(unit) === '5' && ps === '62' ? '62–63' :
-            pairedPU3Unit6 && ps === '72' ? '72–73' :
+            pairedUnit6 && ps === '72' ? '72–73' :
             book === 'Phonics1' && ps === '4' ? 'Page 4 - Picture book: The Big Bag' : book === 'Phonics1' ? `Page ${ps} - ${PhonicsContent.page(ps).letter.toUpperCase()} ${PhonicsContent.page(ps).letter}` : ps;
         sel.innerHTML += `<option value="${ps}" ${ps===String(currentVal)?'selected':''}>${label}</option>`;
     });
     // Preserve retired review-page assignments when editing unrelated settings.
     const existingReview = (book === 'Think0' && String(unit) === '4' && String(currentVal) === '45')
         || (book === 'PU3' && String(unit) === '3' && String(currentVal) === '40')
-        || (book === 'PU3' && String(unit) === '5' && String(currentVal) === '66');
+        || (book === 'PU3' && String(unit) === '5' && String(currentVal) === '66')
+        || (book === 'PU2' && String(unit) === '6' && String(currentVal) === '78');
     if (selId === 'settingsPage' && existingReview) {
         const legacy = new Option(currentVal + ' (existing assignment)', String(currentVal), true, true);
         legacy.disabled = true;

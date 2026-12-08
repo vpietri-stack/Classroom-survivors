@@ -233,6 +233,11 @@ function getSortedPagesForBook(book) {
             if (b === 'PU3' && unit === '3' && legacyPU3 && !pages.some(page => String(page) === '40')) {
                 pages.push(40);
             }
+            // Keep the old weather assignment accessible only for existing placements or resumes.
+            if (b === 'PU2' && unit === '6' && [authActiveUser, selectedClassContent].some(placement =>
+                placement?.book === 'PU2' && String(placement.unit) === '6' && String(placement.page) === '78')) {
+                pages.push(78);
+            }
             pages.sort((a, b) => (parseInt(a) || Infinity) - (parseInt(b) || Infinity));
             pages.forEach(page => {
                 sorted.push({ book: b, unit, page: page.toString(), absIndex: absIndex++ });

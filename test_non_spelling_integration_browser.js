@@ -142,12 +142,12 @@ async function waitBoard(page, index) { await page.waitForFunction(i => STUDY_ST
             // PU3 Unit 8 P98 boards are now assigned to P99 for Study.
             const items = [['1', '7'], ['1', '9'], ['1', '11'], ['1', '14'], ['1', '16'], ['2', '19'], ['2', '21'], ['2', '23'], ['2', '28'], ['3', '31'], ['3', '33'], ['3', '35'], ['3', '36'], ['3', '40'], ['4', '45'], ['4', '47'], ['4', '48'], ['4', '54'], ['5', '57'], ['5', '59'], ['5', '60'], ['5', '62'], ['6', '69'], ['6', '71'], ['6', '72'], ['7', '83'], ['7', '85'], ['7', '87'], ['8', '95'], ['8', '97'], ['8', '99'], ['9', '107'], ['9', '110'], ['9', '111']].flatMap(([unit, page]) =>
                 TEACHING_CONTENT.PU3[unit][page].nonSpellingExercises.filter(e => e.id).map(e => ({ ...e, book: 'PU3', unit, page })));
-            for (const [unit, pages] of [['1', ['7', '9', '10', '16']], ['2', ['19', '21', '22', '24']], ['3', ['31', '33', '40']], ['4', ['45', '46', '47', '54']], ['5', ['57', '60', '62']], ['6', ['78', '81']], ['7', ['83', '85', '87']], ['8', ['95', '96', '97', '98', '104']], ['9', ['107', '109', '116', '119']]]) {
+            for (const [unit, pages] of [['1', ['7', '9', '10', '16']], ['2', ['19', '21', '22', '24']], ['3', ['31', '33', '40']], ['4', ['45', '46', '47', '54']], ['5', ['57', '60', '62']], ['6', ['69', '71', '72', '81']], ['7', ['83', '85', '87']], ['8', ['95', '96', '97', '98', '104']], ['9', ['107', '109', '116', '119']]]) {
                 for (const page of pages) items.push(...TEACHING_CONTENT.PU2[unit][page].nonSpellingExercises.filter(e => e.id).map(e => ({ ...e, book: 'PU2', unit, page })));
             }
             // Keep this real-browser sweep bounded to exercise pages touched by
             // the current batch; the broader selector regression covers legacy pools.
-            const affectedPages = new Set(['PU2|8|95', 'PU3|8|99', 'PU2|2|24']);
+            const affectedPages = new Set(['PU2|8|95', 'PU3|8|99', 'PU2|2|24', 'PU2|6|69', 'PU2|6|71', 'PU2|6|72']);
             const affected = items.filter(item => affectedPages.has([item.book, item.unit, item.page].join('|')));
             // Smoke-test representative relocated boards from the paired releases.
             for (const [unit, page] of [['4', '48'], ['5', '60'], ['6', '72']]) {
@@ -279,6 +279,25 @@ async function waitBoard(page, index) { await page.waitForFunction(i => STUDY_ST
         await page.keyboard.type('t');
         ok(await page.evaluate(() => NonSpellingWidget.getState().input[0] === "couldn't"), 'smart apostrophe input uses the same contracted answer as the on-screen keyboard');
         await page.evaluate(() => NonSpellingWidget.destroy());
+        const u6 = await page.evaluate(() => {
+            const result = [];
+            for (const pageNum of ['69', '71', '72', '78', '81']) {
+                const content = TEACHING_CONTENT.PU2[6][pageNum];
+                const translated = [...content.vocab, ...(content.sentences || [])]
+                    .every(word => /\p{Script=Han}/u.test(getLocalTranslation(word)));
+                authActiveUser = { id: 'pu2-u6-test', role: 'student', book:'PU2', unit:'6', page:pageNum,
+                    sessionCount: 0, srState: { vocab: {}, sentences: {}, sentencePairs: {} }, targets: [] };
+                selectedClassContent = { book:'PU2', unit:'6', page:pageNum };
+                initStudyMode();
+                result.push([pageNum, STUDY_STATE.active, STUDY_STATE.words.length, STUDY_STATE.nonSpellingExercises.length, translated]);
+                exitStudyMode();
+            }
+            return result;
+        });
+        for (const [p, active, words, boards, translated] of u6) {
+            ok(active && words === 5 && boards === 5, 'PU2 Unit 6 page ' + p + ' starts real Study with vocabulary and exercises');
+            ok(translated, 'PU2 Unit 6 page ' + p + ' has Simplified Chinese vocabulary and scramble translations');
+        }
         ok(errors.length === 0, 'no real-app browser script errors: ' + errors.join('; '));
         console.log(assertions + ' real-app integration checks passed.');
     } finally { await browser.close(); }

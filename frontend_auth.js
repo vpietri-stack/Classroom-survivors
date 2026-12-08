@@ -14,7 +14,7 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-08c';
+const APP_VERSION = '2026-12-08d';
 window.BanBanFeedback?.version(APP_VERSION);
 
 // --- SESSION TOKEN (c) design) ---
@@ -795,11 +795,9 @@ async function flushAnalytics(opts = {}) {
                     if (typeof persistPendingSR === 'function') persistPendingSR();
                     return await flushAnalytics({ ...opts, _retried: true });
                 }
-                // Even after a silent re-login we're still 401 — the running
-                // client build is stale (e.g. pinned by an iOS home-screen PWA).
-                // Show the reload banner so the student/teacher can self-heal.
-                registerUpdateBanner('save-401');
             }
+            // Do not infer a newer app version from an authentication failure.
+            if (response.status === 401) registerUpdateBanner('save-401');
             throw new Error('saveAnalytics responded ' + response.status);
         }
 
@@ -1106,10 +1104,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // ---------------------------------------------------------------------------
 // APP-UPDATE BANNER + SERVICE WORKER
 // ---------------------------------------------------------------------------
-// If the live API rejects our save with 401 (stale client / rotated creds), the
-// student's progress is saved locally but NOT synced. Rather than silently
-// re-queue forever, surface a visible, tappable banner so the user (or teacher)
-// knows to reload — which pulls the current build and self-heals.
+// A confirmed newer version asks for a refresh. A rejected save after silent
+// sign-in recovery asks for sign-in again. Queued progress still follows the
+// existing persistence and navigation/flush hooks.
 //
 // SAVE-BLOCKED DETECTOR (2026-09-16, "Val PC uBlock"): consecutive NETWORK
 // failures (fetch threw — blocked/offline) with the page itself loading fine
@@ -1131,6 +1128,7 @@ function noteFlushNetworkSuccess() {
     _netFailStreak = 0;
 }
 function registerSaveBlockedBanner() {
+    if (_updateBannerReason) return;
     let banner = document.getElementById('appUpdateBanner');
     if (!banner) {
         banner = document.createElement('div');
@@ -1148,26 +1146,39 @@ function registerSaveBlockedBanner() {
     banner.onclick = () => { _netBannerShown = false; _netFailStreak = 0; flushAnalytics(); };
     banner.style.display = 'block';
 }
-let _updateBannerShown = false;
+let _updateBannerReason = null;
+function refreshForAppUpdate() {
+    // Preserve the current screen and saved sign-in; refresh only this tab.
+    const url = new URL(location.href);
+    url.searchParams.set('_cb', String(Date.now()));
+    location.replace(url.href);
+}
 function registerUpdateBanner(reason) {
-    if (_updateBannerShown) return;
-    _updateBannerShown = true;
+    if (_updateBannerReason === 'version-watchdog' || _updateBannerReason === reason) return;
+    _updateBannerReason = reason;
+    const isUpdate = reason === 'version-watchdog';
     let banner = document.getElementById('appUpdateBanner');
     if (!banner) {
         banner = document.createElement('div');
         banner.id = 'appUpdateBanner';
-        banner.style.cssText = [
-            'position:fixed', 'left:0', 'right:0', 'bottom:0', 'z-index:999998',
-            'background:#b91c1c', 'color:#fff', 'font-family:system-ui,sans-serif',
-            'font-size:14px', 'padding:12px 16px', 'text-align:center', 'cursor:pointer',
-            'box-shadow:0 -4px 12px rgba(0,0,0,.3)'
-        ].join(';');
-        banner.setAttribute('role', 'alert');
         document.body.appendChild(banner);
     }
-    banner.innerHTML = '⚠️ 无法保存进度 — 点击重新输入密码';
-    banner.onclick = () => showReloginOverlay();
-    banner.style.display = 'block';
+    banner.style.cssText = [
+        'position:fixed', 'left:0', 'right:0', 'bottom:0', 'z-index:999998',
+        'background:#b91c1c', 'color:#fff', 'font-family:system-ui,sans-serif',
+        'text-align:center', 'box-shadow:0 -4px 12px rgba(0,0,0,.3)'
+    ].join(';');
+    banner.setAttribute('role', 'alert');
+    banner.onclick = null;
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.style.cssText = 'display:block;width:100%;padding:12px 16px;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer';
+    action.textContent = isUpdate
+        ? '班班已更新，点击刷新页面即可继续'
+        : '无法同步进度，点击重新登录';
+    action.onclick = isUpdate ? refreshForAppUpdate : showReloginOverlay;
+    banner.replaceChildren(action);
+    if (isUpdate) document.getElementById('reloginOverlay')?.remove();
 }
 
 function showReloginOverlay() {
@@ -1218,10 +1229,11 @@ function showReloginOverlay() {
                 if (authActiveUser) authActiveUser.password = pwd;
                 // Hide overlay + banner, retry the flush
                 overlay.remove();
-                const banner = document.getElementById('appUpdateBanner');
-                if (banner) banner.style.display = 'none';
-                _updateBannerShown = false;
-                _versionWatchdogSuppressed = true; // auth is fixed; stop nagging about code version
+                if (_updateBannerReason === 'save-401') {
+                    const banner = document.getElementById('appUpdateBanner');
+                    if (banner) banner.style.display = 'none';
+                    _updateBannerReason = null;
+                }
                 flushAnalytics();
             } else {
                 errDiv.innerText = '密码不正确，请重试或联系老师';
@@ -1272,13 +1284,10 @@ function registerAppUpdateServiceWorker() {
 //
 // This polls a tiny version.json (fetched with cache:'no-store' so WeChat can't
 // serve a cached copy) every 60s. When the live version is newer than the
-// running APP_VERSION, we surface the same reload banner the SW/bad-token paths
-// use. A single tap reloads index.html — and because THIS build stamps every
-// <script> with ?v=APP_VERSION, the reload actually pulls fresh JS, breaking the
-// stale cache. This is the only self-heal that reaches WeChat users.
+// running APP_VERSION, offer a cache-busted refresh of the current page.
+// Only a confirmed newer build changes the banner to the update message.
 // ---------------------------------------------------------------------------
 let _versionWatchdogStarted = false;
-let _versionWatchdogSuppressed = false; // set after successful re-login (auth fixed, code version irrelevant)
 function _parseVersion(v) {
     // "2026-07-23c" -> [2026,7,23,99] (letters become a trailing minor so
     // "a"<"b"); allows simple greater-than comparison.
@@ -1301,7 +1310,7 @@ async function startVersionWatchdog() {
             const res = await fetch('version.json?v=' + Date.now(), { cache: 'no-store' });
             if (res.ok) {
                 const data = await res.json();
-                if (data && data.version && _versionGreater(data.version, APP_VERSION) && !_versionWatchdogSuppressed) {
+                if (data && data.version && _versionGreater(data.version, APP_VERSION)) {
                     registerUpdateBanner('version-watchdog');
                 }
             }
@@ -1564,6 +1573,8 @@ let _offlineFallback = false;
 let _offlineRetryTimer = null;
 
 function showOfflineBanner() {
+    if (!_offlineRetryTimer) _offlineRetryTimer = setInterval(retryOfflineLogin, 30000);
+    if (_updateBannerReason) return;
     let banner = document.getElementById('appUpdateBanner');
     if (!banner) {
         banner = document.createElement('div');
@@ -1580,10 +1591,6 @@ function showOfflineBanner() {
     banner.innerHTML = '⚠️ 无法连接服务器 — 进度暂时无法保存，请检查网络';
     banner.onclick = () => retryOfflineLogin();
     banner.style.display = 'block';
-    // Auto-retry every 30 seconds
-    if (!_offlineRetryTimer) {
-        _offlineRetryTimer = setInterval(retryOfflineLogin, 30000);
-    }
 }
 
 async function retryOfflineLogin() {
@@ -1606,7 +1613,7 @@ async function retryOfflineLogin() {
             clearInterval(_offlineRetryTimer);
             _offlineRetryTimer = null;
             const banner = document.getElementById('appUpdateBanner');
-            if (banner) banner.style.display = 'none';
+            if (banner && !_updateBannerReason) banner.style.display = 'none';
             console.log('Connection restored — re-logged in successfully');
             // Flush any events that queued up while offline
             if (analyticsQueue.length > 0) flushAnalytics();

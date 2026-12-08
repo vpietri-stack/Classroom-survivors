@@ -214,16 +214,9 @@ SW-independent rescue:
 
 - `startVersionWatchdog()` (frontend_auth.js:1103): first `tick` at 5 s after load, then every
   **60 s**; fetches `version.json?v=Date.now()` with `cache:'no-store'`.
-- `_parseVersion()` / `_versionGreater()`: stamps compare as
-  year → month → day → letter (`a`=1). If live `version` **>** running `APP_VERSION` (and not
-  suppressed), → `registerUpdateBanner('version-watchdog')`.
-- `registerUpdateBanner(reason)` (:960): fixed red bottom banner
-  `⚠️ 无法保存进度 — 点击重新输入密码`, shown to **all** users (students + teacher), once per
-  page load. Tap → `showReloginOverlay()`: re-enter password (updates cached password,
-  retries `flushAnalytics()`, suppresses the watchdog via `_versionWatchdogSuppressed`) or
-  "强制刷新页面" (unregister SWs, delete caches, `location.replace(?_cb=…)`).
-- Banner also fires from `registerUpdateBanner('save-401')` on unfixable 401 flushes —
-  same banner, different reason.
+- `_versionGreater()` compares the release stamps; an equal, older, or invalid stamp does not show an update.
+- A confirmed newer release shows `班班已更新，点击刷新页面即可继续` on both student and dashboard pages. Clicking it refreshes the same URL with a cache-busting query parameter without clearing sign-in or local progress.
+- An analytics save that still returns 401 after silent recovery shows a separate sign-in action. The two cases do not imply each other: sign-in does not suppress later update checks, and a confirmed update takes precedence over sign-in and connection warnings.
 
 ### Save-blocked banner (orange) — a different failure, different advice
 
@@ -239,7 +232,8 @@ resets the streak and retries `flushAnalytics()`. Any successful flush zeroes th
 
 | Banner | Color | Trigger | Intended user action |
 |---|---|---|---|
-| `registerUpdateBanner` | red | version drift / watchdog, or unfixable 401 | re-enter password, or force-refresh |
+| App updated | red | confirmed newer version | refresh the current page |
+| Unable to sync progress | red | save still returns 401 after silent recovery | sign in again |
 | `registerSaveBlockedBanner` | orange | 5 consecutive **network-throw** flushes | disable/allowlist uBlock–AdGuard, then retry |
 
 **THREE-STAMP RULE** — all three must be byte-identical after every deploy:

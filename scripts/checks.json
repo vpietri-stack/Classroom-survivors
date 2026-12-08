@@ -50,6 +50,7 @@
     "test_target_reports.js",
     "test_target_reports_browser.js",
     "test_non_spelling_content.js",
+    "test_pu3_u5_reassignment.js",
     "test_think0_unit4_distribution.js",
     "test_non_spelling_startup.js",
     "test_non_spelling_integration_browser.js",
@@ -70,12 +71,18 @@
     "test_pu1_u7_preview_browser.js",
     "scripts/checks.test.mjs",
     "test_pu3_unit3_distribution.js",
+    "test_pu3_unit6_reassignment.js",
     "test_pu3_u2_food_release.js",
     "test_pu3_u2_food_browser.js",
     "test_pu1_u5_p59_media_browser.js",
     "test_pu1_u5_p59_notes.js",
     "test_pu1_u5_p59_preview_browser.js",
     "test_pu3_u3_p35_notes.js",
+
+    "test_pu3_u4_p48_notes.js",
+    "test_pu3_u5_p57_notes.js",
+    "test_pu3_u5_p59_notes.js",
+    "test_pu3_u5_p60_notes.js",
     "test_pu3_u3_p35_preview_browser.js",
     "test_pu3_u3_p35_media_browser.js",
     "test_pu3_u3_p35_cache_browser.js",
@@ -86,6 +93,12 @@
     "test_pu2_u5_p60_preview_browser.js",
     "test_pu2_u5_p60_media_browser.js",
     "test_pu2_u5_p60_cache_browser.js",
+    "test_pu3_u6_p69_notes.js",
+    "test_pu3_u6_p69_browser.js",
+    "test_pu3_u6_p71_notes.js",
+    "test_pu3_u6_p71_browser.js",
+    "test_pu3_u6_p72_notes.js",
+    "test_pu3_u6_p72_browser.js",
     "test_friendly_farm_notes_browser.js"
   ],
   "groups": {
@@ -100,11 +113,13 @@
         "test_dashboard_non_spelling.js",
         "test_asset_manifest.js",
         "test_non_spelling_content.js",
+        "test_pu3_u5_reassignment.js",
         "test_think0_unit4_distribution.js",
         "test_non_spelling_startup.js",
         "test_non_spelling_integration_browser.js",
         "test_vocab_normalization.js",
-        "test_pu3_unit3_distribution.js"
+        "test_pu3_unit3_distribution.js",
+        "test_pu3_unit6_reassignment.js"
       ]
     },
     "handwriting": {
@@ -158,7 +173,8 @@
     "notes": {
       "paths": [
         "^(preview_notes|interactive_notes|notes_speech|think_parks|pu2_race|friendly_farm)[^/]*\\.(js|html|css)$",
-        "^friendly_farm_assets/"
+        "^friendly_farm_assets/",
+        "^pu3_u6_p(69|71|72)"
       ],
       "tests": [
         "test_preview_notes_state.js",
@@ -175,6 +191,11 @@
     "test_banban_bug_reports.js",
     "test_banban_preview_controls.js",
         "test_pu3_u3_p35_notes.js",
+
+        "test_pu3_u4_p48_notes.js",
+        "test_pu3_u5_p57_notes.js",
+        "test_pu3_u5_p59_notes.js",
+        "test_pu3_u5_p60_notes.js",
         "test_pu3_u3_p35_preview_browser.js",
         "test_pu3_u3_p35_media_browser.js",
         "test_pu3_u3_p35_cache_browser.js",
@@ -185,6 +206,12 @@
         "test_pu2_u5_p60_preview_browser.js",
         "test_pu2_u5_p60_media_browser.js",
         "test_pu2_u5_p60_cache_browser.js",
+        "test_pu3_u6_p69_notes.js",
+        "test_pu3_u6_p69_browser.js",
+        "test_pu3_u6_p71_notes.js",
+        "test_pu3_u6_p71_browser.js",
+        "test_pu3_u6_p72_notes.js",
+        "test_pu3_u6_p72_browser.js",
         "test_friendly_farm_notes_browser.js"
       ]
     },

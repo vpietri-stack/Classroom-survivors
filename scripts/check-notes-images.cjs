@@ -29,6 +29,23 @@ function checkNotesImages() {
         if (note.reader.startsWith('phonics1_letter_notes.html?') || note.id === 'phonics1-u1-picture-book-p4') {
             continue;
         }
+        if (note.id === 'pu3-u4-p48') {
+            // Two independently lazy-loaded sections, each with its own image budget.
+            const lesson = require('../pu3_u4_p48_notes_data');
+            assert.equal(lesson.pages.length, 10);
+            for (let i = 0; i < 2; i++) {
+                let total = 0;
+                for (const { file, width, height } of lesson.pages.slice(i*5,(i+1)*5)) {
+                    const bytes = fs.readFileSync(path.resolve(root, lesson.assetBase, file));
+                    assert.ok(bytes.length <= PAGE_LIMIT, file);
+                    assert.deepEqual(webpDimensions(bytes), [width, height], file);
+                    total += bytes.length;
+                }
+                assert.ok(total <= LESSON_LIMIT, 'PU3 P48–49 section '+(i+1)+' image budget');
+                console.log(note.id + ': section '+ (i+1) + ', 5 WebP images, ' + total + ' bytes');
+            }
+            continue;
+        }
         if (note.id === 'pu1-u7-p90') {
             const context = { window: {} };
             vm.runInNewContext(fs.readFileSync(path.join(root, 'pu1_u7_p90_lesson.js'), 'utf8'), context, { timeout: 1000 });

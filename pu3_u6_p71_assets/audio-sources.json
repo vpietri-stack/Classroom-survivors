@@ -1,0 +1,308 @@
+[
+  {
+    "id": "should-not",
+    "text": "Shouldn’t",
+    "seconds": 0.993,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 6573
+  },
+  {
+    "id": "should",
+    "text": "Should",
+    "seconds": 0.862,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 5709
+  },
+  {
+    "id": "giving-advice",
+    "text": "Giving Advice",
+    "seconds": 1.463,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9309
+  },
+  {
+    "id": "listen",
+    "text": "You should listen carefully to your teacher.",
+    "seconds": 2.482,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15501
+  },
+  {
+    "id": "teacher-speaking",
+    "text": "You shouldn’t talk when your teacher is speaking.",
+    "seconds": 3.814,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 23421
+  },
+  {
+    "id": "put-hand-up",
+    "text": "You should put your hand up to ask a question.",
+    "seconds": 3.396,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 20973
+  },
+  {
+    "id": "eat-in-class",
+    "text": "You shouldn’t eat in class.",
+    "seconds": 2.378,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14925
+  },
+  {
+    "id": "advice-label",
+    "text": "Shouldn’t",
+    "seconds": 1.045,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 6861
+  },
+  {
+    "id": "advice-or-rule",
+    "text": "Advice or Rule?",
+    "seconds": 2.351,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14637
+  },
+  {
+    "id": "rule-label",
+    "text": "Mustn’t",
+    "seconds": 1.175,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 7581
+  },
+  {
+    "id": "exam-rule",
+    "text": "You mustn’t talk during an exam.",
+    "seconds": 2.847,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17661
+  },
+  {
+    "id": "base-verb",
+    "text": "After should or shouldn’t, use the base form of the verb. No to and no extra S.",
+    "seconds": 9.247,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 56109
+  },
+  {
+    "id": "friend-reading",
+    "text": "You shouldn’t talk while your friend is reading.",
+    "seconds": 2.56,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15933
+  },
+  {
+    "id": "finish-homework",
+    "text": "He should finish his homework.",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12621
+  },
+  {
+    "id": "no-finishes",
+    "text": "After should, say finish, not finishes.",
+    "seconds": 3.971,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 24429
+  },
+  {
+    "id": "should-i",
+    "text": "Should I…?",
+    "seconds": 0.89,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 5997
+  },
+  {
+    "id": "no-to",
+    "text": "After should, say finish, not to finish.",
+    "seconds": 4.101,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 25149
+  },
+  {
+    "id": "question-form",
+    "text": "Start with should, then the subject, then the base form of the verb.",
+    "seconds": 5.695,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 34797
+  },
+  {
+    "id": "short-answers",
+    "text": "Short answers",
+    "seconds": 1.541,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9885
+  },
+  {
+    "id": "yes-pattern",
+    "text": "For a yes answer, say yes, then the subject, then should.",
+    "seconds": 5.172,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 31629
+  },
+  {
+    "id": "help-question",
+    "text": "Should I help my friend?",
+    "seconds": 1.724,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10893
+  },
+  {
+    "id": "help-answer",
+    "text": "Yes, you should.",
+    "seconds": 1.358,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 8733
+  },
+  {
+    "id": "copy-answer",
+    "text": "No, we shouldn’t.",
+    "seconds": 1.933,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12189
+  },
+  {
+    "id": "copy-question",
+    "text": "Should we copy information from the Internet?",
+    "seconds": 3.318,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 20541
+  },
+  {
+    "id": "no-pattern",
+    "text": "For a no answer, say no, then the subject, then shouldn’t.",
+    "seconds": 5.642,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 34509
+  },
+  {
+    "id": "what-pattern",
+    "text": "To ask for specific advice, say: What should he do?",
+    "seconds": 5.068,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 31053
+  },
+  {
+    "id": "what-should-he",
+    "text": "What Should He Do?",
+    "seconds": 1.646,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10461
+  },
+  {
+    "id": "what-question",
+    "text": "What should he do?",
+    "seconds": 1.463,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9309
+  },
+  {
+    "id": "what-not-question",
+    "text": "What shouldn’t he do?",
+    "seconds": 1.724,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10893
+  },
+  {
+    "id": "tired-in-class",
+    "text": "He goes to bed late. Now he’s tired in class.",
+    "seconds": 4.389,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 26877
+  },
+  {
+    "id": "earlier-answer",
+    "text": "He should go to bed earlier.",
+    "seconds": 2.142,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 13485
+  },
+  {
+    "id": "games-answer",
+    "text": "He shouldn’t play computer games late at night.",
+    "seconds": 3.135,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 19389
+  },
+  {
+    "id": "yes-no-takeaway",
+    "text": "Answer a should he question with yes or no.",
+    "seconds": 4.049,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 24861
+  },
+  {
+    "id": "advice-takeaway",
+    "text": "If you ask what should he do, the answer gives specific advice.",
+    "seconds": 5.878,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 35805
+  }
+]

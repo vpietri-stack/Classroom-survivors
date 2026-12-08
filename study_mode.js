@@ -1,3 +1,8 @@
+// Standalone study previews do not load the full game script.
+function studyVocabSurfaceWord(item) {
+    return typeof getVocabSurfaceWord === "function" ? getVocabSurfaceWord(item) : item;
+}
+
 var studyPendingTimer = null;
 var studyRuntimeEpoch = 0;
 function studyCancelPending(action) {
@@ -48,10 +53,11 @@ function mountStudyWordSpeechGate(saved) {
     if (!window.SpeechUI || !SpeechUI.canOfferPractice()) { studyLater('scramble_next', advanceRoundCWord, 1000); return; }
     const area = document.getElementById('scramble-slots');
     if (!area || !window.SpeechUI) return;
-    const tiles = SpeechUI.completedWordTiles(area, currentTTSWord);
+    const target = studyVocabSurfaceWord(currentTTSWord);
+    const tiles = SpeechUI.completedWordTiles(area, target);
     document.getElementById('roundC-actions').style.display = 'none';
     const bank = document.getElementById('scramble-bank');
-    bank.replaceChildren(SpeechUI.makeSentenceGate({ target: currentTTSWord, wordTiles: tiles,
+    bank.replaceChildren(SpeechUI.makeSentenceGate({ target, wordTiles: tiles,
         mode: 'study', resumeState: saved || null, onDone: advanceRoundCWord }));
 }
 
@@ -238,7 +244,9 @@ function renderRoundAWords() {
     STUDY_STATE.remainingWordsRoundA.sort(() => 0.5 - Math.random()).forEach(word => {
         const btn = document.createElement('button');
         btn.className = "game-btn bg-indigo-500 hover:bg-indigo-400 text-xl sm:text-2xl px-6 py-4 rounded-xl shadow-lg transform transition-all active:scale-95 w-full sm:w-auto";
-        btn.innerText = word;
+        const label = studyVocabSurfaceWord(word);
+        const ambiguous = STUDY_STATE.remainingWordsRoundA.some(other => other !== word && studyVocabSurfaceWord(other) === label);
+        btn.innerText = ambiguous ? label + " (" + getLocalTranslation(word) + ")" : label;
         btn.onclick = () => checkRoundA(word, btn);
         container.appendChild(btn);
     });
@@ -331,8 +339,9 @@ function nextRoundCWord() {
         return;
     }
 
-    const word = STUDY_STATE.words[STUDY_STATE.currentWordIndex];
-    currentTTSWord = word;
+    const vocabItem = STUDY_STATE.words[STUDY_STATE.currentWordIndex];
+    const word = studyVocabSurfaceWord(vocabItem);
+    currentTTSWord = vocabItem;
 
     const container = document.getElementById('study-game-area');
     container.innerHTML = `
@@ -351,8 +360,8 @@ function nextRoundCWord() {
             </div>
         </div>
     `;
-    showTranslation('roundC-translation', word);
-    showVocabImage('roundC-image', word);
+    showTranslation('roundC-translation', vocabItem);
+    showVocabImage('roundC-image', vocabItem);
 
     // Setup Slots — group consecutive LETTER slots into one .word-group so a word
     // (e.g. "danced") never breaks across lines; separators stay individual flex
@@ -481,7 +490,7 @@ function resetSlotColors() {
 function checkRoundC() {
     if (STUDY_STATE.isTransitioning) return;
     const slots = roundCSlots();
-    const targetWord = currentTTSWord;
+    const targetWord = studyVocabSurfaceWord(currentTTSWord);
 
     // Fill state: every non-fixed slot must have a letter.
     let isFull = true;
@@ -514,7 +523,7 @@ function checkRoundC() {
         STUDY_STATE.isTransitioning = true;
         STUDY_STATE._roundCFrozen = true;
         playHappySound();
-        srStudyResults.push({ type: 'vocab', key: itemKey(targetWord), firstAttempt: exerciseAttempts === 1 });
+        srStudyResults.push({ type: 'vocab', key: itemKey(currentTTSWord), firstAttempt: exerciseAttempts === 1 });
         queueExerciseEvent('wordScramble', 'study', targetWord);
         if (window.SpeechUI && SpeechUI.adaptiveEnabled() && SpeechUI.canOfferPractice()) {
             mountStudyWordSpeechGate();
@@ -532,7 +541,7 @@ function checkRoundC() {
     // The canonical collapse in finalizeSession keeps this first record even
     // after the later success push.
     if (exerciseAttempts === 1) {
-        srStudyResults.push({ type: 'vocab', key: itemKey(targetWord), firstAttempt: false });
+        srStudyResults.push({ type: 'vocab', key: itemKey(currentTTSWord), firstAttempt: false });
     }
     incrementExerciseAttempts();
     studyLater('scramble_reset', clearRoundC, 5000);
@@ -602,8 +611,9 @@ function nextRoundDWord(saved) {
         return;
     }
 
-    const word = STUDY_STATE.words[STUDY_STATE.currentWordIndex];
-    currentTTSWord = word;
+    const vocabItem = STUDY_STATE.words[STUDY_STATE.currentWordIndex];
+    const word = studyVocabSurfaceWord(vocabItem);
+    currentTTSWord = vocabItem;
 
     const container = document.getElementById('study-game-area');
     container.innerHTML = `
@@ -626,8 +636,8 @@ function nextRoundDWord(saved) {
             </div>
         </div>
     `;
-    showTranslation('roundD-translation', word, STUDY_STATE.act3 ? 'Act3' : undefined);
-    if (!STUDY_STATE.phonics) showVocabImage('roundD-image', word, STUDY_STATE.act3 ? 'Act3' : undefined);
+    showTranslation('roundD-translation', vocabItem, STUDY_STATE.act3 ? 'Act3' : undefined);
+    if (!STUDY_STATE.phonics) showVocabImage('roundD-image', vocabItem, STUDY_STATE.act3 ? 'Act3' : undefined);
 
     // Slots are 1:1 with the word's characters. Punctuation and spaces stay
     // visible and fixed; a RANDOM subset of the letters (max ROUND_D_MAX_GAPS)

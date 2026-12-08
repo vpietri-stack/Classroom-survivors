@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#086b68">
+  <title>PU3 Unit 5 p.57 · 点读预习 · Classroom Survivors</title>
+  <link rel="stylesheet" href="interactive_notes_poc.css?v=2026-11-03e">
+  <script defer src="asset_cache.js?v=2026-12-08a"></script>
+  <script defer src="pu3_u5_p57_notes_data.js?v=2"></script>
+  <script defer src="interactive_notes_poc.js?v=pu3-p35-v2"></script>
+  <script defer src="notes_speech.js?v=welcome-speech-1"></script>
+  <style>
+    @font-face { font-family: P57Fredoka; src: url("fonts/Fredoka-700-latin.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+    .p57-caption-layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+    .p57-caption-layer text { fill: #080c37; font-family: P57Fredoka, Fredoka, system-ui, sans-serif; font-weight: 700; }
+    .p57-caption-layer .p57-caption-cn { font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 34px; }
+  </style>
+
+  <script defer src="pu3_u5_p57_captions.js?v=1"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-title"><a href="./">Classroom Survivors</a><span>PU3 · Unit 5 · p.57</span><b>点读预习</b></div>
+    <nav aria-label="预习目录"><a href="#page-1">1 颜色和花纹</a><a href="#page-2">2 衣服和演出装扮</a><a href="#page-3">3 马戏团演出</a></nav>
+    <div class="settings"><label>查看 <select id="zoom"><option value="1">适应屏幕</option><option value="1.5">放大 150%</option><option value="2">放大 200%</option></select></label><label><input type="checkbox" id="showAreas"> 显示点读区域</label></div>
+  </header>
+  <!-- Only the captions change; the approved circus artwork stays intact. -->
+  <template id="p57-stage-captions">
+    <svg class="p57-caption-layer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1055 1491" aria-hidden="true" focusable="false">
+      <g>
+        <rect x="365" y="649" width="675" height="246" fill="white"/>
+        <text x="379" y="701" font-size="48" xml:space="preserve">She is wearing <tspan fill="#ed480c">silver</tspan></text>
+        <text x="379" y="751" font-size="48" xml:space="preserve"><tspan fill="#ed480c">striped</tspan> trousers.</text>
+        <text x="379" y="808" font-size="42" xml:space="preserve">She’s got silver <tspan fill="#ed480c">wings</tspan> on her back.</text>
+        <text x="379" y="867" class="p57-caption-cn">她穿着银色条纹裤，背上有一对银色翅膀。</text>
+      </g>
+      <g>
+        <rect x="365" y="929" width="675" height="222" fill="white"/>
+        <text x="379" y="976" font-size="48" xml:space="preserve">He is wearing <tspan fill="#ed480c">bright orange</tspan></text>
+        <text x="379" y="1024" font-size="48" xml:space="preserve">trousers.</text>
+        <text x="379" y="1075" font-size="44" xml:space="preserve">He’s got a <tspan fill="#ed480c">gold</tspan> jacket.</text>
+        <text x="379" y="1125" class="p57-caption-cn">他穿着鲜橙色的长裤。他有一件金色夹克。</text>
+      </g>
+      <g>
+        <rect x="365" y="1187" width="675" height="279" fill="white"/>
+        <text x="379" y="1230" font-size="48" xml:space="preserve">He is wearing <tspan fill="#ed480c">dark blue</tspan></text>
+        <text x="379" y="1278" font-size="47" xml:space="preserve">trousers.</text>
+        <text x="379" y="1324" font-size="44" xml:space="preserve">He’s got a <tspan fill="#ed480c">light blue</tspan> shirt</text>
+        <text x="379" y="1368" font-size="43" xml:space="preserve">with <tspan fill="#ed480c">white spots</tspan>.</text>
+        <text x="379" y="1416" class="p57-caption-cn">他穿着深蓝色长裤。他有一件带白色斑点的</text>
+        <text x="379" y="1454" class="p57-caption-cn">浅蓝色衬衫。</text>
+      </g>
+    </svg>
+  </template>
+
+
+  <main>
+    <p class="instructions"><span>♪</span> 点单词听发音；点图片或英文句子听例句。<small>可以重复听。手机上可双指放大，或选择上方的“放大”。</small></p>
+    <div id="pages" class="pages"></div>
+    <footer>Classroom Survivors · 3 张点读图 · 颜色、衣服和马戏团演出</footer>
+  </main>
+  <aside class="player" aria-label="点读播放器">
+    <div class="player-icon" aria-hidden="true">♪</div><div class="player-copy"><p id="nowPlaying">点一下，听一听。</p><small id="playerStatus" role="status" aria-live="polite">单词、图片和英文句子都可以点读。</small></div>
+    <label class="speed-label">速度<select id="speed"><option value="1">正常</option><option value="0.8">慢一点</option></select></label>
+    <button id="replay" type="button" disabled>↻ 再听一次</button><button id="stop" type="button" disabled>■ 停止</button>
+  </aside>
+</body>
+</html>

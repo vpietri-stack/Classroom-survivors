@@ -1,0 +1,348 @@
+[
+  {
+    "id": "rubber",
+    "text": "rubber",
+    "seconds": 0.96,
+    "source": "Sound of Text (en-GB)",
+    "bytes": 6285
+  },
+  {
+    "id": "eraser",
+    "text": "eraser",
+    "seconds": 1.451,
+    "source": "Youdao (British English)",
+    "bytes": 9309
+  },
+  {
+    "id": "eraser-answer",
+    "text": "It’s made of rubber.",
+    "seconds": 1.698,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702260-pTRrHLoWFVhZ2iBlUoEF",
+    "bytes": 10749
+  },
+  {
+    "id": "title-one",
+    "text": "What’s it made of?",
+    "seconds": 1.541,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702259-524vUtRzR8iZeeshfFfc",
+    "bytes": 9885
+  },
+  {
+    "id": "rule-one",
+    "text": "Use is for one thing.",
+    "seconds": 2.299,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702259-x9HxRHhH0R442TiDSNvl",
+    "bytes": 14349
+  },
+  {
+    "id": "paper",
+    "text": "paper",
+    "seconds": 1.226,
+    "source": "Youdao (British English)",
+    "bytes": 8013
+  },
+  {
+    "id": "diary",
+    "text": "diary",
+    "seconds": 1.322,
+    "source": "Youdao (British English)",
+    "bytes": 8589
+  },
+  {
+    "id": "diary-answer",
+    "text": "It’s made of paper.",
+    "seconds": 1.646,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702264-DxxpZ26zmdOYMOr4h8jC",
+    "bytes": 10461
+  },
+  {
+    "id": "eraser-question",
+    "text": "What is your eraser made of?",
+    "seconds": 2.429,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702263-u05YuZoGdWh1MH2Ad7Yu",
+    "bytes": 15213
+  },
+  {
+    "id": "diary-question",
+    "text": "What’s the diary made of?",
+    "seconds": 2.194,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702267-QhpccQLSCQEAhp7Rwm8Z",
+    "bytes": 13773
+  },
+  {
+    "id": "whats-contraction",
+    "text": "What is becomes what’s.",
+    "seconds": 2.666,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702268-gL3ekQDPEtMBFE3Qx3AN",
+    "bytes": 16653
+  },
+  {
+    "id": "title-many",
+    "text": "What are they made of?",
+    "seconds": 1.881,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702270-b5d201NBoS9Hg5RiYA4O",
+    "bytes": 11901
+  },
+  {
+    "id": "wings",
+    "text": "wings",
+    "seconds": 1.418,
+    "source": "Youdao (British English)",
+    "bytes": 9165
+  },
+  {
+    "id": "wings-answer",
+    "text": "They’re made of paper.",
+    "seconds": 1.593,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702274-NHZjNrGEzUROStyLViXH",
+    "bytes": 10173
+  },
+  {
+    "id": "rule-many",
+    "text": "Use are for more than one thing.",
+    "seconds": 3.03,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702273-MxEwb4drsF79k0M3RCO9",
+    "bytes": 18813
+  },
+  {
+    "id": "its-contraction",
+    "text": "It is becomes it’s.",
+    "seconds": 2.978,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702273-IWLBnliprmk79ueQlwNl",
+    "bytes": 18525
+  },
+  {
+    "id": "wings-question",
+    "text": "What are the wings made of?",
+    "seconds": 2.247,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702276-ejt2IlxG5zQBUd0bg3HV",
+    "bytes": 14061
+  },
+  {
+    "id": "boots-answer",
+    "text": "They’re made of rubber.",
+    "seconds": 1.463,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702278-gKVPy3xUSLi5iFzprHWR",
+    "bytes": 9309
+  },
+  {
+    "id": "boots",
+    "text": "boots",
+    "seconds": 1.322,
+    "source": "Youdao (British English)",
+    "bytes": 8589
+  },
+  {
+    "id": "boots-question",
+    "text": "What are the boots made of?",
+    "seconds": 2.142,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702281-hOJqquBJS2tgLirTGo2Q",
+    "bytes": 13485
+  },
+  {
+    "id": "one-boot",
+    "text": "One boot: it’s.",
+    "seconds": 2.56,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702283-yScR5D6YyolYnT5fsuBW",
+    "bytes": 15933
+  },
+  {
+    "id": "two-boots",
+    "text": "For two boots, use they are, as in: they are blue.",
+    "seconds": 5.042,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702392-3vC32viLRcuXzfjv8qrj",
+    "bytes": 30909
+  },
+  {
+    "id": "trousers-rule",
+    "text": "With the word trousers, say are, not is.",
+    "seconds": 4.519,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702362-n8vxIfSfQXLmWK9OCnqE",
+    "bytes": 27741
+  },
+  {
+    "id": "crown",
+    "text": "crown",
+    "seconds": 1.08,
+    "source": "Sound of Text (en-GB)",
+    "bytes": 7005
+  },
+  {
+    "id": "title-material",
+    "text": "Made of or painted?",
+    "seconds": 2.482,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702290-AXDyMaOxILjhl8byAcln",
+    "bytes": 15501
+  },
+  {
+    "id": "trousers-example",
+    "text": "The trousers are made of paper.",
+    "seconds": 2.612,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702292-VG9TfOsPBhWzXMNquzI1",
+    "bytes": 16221
+  },
+  {
+    "id": "colour-answer",
+    "text": "It’s yellow.",
+    "seconds": 1.28,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702295-O80ZLVJBBa98R6FvvaJx",
+    "bytes": 8301
+  },
+  {
+    "id": "card",
+    "text": "card",
+    "seconds": 1.304,
+    "source": "Youdao (British English)",
+    "bytes": 8445
+  },
+  {
+    "id": "colour-question",
+    "text": "What colour is the crown?",
+    "seconds": 2.534,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702294-ZdOtO6wnTCEWquC6QW8m",
+    "bytes": 15789
+  },
+  {
+    "id": "crown-answer",
+    "text": "It’s made of paper.",
+    "seconds": 1.724,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702298-qTYKb4k4nyqHU7t9Us9g",
+    "bytes": 10893
+  },
+  {
+    "id": "material-answer",
+    "text": "They’re made of card.",
+    "seconds": 1.698,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702300-xEvFJMUFwXruV5eXd0rz",
+    "bytes": 10749
+  },
+  {
+    "id": "crown-question",
+    "text": "What’s the crown made of?",
+    "seconds": 1.881,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702299-gnhXGAdo1FbPQY9QVnv1",
+    "bytes": 11901
+  },
+  {
+    "id": "silver-answer",
+    "text": "No, they aren’t.",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702301-JQUfZMD0jHHu8FCAQPMg",
+    "bytes": 12621
+  },
+  {
+    "id": "silver-question",
+    "text": "Are the wings made of silver?",
+    "seconds": 2.534,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702302-7FjwVVuXnihCQPK6QBvi",
+    "bytes": 15789
+  },
+  {
+    "id": "painted-answer",
+    "text": "They’re painted silver.",
+    "seconds": 1.778,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702304-rMGT4VsJZymA4xf7mNxd",
+    "bytes": 11325
+  },
+  {
+    "id": "made-of-rule",
+    "text": "Use made of to say what the material is.",
+    "seconds": 3.683,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702306-4HCuFSgbyj8YctTmUv6L",
+    "bytes": 22701
+  },
+  {
+    "id": "painted-rule",
+    "text": "Use painted to say what colour it was painted.",
+    "seconds": 4.65,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generationId": "gen-tts-1796702306-2Bv6JGgIWm6x2U9ItpFQ",
+    "bytes": 28461
+  }
+]

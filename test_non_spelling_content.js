@@ -69,32 +69,46 @@ assert.ok(unit3.every(e => ['31','33','35','36'].includes(e.page)), 'Unit 3 belo
 const unit4 = content.buildPool('PU3', 4, 54).entries.filter(e => e.item.id && e.item.unit === '4').map(e => e.item);
 assert.equal(unit4.filter(e => e.answers).length, 21, 'Unit 4 has 21 approved missing boards');
 assert.equal(unit4.filter(e => e.answer).length, 25, 'Unit 4 has 25 approved fixes');
-assert.ok(unit4.every(e => ['45', '54'].includes(e.page)), 'Unit 4 stays under pages 45 and 54');
+for (const [page, missing, fixes] of [['45', 5, 5], ['47', 2, 8], ['48', 14, 12], ['54', 0, 0]]) {
+    assert.equal(unit4.filter(e => e.page === page && e.answers).length, missing, page + ' missing boards');
+    assert.equal(unit4.filter(e => e.page === page && e.answer).length, fixes, page + ' fix boards');
+    assert.ok(!content.buildPool('PU3', 4, page).entries.some(e => e.item.unit === '4' && Number(e.item.page) > Number(page)), 'later boards stay out of earlier pages');
+}
+for (const b of unit4.filter(e => e.page !== '45')) assert.equal(b.key, 'non-spelling:'+b.type+':pu3:4:54:'+b.id.toLowerCase());
+const byBoard = id => unit4.find(b => b.page === '48' && b.id === id);
+assert.deepEqual(Array.from(byBoard('M16').answers), ['as', 'than']);
+assert.equal(byBoard('F10').answer, 'quickly');
+assert.equal(byBoard('F15').answer, 'faster');
 assert.equal(unit4.filter(e => e.prefixes).length, 18, 'only the 18 requested boards prefill letters');
 for (const item of unit4.filter(e => e.prefixes)) assert.deepEqual(item.prefixes, item.answers.map(a => a[0]));
 assert.equal(unit4.find(e => e.id === 'F14').wrongWord, 'then', 'F14 avoids the ambiguous as repair');
 assert.equal(new Set([...unit1, ...unit2, ...unit3, ...unit4].map(e => e.key)).size, 191, 'four units retain scoped keys');
 assert.equal(content.buildPool('PU3', 3, 36).entries.some(e => e.item.unit === '4'), false, 'Unit 4 cannot appear early');
-const unit5 = content.buildPool('PU3', 5, 66).entries.filter(e => e.item.id && e.item.unit === '5').map(e => e.item);
+const unit5 = content.buildPool('PU3', 5, 62).entries.filter(e => e.item.id && e.item.unit === '5').map(e => e.item);
 assert.equal(unit5.filter(e => e.answers).length, 16, 'Unit 5 has 16 approved missing boards');
 assert.equal(unit5.filter(e => e.answer).length, 20, 'Unit 5 has 20 approved fixes');
-for (const [page, missing, fixes] of [['57', 3, 4], ['59', 4, 6], ['66', 9, 10]]) {
+for (const [page, missing, fixes] of [['57', 3, 4], ['59', 4, 6], ['60', 7, 7], ['62', 2, 3]]) {
     assert.equal(unit5.filter(e => e.page === page && e.answers).length, missing, page + ' missing count');
     assert.equal(unit5.filter(e => e.page === page && e.answer).length, fixes, page + ' fix count');
     assert.ok(!content.buildPool('PU3', 5, page).entries.some(e => e.item.unit === '5' && Number(e.item.page) > Number(page)), 'later Unit 5 pages never appear early');
 }
 assert.equal(unit5.filter(e => e.prefixes).length, 13, 'Unit 5 preserves the approved initial hints');
+assert.ok(unit5.filter(e => ['60','62'].includes(e.page)).every(e => e.key.includes(':pu3:5:66:')), 'moved Unit 5 boards keep their original review keys');
+assert.equal(content.buildPool('PU3', 5, 66, {pageOnly:true}).entries.length, 0, 'no direct content remains on retired P66');
 assert.equal(new Set(unit5.filter(e => e.answer).map(e => e.sentence)).size, 20, 'no duplicate Unit 5 fixes');
 assert.equal(new Set([...unit1, ...unit2, ...unit3, ...unit4, ...unit5].map(e => e.key)).size, 227, 'all approved boards retain scoped keys');
 assert.ok(!content.buildPool('PU3', 4, 54).entries.some(e => e.item.unit === '5'), 'Unit 5 stays out of Unit 4');
-const unit6 = content.buildPool('PU3', 6, 73).entries.filter(e => e.item.id && e.item.unit === '6').map(e => e.item);
+const unit6 = content.buildPool('PU3', 6, 72).entries.filter(e => e.item.id && e.item.unit === '6').map(e => e.item);
 assert.equal(unit6.filter(e => e.answers).length, 26, 'Unit 6 has 26 approved missing boards');
 assert.equal(unit6.filter(e => e.answer).length, 34, 'Unit 6 has 34 approved fixes');
-for (const [page, missing, fixes] of [['69', 6, 6], ['71', 4, 6], ['73', 16, 22]]) {
+for (const [page, missing, fixes] of [['69', 6, 6], ['71', 4, 7], ['72', 16, 21]]) {
     assert.equal(unit6.filter(e => e.page === page && e.answers).length, missing, page + ' missing count');
     assert.equal(unit6.filter(e => e.page === page && e.answer).length, fixes, page + ' fix count');
     assert.ok(!content.buildPool('PU3', 6, page).entries.some(e => e.item.unit === '6' && Number(e.item.page) > Number(page)), 'later Unit 6 pages never appear early');
 }
+assert.equal(unit6.find(e => e.id === 'F20').page, '71');
+assert.equal(unit6.find(e => e.id === 'F20').key, 'non-spelling:find-fix:pu3:6:73:f20');
+assert.ok(unit6.filter(e => e.page === '72').every(e => e.key.split(':')[4] === '73'), 'P72–73 preserves old P73 review keys');
 assert.equal(unit6.filter(e => e.prefixes).length, 22, 'Unit 6 preserves initial hints');
 assert.equal(unit6.find(e => e.id === 'M11').sentences[0], 'You should ___ the guitar every day to get good.');
 assert.ok(unit6.find(e => e.id === 'M21').sentences[0].includes('password'), 'wifi uses familiar password context');
@@ -103,7 +117,7 @@ for (const [id, wrong, answer] of [['F23','dictionary','laptop'],['F25','glues',
     const item = unit6.find(e => e.id === id); assert.equal(item.wrongWord, wrong); assert.equal(item.answer, answer);
 }
 assert.equal(new Set([...unit1, ...unit2, ...unit3, ...unit4, ...unit5, ...unit6].map(e => e.key)).size, 287, 'all approved boards retain scoped keys');
-assert.ok(!content.buildPool('PU3', 5, 66).entries.some(e => e.item.unit === '6'), 'Unit 6 stays out of Unit 5');
+assert.ok(!content.buildPool('PU3', 5, 62).entries.some(e => e.item.unit === '6'), 'Unit 6 stays out of Unit 5');
 const unit7 = content.buildPool('PU3', 7, 87).entries.filter(e => e.item.id && e.item.unit === '7').map(e => e.item);
 assert.equal(unit7.filter(e => e.answers).length, 26, 'Unit 7 has 26 approved missing boards');
 assert.equal(unit7.filter(e => e.answer).length, 32, 'Unit 7 has 32 approved fixes');
@@ -123,7 +137,7 @@ for (const [id, wrong, answer] of [['F29','when','if'],['F30','if','when'],['F31
 }
 assert.equal(new Set([...unit1, ...unit2, ...unit3, ...unit4, ...unit5, ...unit6, ...unit7].map(e => e.key)).size, 345, 'all approved boards retain scoped keys');
 assert.equal(new Set(unit7.filter(e => e.answer).map(e => e.sentence)).size, 32, 'no duplicate Unit 7 fixes');
-assert.ok(!content.buildPool('PU3', 6, 73).entries.some(e => e.item.unit === '7'), 'Unit 7 stays out of Unit 6');
+assert.ok(!content.buildPool('PU3', 6, 72).entries.some(e => e.item.unit === '7'), 'Unit 7 stays out of Unit 6');
 const unit8 = content.buildPool('PU3', 8, 99).entries.filter(e => e.item.id && e.item.unit === '8').map(e => e.item);
 assert.equal(unit8.filter(e => e.answers).length, 23, 'Unit 8 has 23 approved missing boards');
 assert.equal(unit8.filter(e => e.answer).length, 32, 'Unit 8 has 32 approved fixes');

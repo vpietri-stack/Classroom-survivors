@@ -37,7 +37,13 @@
   // Version token per path prefix — bump ONE group when its files change and
   // only that group re-downloads. Unmatched paths fall into the 'misc' group.
   var GROUP_VERSIONS = [
+    { prefix: 'pu3_u6_p69_assets/', token: 'pu3-u6-p69-v1' },
+    { prefix: 'pu3_u6_p71_assets/', token: 'pu3-u6-p71-v1' },
+    { prefix: 'pu3_u6_p72_assets/', token: 'pu3-u6-p72-v1' },
     { prefix: 'pu3_u8_p100_assets/', token: 'pu3-u8-p100-v1' },
+    { prefix: 'pu3_u5_p57_assets/', token: 'pu3-u5-p57-v1' },
+    { prefix: 'pu3_u5_p59_assets/', token: 'pu3-u5-p59-v1' },
+    { prefix: 'pu3_u5_p60_assets/', token: 'pu3-u5-p60-v1' },
     { prefix: 'pu3_u8_p102_assets/', token: 'pu3-u8-p102-v2' },
     { prefix: 'pu1_u7_p90_assets/', token: 'pu1-u7-p90-v2' },
     { prefix: 'pu1_u5_p64_assets/', token: 'pu1-u5-p64-story-v1' },
@@ -45,6 +51,8 @@
     { prefix: 'pu1_u7_p88_assets/', token: 'pu1-u7-p88-v2' },
     { prefix: 'sprites/td/',   token: 'td-sprites-v1' },
     { prefix: 'sprites/vs/',   token: 'vs-sprites-v3' },
+    { prefix: 'images/vocab/striped.png', token: 'pu3-u5-stripes-v2' },
+    { prefix: 'images/vocab/stripes.png', token: 'pu3-u5-stripes-v2' },
     { prefix: 'images/vocab/', token: 'vocab-v1' },
     { prefix: 'media/act3/', token: 'act3-v1' },
     { prefix: 'act3_u2_p14_assets/', token: 'act3-u2-p14-v1' },
@@ -70,6 +78,8 @@
     { prefix: 'pu3_u3_p33_assets/', token: 'pu3-u3-p33-v1' },
     { prefix: 'pu3_u3_p35_assets/', token: 'pu3-u3-p35-v2' },
     { prefix: 'pu3_u4_p45_assets/', token: 'pu3-u4-p45-v1' },
+    { prefix: 'pu3_u4_p47_assets/', token: 'pu3-u4-p47-v1' },
+    { prefix: 'pu3_u4_p48_assets/', token: 'pu3-u4-p48-v1' },
     { prefix: 'pu3_u8_p99_assets/', token: 'pu3-u8-p99-v1' },
     { prefix: 'pu1_u5_p61_assets/', token: 'pu1-u5-p61-v1' },
     { prefix: 'pu1_u5_p63_assets/', token: 'pu1-u5-p63-v1' },
@@ -360,10 +370,14 @@
   function vocabImagePath(word) {
     return 'images/vocab/' + word.trim().toLowerCase().replace(/ /g, '-') + '.png';
   }
+  function contextualVocabImagePath(word, book, unit) {
+    return word === 'break' && book === 'PU3' && String(unit) === '6'
+      ? 'images/vocab/pu3-u6-school-break.svg' : '';
+  }
   function audioPath(text) {
     // Strip characters that cannot appear in Windows filenames (the recordings
     // live in the repo): \ / : * ? " < > |  — e.g. "Does he want?" → "Does he want.mp3"
-    return 'audio_mp3/' + text.replace(/[\\/:*?"<>|]/g, '').trim() + '.mp3';
+    return 'audio_mp3/' + text.replace(/\bIT\b/g, 'letter-names-i-t').replace(/[\\/:*?"<>|]/g, '').trim() + '.mp3';
   }
 
   // Prefetch the CURRENT teaching page's vocab images + recordings as soon as
@@ -388,7 +402,7 @@
         var word = (typeof w === 'string') ? w : (w && w.word) || '';
         if (!word) return;
         var act3Image = act3 && typeof getAct3VocabImagePath === 'function' && getAct3VocabImagePath(word);
-        paths.push(act3Image || vocabImagePath(word));
+        paths.push(act3Image || contextualVocabImagePath(word, scc.book, scc.unit) || vocabImagePath(word));
         paths.push(audioPath(word));
       });
       (pageData.sentences || []).forEach(function (s) {
@@ -410,6 +424,7 @@
     getBlobUrl: getBlobUrl,
     prefetch: prefetch,
     vocabImagePath: vocabImagePath,
+    contextualVocabImagePath: contextualVocabImagePath,
     audioPath: audioPath,
     TD_SPRITES: TD_SPRITES,
     VS_SPRITES: VS_SPRITES,

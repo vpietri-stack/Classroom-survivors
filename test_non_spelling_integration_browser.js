@@ -140,7 +140,7 @@ async function waitBoard(page, index) { await page.waitForFunction(i => STUDY_ST
         ok(await page.locator('#sentence-container').isVisible() && await page.locator('#grammar-actions').isVisible(), 'legacy grammar UI is restored after typed challenges');
         const approved = await page.evaluate(() => {
             // PU3 Unit 8 P98 boards are now assigned to P99 for Study.
-            const items = [['1', '7'], ['1', '9'], ['1', '11'], ['1', '14'], ['1', '16'], ['2', '19'], ['2', '21'], ['2', '23'], ['2', '28'], ['3', '31'], ['3', '33'], ['3', '35'], ['3', '36'], ['3', '40'], ['4', '54'], ['5', '57'], ['5', '59'], ['5', '66'], ['6', '69'], ['6', '71'], ['6', '73'], ['7', '83'], ['7', '85'], ['7', '87'], ['8', '95'], ['8', '97'], ['8', '99'], ['9', '107'], ['9', '110'], ['9', '111']].flatMap(([unit, page]) =>
+            const items = [['1', '7'], ['1', '9'], ['1', '11'], ['1', '14'], ['1', '16'], ['2', '19'], ['2', '21'], ['2', '23'], ['2', '28'], ['3', '31'], ['3', '33'], ['3', '35'], ['3', '36'], ['3', '40'], ['4', '45'], ['4', '47'], ['4', '48'], ['4', '54'], ['5', '57'], ['5', '59'], ['5', '60'], ['5', '62'], ['6', '69'], ['6', '71'], ['6', '72'], ['7', '83'], ['7', '85'], ['7', '87'], ['8', '95'], ['8', '97'], ['8', '99'], ['9', '107'], ['9', '110'], ['9', '111']].flatMap(([unit, page]) =>
                 TEACHING_CONTENT.PU3[unit][page].nonSpellingExercises.filter(e => e.id).map(e => ({ ...e, book: 'PU3', unit, page })));
             for (const [unit, pages] of [['1', ['7', '9', '10', '16']], ['2', ['19', '21', '22', '24']], ['3', ['31', '33', '40']], ['4', ['45', '46', '47', '54']], ['5', ['57', '60', '62']], ['6', ['78', '81']], ['7', ['83', '85', '87']], ['8', ['95', '96', '97', '98', '104']], ['9', ['107', '109', '116', '119']]]) {
                 for (const page of pages) items.push(...TEACHING_CONTENT.PU2[unit][page].nonSpellingExercises.filter(e => e.id).map(e => ({ ...e, book: 'PU2', unit, page })));
@@ -149,13 +149,20 @@ async function waitBoard(page, index) { await page.waitForFunction(i => STUDY_ST
             // the current batch; the broader selector regression covers legacy pools.
             const affectedPages = new Set(['PU2|8|95', 'PU3|8|99', 'PU2|2|24']);
             const affected = items.filter(item => affectedPages.has([item.book, item.unit, item.page].join('|')));
+            // Smoke-test representative relocated boards from the paired releases.
+            for (const [unit, page] of [['4', '48'], ['5', '60'], ['6', '72']]) {
+                const relocated = items.find(item => item.book === 'PU3' && item.unit === unit && item.page === page);
+                if (!relocated) throw new Error('Missing reassigned board for PU3 ' + unit + ':' + page);
+                affected.push(relocated);
+            }
             // Retain the contraction rendering regression's two established fixtures.
             affected.push(...items.filter(item => item.book === 'PU3' && item.unit === '8' && item.page === '97' && ['M5', 'M6'].includes(item.id)));
             // Retain the hinted-initial keyboard regression's fixture as well.
-            const hintedFixture = items.find(item => item.unit === '4' && item.id === 'M1');
-            if (hintedFixture) affected.push(hintedFixture);
+            const hintedFixture = items.find(item => item.book === 'PU3' && item.unit === '4' && item.page === '47' && item.id === 'M1');
+            if (!hintedFixture) throw new Error('Missing PU3 P47 locked-initial fixture');
+            affected.push(hintedFixture);
             for (const [unit, id] of [['4', 'M12'], ['3', 'F28'], ['1', 'M19']]) {
-                const regressionFixture = items.find(item => item.unit === unit && item.id === id);
+                const regressionFixture = items.find(item => item.book === 'PU3' && item.unit === unit && item.id === id);
                 if (regressionFixture) affected.push(regressionFixture);
             }
             if (!affected.some(item => item.book === 'PU3' && item.unit === '8' && item.page === '99')) {
@@ -224,7 +231,7 @@ async function waitBoard(page, index) { await page.waitForFunction(i => STUDY_ST
                 await page.screenshot({ path: path.join(screenshots, 'phone-' + presentation + '-contraction-' + id + '.png'), fullPage: true });
             }
         }
-        const hinted = approved.find(e => e.unit === '4' && e.id === 'M1');
+        const hinted = approved.find(e => e.book === 'PU3' && e.unit === '4' && e.page === '47' && e.id === 'M1');
         for (const presentation of ['study', 'game']) {
             await page.evaluate(({ item, presentation }) => {
                 document.getElementById('studyModeOverlay').classList.toggle('hidden', presentation !== 'study');
@@ -253,7 +260,7 @@ async function waitBoard(page, index) { await page.waitForFunction(i => STUDY_ST
         }
         await page.evaluate(item => {
             NonSpellingWidget.mount(document.querySelector('#grammarGame .minigame-container'), item, { presentation: 'game', onCheck() {}, onNext() {} });
-        }, approved.find(e => e.unit === '4' && e.id === 'M12'));
+        }, approved.find(e => e.book === 'PU3' && e.unit === '4' && e.page === '48' && e.id === 'M12'));
         ok(await page.locator('[data-letter="c"]').count() === 1, 'catch retains c for its second occurrence');
         const repeatedArticle = approved.find(e => e.unit === '3' && e.id === 'F28');
         await page.evaluate(item => {

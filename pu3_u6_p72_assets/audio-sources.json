@@ -1,0 +1,571 @@
+[
+  {
+    "id": "title-1",
+    "text": "On My Laptop",
+    "seconds": 1.541,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9885
+  },
+  {
+    "id": "title-4",
+    "text": "I’m Good At…",
+    "seconds": 1.228,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 8013
+  },
+  {
+    "id": "title-2",
+    "text": "Going Online",
+    "seconds": 1.646,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10461
+  },
+  {
+    "id": "title-3",
+    "text": "Cut, Copy and Paste",
+    "seconds": 2.612,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 16221
+  },
+  {
+    "id": "laptop-example",
+    "text": "I do my homework on my laptop.",
+    "seconds": 2.534,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15789
+  },
+  {
+    "id": "laptop",
+    "text": "laptop",
+    "seconds": 1.933,
+    "source": "Youdao (British English)",
+    "bytes": 12189
+  },
+  {
+    "id": "screen",
+    "text": "screen",
+    "seconds": 1.586,
+    "source": "Youdao (British English)",
+    "bytes": 10173
+  },
+  {
+    "id": "title-6",
+    "text": "Ask Your Friends",
+    "seconds": 1.541,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9885
+  },
+  {
+    "id": "screen-example",
+    "text": "I can see my photos on the screen.",
+    "seconds": 2.534,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15789
+  },
+  {
+    "id": "app",
+    "text": "app",
+    "seconds": 0.986,
+    "source": "Youdao (British English)",
+    "bytes": 6573
+  },
+  {
+    "id": "title-5",
+    "text": "How Good Are You?",
+    "seconds": 1.515,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9741
+  },
+  {
+    "id": "e-book-example",
+    "text": "I read an e-book on my laptop.",
+    "seconds": 2.534,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15789
+  },
+  {
+    "id": "app-example",
+    "text": "I use an app to draw pictures.",
+    "seconds": 2.795,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17373
+  },
+  {
+    "id": "e-book",
+    "text": "e-book",
+    "seconds": 1.512,
+    "source": "Youdao (British English)",
+    "bytes": 9597
+  },
+  {
+    "id": "rucksack",
+    "text": "rucksack",
+    "seconds": 1.586,
+    "source": "Youdao (British English)",
+    "bytes": 10173
+  },
+  {
+    "id": "bin",
+    "text": "bin",
+    "seconds": 1.154,
+    "source": "Youdao (British English)",
+    "bytes": 7581
+  },
+  {
+    "id": "rucksack-example",
+    "text": "I keep my laptop in my rucksack.",
+    "seconds": 2.666,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 16653
+  },
+  {
+    "id": "wifi",
+    "text": "Wi-Fi",
+    "seconds": 1.571,
+    "source": "Youdao (British English)",
+    "bytes": 10029
+  },
+  {
+    "id": "bin-example",
+    "text": "I put files I don’t need in the bin.",
+    "seconds": 2.56,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15933
+  },
+  {
+    "id": "wifi-example",
+    "text": "Is there Wi-Fi here?",
+    "seconds": 1.724,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10893
+  },
+  {
+    "id": "internet",
+    "text": "Internet",
+    "seconds": 1.394,
+    "source": "Youdao (British English)",
+    "bytes": 9021
+  },
+  {
+    "id": "website",
+    "text": "website",
+    "seconds": 1.571,
+    "source": "Youdao (British English)",
+    "bytes": 10029
+  },
+  {
+    "id": "world-wide-web",
+    "text": "World Wide Web",
+    "seconds": 1.608,
+    "source": "Youdao (British English)",
+    "bytes": 10173
+  },
+  {
+    "id": "world-wide-web-example",
+    "text": "There are lots of websites on the Web.",
+    "seconds": 2.612,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 16221
+  },
+  {
+    "id": "internet-example",
+    "text": "I use the Internet to find information.",
+    "seconds": 2.9,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17949
+  },
+  {
+    "id": "online-example",
+    "text": "I read stories online.",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12621
+  },
+  {
+    "id": "website-example",
+    "text": "This website has games and videos.",
+    "seconds": 2.978,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 18525
+  },
+  {
+    "id": "dictionary",
+    "text": "dictionary",
+    "seconds": 1.386,
+    "source": "Youdao (British English)",
+    "bytes": 8877
+  },
+  {
+    "id": "dictionary-example",
+    "text": "I look up new words in an online dictionary.",
+    "seconds": 2.847,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17661
+  },
+  {
+    "id": "scissors-example",
+    "text": "I use scissors to cut paper.",
+    "seconds": 2.378,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14925
+  },
+  {
+    "id": "scissors",
+    "text": "scissors",
+    "seconds": 1.634,
+    "source": "Youdao (British English)",
+    "bytes": 10461
+  },
+  {
+    "id": "online",
+    "text": "online",
+    "seconds": 1.49,
+    "source": "Youdao (British English)",
+    "bytes": 9597
+  },
+  {
+    "id": "glue",
+    "text": "glue",
+    "seconds": 1.115,
+    "source": "Youdao (British English)",
+    "bytes": 7293
+  },
+  {
+    "id": "cut",
+    "text": "cut",
+    "seconds": 1.082,
+    "source": "Youdao (British English)",
+    "bytes": 7149
+  },
+  {
+    "id": "glue-example",
+    "text": "I use glue to stick a photo on the paper.",
+    "seconds": 2.769,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17229
+  },
+  {
+    "id": "cut-example",
+    "text": "I cut the photo from the first page.",
+    "seconds": 2.666,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 16653
+  },
+  {
+    "id": "copy",
+    "text": "copy",
+    "seconds": 1.211,
+    "source": "Youdao (British English)",
+    "bytes": 7869
+  },
+  {
+    "id": "paste",
+    "text": "paste",
+    "seconds": 1.226,
+    "source": "Youdao (British English)",
+    "bytes": 8013
+  },
+  {
+    "id": "copy-example",
+    "text": "I copy the photo, so I still have the original.",
+    "seconds": 3.187,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 19677
+  },
+  {
+    "id": "paste-example",
+    "text": "I paste the photo onto the next page.",
+    "seconds": 2.666,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 16653
+  },
+  {
+    "id": "cut-paste-summary",
+    "text": "Cut and paste moves the photo.",
+    "seconds": 2.795,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17373
+  },
+  {
+    "id": "maths",
+    "text": "I’m good at maths.",
+    "seconds": 1.358,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 8733
+  },
+  {
+    "id": "copy-paste-summary",
+    "text": "Copy and paste adds another photo and keeps the original.",
+    "seconds": 4.885,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 29901
+  },
+  {
+    "id": "noun-pattern",
+    "text": "Use good at with a noun, like a school subject or a sport.",
+    "seconds": 5.355,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 32781
+  },
+  {
+    "id": "football",
+    "text": "He’s good at football.",
+    "seconds": 1.933,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12189
+  },
+  {
+    "id": "drawing",
+    "text": "I’m good at drawing.",
+    "seconds": 1.778,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11325
+  },
+  {
+    "id": "ing-pattern",
+    "text": "Use good at with an I N G verb to talk about an activity.",
+    "seconds": 5.904,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 35949
+  },
+  {
+    "id": "photos",
+    "text": "She’s good at taking photos.",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12621
+  },
+  {
+    "id": "not-very",
+    "text": "I’m not very good at drawing.",
+    "seconds": 2.247,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14061
+  },
+  {
+    "id": "quite",
+    "text": "I’m quite good at drawing.",
+    "seconds": 1.959,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12333
+  },
+  {
+    "id": "very",
+    "text": "I’m very good at drawing.",
+    "seconds": 2.064,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12909
+  },
+  {
+    "id": "really",
+    "text": "I’m really good at drawing.",
+    "seconds": 1.698,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10749
+  },
+  {
+    "id": "correct-take",
+    "text": "After good at, say taking photos, not take photos.",
+    "seconds": 5.355,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 32781
+  },
+  {
+    "id": "ing-reminder",
+    "text": "When you talk about an activity, use a verb ending in I N G after at.",
+    "seconds": 8.098,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 49197
+  },
+  {
+    "id": "music-question",
+    "text": "Are you good at music?",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12621
+  },
+  {
+    "id": "degree-position",
+    "text": "Put quite, very, or really before good.",
+    "seconds": 5.12,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 31341
+  },
+  {
+    "id": "music-answer",
+    "text": "No, I’m not. But I’m good at taking photos.",
+    "seconds": 4.467,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 27453
+  },
+  {
+    "id": "yes-no-heading",
+    "text": "Ask yes or no",
+    "seconds": 2.378,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14925
+  },
+  {
+    "id": "degree-meaning",
+    "text": "Very and really can both mean that you are good at something to a high degree.",
+    "seconds": 6.609,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 40269
+  },
+  {
+    "id": "skill-question",
+    "text": "What are you good at?",
+    "seconds": 1.593,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10173
+  },
+  {
+    "id": "swim-answer",
+    "text": "I’m quite good at swimming.",
+    "seconds": 2.064,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12909
+  },
+  {
+    "id": "she-question",
+    "text": "What is she good at?",
+    "seconds": 1.959,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12333
+  },
+  {
+    "id": "guitar-answer",
+    "text": "She’s really good at playing the guitar.",
+    "seconds": 2.299,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14349
+  },
+  {
+    "id": "someone-else-heading",
+    "text": "Ask about someone else",
+    "seconds": 2.011,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12621
+  },
+  {
+    "id": "ask-what-heading",
+    "text": "Ask what",
+    "seconds": 1.228,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 8013
+  },
+  {
+    "id": "yes-no-summary",
+    "text": "Are you good at it? Yes, I am. No, I’m not.",
+    "seconds": 5.355,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 32781
+  },
+  {
+    "id": "what-summary",
+    "text": "If someone asks what you are good at, tell them one thing you do well.",
+    "seconds": 6.008,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 36669
+  }
+]

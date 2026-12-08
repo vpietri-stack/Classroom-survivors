@@ -28,7 +28,16 @@ const includes = (book, unit, page, words) => {
 
 includes('PU2', '4', '46', ['big - bigger than', 'good - better than']);
 includes('PU3', '3', '40', ['big - the biggest', 'beautiful - more beautiful than', 'beautiful - the most beautiful']);
-includes('PU3', '4', '54', ['well - better than', 'badly - worse than', 'quickly - more quickly than']);
+includes('PU3', '4', '48', ['well - better than', 'badly - worse than', 'quickly - more quickly than']);
+const pu3Unit4PastPairs = ['sail - sailed', 'throw - threw', 'catch - caught', 'fish - fished', 'climb - climbed', 'bounce - bounced', 'hop - hopped', 'skip - skipped', 'kick - kicked', 'fly - flew'];
+includes('PU3', '4', '48', pu3Unit4PastPairs);
+assert.deepEqual(Array.from(sandbox.AVAILABLE_CONTENT.PU3['4']), [45, 47, 48, 54]);
+for (const [page, vocabCount, sentenceCount, pairCount] of [['45',9,0,0],['47',10,10,5],['48',18,11,5],['54',2,4,0]]) {
+    const data = sandbox.TEACHING_CONTENT.PU3['4'][page];
+    assert.deepEqual([data.vocab.length,data.sentences.length,data.sentencePairs.length], [vocabCount,sentenceCount,pairCount]);
+    for (const value of [...data.vocab, ...data.sentences]) assert.match(translations[value] || '', /\p{Script=Han}/u, value);
+}
+assert.ok(!pu3Unit4PastPairs.some(pair => vocab('PU3','4','48').includes(pair.split(' - ')[0])), 'base-only cards are replaced, not duplicated');
 includes('PU1', '7', '85', ['eat - eating', 'paint - painting']);
 includes('PU3', '2', '23', ['grow up - grew up', 'build - built']);
 includes('Think1', '6', '58', ['put - put', 'read - read']);
@@ -61,10 +70,13 @@ for (const e of entries) {
     if (['cut', 'put', 'read', 'painting', 'watch tv'].includes(key)) continue;
     assert(!legacyLabels.has(key), `Unconverted vocabulary: ${JSON.stringify(e)}`);
 }
+// Unit 6 keeps these old review aliases without assigning the retired labels.
+const retiredLegacyTargets = new Set(['sail - sailing', 'windsurf - windsurfing']);
 for (const [canonical, legacy] of Object.entries(aliases)) {
     const current = entries.find(e => sandbox.itemKey(e.word) === canonical);
-    assert(current, `Alias target is absent from curriculum: ${canonical}`);
-    assert(translations[current.word], `Missing exact translation: ${current.word}`);
+    assert(current || retiredLegacyTargets.has(canonical), 'Alias target is absent from curriculum: ' + canonical);
+    if (retiredLegacyTargets.has(canonical)) assert(!current, 'Retired Unit 6 label became assignable: ' + canonical);
+    assert(translations[current?.word || canonical], 'Missing exact translation for ' + canonical);
     const image = word => path.join(__dirname, 'images/vocab', word.toLowerCase().replace(/ /g, '-') + '.png');
     if (legacy.some(word => fs.existsSync(image(word)))) {
         assert(fs.existsSync(image(canonical)), `Lost existing illustration: ${canonical}`);

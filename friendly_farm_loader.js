@@ -42,6 +42,23 @@
     if (navLink && lesson.pages?.[0]?.title) navLink.textContent = '1 ' + lesson.pages[0].title;
     const footerEl = document.getElementById('lesson-footer');
     if (footerEl && lesson.footer) footerEl.textContent = lesson.footer;
+    const words = lesson.glossary;
+    if (Array.isArray(words) && words.length) {
+      const details = document.createElement('details');
+      details.id = 'story-glossary';
+      details.className = 'instructions';
+      const summary = document.createElement('summary');
+      summary.textContent = '故事词汇 · Story words';
+      const list = document.createElement('ul');
+      for (const [en, zh] of words) {
+        const li = document.createElement('li');
+        const term = document.createElement('strong');
+        term.lang = 'en'; term.textContent = en;
+        li.append(term, ' · ' + zh); list.append(li);
+      }
+      details.append(summary, list);
+      document.getElementById('pages')?.before(details);
+    }
   }
 
   if (typeof module !== 'undefined' && module.exports && typeof document === 'undefined') {
@@ -58,7 +75,7 @@
     return;
   }
 
-  const ready = loadScript('friendly_farm_assets/' + id + '/data.js?v=1')
+  const ready = loadScript('friendly_farm_assets/' + id + '/data.js?v=' + (id === 'pu3-u6-p70' ? '2' : '1'))
     .then(() => {
       applyLessonChrome(root.InteractiveNotesData);
       return loadScript('pu3_u3_p35_assets.js?v=1');

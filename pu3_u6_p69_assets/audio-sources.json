@@ -1,0 +1,342 @@
+[
+  {
+    "id": "poster-1-title",
+    "text": "School Subjects",
+    "seconds": 1.541,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9885
+  },
+  {
+    "id": "poster-3-title",
+    "text": "Our School Day",
+    "seconds": 1.358,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 8733
+  },
+  {
+    "id": "poster-4-title",
+    "text": "When Is the Lesson?",
+    "seconds": 1.411,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9021
+  },
+  {
+    "id": "poster-2-title",
+    "text": "Computers, Arts and Sports",
+    "seconds": 3.082,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "teacher reference",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 19101
+  },
+  {
+    "id": "geography",
+    "text": "geography",
+    "seconds": 0.842,
+    "source": "Youdao (British English)",
+    "bytes": 5709
+  },
+  {
+    "id": "history",
+    "text": "history",
+    "seconds": 0.837,
+    "source": "Youdao (British English)",
+    "bytes": 5565
+  },
+  {
+    "id": "geography-example",
+    "text": "In geography, we look at maps and learn about the world.",
+    "seconds": 3.554,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 21981
+  },
+  {
+    "id": "history-example",
+    "text": "In history, we learn how people lived long ago.",
+    "seconds": 4.442,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 27309
+  },
+  {
+    "id": "maths",
+    "text": "maths",
+    "seconds": 1.418,
+    "source": "Youdao (British English)",
+    "bytes": 9165
+  },
+  {
+    "id": "maths-example",
+    "text": "In maths, we work with numbers and solve problems.",
+    "seconds": 3.554,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 21981
+  },
+  {
+    "id": "language",
+    "text": "language",
+    "seconds": 1.418,
+    "source": "Youdao (British English)",
+    "bytes": 9165
+  },
+  {
+    "id": "language-example",
+    "text": "In language class, we learn new words and use them to tell stories.",
+    "seconds": 6.06,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 36957
+  },
+  {
+    "id": "science-example",
+    "text": "In science, we do experiments and learn how things work.",
+    "seconds": 3.683,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 22701
+  },
+  {
+    "id": "science",
+    "text": "science",
+    "seconds": 1.447,
+    "source": "Youdao (British English)",
+    "bytes": 9309
+  },
+  {
+    "id": "it",
+    "text": "IT",
+    "seconds": 1.128,
+    "source": "Sound of Text (en-GB)",
+    "bytes": 7293
+  },
+  {
+    "id": "it-example",
+    "text": "In IT, we learn how to use computers.",
+    "seconds": 3.5,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 21549
+  },
+  {
+    "id": "art",
+    "text": "art",
+    "seconds": 1.15,
+    "source": "Youdao (British English)",
+    "bytes": 7437
+  },
+  {
+    "id": "art-example",
+    "text": "In art, we draw and paint pictures.",
+    "seconds": 2.194,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 13773
+  },
+  {
+    "id": "sports",
+    "text": "sports",
+    "seconds": 1.826,
+    "source": "Youdao (British English)",
+    "bytes": 11613
+  },
+  {
+    "id": "music-example",
+    "text": "In music, we sing songs and play instruments.",
+    "seconds": 4.154,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 25581
+  },
+  {
+    "id": "sports-example",
+    "text": "In PE, we play sports like basketball and football.",
+    "seconds": 4.624,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 28317
+  },
+  {
+    "id": "pe",
+    "text": "PE",
+    "seconds": 1.248,
+    "source": "Sound of Text (en-GB)",
+    "bytes": 8013
+  },
+  {
+    "id": "timetable",
+    "text": "timetable",
+    "seconds": 1.802,
+    "source": "Youdao (British English)",
+    "bytes": 11469
+  },
+  {
+    "id": "timetable-example",
+    "text": "We’ve got a new timetable.",
+    "seconds": 2.142,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 13485
+  },
+  {
+    "id": "music",
+    "text": "music",
+    "seconds": 1.377,
+    "source": "Youdao (British English)",
+    "bytes": 8877
+  },
+  {
+    "id": "morning-example",
+    "text": "We’ve got art in the morning.",
+    "seconds": 2.351,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14637
+  },
+  {
+    "id": "break",
+    "text": "break",
+    "seconds": 1.229,
+    "source": "Youdao (British English)",
+    "bytes": 8013
+  },
+  {
+    "id": "break-example",
+    "text": "The break is at half past ten.",
+    "seconds": 2.56,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15933
+  },
+  {
+    "id": "lunch",
+    "text": "lunch",
+    "seconds": 1.226,
+    "source": "Youdao (British English)",
+    "bytes": 8013
+  },
+  {
+    "id": "afternoon",
+    "text": "afternoon",
+    "seconds": 1.634,
+    "source": "Youdao (British English)",
+    "bytes": 10461
+  },
+  {
+    "id": "morning",
+    "text": "morning",
+    "seconds": 1.49,
+    "source": "Youdao (British English)",
+    "bytes": 9597
+  },
+  {
+    "id": "afternoon-example",
+    "text": "We’ve got PE in the afternoon.",
+    "seconds": 3.135,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 19389
+  },
+  {
+    "id": "at",
+    "text": "at",
+    "seconds": 0.837,
+    "source": "Youdao (British English)",
+    "bytes": 5565
+  },
+  {
+    "id": "lunch-example",
+    "text": "Lunch is at one o’clock.",
+    "seconds": 1.881,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11901
+  },
+  {
+    "id": "before",
+    "text": "before",
+    "seconds": 1.307,
+    "source": "Youdao (British English)",
+    "bytes": 8445
+  },
+  {
+    "id": "before-example",
+    "text": "We’ve got language before the break.",
+    "seconds": 2.194,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 13773
+  },
+  {
+    "id": "at-example",
+    "text": "We’ve got IT at two o’clock.",
+    "seconds": 3.213,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 19821
+  },
+  {
+    "id": "friday",
+    "text": "Friday",
+    "seconds": 1.516,
+    "source": "Youdao (British English)",
+    "bytes": 9741
+  },
+  {
+    "id": "after",
+    "text": "after",
+    "seconds": 1.203,
+    "source": "Youdao (British English)",
+    "bytes": 7869
+  },
+  {
+    "id": "after-example",
+    "text": "We’ve got IT after lunch.",
+    "seconds": 2.351,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14637
+  },
+  {
+    "id": "comic-question",
+    "text": "What have we got at two o’clock on Friday?",
+    "seconds": 2.9,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17949
+  },
+  {
+    "id": "comic-answer",
+    "text": "We’ve got IT.",
+    "seconds": 1.829,
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11613
+  }
+]

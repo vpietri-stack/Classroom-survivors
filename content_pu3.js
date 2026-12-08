@@ -495,69 +495,69 @@ TEACHING_CONTENT["PU3"] = {
             sentences: [],
             sentencePairs: []
         },
-        "54": {
-            vocab: [
-                // Natural features
-                'moon', 'sky', 'star', 'waterfall', 'jungle', 'world', 'plant', 'wave',
-                'island', 'forest', 'lake', 'mountain', 'river', 'sea',
-
-                // Actions/Verbs
-                'sail', 'throw', 'catch', 'fish', 'climb', 'bounce', 'hop', 'skip', 'kick', 'fly',
-
-                // Adverbs of manner
-                'well', 'badly', 'loudly', 'quietly', 'quickly', 'slowly',
-                'carefully', 'beautifully', 'hard', 'fast',
-
-                // Comparative adverbs
-                "well - better than", "badly - worse than", "quickly - more quickly than", "slowly - more slowly than", "carefully - more carefully than"
-            ],
+        "47": {
+            vocab: ["well","badly","loudly","quietly","quickly","slowly","carefully","beautifully","hard","fast"],
             sentences: [
                 "We mustn't talk loudly.",
                 "Look carefully at the plants.",
-                "Bears can run more quickly than monkeys.",
-                "Monkeys can climb better than tigers.",
                 "She sings beautifully.",
                 "He runs fast.",
                 "They work hard.",
                 "The children played quietly.",
-                "He kicked the ball badly.",
-                "She threw the ball well.",
-                "We sailed slowly across the lake.",
                 "The fish swim quickly in the river.",
                 "The waves crashed loudly on the island.",
                 "Look at the waterfall carefully.",
-                "The stars shine beautifully in the sky.",
-                "The moon is high in the sky.",
-                "We climbed the mountain slowly.",
-                "He can fish better than his dad.",
-                "She can skip more quickly than her brother.",
-                "The bird flew fast across the jungle.",
-                "They bounced the ball hard.",
-                "He hopped slowly across the forest.",
-                "She can catch a ball better than me.",
-                "We must walk quietly in the forest.",
-                "Look carefully at the plants by the river."
+                "The stars shine beautifully in the sky."
             ],
             sentencePairs: [
                 { a: "How does she sing?", b: "She sings beautifully." },
                 { a: "How does he run?", b: "He runs fast." },
-                { a: "Can bears run more quickly than monkeys?", b: "Yes, they can run more quickly." },
-                { a: "Who can climb better, monkeys or tigers?", b: "Monkeys can climb better." },
                 { a: "How did they play?", b: "They played quietly." },
                 { a: "How should we look at the plants?", b: "We should look carefully." },
-                { a: "Can she skip more quickly than her brother?", b: "Yes, she can skip more quickly." },
-                { a: "How did he kick the ball?", b: "He kicked badly." },
-                { a: "How did you sail across the lake?", b: "We sailed slowly." },
                 { a: "Must we talk loudly?", b: "No, we mustn't." }
             ]
+        },
+        // Pages 48–49 are one assignment with page 48 as the stored key.
+        "48": {
+            vocab: ["sail - sailed","throw - threw","catch - caught","fish - fished","climb - climbed","bounce - bounced","hop - hopped","skip - skipped","kick - kicked","fly - flew","lake","river","sea","well - better than","badly - worse than","quickly - more quickly than","slowly - more slowly than","carefully - more carefully than"],
+            sentences: [
+                "He kicked the ball badly.",
+                "She threw the ball well.",
+                "We sailed slowly across the lake.",
+                "The bird flew fast across the jungle.",
+                "They bounced the ball hard.",
+                "He hopped slowly across the forest.",
+                "Bears can run more quickly than monkeys.",
+                "Monkeys can climb better than tigers.",
+                "He can fish better than his dad.",
+                "She can skip more quickly than her brother.",
+                "She can catch a ball better than me."
+            ],
+            sentencePairs: [
+                { a: "Can bears run more quickly than monkeys?", b: "Yes, they can run more quickly." },
+                { a: "Who can climb better, monkeys or tigers?", b: "Monkeys can climb better." },
+                { a: "Can she skip more quickly than her brother?", b: "Yes, she can skip more quickly." },
+                { a: "How did he kick the ball?", b: "He kicked badly." },
+                { a: "How did you sail across the lake?", b: "We sailed slowly." }
+            ]
+        },
+        "54": {
+            vocab: ["mountain","forest"],
+            sentences: [
+                "The moon is high in the sky.",
+                "We climbed the mountain slowly.",
+                "We must walk quietly in the forest.",
+                "Look carefully at the plants by the river."
+            ],
+            sentencePairs: []
         }
     },
     "5": {
         "57": {
             vocab: [
-                'gold', 'silver', 'light', 'dark', 'bright', 'striped', 'spotted', 'stripes', 'spots', 'plain',
-                'wings', 'trousers', 'scarf', 'hat', 'socks', 'shirt', 'jacket', 'belt', 'crown', 'helmet',
-                'show', 'clouds', 'sun', 'star', 'present', 'bird'
+                "gold", "silver", "light", "dark", "bright", "striped", "spotted", "stripes", "spots",
+                "plain", "wings", "trousers", "scarf", "hat", "socks", "shirt", "jacket", "belt", "crown",
+                "helmet", "show", "clouds", "sun", "star", "present", "bird", "wing"
             ],
             sentences: [
                 "Lily is wearing silver striped trousers",
@@ -567,7 +567,12 @@ TEACHING_CONTENT["PU3"] = {
                 "Ivan is wearing dark blue trousers.",
                 "He's got a light blue shirt with white spots",
                 "My mum wanted a scarf with light pink spots",
-                "I would like some socks with yellow stripes."
+                "I would like some socks with yellow stripes.",
+                "She's wearing a striped dress.",
+                "He's wearing a spotted shirt.",
+                "It's a light blue colour.",
+                "It's a dark green colour.",
+                "The colours are very bright."
             ],
             sentencePairs: [
                 { a: "Who is the person with the silver wings?", b: "That's Lily" },
@@ -575,15 +580,18 @@ TEACHING_CONTENT["PU3"] = {
                 { a: "Ivan is the sky in the new show.", b: "The white spots on his shirt are clouds" },
                 { a: "Which hat did Helen buy?", b: "She chose the light brown one with dark-blue stripes" },
                 { a: "Which bird is Emma's favorite?", b: "The one with the striped body and the red tail" },
-                { a: "I need a box for Sophia's present.", b: "Let's get the big one with yellow spots" }
+                { a: "I need a box for Sophia's present.", b: "Let's get the big one with yellow spots" },
+                { a: "Is the dress striped or spotted?", b: "It's plain." },
+                { a: "What colour is it?", b: "It's dark green." }
             ]
         },
         "59": {
             vocab: [
-                'rubber', 'made of', 'recycle', 'eraser', "paint - painted", 'cut', 'watch', 'diary', 'bowl', 'boots'
+                "rubber", "made of", "recycle", "eraser", "paint - painted", "cut", "watch", "diary",
+                "bowl", "boots"
             ],
             sentences: [
-                "What is new tree made of?",
+                "What is the new tree made of?",
                 "It is made of brown rubber.",
                 "The practice wings are made of paper.",
                 "We always recycle old things to make costumes.",
@@ -594,7 +602,9 @@ TEACHING_CONTENT["PU3"] = {
                 "What are the wings made of?",
                 "They are made of old T-shirts.",
                 "Books are usually made of paper.",
-                "Her watch is made of gold."
+                "Her watch is made of gold.",
+                "What is it made of? It's made of rubber.",
+                "The wings are made of paper."
             ],
             sentencePairs: [
                 { a: "What is your eraser made of?", b: "It is made of rubber." },
@@ -606,25 +616,18 @@ TEACHING_CONTENT["PU3"] = {
                 { a: "What is the watch made of?", b: "It is made of gold." },
                 { a: "What is the diary made of?", b: "It is made of paper." },
                 { a: "What are the bowls made of?", b: "They're made of silver." },
-                { a: "Can I put the wings on?", b: "OK, but please be very careful, they aren't very strong." }
+                { a: "Can I put the wings on?", b: "OK, but please be very careful, they aren't very strong." },
+                { a: "What are the erasers made of?", b: "They're made of rubber." },
+                { a: "Are the wings made of silver", b: "No, they aren't. They're painted silver." },
+                { a: "What are the wings made of?", b: "They're made of paper." }
             ]
         },
-        "66": {
+        "60": {
             vocab: [
-                // Describing clothes
-                'gold', 'silver', 'light', 'dark', 'bright', 'wing', 'striped', 'spotted', 'stripes', 'spots', 'plain',
-
-                // Materials
-                'paper', 'rubber', 'card', 'glass', 'metal', 'plastic', 'wood', 'wool',
-
-                // Suggestions
-                'shall', "can - could", "let's",
-
-                // Other
-                'design', 'prop', 'made of', 'use'
+                "paper", "card", "glass", "metal", "plastic", "wood", "wool", "shall", "can - could",
+                "let's", "design", "prop", "use"
             ],
             sentences: [
-                "What is it made of? It's made of rubber.",
                 "Shall we design some props?",
                 "Let's design the sea.",
                 "We could use blue paper.",
@@ -636,12 +639,6 @@ TEACHING_CONTENT["PU3"] = {
                 "It's made of card.",
                 "The ring is made of gold.",
                 "The necklace is made of silver.",
-                "She's wearing a striped dress.",
-                "He's wearing a spotted shirt.",
-                "The wings are made of paper.",
-                "It's a light blue colour.",
-                "It's a dark green colour.",
-                "The colours are very bright.",
                 "Shall we use gold paper?",
                 "Let's make the wings.",
                 "We could use silver card.",
@@ -651,15 +648,17 @@ TEACHING_CONTENT["PU3"] = {
                 "What shall we use for the wings?"
             ],
             sentencePairs: [
-                { a: "What are the erasers made of?", b: "They're made of rubber." },
                 { a: "What is the ring made of?", b: "It's made of gold." },
                 { a: "What could we use?", b: "We could use blue paper." },
-                { a: "Is the dress striped or spotted?", b: "It's plain." },
-                { a: "What colour is it?", b: "It's dark green." },
-                { a: "Are the wings made of silver", b: "No, they aren't. They're painted silver." },
-                { a: "Shall we paint it?", b: "Yes, let's paint it dark blue." },
-                { a: "What are the wings made of?", b: "They're made of paper." }
+                { a: "Shall we paint it?", b: "Yes, let's paint it dark blue." }
             ]
+        },
+        "62": {
+            vocab: [
+                "heavy", "light (weight)", "flexible", "rigid", "rough", "smooth"
+            ],
+            sentences: [],
+            sentencePairs: []
         }
     },
     "6": {
@@ -701,10 +700,8 @@ TEACHING_CONTENT["PU3"] = {
         },
         "71": {
             vocab: [
-                'Turkey', 'market', 'stone', 'sea',
-                'project', 'research', 'information', 'geography', 'history', 'art', 'exam', 'study', 'topic', 'homework',
-                "fish - fishing", "sail - sailing", "windsurf - windsurfing",
-                'should', "shouldn't", 'listen', 'help', 'finish', 'stay', 'lunch', 'break', 'problem', 'question'
+                'project', 'research', 'information', 'exam', 'study', 'topic', 'homework',
+                'should', "shouldn't", 'listen', 'help', 'finish', 'stay', 'problem', 'question'
             ],
             sentences: [
                 "You should always listen carefully to your teacher.",
@@ -722,7 +719,7 @@ TEACHING_CONTENT["PU3"] = {
                 { a: "You shouldn't talk...", b: "...when your teacher is speaking." }
             ]
         },
-        "73": {
+        "72": { // Paired Pupil's Book pp. 72–73
             vocab: [
                 'laptop', 'app', 'E-book', 'Internet', 'website', 'Wifi', 'World Wide Web', 'screen', 'online', 'dictionary', 'rucksack', 'bin', 'scissors', 'glue', 'copy', 'cut', 'paste'
             ],
@@ -1223,9 +1220,9 @@ AVAILABLE_CONTENT["PU3"] = {
     "1": [7, 9, 11, 14, 16],
     "2": [19, 21, 23, 24, 28],
     "3": [31, 33, 35, 36, 38],
-    "4": [45, 54],
-    "5": [57, 59, 66],
-    "6": [69, 71, 73],
+    "4": [45, 47, 48, 54],
+    "5": [57, 59, 60, 62],
+    "6": [69, 71, 72],
     "7": [83, 85, 87],
     "8": [95, 97, 99, 100, 102],
     "9": [107, 109, 110, 111, 112]

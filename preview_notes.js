@@ -107,6 +107,8 @@
         'pu3-u3-p33': [{ label: 'PB p.33', src: 'images/notes_thumbs/pu3-u3-p33-pb-p33.webp' }, { label: 'AB p.33', src: 'images/notes_thumbs/pu3-u3-p33-ab-p33.webp' }],
         'pu3-u3-p35': [{ label: 'PB p.34', src: 'images/notes_thumbs/pu3-u3-p35-pb-p34.webp' }, { label: 'PB p.35', src: 'images/notes_thumbs/pu3-u3-p35-pb-p35.webp' }, { label: 'AB p.34', src: 'images/notes_thumbs/pu3-u3-p35-ab-p34.webp' }, { label: 'AB p.35', src: 'images/notes_thumbs/pu3-u3-p35-ab-p35.webp' }],
         'pu3-u4-p45': [{ label: 'PB p.45', src: 'images/notes_thumbs/pu3-u4-p45-pb-p45.webp' }, { label: 'AB p.45', src: 'images/notes_thumbs/pu3-u4-p45-ab-p45.webp' }],
+        'pu3-u4-p47': [{ label: 'PB p.47', src: 'images/notes_thumbs/pu3-u4-p47-preview.webp' }],
+        'pu3-u4-p48': [{ label: 'PB pp.48–49', src: 'images/notes_thumbs/pu3-u4-p48-preview.webp' }],
         'pu3-u8-p100': [{ label: 'PB p.100', src: 'images/notes_thumbs/pu3-u8-p100-pb-p100.webp' }, { label: 'PB p.101', src: 'images/notes_thumbs/pu3-u8-p100-pb-p101.webp' }, { label: 'AB p.100', src: 'images/notes_thumbs/pu3-u8-p100-ab-p100.webp' }, { label: 'AB p.101', src: 'images/notes_thumbs/pu3-u8-p100-ab-p101.webp' }],
         'pu1-u7-p90': [{ label: 'PB p.90', src: 'images/notes_thumbs/pu1-u7-p90-pb-p90.webp' }, { label: 'PB p.91', src: 'images/notes_thumbs/pu1-u7-p90-pb-p91.webp' }, { label: 'AB p.90', src: 'images/notes_thumbs/pu1-u7-p90-ab-p90.webp' }, { label: 'AB p.91', src: 'images/notes_thumbs/pu1-u7-p90-ab-p91.webp' }],
         'pu1-u7-p88': [{ label: 'PB p.88', src: 'images/notes_thumbs/pu1-u7-p88-pb-p88.webp' }, { label: 'PB p.89', src: 'images/notes_thumbs/pu1-u7-p88-pb-p89.webp' }, { label: 'AB p.88', src: 'images/notes_thumbs/pu1-u7-p88-ab-p88.webp' }, { label: 'AB p.89', src: 'images/notes_thumbs/pu1-u7-p88-ab-p89.webp' }],
@@ -145,6 +147,9 @@
         'pu3-u3-p32': [{ label: 'PB p.32', src: 'images/notes_thumbs/pu3-u3-p32-pb-p32.webp' }],
         'pu3-u4-p46': [{ label: 'PB p.46', src: 'images/notes_thumbs/pu3-u4-p46-pb-p46.webp' }],
         'pu3-u5-p58': [{ label: 'PB p.58', src: 'images/notes_thumbs/pu3-u5-p58-pb-p58.webp' }],
+        'pu3-u5-p57': [{ label: 'PB p.57', src: 'images/notes_thumbs/pu3-u5-p57-preview.webp' }],
+        'pu3-u5-p59': [{ label: 'PB p.59', src: 'images/notes_thumbs/pu3-u5-p59-preview.webp' }],
+        'pu3-u5-p60': [{ label: 'PB p.60', src: 'images/notes_thumbs/pu3-u5-p60-preview.webp' }, { label: 'PB p.61', src: 'images/notes_thumbs/pu3-u5-p61-preview.webp' }],
         'pu3-u6-p70': [{ label: 'PB p.70', src: 'images/notes_thumbs/pu3-u6-p70-pb-p70.webp' }],
         'pu3-u7-p84': [{ label: 'PB p.84', src: 'images/notes_thumbs/pu3-u7-p84-pb-p84.webp' }],
         'pu3-u8-p96': [{ label: 'PB p.96', src: 'images/notes_thumbs/pu3-u8-p96-pb-p96.webp' }],
@@ -175,6 +180,12 @@
             && String(placement.page) === '60') placement.page = '61';
         if (placement.book === 'PU3' && String(placement.unit) === '8'
             && String(placement.page) === '98') placement.page = '99';
+        // Page 66 no longer has its own Unit 5 content. Keep existing learners
+        // at the end of the unit in the client without changing saved rosters.
+        if (placement.book === 'PU3' && String(placement.unit) === '5'
+            && String(placement.page) === '66') placement.page = '62';
+        if (placement.book === 'PU3' && String(placement.unit) === '6'
+            && String(placement.page) === '73') placement.page = '72';
         return placement;
     }
     const isStudent = student => student && !['teacher', 'BM', 'admin'].includes(student.role);

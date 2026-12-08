@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Pupils play with a ball during a school break">
+<rect width="320" height="320" rx="28" fill="#fffaf1"/>
+<rect x="13" y="14" width="294" height="290" rx="26" fill="#cdeaff"/>
+<path d="M13 215q60-26 149-12t145-13v89a25 25 0 0 1-25 25H38a25 25 0 0 1-25-25Z" fill="#a9d88f"/>
+<path d="M43 167v-66h103v66Z" fill="#ffdf91" stroke="#74564d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M34 101l61-46 62 46Z" fill="#e77560" stroke="#74564d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M81 164v-45h27v45" fill="#84baa7" stroke="#74564d" stroke-width="4" stroke-linejoin="round"/>
+<path d="M52 119h18v21H52Zm67 0h18v21h-18Z" fill="#effaff" stroke="#74564d" stroke-width="3"/>
+<circle cx="245" cy="80" r="34" fill="#fffdf7" stroke="#425477" stroke-width="5"/>
+<path d="M245 52v5m0 46v5m-28-28h5m46 0h5m-28 0-17-1m17 1V63" stroke="#425477" stroke-width="4" stroke-linecap="round"/>
+<circle cx="245" cy="80" r="3" fill="#425477"/>
+<path d="M83 236l-8 31m39-31 11 31m84-29-13 31m43-34 11 34" stroke="#31466c" stroke-width="12" stroke-linecap="round"/>
+<path d="M74 266H62m64 1h13m57 1h-13m68 0h12" stroke="#25384e" stroke-width="9" stroke-linecap="round"/>
+<path d="M85 203l-19 18m50-19 22 22m70-21-21 19m54-21 16 22" stroke="#b97559" stroke-width="10" stroke-linecap="round"/>
+<rect x="79" y="195" width="41" height="47" rx="11" fill="#ff8c59" stroke="#31466c" stroke-width="4"/>
+<rect x="204" y="195" width="40" height="46" rx="11" fill="#7d71e8" stroke="#31466c" stroke-width="4"/>
+<circle cx="100" cy="177" r="21" fill="#efae81" stroke="#31466c" stroke-width="4"/>
+<circle cx="224" cy="177" r="21" fill="#ffc39e" stroke="#31466c" stroke-width="4"/>
+<path d="M81 168q2-23 22-16 16 3 18 14-13 4-24-3-8 8-16 5ZM204 170q1-22 20-21 13 1 20 19-16 4-23-6-7 9-17 8Z" fill="#5d4038"/>
+<path d="M97 182q4 4 8 0m115 0q5 5 9 0" fill="none" stroke="#594046" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="163" cy="246" r="17" fill="#fff" stroke="#31466c" stroke-width="3"/>
+<path d="M156 242l8-6 8 5-3 10h-10Z" fill="#31466c"/>
+</svg>

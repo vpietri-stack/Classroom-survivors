@@ -10,12 +10,32 @@ function getSelectedContentBook() {
     return typeof selectedClassContent === 'undefined' ? undefined : selectedClassContent?.book;
 }
 
+// A separate review key keeps the weight sense independent of the colour.
+function getVocabSurfaceWord(item) {
+    return item === "light (weight)" ? "light" : item;
+}
+
 // --- TRANSLATION SYSTEM (LOCAL) ---
 function getLocalTranslation(text, book = getSelectedContentBook()) {
     if (!text) return '';
     const key = text.trim();
     if (book === 'Act3' && typeof ACT3_TRANSLATIONS !== 'undefined' && Object.prototype.hasOwnProperty.call(ACT3_TRANSLATIONS, key)) {
         return ACT3_TRANSLATIONS[key];
+    }
+    // These words are explicitly adverbs in the PU3 Unit 4 lesson.
+    if (book === 'PU3' && typeof selectedClassContent !== 'undefined' && String(selectedClassContent?.unit) === '4') {
+        if (key === 'hard') return '努力地；用力地';
+        if (key === 'fast') return '快速地';
+    }
+    if (book === 'PU3' && typeof selectedClassContent !== 'undefined' &&
+        String(selectedClassContent?.unit) === '5' && typeof PU3_UNIT5_TRANSLATIONS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(PU3_UNIT5_TRANSLATIONS, key)) {
+        return PU3_UNIT5_TRANSLATIONS[key];
+    }
+    if (book === 'PU3' && typeof selectedClassContent !== 'undefined' &&
+        String(selectedClassContent?.unit) === '6' && typeof PU3_UNIT6_TRANSLATIONS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(PU3_UNIT6_TRANSLATIONS, key)) {
+        return PU3_UNIT6_TRANSLATIONS[key];
     }
     return typeof LOCAL_TRANSLATIONS === 'undefined' ? '' : LOCAL_TRANSLATIONS[key] || '';
 }
@@ -49,7 +69,9 @@ function showVocabImage(elementId, word, book = getSelectedContentBook()) {
     // test_asset_manifest.js now pins this against drifting again.
     const filename = word.trim().toLowerCase().replace(/ /g, '-');
     const act3Path = book === 'Act3' && typeof getAct3VocabImagePath === 'function' ? getAct3VocabImagePath(word) : '';
-    const imagePath = act3Path || `images/vocab/${filename}.png`;
+    const unit = typeof selectedClassContent === 'undefined' ? undefined : selectedClassContent?.unit;
+    const contextualPath = window.AssetCache?.contextualVocabImagePath?.(word, book, unit);
+    const imagePath = act3Path || contextualPath || `images/vocab/${filename}.png`;
 
     // Resolve through AssetCache (gh-proxy mirror + IndexedDB): instant blob:
     // URL when cached, downloads-and-caches otherwise (fast in CN, survives
@@ -654,7 +676,8 @@ const playTTS = (book = getSelectedContentBook()) => {
         activeAct3Recording = null;
     }
     if (!currentTTSWord) return;
-    const text = currentTTSWord;
+    const text = getVocabSurfaceWord(currentTTSWord);
+    const hasITInitialism = /\bIT\b/.test(text);
 
     // Helper: try playing an Audio URL with a timeout.
     // If audio doesn't start playing within timeoutMs, fall through to onFail.
@@ -695,9 +718,10 @@ const playTTS = (book = getSelectedContentBook()) => {
     // Filename convention shared with AssetCache.audioPath: recordings are
     // named after the exact phrase text minus Windows-illegal characters
     // ("Does he want?" → "Does he want.mp3").
+    const localText = hasITInitialism ? text.replace(/\bIT\b/g, 'letter-names-i-t') : text;
     const mp3Path = (window.AssetCache && AssetCache.audioPath)
-        ? AssetCache.audioPath(text)
-        : 'audio_mp3/' + text.replace(/[\\/:*?"<>|]/g, '').trim() + '.mp3';
+        ? AssetCache.audioPath(localText)
+        : 'audio_mp3/' + localText.replace(/[\\/:*?"<>|]/g, '').trim() + '.mp3';
 
     const playCachedMP3 = () => {
         if (window.AssetCache && AssetCache.getCached) {
@@ -737,7 +761,7 @@ const playTTS = (book = getSelectedContentBook()) => {
         console.log("Falling back to Browser Speech");
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
+            const u = new SpeechSynthesisUtterance(hasITInitialism ? text.replace(/\bIT\b/g, 'eye tea') : text);
             u.rate = 0.9;
             const voices = window.speechSynthesis.getVoices();
             const v = voices.find(val => val.lang.includes('GB') || val.lang.includes('UK') || val.lang.includes('en'));
@@ -745,6 +769,21 @@ const playTTS = (book = getSelectedContentBook()) => {
             window.speechSynthesis.speak(u);
         }
     };
+
+    // Serve verified recordings before a dictionary can pronounce uppercase IT as "it".
+    // If the recording is unavailable, keep the letter names in device speech.
+    if (hasITInitialism) {
+        const current = () => recordingRequest === act3RecordingRequest && currentTTSWord === text;
+        const localUrl = mp3Path.split('/').map(encodeURIComponent).join('/');
+        const playLetters = url => {
+            if (current()) activeAct3Recording = tryAudioWithTimeout(url || localUrl, 'I–T recording', () => {
+                if (current()) playBrowserSpeech();
+            }, 2000);
+        };
+        if (window.AssetCache?.getCached) AssetCache.getCached(mp3Path).then(playLetters, () => playLetters(null));
+        else playLetters(null);
+        return;
+    }
 
     const act3Path = book === 'Act3' && typeof getAct3SentenceAudioPath === 'function'
         ? getAct3SentenceAudioPath(text)
@@ -1321,13 +1360,16 @@ function startSpellingGame(recoveryWord) {
     // SR can return undefined when everything is on cooldown or already
     // succeeded this session — fall back to any loaded word, never crash.
     if (!word) word = SPELLING_WORDS[Math.floor(Math.random() * SPELLING_WORDS.length)];
-    srLastServedKey.vocab = itemKey(word);
-    currentTTSWord = word;
-    showTranslation('spelling-translation', word);
-    showVocabImage('spelling-image', word);
+    const vocabItem = word;
+    word = getVocabSurfaceWord(vocabItem);
+    srLastServedKey.vocab = itemKey(vocabItem);
+    currentTTSWord = vocabItem;
+    showTranslation('spelling-translation', vocabItem);
+    showVocabImage('spelling-image', vocabItem);
 
     const gameEl = document.getElementById('spellingGame');
     gameEl.dataset.targetWord = word;
+    gameEl.dataset.vocabItem = vocabItem;
     gameEl.dataset.feedbackMode = "false";
     if (gameEl._spellingResetTimer) { clearTimeout(gameEl._spellingResetTimer); gameEl._spellingResetTimer = null; }
     // Reset the static palette keyboard so a new word rebuilds it fresh.
@@ -1641,7 +1683,7 @@ function checkSpelling() {
 
         // Record SR failure at the FIRST wrong check so the item is due next
         // session even if the game ends before the student succeeds (spec).
-        const spellKey = itemKey(gameEl.dataset.targetWord);
+        const spellKey = itemKey(gameEl.dataset.vocabItem || gameEl.dataset.targetWord);
         if (!srInSessionFailures.has(spellKey)) {
             srInSessionFailures.add(spellKey);
             srGameResults.push({ type: 'vocab', key: spellKey, firstAttempt: false });
@@ -1688,7 +1730,7 @@ function startWordRecGame(recoveryTarget) {
     let added = 0;
     for (let w of pool) {
         if (added >= choiceCount - 1) break;
-        if (!choices.includes(w)) {
+        if (!choices.some(choice => getVocabSurfaceWord(choice) === getVocabSurfaceWord(w))) {
             choices.push(w);
             added++;
         }
@@ -1702,7 +1744,8 @@ function startWordRecGame(recoveryTarget) {
     choices.forEach(word => {
         const btn = document.createElement('button');
         btn.className = "game-btn text-lg sm:text-xl py-4 min-w-[120px] w-full sm:w-auto";
-        btn.innerText = word;
+        btn.innerText = getVocabSurfaceWord(word);
+        btn.dataset.vocabItem = word;
         btn.onclick = () => checkWordRec(word, target, btn);
         container.appendChild(btn);
     });
@@ -2295,7 +2338,7 @@ function handleMinigameSuccess(gameType) {
         // check and this function — and the gate must never affect SR state.
         if (gameType === 'spelling') {
             const srType = 'vocab';
-            const key = itemKey(itemDetails);
+            const key = itemKey(document.getElementById('spellingGame').dataset.vocabItem || itemDetails);
             if (exerciseAttempts === 1) {
                 // First-attempt success → record success (doubles interval).
                 srGameResults.push({ type: srType, key: key, firstAttempt: true });

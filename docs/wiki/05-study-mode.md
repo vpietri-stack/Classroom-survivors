@@ -5,6 +5,14 @@ Other vocabulary uses the shared lookup. In Round E, Act3 plays the bundled
 teacher-voice clone of the exact sentence before falling back to standard TTS.
 Current-page prefetch uses the same Act3 asset paths as playback.
 
+## PU3 Unit 4: adverbs and past simple
+
+Page 47 is the illustrated adverbs-of-manner preview. It opens the standard listening reader with four approved posters, and then starts normal Study with five eligible words and five non-spelling exercises. The posters do not add drills to the curriculum.
+
+The paired pages 48–49 use assignment key 48 for past-simple verb pairs and comparative adverbs. Page 54 retains the Movers review vocabulary and sentences, and the nature vocabulary already introduced on page 45 is not repeated there. The migrated Missing Words and Find and Fix boards retain page 54 in their spaced-review keys, including unchanged F10 and F15.
+
+Run the local-only fixture with `node scripts/serve-pu3-p47-local.cjs`; the fixture uses a synthetic page-47 student and makes no live classroom API requests.
+
 ## Act3 Unit 1 page 3 vocabulary and grammar preview
 
 The page 3 assignment opens the five illustrated vocabulary and dialogue
@@ -349,7 +357,7 @@ Module-level globals: `srStudyResults` (per-item `{type, key, firstAttempt}` rec
 ## Round reference
 
 ### UI Round A — Word Recognition (`'A'`)
-`renderRoundAWords (~122)` renders the 5 words as buttons (shuffled, removed on success — no re-layout). `playRoundAPrompt (~147)` picks a random *remaining* word, sets the global `currentTTSWord`, and plays TTS after 500ms (translation hint + vocab image via `showTranslation`/`showVocabImage`, game.js). `checkRoundA (~160)`: correct → scale-out animation, remove from list, next prompt; wrong → `synthError()`, red shake, replay TTS after 600ms. Guards on `isTransitioning`.
+`renderRoundAWords (~122)` renders the 5 words as buttons (shuffled, removed on success — no re-layout). `playRoundAPrompt (~147)` picks a random *remaining* word, sets the global `currentTTSWord`, and plays TTS after 500ms (translation hint + vocab image via `showTranslation`/`showVocabImage`, game.js; PU3 Unit 5 uses contextual hints for material words such as glass and rubber, without changing other units). `checkRoundA (~160)`: correct → scale-out animation, remove from list, next prompt; wrong → `synthError()`, red shake, replay TTS after 600ms. Guards on `isTransitioning`.
 
 ### UI Round B — Word Scramble (`'C'`) — **depleting bank**
 Containers: `#scramble-slots` (answer) + `#scramble-bank` (source), built by `nextRoundCWord (~201)`.
@@ -558,9 +566,9 @@ occurrence of the same word. Earlier authored boards keep their existing SR IDs.
 
 PU3 Unit 4 page 54 adds 16 M/20 F boards. Optional per-blank prefixes lock the first letter on M1-M8, M10-M13 and M15. The keyboard derives from remaining suffixes (so catch retains its second c); grading compares full words. CLEAR, backspace and retry resets preserve prefixes, and prefixes alone cannot submit. Other boards retain full blanks.
 
-PU3 Unit 5 adds 16 M/20 F boards across the existing entries: page 57 has 3 M/4 F clothing boards; page 59 has 4 M/6 F made-of boards; page 66 has 9 M/10 F materials, properties and suggestion boards. Thirteen M boards retain locked initials. Earlier pages cannot sample later-page content, and legacy vocabulary/sentences/pairs remain unchanged.
+PU3 Unit 5 has 16 M/20 F boards: page 57 has 3 M/4 F clothing boards, page 59 has 4 M/6 F made-of boards, pp.60–61 have 7 M/7 F materials and suggestion boards, and pp.62–63 have 2 M/3 F properties boards. Thirteen M boards retain locked initials. Earlier pages cannot sample later-page content.
 
-PU3 Unit 6 adds 26 M/34 F boards across pages 69 (6 M/6 F), 71 (4 M/6 F) and 73 (16 M/22 F). The approved additions include locked initials, should/should-not and good-at/base-verb contrasts, familiar wifi-password context, CTRL+C/CTRL+V, and the edited laptop/apps/wifi/dictionary repairs. Legacy vocabulary and sentence arrays remain unchanged.
+PU3 Unit 6 has 26 M/34 F boards: P69 school subjects and timetable (6 M/6 F), P71 should/shouldn't (4 M/7 F), and P72-73 technology and be good at (16 M/21 F). Existing P73 placements open P72-73. Its boards and F20 (now at P71) keep their original P73 review keys. P70 Diversicus stays library-only with an optional seven-word glossary. P69 has classroom-context translations and a school-break illustration scoped to PU3 Unit 6. The exact uppercase initialism IT uses a bundled British-English recording (Sound of Text rendered as eye, tea); the sentence with IT also has a bundled clip. Local speech fallback says the letter names, and lowercase it still uses the usual audio chain.
 
 PU3 Unit 7 adds 26 M/32 F boards across pages 83 (5 M/10 F), 85 (10 M/12 F) and 87 (11 M/10 F). Jobs, conditional verb forms, personality and appearance use the approved text. M23-M26 and F29-F32 practise the intended if/when distinction with embedded context. M5 demonstrates a board with only its first blank hinted; the article blank stays empty. No legacy vocabulary or arrays change.
 
@@ -715,3 +723,35 @@ Reader audio and Chinese meanings only; they do not create vocabulary cards or
 Study items. Nutrition values illustrate generic foods, not specific products.
 The seven added profiles use rounded [USDA FoodData Central](https://fdc.nal.usda.gov/)
 values in the same teaching-label format as the first seven.
+
+### PU3 Unit 4 pages 48–49 preview
+
+Assignment page 48 opens five comparative-adverb posters followed by the five Unit 2 irregular-past-verb posters. The reused artwork is shown with a P122 reference badge; the Unit 2 preview remains unchanged. This listening-only preview opens ordinary Study for assignment 48; the reader’s example sentences are not added to the Study pool.
+
+### PU3 Unit 5 page organization
+
+Pages 57 and 59 retain costumes and *made of*; assignment keys 60 and 62 cover pp.60–61 (materials and suggestions) and pp.62–63 (properties). Page 58 remains library-only. The retired p.66 choice is not assignable; saved p.66 students can open p.62 locally without a bulk roster change. Relocated typed practice keeps its original p.66 SR key. The weight sense of *light* has its own review key, illustration and Chinese clue; recognition, spelling and audio still teach the plain word.
+
+### PU3 Unit 5 page 57 vocabulary preview
+
+P57 opens three listening-only posters for colours and patterns, clothes and costume pieces, and the circus show. Taps use contextual Chinese and optimized local audio; starting Study uses the existing P57 study pool without adding or removing cards. The P58 Diversicus note remains library-only.
+
+### PU3 Unit 5 page 59 grammar preview
+
+Page 59 opens three tappable posters for singular and plural *be made of*, and material versus colour (*made of* vs. *painted*). Questions and explanations use the teacher reference voice; Tom and Mia alternate answers by question, with one child voicing the full three-line reply about the silver wings. Standalone vocabulary uses Youdao or Sound of Text. Starting Study uses the existing p.59 Study pool; poster clips do not add practice items or review keys.
+
+### PU3 Unit 5 pages 60–61 vocabulary and grammar preview
+
+Assign page 60 to open the paired note: three vocabulary posters and three suggestion posters. Each vocabulary card and its example has its own tappable area. Teacher-reference narration covers headings, explanations, and neutral examples; Tom and Mia read suggestions, with Tom reading all four comic bubbles. Dictionary words and phrases use Youdao or Sound of Text. Starting Study keeps the established 60–61 curriculum and review keys; preview-only examples do not add Study items.
+
+### PU3 Unit 6 page 69: School subjects and the school day
+
+Page 69 opens four bilingual vocabulary posters with tappable titles, words and examples, including a Friday timetable and a short classroom exchange. The teacher reads the headings; Tom and Mia alternate the examples. IT is pronounced as two letter names. The preview opens the existing page 69 Study session; the poster examples do not enter the regular Study or game pools.
+
+### PU3 Unit 6 page 71: Giving advice
+
+Page 71 opens three bilingual grammar posters covering should and shouldn't, advice versus mustn't as a rule, yes-or-no questions, and asking for specific advice. Teacher narration covers grammar and classroom guidance; Tom and Mia read the illustrated dialogue. Incorrect written examples play spoken corrections, not uncued incorrect English. The preview uses the existing page 71 Study session without adding any regular items.
+
+### PU3 Unit 6 pages 72–73: Technology and skills
+
+The paired page 72 assignment opens three technology vocabulary posters and three be good at grammar posters. Page 73 remains the second half, not a separate key. The reader uses dictionary audio for isolated vocabulary, teacher narration for headings/rules, and Tom and Mia for examples and dialogue. Preview-only material does not add Study or game items. Existing page 73 placements continue to resolve to 72.

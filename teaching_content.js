@@ -103,7 +103,8 @@ function persistAnalyticsQueue() {
         } else {
             localStorage.setItem(persistedQueueKey(), JSON.stringify(analyticsQueue));
         }
-    } catch { /* storage full / unavailable — non-fatal */ }
+        return true;
+    } catch { return false; /* storage full / unavailable — non-fatal */ }
 }
 
 // --- PERSISTENT SR STATE (survives app-kill between finalizeSession and flush) ---

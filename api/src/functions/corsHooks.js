@@ -1,6 +1,6 @@
 const { app } = require('@azure/functions');
 const { isAllowedOrigin, withCors } = require('./shared/cors');
-const { makeResponseReceipt } = require('./shared/bugReportCore');
+const { makeResponseReceipt, diagnosticReason, diagnosticBatch } = require('./shared/bugReportCore');
 
 app.hook.preInvocation((context) => {
     if (context.invocationContext?.options?.trigger?.type !== 'httpTrigger') return;
@@ -23,12 +23,16 @@ app.hook.postInvocation((context) => {
     if (context.invocationContext?.options?.trigger?.type !== 'httpTrigger') return;
     const request = context.inputs?.[0];
     if (!request || !context.result) return;
+    const reason = context.result[diagnosticReason];
+    const batch = context.result[diagnosticBatch];
     context.result = withCors(request, context.result);
-    if (process.env.BANBAN_RPT_ENABLED !== 'true' || request.method !== 'POST' ||
+    delete context.result[diagnosticReason];
+    delete context.result[diagnosticBatch];
+    if (process.env.BANBAN_RPT_ENABLED !== 'true' || !['GET', 'POST'].includes(request.method) ||
         request.headers.get('origin') !== process.env.BANBAN_RPT_ORIGIN) return;
     const name = context.invocationContext.functionName;
     const step = name === 'login' ? 'sign-in' : name === 'saveAnalytics' ? 'save-progress' : '';
-    const receipt = makeResponseReceipt(step, context.result.status ?? 200, process.env.BANBAN_RPT_SIGN_KEY);
+    const receipt = makeResponseReceipt(step, context.result.status ?? 200, process.env.BANBAN_RPT_SIGN_KEY, Date.now(), reason, batch);
     if (!receipt) return;
     context.result.headers['X-BanBan-Response-Receipt'] = receipt;
     const existing = context.result.headers['Access-Control-Expose-Headers'];

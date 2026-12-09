@@ -173,19 +173,31 @@
                     'sign-in-rejected', 'sign-in-payload-invalid', 'cached-profile', 'lesson-ready',
                     'lesson-content-ready', 'lesson-content-missing', 'runtime-ready', 'startup-stalled',
                     'study-open', 'game-picker-open', 'save-ack-complete', 'save-ack-incomplete',
-                    'save-payload-invalid', 'save-failed', 'save-still-pending']);
+                    'save-payload-invalid', 'save-failed', 'save-still-pending', 'save-send', 'save-result']);
                 const routes = new Map([['login', 'sign-in'], ['saveAnalytics', 'save-progress']]);
-                let version = 'unknown', loading;
+                let version = 'unknown', loading, firstAssetFailure, firstAssetProbe;
                 function elapsed() { return Math.round(performance.now() - started); }
                 function add(event) {
                     if (trail.length === 24) trail.shift();
-                    trail.push(Object.assign({ atMs: elapsed() }, event));
+                    const row = Object.assign({ atMs: elapsed() }, event);
+                    if (!firstAssetFailure && row.step === 'asset-load-failed') firstAssetFailure = row;
+                    if (!firstAssetProbe && row.step === 'asset-probe') firstAssetProbe = row;
+                    trail.push(row);
                 }
                 function mark(step) { if (steps.has(step)) add({ step }); }
-                function begin(url) {
+                function evidence(step, details) {
+                    if (step === 'save-send' || step === 'save-result') add({ ...details, step });
+                }
+                function newBatch() {
+                    try {
+                        return Array.from(crypto.getRandomValues(new Uint8Array(10)),
+                            n => n.toString(16).padStart(2, '0')).join('');
+                    } catch { return undefined; }
+                }
+                function begin(url, meta) {
                     const route = routes.get(url.split('/').pop());
                     if (!route || pending.size >= 8) return null;
-                    const request = { route, atMs: elapsed() };
+                    const request = { route, atMs: elapsed(), batch: meta?.batch };
                     pending.set(request, request);
                     return request;
                 }
@@ -194,7 +206,7 @@
                     const id = feedbackLocal && response?.headers?.get('x-request-id');
                     const serverReceipt = !feedbackLocal && response?.headers?.get('x-banban-response-receipt');
                     const event = {
-                        step: request.route, atMs: request.atMs, durationMs: elapsed() - request.atMs,
+                        step: request.route, batch: request.batch, atMs: request.atMs, durationMs: elapsed() - request.atMs,
                         outcome: response ? 'http' : error && error.name === 'AbortError' ? 'aborted' : 'no-response'
                     };
                     if (response) event.status = response.status;
@@ -229,12 +241,15 @@
                     const browser = /(?:MicroMessenger|HuaweiBrowser|EdgA?)\/([\d.]{1,28})/i.exec(ua) ||
                         /(?:Chrome|CriOS|Firefox|FxiOS|Version)\/([\d.]{1,28})/i.exec(ua);
                     const os = /(?:Android |Windows NT |(?:iPhone|CPU) OS |Mac OS X )[\d_.]{1,28}/i.exec(ua);
+                    const authSrc = document.querySelector('script[src^="frontend_auth.js?v="]')?.getAttribute('src');
+                    const expected = authSrc && new URL(authSrc, location.href).searchParams.get('v');
+                    const expectedVersion = /^20\d\d-\d\d-\d\d[a-z]{0,4}$/.test(expected || '') ? expected : 'unknown';
                     return {
-                        version, browser: browser ? browser[0].replace(/^Version\//i, 'Safari/') : 'unknown',
+                        version: version === 'unknown' ? expectedVersion : version, browser: browser ? browser[0].replace(/^Version\//i, 'Safari/') : 'unknown',
                         os: os ? os[0] : 'unknown',
                         serviceWorkerControlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
-                        events: trail.concat(Array.from(pending.keys(), request => ({
-                            step: request.route, atMs: request.atMs, durationMs: elapsed() - request.atMs, outcome: 'pending'
+                        events: Array.from(new Set([firstAssetFailure, firstAssetProbe, ...trail.slice(-22)].filter(Boolean))).concat(Array.from(pending.keys(), request => ({
+                            step: request.route, batch: request.batch, atMs: request.atMs, durationMs: elapsed() - request.atMs, outcome: 'pending'
                         }))).map(item => Object.assign({}, item))
                     };
                 }
@@ -258,11 +273,39 @@
                     add({ step: 'app-script-error', asset, errorType: types.has(name) ? name : 'Error',
                         line: Math.max(0, Math.floor(event.lineno || 0)) });
                 });
-                window.BanBanFeedback = { local: feedbackLocal, mark, begin, finish, snapshot, issue,
+                let probed = false;
+                function diagnoseAsset(source) {
+                    const asset = appAsset(source);
+                    if (!asset) return;
+                    const url = new URL(source, location.href);
+                    const v = url.searchParams.get('v');
+                    const assetVersion = /^20\d\d-\d\d-\d\d[a-z]{0,4}$/.test(v || '') ? v : undefined;
+                    add({ step: 'asset-load-failed', asset, assetVersion });
+                    // Only after a failure. One same-origin request per page,
+                    // no credentials, no request body, no arbitrary query fields.
+                    if (probed || typeof AbortController !== 'function') return;
+                    probed = true;
+                    url.search = '';
+                    if (v && /^[a-z0-9.-]{1,40}$/i.test(v)) url.searchParams.set('v', v);
+                    url.searchParams.set('bb_asset_probe', '1');
+                    const controller = new AbortController();
+                    const start = elapsed();
+                    const deadline = setTimeout(() => controller.abort(), 3000);
+                    fetch(url.href, { cache: 'no-store', credentials: 'omit', signal: controller.signal })
+                        .then(response => {
+                            const mime = response.headers.get('content-type') || '';
+                            const matches = asset.endsWith('.js') ? /(?:javascript|ecmascript)/i.test(mime) : /^text\/css(?:;|$)/i.test(mime);
+                            add({ step: 'asset-probe', asset, assetVersion, durationMs: elapsed() - start,
+                                status: response.status, result: !response.ok ? 'http-error' : matches ? 'ok' : 'wrong-type' });
+                            if (response.body) response.body.cancel().catch(() => {});
+                        }, error => add({ step: 'asset-probe', asset, assetVersion, durationMs: elapsed() - start,
+                            result: error?.name === 'AbortError' ? 'timeout' : 'no-response' }))
+                        .finally(() => clearTimeout(deadline));
+                }
+                window.BanBanFeedback = { local: feedbackLocal, mark, begin, finish, snapshot, issue, evidence, newBatch,
                     version(value) { if (/^[0-9a-z.-]{1,30}$/i.test(value)) version = value; },
                     failedAsset(element) {
-                        const asset = appAsset(element.src || element.href);
-                        if (asset) add({ step: 'asset-load-failed', asset });
+                        diagnoseAsset(element.src || element.href);
                     }
                 };
                 document.documentElement.dataset.bbFeedback = 'on';
@@ -328,7 +371,7 @@
         }, 12000);
     </script>
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
-    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-09b"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-09c"></script>
     <script>
         if (typeof startStudentShell === 'function') startStudentShell();
     </script>
@@ -988,7 +1031,7 @@
     <script defer fetchpriority="low" data-student-runtime src="game_recovery.js?v=2026-11-27f"></script>
     <script defer fetchpriority="low" data-student-runtime src="study_recovery.js?v=2026-11-19a"></script>
     <link rel="stylesheet" href="study_recovery.css?v=2026-11-01c">
-    <script defer fetchpriority="low" data-student-runtime src="teaching_content.js?v=2026-12-08b"></script>
+    <script defer fetchpriority="low" data-student-runtime src="teaching_content.js?v=2026-12-09c"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_content.js?v=2026-11-19a"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_phonics1.js?v=2026-11-19a"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_pu1.js?v=2026-12-09a"></script>
@@ -1191,7 +1234,7 @@
     <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p38_story_study.js?v=2"></script>
     <script defer fetchpriority="low" data-student-runtime src="act3_study.js?v=mic-permission-1"></script>
     <script defer fetchpriority="low" data-student-runtime src="act3_game.js?v=mic-permission-1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="study_mode.js?v=2026-12-08a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="study_mode.js?v=2026-12-09c"></script>
     <script defer fetchpriority="low" data-student-runtime src="study_runtime.js?v=2026-11-27f"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_study.js?v=2026-11-19a"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_picture_book_content.js?v=2026-11-19a"></script>

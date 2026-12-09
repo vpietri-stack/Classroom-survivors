@@ -3,7 +3,17 @@ const crypto = require('node:crypto');
 const DAY = 86400000;
 const REPORT_TTL = 14 * 86400;
 const categories = new Set(['sign-in', 'lesson', 'save', 'other']);
-const steps = new Set(('page-start shell-ready sign-in-start sign-in-response sign-in-rejected sign-in-payload-invalid cached-profile lesson-ready lesson-content-ready lesson-content-missing runtime-ready startup-stalled study-open game-picker-open save-ack-complete save-ack-incomplete save-payload-invalid save-failed save-still-pending asset-load-failed app-script-error sign-in save-progress').split(' '));
+const steps = new Set(('page-start shell-ready sign-in-start sign-in-response sign-in-rejected sign-in-payload-invalid cached-profile lesson-ready lesson-content-ready lesson-content-missing runtime-ready startup-stalled study-open game-picker-open save-ack-complete save-ack-incomplete save-payload-invalid save-failed save-still-pending asset-load-failed app-script-error sign-in save-progress save-send save-result asset-probe').split(' '));
+const outcomes = {
+    'sign-in': ['account-not-found', 'password-rejected', 'session-invalid', 'session-expired', 'server-error', 'access-rejected'],
+    'save-progress': ['session-invalid', 'session-expired', 'account-not-found', 'invalid-batch', 'persisted', 'store-conflict', 'store-throttled', 'store-error', 'access-rejected']
+};
+const diagnosticReason = Symbol('internal BanBan diagnostic reason');
+const diagnosticBatch = Symbol('internal BanBan diagnostic batch');
+const batchFormat = /^[a-f0-9]{20}$/;
+function withReason(response, reason, batch) {
+    return { ...response, [diagnosticReason]: reason, [diagnosticBatch]: batch };
+}
 const requestSteps = new Set(['sign-in', 'save-progress']);
 const errorTypes = new Set(['Error', 'TypeError', 'ReferenceError', 'SyntaxError', 'RangeError', 'URIError']);
 const receiptId = /^BB-[0-9A-F]{20}$/;
@@ -16,18 +26,32 @@ function keyEqual(a, b) {
         crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 }
 function sign(secret, data) { return crypto.createHmac('sha256', Buffer.from(secret, 'hex')).update(data).digest('hex'); }
-function makeResponseReceipt(step, status, secret, now = Date.now()) {
+function makeResponseReceipt(step, status, secret, now = Date.now(), reason, batch) {
     if (!requestSteps.has(step) || !keyFormat.test(secret || '') || !Number.isInteger(status) || status < 100 || status > 599) return '';
     const id = crypto.randomBytes(10).toString('hex');
-    return id + '.' + now + '.' + sign(secret, ['response-v1', step, status, id, now].join(':'));
+    const known = outcomes[step].includes(reason);
+    const payload = known && step === 'save-progress' && batchFormat.test(batch || '')
+        ? ['response-v3', step, status, id, now, reason, batch]
+        : known ? ['response-v2', step, status, id, now, reason] : ['response-v1', step, status, id, now];
+    // Same length/format across all reasons. The browser cannot read or test
+    // the reason; only report intake with the secret can verify it.
+    return id + '.' + now + '.' + sign(secret, payload.join(':'));
 }
 function readResponseReceipt(value, event, secret, now) {
     if (typeof value !== 'string' || !keyFormat.test(secret || '')) return null;
     const m = signedFormat.exec(value);
     if (!m || Number(m[2]) < now - DAY || Number(m[2]) > now + 60000) return null;
     const expected = sign(secret, ['response-v1', event.step, event.status, m[1], m[2]].join(':'));
-    if (!keyEqual(m[3], expected)) return null;
-    return { requestId: m[1], step: event.step, status: event.status, respondedAt: new Date(Number(m[2])).toISOString() };
+    const base = { requestId: m[1], step: event.step, status: event.status, respondedAt: new Date(Number(m[2])).toISOString() };
+    if (keyEqual(m[3], expected)) return base;
+    if (event.step === 'save-progress' && event.batch) {
+        const reason = outcomes[event.step].find(code => keyEqual(m[3],
+            sign(secret, ['response-v3', event.step, event.status, m[1], m[2], code, event.batch].join(':'))));
+        if (reason) return { ...base, reason, batch: event.batch };
+    }
+    const reason = (outcomes[event.step] || []).find(code => keyEqual(m[3],
+        sign(secret, ['response-v2', event.step, event.status, m[1], m[2], code].join(':'))));
+    return reason ? { ...base, reason } : null;
 }
 function description(value) {
     return value.trim().replace(/https?:\/\/[^\s]+/gi, '[link removed]')
@@ -52,6 +76,17 @@ function sanitize(input, secret, now = Date.now()) {
         for (const row of d.events) {
             if (!row || !steps.has(row.step) || !count(row.atMs)) return null;
             const e = { step: row.step, atMs: row.atMs };
+            if (['save-send', 'save-result', 'save-progress'].includes(row.step)
+                && typeof row.batch === 'string' && batchFormat.test(row.batch)) e.batch = row.batch;
+            if (row.step === 'save-send' || row.step === 'save-result') {
+                const fields = row.step === 'save-send' ? ['queued', 'sessions', 'exercises', 'bytes'] : ['queued', 'added', 'duplicate'];
+                for (const k of fields) if (count(row[k])) e[k] = Math.min(row[k], k === 'bytes' ? 16_777_216 : 500);
+                if (row.step === 'save-send' && typeof row.keepalive === 'boolean') e.keepalive = row.keepalive;
+                if (row.step === 'save-result') {
+                    if (['confirmed', 'incomplete-ack', 'invalid-ack', 'retry-pending'].includes(row.result)) e.result = row.result;
+                    if (typeof row.persisted === 'boolean') e.persisted = row.persisted;
+                }
+            }
             if (requestSteps.has(row.step)) {
                 if (!['http', 'pending', 'aborted', 'no-response'].includes(row.outcome) || !count(row.durationMs)) return null;
                 e.outcome = row.outcome; e.durationMs = row.durationMs;
@@ -64,9 +99,15 @@ function sanitize(input, secret, now = Date.now()) {
                     }
                 }
             }
-            if (row.step === 'app-script-error' || row.step === 'asset-load-failed') {
+            if (['app-script-error', 'asset-load-failed', 'asset-probe'].includes(row.step)) {
                 if (typeof row.asset !== 'string' || !/^(?=.{1,120}$)(?:[\w-]+\/)*[\w.-]+\.(?:js|css)$/.test(row.asset)) return null;
                 e.asset = row.asset;
+                if (typeof row.assetVersion === 'string' && /^20\d\d-\d\d-\d\d[a-z]{0,4}$/.test(row.assetVersion)) e.assetVersion = row.assetVersion;
+                if (row.step === 'asset-probe') {
+                    if (['ok', 'http-error', 'wrong-type', 'timeout', 'no-response'].includes(row.result)) e.result = row.result;
+                    if (count(row.durationMs)) e.durationMs = row.durationMs;
+                    if (Number.isInteger(row.status) && row.status >= 100 && row.status <= 599) e.status = row.status;
+                }
                 if (row.step === 'app-script-error') {
                     if (!errorTypes.has(row.errorType) || !count(row.line)) return null;
                     e.errorType = row.errorType; e.line = row.line;
@@ -89,4 +130,4 @@ function indexRow(r) {
 function detailRow(r) {
     return { id: r.id, receivedAt: r.receivedAt, category: r.category, description: r.description, diagnostics: r.diagnostics, serverMatches: r.serverMatches };
 }
-module.exports = { DAY, REPORT_TTL, receiptId, keyFormat, dateFormat, keyEqual, makeResponseReceipt, sanitize, indexRow, detailRow };
+module.exports = { DAY, REPORT_TTL, receiptId, keyFormat, dateFormat, keyEqual, makeResponseReceipt, diagnosticReason, diagnosticBatch, batchFormat, withReason, sanitize, indexRow, detailRow };

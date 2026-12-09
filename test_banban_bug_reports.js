@@ -149,3 +149,79 @@ test('disabled service fails closed, and CORS is tied to the intended app origin
     assert.equal(headers['Access-Control-Allow-Origin'], origin);
     assert.doesNotMatch(headers['Access-Control-Allow-Headers'], /triage/i);
 });
+
+test('the admin sees verified reasons, and save reasons are bound to the original batch', async () => {
+    const f = fixture();
+    const batch = '2'.repeat(20), wrong = '3'.repeat(20);
+    const loginA = core.makeResponseReceipt('sign-in', 401, signKey, now, 'account-not-found');
+    const loginB = core.makeResponseReceipt('sign-in', 401, signKey, now, 'password-rejected');
+    assert.equal(loginA.length, loginB.length);
+    assert.doesNotMatch(loginA + loginB, /password|account/);
+    const receipt = core.makeResponseReceipt('save-progress', 500, signKey, now, 'store-throttled', batch);
+    const response = (step, atMs, status, serverReceipt, batch) => ({ step, atMs, status, serverReceipt, batch, outcome: 'http', durationMs: 34, reason: 'forged' });
+    const rows = [
+        response('sign-in', 1, 401, loginA),
+        response('sign-in', 2, 401, loginB),
+        { step: 'save-send', atMs: 3, batch, queued: 25, sessions: 1, exercises: 24, bytes: 8274, keepalive: true, body: 'not captured' },
+        response('save-progress', 4, 500, receipt, batch),
+        { step: 'save-result', atMs: 5, batch, result: 'retry-pending', queued: 25, persisted: true },
+        response('save-progress', 6, 500, receipt, wrong),
+        { step: 'asset-load-failed', atMs: 7, asset: 'non_spelling_content.js', assetVersion: '2026-12-07b' },
+        { step: 'asset-probe', atMs: 8, asset: 'non_spelling_content.js', assetVersion: '2026-12-07b', result: 'wrong-type', status: 200, durationMs: 23, url: 'https://private.example' }
+    ];
+    const out = await f.post(input('', metadata(rows)));
+    assert.equal(out.status, 201);
+    const { jsonBody: report } = await f.detail(out.jsonBody.id);
+    assert.deepEqual(report.serverMatches.map(e => e.reason), ['account-not-found', 'password-rejected', 'store-throttled']);
+    assert.equal(report.serverMatches[2].batch, batch);
+    assert.equal(report.diagnostics.events[5].requestId, undefined);
+    assert.equal(report.diagnostics.events[2].exercises, 24);
+    assert.equal(report.diagnostics.events[4].persisted, true);
+    assert.equal(report.diagnostics.events[7].result, 'wrong-type');
+    assert.doesNotMatch(JSON.stringify(report), /forged|not captured|private.example|serverReceipt/);
+});
+
+test('a concurrent save re-reads a legacy learner in the same partition and signs the actual result', async () => {
+    const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
+    const source = path.join(__dirname, 'api/src/functions/saveAnalytics.js');
+    const row = {id:'fixture', _etag:'v1', analytics:[]};
+    const events = [{type:'session', sessionType:'study', eventId:'session-fixture', timestamp:new Date().toISOString()}];
+    let handler, written, attempt = 0, readCount = 0;
+    const container = {
+        items: {
+            query: () => ({fetchAll: async () => ({resources:[structuredClone(row)]})}),
+            upsert: async () => ({})
+        },
+        item(id, partition) {
+            assert.equal(id, 'fixture');
+            assert.equal(partition, undefined);
+            return {
+                read: async () => {readCount++; return {resource:{...structuredClone(row), _etag:'v2'}}},
+                replace: async (doc, options) => {
+                    assert.equal(options.accessCondition.condition, attempt ? 'v2' : 'v1');
+                    if (!attempt++) throw Object.assign(new Error('Precondition failed'), {code:412});
+                    written = doc; return {};
+                }
+            };
+        }
+    };
+    const scopedRequire = require('node:module').createRequire(source);
+    vm.runInNewContext(fs.readFileSync(source, 'utf8'), {
+        module:{exports:{}},
+        require(name) {
+            if (name === '@azure/functions') return {app:{http: (name, spec) => {handler = spec.handler;}}};
+            if (name === './shared/validateApiKey') return {validateApiKey: () => true};
+            if (name === './shared/db') return {getContainer: () => container};
+            if (name === './shared/auth') return {requireAuth: () => ({token:{sub:'fixture'}})};
+            return scopedRequire(name);
+        }
+    });
+    const batch = 'a'.repeat(20);
+    const result = await handler({headers:new Headers(), json:async()=>({events, diagnosticBatch:batch})}, {log(){},warn(){},error(){}});
+    assert.equal(result.status, 200);
+    assert.equal(readCount, 1);
+    assert.equal(written.analytics.length, 1);
+    assert.equal(result.jsonBody.addedEventIds.join(','), 'session-fixture');
+    assert.equal(result[core.diagnosticReason], 'persisted');
+    assert.equal(result[core.diagnosticBatch], batch);
+});

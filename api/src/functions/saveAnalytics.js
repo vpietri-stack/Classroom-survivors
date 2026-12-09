@@ -3,6 +3,7 @@ const { pruneRetiredVocab } = require('./shared/retiredVocab');
 const { validateApiKey } = require('./shared/validateApiKey');
 const { getContainer } = require('./shared/db');
 const auth = require('./shared/auth');
+const { withReason, batchFormat } = require('./shared/bugReportCore');
 const previewNotes = require('./shared/previewNotesCore');
 const studyResume = require('./shared/studyResumeCore');
 const gameResume = require('./shared/gameResumeCore');
@@ -282,24 +283,36 @@ app.http('saveAnalytics', {
     handler: async (request, context) => {
         const saveStartedAt = Date.now();
         let progressWriteRu = null;
+        let reportBatch;
         try {
-            if (!validateApiKey(request)) return { status: 403, body: 'Forbidden.' };
+            if (!validateApiKey(request)) return withReason({ status: 403, body: 'Forbidden.' }, 'access-rejected');
 
             // Parse first so we can read a token the unload beacon ships in the
             // body (sendBeacon/keepalive can't set headers; SWA drops POST query
             // params). Identity still comes from the verified token — never
             // trusted from the body's studentId — and legacy (no-token) mode
             // falls back to the client-supplied id.
-            const body = await request.json();
+            let body;
+            try { body = await request.json(); } catch {
+                return withReason({ status: 400, body: 'Invalid body.' }, 'invalid-batch');
+            }
+            if (!body || typeof body !== 'object' || Array.isArray(body)) {
+                return withReason({ status: 400, body: 'Invalid body.' }, 'invalid-batch');
+            }
+            if (typeof body.diagnosticBatch === 'string' && batchFormat.test(body.diagnosticBatch)) reportBatch = body.diagnosticBatch;
             const authGate = auth.requireAuth(request, body.authToken);
-            if (authGate.error) return authGate.error;
+            if (authGate.error) {
+                let expired = false;
+                auth.verifyTokenString(body.authToken || auth.getBearer(request), auth.SESSION_SECRET(), () => { expired = true; });
+                return withReason(authGate.error, expired ? 'session-expired' : 'session-invalid', reportBatch);
+            }
             const token = authGate.token;
 
             const studentId = token ? token.sub : body.studentId; // scope to self only
             const { events, srState, incrementSession, srSeq, srDelta } = body;
 
             if (!events || !Array.isArray(events) || events.length === 0) {
-                return { status: 400, body: 'Missing events array.' };
+                return withReason({ status: 400, body: 'Missing events array.' }, 'invalid-batch', reportBatch);
             }
 
             // Geo diversion (v2, 2026-09-26): geo events never enter the analytics
@@ -323,21 +336,23 @@ app.http('saveAnalytics', {
             let added = 0, addedEventIds = [], duplicateEventIds = [];
             let sessionCount = null, srApplied = false;
             const MAX_ATTEMPTS = 4;
+            let selectedPartition;
             for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
                 let user, etag;
                 if (attempt === 1) {
                     const { resources: items } = await container.items
                         .query({ query: 'SELECT * FROM c WHERE c.id = @id', parameters: [{ name: '@id', value: studentId }] })
                         .fetchAll();
-                    if (items.length === 0) return { status: 404, body: 'Student not found.' };
+                    if (items.length === 0) return withReason({ status: 404, body: 'Student not found.' }, 'account-not-found', reportBatch);
                     user = items[0];
+                    selectedPartition = user.studentId;
                 } else {
                     // Re-read AFTER losing the race so we merge onto the winner.
                     try {
-                        const { resource } = await container.item(studentId, studentId).read();
+                        const { resource } = await container.item(studentId, selectedPartition).read();
                         user = resource;
                     } catch (readErr) {
-                        if (readErr && readErr.code === 404) return { status: 404, body: 'Student not found.' };
+                        if (readErr && readErr.code === 404) return withReason({ status: 404, body: 'Student not found.' }, 'account-not-found', reportBatch);
                         throw readErr;
                     }
                 }
@@ -442,6 +457,7 @@ app.http('saveAnalytics', {
                         serverSaveMs: Date.now() - saveStartedAt,
                         progressWriteRu,
                         studentId, added, total: events.length,
+                        ...(reportBatch ? { batch: reportBatch, duplicate: duplicateEventIds.length } : {}),
                         ua: ua.slice(0, 120),
                         transport: request.headers.get('x-auth-token') ? 'header' : 'body'
                     }]
@@ -450,7 +466,7 @@ app.http('saveAnalytics', {
                 context.warn('delivery diagnostics write failed (non-fatal):', diagErr);
             }
 
-            return {
+            return withReason({
                 status: 200,
                 jsonBody: {
                     success: true,
@@ -461,10 +477,13 @@ app.http('saveAnalytics', {
                     srApplied,
                     srSeq: srSeq !== undefined && srSeq !== null ? srSeq : undefined
                 }
-            };
+            }, 'persisted', reportBatch);
         } catch (error) {
             context.error('saveAnalytics failed:', error);
-            return { status: 500, body: 'Server error saving analytics.' };
+            const code = Number(error?.statusCode || error?.code);
+            const reason = code === 412 || code === 409 ? 'store-conflict'
+                : code === 429 ? 'store-throttled' : 'store-error';
+            return withReason({ status: 500, body: 'Server error saving analytics.' }, reason, reportBatch);
         }
     }
 });

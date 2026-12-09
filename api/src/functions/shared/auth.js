@@ -48,7 +48,7 @@ function signToken(payload, secret, ttlSeconds = DEFAULT_TTL) {
     return `${data}.${b64url(sig)}`;
 }
 
-function verifyTokenString(token, secret) {
+function verifyTokenString(token, secret, onExpired) {
     if (!token || !secret) return null;
     const parts = token.split('.');
     if (parts.length !== 3) return null;
@@ -65,7 +65,11 @@ function verifyTokenString(token, secret) {
     } catch {
         return null;
     }
-    if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) return null;
+    if (!Number.isFinite(payload?.exp)) return null;
+    if (payload.exp < Math.floor(Date.now() / 1000)) {
+        if (typeof onExpired === 'function') onExpired();
+        return null;
+    }
     return payload; // { sub, login, role, name, iat, exp }
 }
 

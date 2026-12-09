@@ -216,3 +216,29 @@ Upload responses report measured successful-operation `readRU`, `writeRU` and se
 The teacher Diagnostics tab labels/filters practice, error, speech and performance records and shows run lifecycle from loaded analytics. Normal session/exercise dashboards and target counters retain their type guards. Speech recorder checkpoints now distinguish microphone request, context creation, recording start/stop, close request, encoding and Continue.
 
 Lifecycle checkpoints are immutable event snapshots. Teacher outcomes give a recorded completion priority over a later inferred interruption from a surviving stale breadcrumb.
+
+
+## Bug inbox: actionable evidence without background report uploads
+
+- Study completion and save confirmation are different. The completion card shows a
+  pending note and an immediate feedback button unless that session's event ID is
+  explicitly acknowledged. A failed POST leaves the original queue intact; retries do
+  not copy events back into it. Legacy duplicate IDs are collapsed per owner. Large
+  foreground batches avoid browser keepalive limits; a beacon is best-effort only.
+- The bounded, opt-in report includes save attempt IDs, queue size, counts by event
+  type, byte size/transport, ack counts and whether local storage accepted the queue.
+  A server receipt can bind the exact batch to a verified persistence/auth outcome.
+  The existing single-slot delivery marker records the latest acknowledged batch;
+  it is not historical proof that a no-response request never arrived. No learner IDs,
+  exercise content, request bodies, credentials, raw error strings, or full URLs are
+  sent to the report inbox as structured evidence.
+- For sign-in, the browser gets the same generic HTTP response and opaque receipt.
+  Only trusted report ingestion can verify the private reason code. Account-not-found
+  and password-rejected never appear in public response headers or bodies as text.
+- Startup preserves the first failed local JS/CSS asset and its version beyond the
+  rolling trail. One timed, no-store probe after failure records HTTP, MIME, timeout,
+  or no observable response; a success does not identify the original failure's
+  cause. No extra probe is sent on a healthy page.
+- Don't clear a learner's site data when a saves report shows a pending durable queue.
+  Inbox retention and intake budgets are unchanged. The temporary client diagnostics
+  feature is separate.

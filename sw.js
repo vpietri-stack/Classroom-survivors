@@ -36,6 +36,9 @@ self.addEventListener('fetch', (event) => {
   // Only handle GET requests for our own origin (the game assets).
   if (req.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;
+  // The after-failure probe must use the browser's uncached network path,
+  // not this worker's normal revalidation/fallback path.
+  if (url.searchParams.get('bb_asset_probe') === '1' && /\.(?:js|css)$/.test(url.pathname)) return;
 
   // Bypass the HTTP cache entirely: revalidate from the network every time.
   // The browser still honors 304 Not-Modified, so unchanged files are cheap.

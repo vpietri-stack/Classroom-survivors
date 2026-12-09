@@ -82,6 +82,51 @@ async function main() {
     ]) {
         assert.equal((await invoke({ ...req, diagnostic: true }))['X-BanBan-Response-Receipt'], undefined);
     }
+    const core = require('./api/src/functions/shared/bugReportCore');
+    const auth = require('./api/src/functions/shared/auth');
+    const registrations = {};
+    const student = { id: 'fixture', login: 'fixture', role: 'student', password: 'example-secret' };
+    vm.runInNewContext(fs.readFileSync(path.join(functionsDir, 'login.js'), 'utf8'), {
+        require(name) {
+            if (name === '@azure/functions') return { app: { http: (name, spec) => { registrations[name] = spec.handler; } } };
+            if (name === './shared/validateApiKey') return { validateApiKey: () => true };
+            if (name === './shared/db') return { getContainer: () => ({
+                items: { query: ({parameters}) => ({
+                    fetchAll: async () => ({ resources: parameters[0].value === 'fixture' ? [student] : [] })
+                }) }
+            }) };
+            return require(path.join(functionsDir, name));
+        }
+    });
+    async function checkReason({ login, password, token }, expected) {
+        const headers = new Headers({ Origin:'https://banban.quest', ...(token ? {'X-Auth-Token':token} : {}) });
+        const request = { headers, method: token ? 'GET' : 'POST', query: new URLSearchParams(), json: async () => ({login,password}) };
+        const response = await registrations.login(request, {error() {}});
+        const ctx = { inputs: [request], result: response, invocationContext: { functionName: 'login', options: { trigger: { type: 'httpTrigger' } } } };
+        hooks.after(ctx);
+        const receipt = ctx.result.headers['X-BanBan-Response-Receipt'];
+        assert.match(receipt, /^[a-f0-9]{20}\.[0-9]{13}\.[a-f0-9]{64}$/);
+        assert.equal(Object.getOwnPropertySymbols(ctx.result).length, 0);
+        assert.doesNotMatch(JSON.stringify(ctx.result), /account-not-found|password-rejected|session-expired|example-secret/);
+        const report = core.sanitize({
+            submissionId: 'a'.repeat(32), category: 'sign-in', description:'',
+            diagnostics: { version:'2026-12-09b', os:'unknown', browser:'unknown', serviceWorkerControlled:false,
+                events: [{ step:'sign-in', atMs: 0, durationMs:1, outcome:'http', status:401, serverReceipt:receipt }] }
+        }, signKey);
+        assert.equal(report.report.serverMatches[0].reason, expected);
+        return typeof response.body === 'string' ? response.body : JSON.stringify(response.jsonBody);
+    }
+    assert.equal(await checkReason({login:'missing', password:'invalid'}, 'account-not-found'),
+        await checkReason({login:'fixture', password:'invalid'}, 'password-rejected'));
+    const priorSecret = process.env.SESSION_SECRET;
+    process.env.SESSION_SECRET = 'test-session-secret';
+    try {
+        const expired = auth.signToken({sub:'fixture'}, process.env.SESSION_SECRET, -100);
+        await checkReason({token:expired}, 'session-expired');
+    } finally {
+        if (priorSecret === undefined) delete process.env.SESSION_SECRET;
+        else process.env.SESSION_SECRET = priorSecret;
+    }
     console.log('Azure API path policy, origin enforcement, and analytics beacon path passed.');
 }
 

@@ -1450,7 +1450,7 @@ async function finishStudySession() {
     STUDY_STATE.srFinalized = true;
     if (!parks && !STUDY_STATE.pictureBook) finalizeSession(srStudyResults, true, window.StudyRecovery && StudyRecovery.runId());
 
-    queueSessionEvent('study', {
+    const completionId = queueSessionEvent('study', {
         durationMs: durationMs,
         durationFormatted: timeStr,
         ...(previewNote ? { previewNote } : {}),
@@ -1475,12 +1475,19 @@ async function finishStudySession() {
         ? `<div class="mb-8 py-3 px-6 bg-indigo-900/50 border border-indigo-400/50 rounded-xl inline-block"><p class="study-text-xl text-indigo-200 font-bold tracking-wide">${targetText}</p></div>`
         : `<p class="study-text-xl text-yellow-400 mb-8 font-bold">记得发图片在群里给Val看看！!</p>`;
 
+    const confirmed = typeof sessionSaveConfirmed === 'function' && sessionSaveConfirmed(completionId);
+    const progressHtml = completionId
+        ? `<div data-study-save class="mb-4"><p id="study-save-state" data-event-id="${completionId}" role="status">${confirmed
+            ? '本次学习记录已保存' : '练习已完成，学习记录还未确认保存。'}</p>
+            <button type="button" class="bb-feedback-action" data-bb-only data-bb-report="save" ${confirmed ? 'hidden' : ''}>报告此问题</button></div>`
+        : '';
     const container = document.getElementById('study-game-area');
     container.innerHTML = `
         <div class="text-center px-4 w-full max-w-md mx-auto">
             <div class="text-6xl mb-4">🎉</div>
             <h2 class="study-text-2xl text-green-400 font-bold mb-3">Great job ${player}!</h2>
             <p class="study-text-lg text-white mb-2">You completed this session in <span class="text-yellow-400 font-bold">${timeStr}</span></p>
+            ${progressHtml}
             ${messageHtml}
             
             <div class="flex flex-col gap-3 items-center w-full">

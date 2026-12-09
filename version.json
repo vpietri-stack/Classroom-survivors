@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09b",
+  "version": "2026-12-09c",
   "deployedAt": "2026-12-09",
-  "notes": "Power Up 3 Unit 8 p.95: Directions preview"
+  "notes": "Improve BanBan bug reports and protect unsynced Study progress"
 }

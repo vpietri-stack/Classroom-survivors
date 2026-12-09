@@ -14,7 +14,7 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-09b';
+const APP_VERSION = '2026-12-09c';
 window.BanBanFeedback?.version(APP_VERSION);
 
 // --- SESSION TOKEN (c) design) ---
@@ -31,8 +31,9 @@ function setSessionToken(token) {
     try { if (token) localStorage.setItem(SESSION_TOKEN_KEY, token); else localStorage.removeItem(SESSION_TOKEN_KEY); } catch {}
 }
 
-async function apiFetch(url, options = {}) {
+async function apiFetch(url, options = {}, diagnosticMeta) {
     const appKey = await getAppKey();
+    if (diagnosticMeta?.owner && diagnosticMeta.owner !== authActiveUser) throw new Error('Account changed before request');
     const token = getSessionToken();
     options.headers = {
         ...options.headers,
@@ -48,7 +49,7 @@ async function apiFetch(url, options = {}) {
     // NOTE: we no longer append ?creatorId — the server scopes by the token.
     const diagnosticStart = Date.now();
     const feedback = window.BanBanFeedback;
-    const diagnosticRequest = feedback?.begin(url);
+    const diagnosticRequest = feedback?.begin(url, diagnosticMeta);
     try {
         const response = await fetch(url, options);
         feedback?.finish(diagnosticRequest, response);
@@ -272,6 +273,7 @@ function queueSessionEvent(sessionType, data) {
         saveActiveUserToCache();
     }
     scheduleAnalyticsFlush();
+    return event.eventId;
 }
 
 // A story opening uses the durable, owner-scoped event queue, without a Study
@@ -603,12 +605,17 @@ function bindUnloadAnalyticsFlush() {
     _unloadFlushBound = true;
 
     const sendNow = () => flushAnalyticsViaBeacon();
+    const retryPending = () => {
+        if (authActiveUser && analyticsQueue.length) scheduleAnalyticsFlush();
+    };
+    window.addEventListener('online', retryPending);
     // `pagehide` is the modern, reliable unload signal (covers mobile Safari).
     // `visibilitychange` -> hidden catches tab switches / app backgrounding on
     // iOS where pagehide may not fire promptly.
     window.addEventListener('pagehide', sendNow);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') sendNow();
+        else if (document.visibilityState === 'visible') retryPending();
     });
 }
 
@@ -618,17 +625,23 @@ async function flushAnalyticsViaBeacon(opts = {}) {
     // hasn't run yet (2026-08-28a startup-kill blind-spot fix).
     if (!authActiveUser || (analyticsQueue.length === 0 && !opts.force)) return;
 
-    const events = [...analyticsQueue];
+    const owner = authActiveUser;
+    const events = analyticsQueue.filter(e => e && (!e.ownerId || e.ownerId === owner.id));
     // Capture pending SR state for this final send.
     const srPayload = srPendingState;
     const incrementSession = srIncrementSession;
 
-    const body = { studentId: authActiveUser.id, events };
-    if (srPayload)        body.srState          = srPayload;
+    const body = { studentId: owner.id, events };
+    if (srPayload && srPendingSeq) {
+        body.srState = srPendingIsDelta && srPendingDelta ? srPendingDelta : srPayload;
+        body.srSeq = srPendingSeq;
+        if (srPendingIsDelta && srPendingDelta) body.srDelta = true;
+    } else if (srPayload) body.srState = srPayload;
     if (incrementSession) body.incrementSession = true;
 
     const token = getSessionToken();
     const appKey = await getAppKey();
+    if (authActiveUser !== owner) return;
 
     // sendBeacon (and fetch keepalive) cannot set custom headers, so the auth
     // token + app key must travel in the request BODY, not headers. We keep the
@@ -641,6 +654,7 @@ async function flushAnalyticsViaBeacon(opts = {}) {
     if (appKey) body.appKey   = appKey;
 
     const payload = JSON.stringify(body);
+    if (new Blob([payload]).size > 48 * 1024) return;
 
     // (Legacy) query-param copy — ignored by SWA on POST, harmless elsewhere.
     const qs = new URLSearchParams();
@@ -684,14 +698,41 @@ async function flushAnalyticsViaBeacon(opts = {}) {
     }
 }
 
+// A bounded, in-memory list of explicit session acknowledgments. An event
+// missing from the queue is NOT proof that it was saved (quota, eviction, etc).
+const confirmedStudyReceipts = new Set();
+function sessionSaveConfirmed(eventId) {
+    return !!eventId && confirmedStudyReceipts.has(eventId);
+}
+function confirmStudyReceipts(events) {
+    for (const e of events) {
+        if (e?.type !== 'session' || !e.eventId) continue;
+        confirmedStudyReceipts.add(e.eventId);
+        if (confirmedStudyReceipts.size > 128) confirmedStudyReceipts.delete(confirmedStudyReceipts.values().next().value);
+    }
+    const indicator = document.getElementById('study-save-state');
+    if (indicator && sessionSaveConfirmed(indicator.dataset.eventId)) {
+        indicator.textContent = '本次学习记录已保存';
+        indicator.closest('[data-study-save]')?.querySelector('button')?.setAttribute('hidden', '');
+    }
+}
+
 async function flushAnalytics(opts = {}) {
     if (!authActiveUser || analyticsQueue.length === 0) return;
 
     // Cross-account guard (2026-09-16): drop events owned by a DIFFERENT
     // login instead of flushing them under this account's name. (Pre-scoped
     // keys make this rare; the tag makes it impossible.)
+    const ownerAtSend = authActiveUser;
     const before = analyticsQueue.length;
-    analyticsQueue = analyticsQueue.filter(e => !e || !e.ownerId || e.ownerId === authActiveUser.id);
+    const unique = new Set();
+    analyticsQueue = analyticsQueue.filter(e => {
+        if (!e || (e.ownerId && e.ownerId !== ownerAtSend.id)) return false;
+        const key = e.eventId || e;
+        if (unique.has(key)) return false;
+        unique.add(key);
+        return true;
+    });
     if (analyticsQueue.length !== before) persistAnalyticsQueue();
     if (analyticsQueue.length === 0) return;
 
@@ -750,6 +791,7 @@ async function flushAnalytics(opts = {}) {
         if (incrementSession) body.incrementSession = true;
     }
 
+    let batchId, reachedHttp = false, shrunkWithoutSr = false;
     try {
         // keepalive:true lets the browser complete the request even if the page
         // is being torn down (WeChat/iOS WebView killing the tab right after
@@ -758,26 +800,45 @@ async function flushAnalytics(opts = {}) {
         // NOTE (2026-09-16, keepalive cap): keepalive bodies are capped (~64KB
         // in Chromium) — over-cap bodies fail with Failed to fetch WITHOUT
         // server contact. Delta sync keeps completion packets at a few KB, so
-        // the cap no longer bites; no second code path needed.
+        // most uploads are small; larger foreground batches omit keepalive.
         // Stringify guard (2026-09-16): a huge backlog can exceed the engine's
         // max string length and throw SYNCHRONOUSLY — without this, the throw
         // skips the catch below (it happens before try's await) and wedges the
         // caller. Shrink to a survivable batch instead.
+        const feedback = window.BanBanFeedback;
+        const batch = batchId = feedback?.newBatch?.();
+        if (batch) body.diagnosticBatch = batch;
         let bodyJson;
         try {
             bodyJson = JSON.stringify(body);
         } catch (stringifyErr) {
             console.warn('flush body too large, sending oldest 50 only:', stringifyErr);
             const tiny = { studentId: body.studentId, events: events.slice(0, 50) };
+            if (batch) tiny.diagnosticBatch = batch;
+            shrunkWithoutSr = sendSr;
             bodyJson = JSON.stringify(tiny);
             events.splice(50); // keep accounted/drain logic consistent with what ships
         }
+        const wireBytes = typeof TextEncoder === 'function'
+            ? new TextEncoder().encode(bodyJson).length : bodyJson.length * 3;
+        // Browser keepalive has a small shared byte budget. Allow a larger
+        // foreground retry to drain without relying on that budget.
+        const keepalive = wireBytes <= 48 * 1024;
+        if (batch) feedback?.evidence?.('save-send', {
+            batch, queued: analyticsQueue.length,
+            sessions: events.filter(e => e.type === 'session').length,
+            exercises: events.filter(e => e.type === 'exercise').length,
+            bytes: wireBytes, keepalive
+        });
         const response = await apiFetch(`${API_BASE}/saveAnalytics`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: bodyJson,
-            keepalive: true
-        });
+            keepalive
+        }, { batch, owner: ownerAtSend });
+        reachedHttp = true;
+        // A response from the old account must never drain the new queue or SR.
+        if (authActiveUser !== ownerAtSend) return;
 
         // FIX #1: a non-2xx (e.g. 401 from an expired/invalid session token)
         // resolves fine as fetch never throws. Treat it as a hard failure so we
@@ -788,6 +849,7 @@ async function flushAnalytics(opts = {}) {
             // If that also fails, re-queue and surface a recoverable error.
             if (response.status === 401 && !opts._retried) {
                 const relogged = await trySilentRelogin();
+                if (authActiveUser !== ownerAtSend) return;
                 if (relogged) {
                     // Restore pending SR state for the retry, then re-flush.
                     if (srPayload && !srPendingState) { srPendingState = srPayload; srPendingSeq = srSeqAtSend; srPendingDelta = srWire; srPendingIsDelta = srIsDelta; }
@@ -816,6 +878,7 @@ async function flushAnalytics(opts = {}) {
             window.BanBanFeedback?.mark('save-payload-invalid');
             return null;
         });
+        if (authActiveUser !== ownerAtSend) return;
         const acked = new Set([
             ...((resBody && resBody.addedEventIds) || []),
             ...((resBody && resBody.duplicateEventIds) || [])
@@ -834,10 +897,26 @@ async function flushAnalytics(opts = {}) {
         if (accounted) {
             const sentSet = new Set(events);
             analyticsQueue = analyticsQueue.filter(e => !sentSet.has(e));
-            persistAnalyticsQueue();
+            const persisted = persistAnalyticsQueue();
+            confirmStudyReceipts(events);
+            feedback?.evidence?.('save-result', {
+                batch, result: 'confirmed', queued: analyticsQueue.length, persisted,
+                added: events.filter(e => resBody?.addedEventIds?.includes?.(e.eventId)).length,
+                duplicate: events.filter(e => resBody?.duplicateEventIds?.includes?.(e.eventId)).length
+            });
+            if (analyticsQueue.length) scheduleAnalyticsFlush();
             // Confirmed (applied, obsolete, or legacy response): clear the
             // persisted flag and advance the confirmed watermark.
-            if (typeof clearPersistedSR === 'function') clearPersistedSR();
+            if (shrunkWithoutSr) {
+                if (!srPendingState) {
+                    srPendingState = srPayload; srPendingSeq = srSeqAtSend;
+                    srPendingDelta = srWire; srPendingIsDelta = srIsDelta;
+                }
+                if (incrementSession) srIncrementSession = true;
+                persistPendingSR();
+            } else if (!srPendingState && typeof clearPersistedSR === 'function') {
+                clearPersistedSR();
+            }
             if (srvSeq !== null && srvSeq > (confirmedSrSeq || 0)) {
                 confirmedSrSeq = srvSeq;
                 if (typeof persistConfirmedSrSeq === 'function') persistConfirmedSrSeq();
@@ -850,20 +929,28 @@ async function flushAnalytics(opts = {}) {
             console.warn('saveAnalytics 200 without full event ack — keeping queue for re-send');
             if (srPayload && !srPendingState) { srPendingState = srPayload; srPendingSeq = srSeqAtSend; srPendingDelta = srWire; srPendingIsDelta = srIsDelta; }
             if (incrementSession) srIncrementSession = true;
-            persistAnalyticsQueue();
+            const persisted = persistAnalyticsQueue();
+            feedback?.evidence?.('save-result', {
+                batch, result: resBody ? 'incomplete-ack' : 'invalid-ack',
+                queued: analyticsQueue.length, persisted
+            });
         }
     } catch (e) {
+        if (authActiveUser !== ownerAtSend) return;
         // Network threw (blocked/offline/timeout) — track the streak for the
         // save-blocked banner, then re-queue + restore SR as before.
-        if (typeof noteFlushNetworkFailure === 'function') noteFlushNetworkFailure();
+        if (!reachedHttp && typeof noteFlushNetworkFailure === 'function') noteFlushNetworkFailure();
         window.BanBanFeedback?.mark('save-failed');
         window.BanBanFeedback?.issue('save', true);
         console.warn('Failed to flush analytics:', e);
-        // Re-queue failed events and restore SR pending state.
-        analyticsQueue = events.concat(analyticsQueue);
+        // The batch was only sliced, never removed. Copying it back here
+        // duplicated every retry and could evict unrelated unsent work.
         if (srPayload && !srPendingState) { srPendingState = srPayload; srPendingSeq = srSeqAtSend; srPendingDelta = srWire; srPendingIsDelta = srIsDelta; }
         if (incrementSession) srIncrementSession = true;
-        persistAnalyticsQueue();
+        const persisted = persistAnalyticsQueue();
+        window.BanBanFeedback?.evidence?.('save-result', {
+            batch: batchId, result: 'retry-pending', queued: analyticsQueue.length, persisted
+        });
     }
 }
 
@@ -1029,19 +1116,20 @@ function bindLastBreathBeacon() {
  * error — on failure the caller falls back to re-queueing.
  */
 async function trySilentRelogin() {
+    const owner = authActiveUser;
     try {
         const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
-        const me = savedUsers.find(u => authActiveUser && u.id === authActiveUser.id);
+        const me = savedUsers.find(u => owner && u.id === owner.id);
         if (!me || !me.login || !me.password) return false;
 
         const response = await apiFetch(`${API_BASE}/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ login: me.login, password: me.password })
-        });
+        }, { owner });
         if (!response.ok) return false;
         const data = await response.json();
-        if (!data || !data.token) return false;
+        if (!data || !data.token || owner !== authActiveUser) return false;
 
         setSessionToken(data.token);
         // Update the in-memory user with anything the fresh login returned.

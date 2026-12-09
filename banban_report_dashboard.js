@@ -2,6 +2,26 @@
     'use strict';
     let request = 0, before = null;
     const get = () => document.getElementById('banbanReportInbox');
+    const reasonLabels = {
+        'account-not-found': 'account not found', 'password-rejected': 'password rejected',
+        'session-invalid': 'missing or invalid sign-in session', 'session-expired': 'sign-in session expired',
+        'access-rejected': 'API access rejected', 'server-error': 'server error', 'invalid-batch': 'invalid save batch',
+        persisted: 'server write completed', 'store-conflict': 'database write conflict',
+        'store-throttled': 'database rate-limited', 'store-error': 'server-side save failed'
+    };
+    function showSaveEvidence(e) {
+        if (e.step === 'save-send') return [
+            e.queued === undefined ? '' : `${e.queued} waiting locally`,
+            e.sessions === undefined ? '' : `${e.sessions} sessions / ${e.exercises} exercises sent`,
+            e.bytes === undefined ? '' : `${e.bytes} bytes (${e.keepalive ? 'keepalive' : 'foreground'})`
+        ];
+        if (e.step === 'save-result') return [
+            e.queued === undefined ? '' : `${e.queued} still queued`,
+            e.persisted === undefined ? '' : e.persisted ? 'local queue persisted' : 'could not write local storage',
+            e.added === undefined ? '' : `${e.added} saved / ${e.duplicate} already saved`
+        ];
+        return [];
+    }
     function setStatus(message) { get().querySelector('[data-report-status]').textContent = message; }
     function make(tag, text) {
         const node = document.createElement(tag);
@@ -57,7 +77,11 @@
                         e.outcome === 'pending' ? 'still waiting when report opened' : e.outcome || '';
                     const values = ['+' + (e.atMs / 1000).toFixed(2) + 's', e.step, e.asset, e.errorType, e.line ? 'line ' + e.line : '',
                         explanation, e.durationMs === undefined ? '' : e.durationMs + 'ms',
-                        e.status ? 'HTTP ' + e.status : '', match ? 'verified server response ' + match.requestId : ''];
+                        e.status ? 'HTTP ' + e.status : '', e.assetVersion ? 'asset version ' + e.assetVersion : '',
+                        e.step === 'asset-probe' ? 'one uncached retry: ' + (e.result || 'unknown') : e.result || '',
+                        e.batch ? 'batch ' + e.batch : '', ...showSaveEvidence(e),
+                        match ? 'verified server response ' + match.requestId : '',
+                        match?.reason ? reasonLabels[match.reason] || '' : ''];
                     timeline.appendChild(make('li', values.filter(Boolean).join(' · ')));
                 }
                 content.appendChild(timeline);

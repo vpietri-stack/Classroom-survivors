@@ -687,6 +687,50 @@ function makeUser() {
   // SENT delta was complete by checking the request body keys instead)
   ok('delta covers every touched key (cat present)', !!dBody.srState.vocab['cat']);
 
+  // ---- 10. A failed retry keeps one copy; only a verified ACK says saved. ----
+  store = {};
+  posts = [];
+  const reportRows = [];
+  sandbox.window.BanBanFeedback = {
+    newBatch: () => '1'.repeat(20),
+    evidence: (name, data) => reportRows.push({ name, ...data }),
+    begin: () => null, finish: () => {}, mark: () => {}, issue: () => {}
+  };
+  sandbox.fetch = async () => { throw new TypeError('no network'); };
+  sandbox.__user = makeUser();
+  vm.runInContext('authActiveUser = __user; analyticsQueue = [];', sandbox);
+  const retryId = vm.runInContext('queueExerciseEvent("spelling", "study"); queueSessionEvent("study", {});', sandbox);
+  const originalIds = sandbox.analyticsQueue.map(e => e.eventId).sort().join(',');
+  for (let i = 0; i < 5; ++i) await sandbox.flushAnalytics();
+  ok('five failures keep exactly the original two unique events', sandbox.analyticsQueue.map(e => e.eventId).sort().join(',') === originalIds);
+  ok('pending study is not treated as saved', !sandbox.sessionSaveConfirmed(retryId));
+  ok('report shows the two durable pending events', reportRows.some(e => e.name === 'save-result' && e.result === 'retry-pending' && e.queued === 2 && e.persisted));
+  sandbox.fetch = fetchStub;
+  fetchBehavior = 'ok';
+  await sandbox.flushAnalytics();
+  ok('verified retry marks the actual Study completion saved', sandbox.sessionSaveConfirmed(retryId) && sandbox.analyticsQueue.length === 0);
+  ok('browser records counts without reporting exercise content', reportRows.some(e => e.result === 'confirmed' && e.added === 2) && !JSON.stringify(reportRows).includes('spelling'));
+
+  // ---- 11. Large backlogs use normal foreground upload. ----
+  sandbox.fetch = (url, options) => { sandbox.usedKeepalive = options.keepalive; return fetchStub(url, options); };
+  vm.runInContext('analyticsQueue = [{ type: "exercise", eventId: "big_fixture", itemDetails: "x".repeat(80 * 1024) }];', sandbox);
+  await sandbox.flushAnalytics();
+  ok('an over-budget payload uses foreground fetch and drains', sandbox.usedKeepalive === false && sandbox.analyticsQueue.length === 0);
+
+  // ---- 12. Resolving the app key after an account switch must not ship old work. ----
+  const oldKeyLoader = sandbox.getAppKey;
+  let unblockKey;
+  sandbox.getAppKey = () => new Promise(resolve => { unblockKey = resolve; });
+  let crossAccountPosts = 0;
+  sandbox.fetch = () => { crossAccountPosts++; throw new Error('must not be called'); };
+  vm.runInContext('analyticsQueue = [{ type: "exercise", eventId: "owner_a_only", ownerId: authActiveUser.id }];', sandbox);
+  const oldFlush = sandbox.flushAnalytics();
+  vm.runInContext('authActiveUser = {id:"owner_b"}; analyticsQueue = [];', sandbox);
+  unblockKey('test');
+  await oldFlush;
+  ok('a key lookup completing after account switch never posts the old batch', crossAccountPosts === 0 && sandbox.analyticsQueue.length === 0);
+  sandbox.getAppKey = oldKeyLoader;
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('TEST CRASH:', e); process.exit(1); });

@@ -2,6 +2,7 @@ const { app } = require('@azure/functions');
 const { validateApiKey } = require('./shared/validateApiKey');
 const { getContainer } = require('./shared/db');
 const auth = require('./shared/auth');
+const { withReason } = require('./shared/bugReportCore');
 
 const PRIV_ROLES = ['teacher', 'BM', 'admin'];
 
@@ -11,7 +12,7 @@ app.http('login', {
     authLevel: 'anonymous',
     handler: async (request, context) => {
         try {
-            if (!validateApiKey(request)) return { status: 403, body: 'Forbidden.' };
+            if (!validateApiKey(request)) return withReason({ status: 403, body: 'Forbidden.' }, 'access-rejected');
 
             // Password-less teacher/BM bypass — ONLY when TEST_MODE=true is set
             // (local dev / test harness). Off in production, so an anonymous
@@ -33,8 +34,9 @@ app.http('login', {
                 // Refresh from id only — but ONLY when the caller proves a valid
                 // session token (closes the old id-only hole that leaked a record
                 // to anyone who knew a student id).
-                const token = auth.verifyToken(request, auth.SESSION_SECRET());
-                if (!token) return { status: 401, body: 'Unauthorized.' };
+                let expired = false;
+                const token = auth.verifyTokenString(auth.getBearer(request), auth.SESSION_SECRET(), () => { expired = true; });
+                if (!token) return withReason({ status: 401, body: 'Unauthorized.' }, expired ? 'session-expired' : 'session-invalid');
                 const { resources } = await getContainer().items
                     .query({ query: 'SELECT * FROM c WHERE c.id = @id', parameters: [{ name: '@id', value: token.sub }] })
                     .fetchAll();
@@ -63,10 +65,10 @@ app.http('login', {
                 if (resources.length > 0) user = resources[0];
             }
 
-            if (!user) return { status: 401, body: 'Invalid credentials.' };
+            if (!user) return withReason({ status: 401, body: 'Invalid credentials.' }, 'account-not-found');
 
             if (!password || !auth.verifyPassword(password, user.password)) {
-                return { status: 401, body: 'Invalid credentials.' };
+                return withReason({ status: 401, body: 'Invalid credentials.' }, 'password-rejected');
             }
 
             // Recovery: if a student logs in with a plaintext password, their
@@ -88,7 +90,7 @@ app.http('login', {
             return { status: 200, jsonBody: { ...auth.publicUser(user), token } };
         } catch (error) {
             context.error('Login error:', error);
-            return { status: 500, body: 'Server error during login.' };
+            return withReason({ status: 500, body: 'Server error during login.' }, 'server-error');
         }
     }
 });

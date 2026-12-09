@@ -445,3 +445,7 @@ Six illustrated posters use the shared interactive reader at pu3_u9_p107_notes.h
 ### Power Up 1 Unit 5 page 66 vocabulary preview
 
 Assignable listening-only reader with three bilingual posters for street addresses, letter-name spelling and first/family names. Page 66 has no direct Study content. Its empty assignment entry enables dashboard selection without moving or adding exercises, and its footer calls the regular main-menu Study action with the current selection and SR state, without marking the preview complete or starting a preview-specific session. The thumbnails are the matching original PB and AB page 66 scans.
+
+### PU3 Unit 8 p.95 Directions preview
+
+Four posters, including the labeled China map, use the shared reader at `pu3_u8_p95_notes.html`. Map labels and pins play complete standalone Mandarin recordings, not excerpts from English narration. The examples retain English sentences with Mandarin place names. Its catalog entry maps to `PU3:8:95`, uses the original PB and AB p.95 thumbnails, and opens the existing page 95 Study content without changing any exercise or review state. The loopback fixture is `node scripts/serve-pu3-u8-p95-local.cjs`. The base map is the Ministry of Natural Resources map (GS(2016)2923), [as reproduced here](https://www.sochina.com/images/geo/cn-map-admin.jpg).

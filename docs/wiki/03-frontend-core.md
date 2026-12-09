@@ -397,6 +397,10 @@ Offline coverage tool for the hand-recorded `audio_mp3/` corpus
 
 <!-- VERIFY: PU1/PU2/PU3/Think series publisher mapping ("PetrovisKids(?)") is inferred from names only — confirm against a content pack header if it matters. -->
 
+## PU2 Unit 8 Road Safety preview
+
+The bilingual three-poster reader covers Pupil’s Book pp.100–101, catalogued at the assignable PU2 Unit 8 page 100. Both card thumbnails use the original Pupil’s Book pages. The assigned preview opens a page-specific Study session with seven available vocabulary items and five Road Safety exercise boards. Three existing words and the five boards were moved from p.104; the boards retain their original spaced-review identities.
+
 ## Update discipline
 
 Any agent that changes code covered by this page must update this page in the same commit. The wiki is the single source of truth; skills/memory hold only behavior rules and point here.
@@ -433,3 +437,11 @@ PU3 Unit 9 additions (preview 2026-10-14j) keep page 107 legacy content and page
 Preview registry correction (2026-10-14m): PU1 Unit 2 availability is [19,20,21,22,23,26], removing nonexistent pages 24/25. PU2 Unit 4 is [45,46,47,54], exposing the already-authored page 47. Corresponding class_config.js documentation and pack cache busters are updated; teaching arrays, translations and student assignments are unchanged.
 
 Production promotion 2026-10-15a publishes both flashcard batches (48 PNGs, each below 100,000 bytes), all approved PU3 curriculum/translations and the PU1/PU2 availability corrections. Runtime content and image bytes match validated preview b63a306; production keeps its enabled mixed-flow gate and API routing.
+
+### Power Up 3 Unit 9 page 107 adjective preview
+
+Six illustrated posters use the shared interactive reader at pu3_u9_p107_notes.html. Synonyms have independent audio hotspots; illustrations and examples play the same sentence. The assignment uses PU3:9:107 and the existing regular Study catalog; no exercise IDs or placement are changed. The preview card uses the original PB and AB page 107 thumbnails.
+
+### Power Up 1 Unit 5 page 66 vocabulary preview
+
+Assignable listening-only reader with three bilingual posters for street addresses, letter-name spelling and first/family names. Page 66 has no direct Study content. Its empty assignment entry enables dashboard selection without moving or adding exercises, and its footer calls the regular main-menu Study action with the current selection and SR state, without marking the preview complete or starting a preview-specific session. The thumbnails are the matching original PB and AB page 66 scans.

@@ -384,7 +384,8 @@
         opening = { id, review: !!review, owner: student.id, request, frame, releaseMedia };
         const url = new URL(note.reader, location.href);
         url.searchParams.set('embed', '1'); url.searchParams.set('mode', review ? 'review' : 'intro'); url.searchParams.set('request', request);
-        url.searchParams.set('v', '2026-11-05m');
+        if (note.startRegularStudy === true) url.searchParams.set('study', 'regular');
+        url.searchParams.set('v', note.startRegularStudy === true ? 'regular-study-1' : '2026-11-05m');
         frame.addEventListener('load', () => {
             releaseMedia?.();
             if (opening?.frame === frame && opening.owner === user()?.id) rememberPictureBook(student, note);
@@ -684,6 +685,11 @@
         if (!current || !student || current.owner !== student.id || event.source !== current.frame.contentWindow
             || event.origin !== location.origin || event.data?.request !== current.request) return;
         if (event.data.action === 'close-note') close();
+        if (event.data.action === 'start-regular-study' && core.find(current.id)?.startRegularStudy === true) {
+            // Use exactly the same placement, SR state and exercise pool as the main-menu button.
+            if (initStudyMode()) close();
+            else current.frame.contentWindow.postMessage({ action: 'note-study-error', request: current.request }, location.origin);
+        }
         if (event.data.action === 'start-note-study' && !current.review) {
             if (initStudyMode({ previewNoteId: current.id })) close();
             else current.frame.contentWindow.postMessage({ action: 'note-study-error', request: current.request }, location.origin);

@@ -1202,7 +1202,9 @@ TEACHING_CONTENT["PU1"] = {
                 { a: "They've got a", b: "board game. Their board game is a square." },
                 { a: "I've got a", b: "kite. My kite is a triangle." }
             ]
-        }
+        },
+        // Assignable preview-only page; no direct Study items.
+        "66": { vocab: [], sentences: [], sentencePairs: [] }
     },
     "6": {
         "78": {
@@ -1821,7 +1823,7 @@ AVAILABLE_CONTENT["PU1"] = {
     "2": [19, 20, 21, 22, 23, 26],
     "3": [31, 32, 33, 34, 35, 36, 37, 43],
     "4": [45, 47, 48, 54],
-    "5": [57, 59, 61, 63, 64],
+    "5": [57, 59, 61, 63, 64, 66],
     "6": [78, 81],
     "7": [83, 85, 87, 88, 90, 91, 92],
     "8": [95, 97, 99],

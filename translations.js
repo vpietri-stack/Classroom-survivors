@@ -21,6 +21,10 @@ const PU3_UNIT6_TRANSLATIONS = {
 };
 
 const LOCAL_TRANSLATIONS = {
+    "pedestrian crossing": "人行横道",
+    "road sign": "道路标志",
+    "street lamp": "路灯",
+    "bench": "长椅",
     // Power Up 3 Unit 4: jungle, manner adverbs, and past actions.
     "moon": "月亮",
     "sky": "天空",

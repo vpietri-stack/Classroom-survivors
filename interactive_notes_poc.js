@@ -121,12 +121,13 @@
     document.querySelector('.toolbar-title a').removeAttribute('href');
     const action = document.createElement('div'); action.className = 'reader-study-action';
     const button = document.createElement('button'); button.type = 'button';
-    const review = embedded.get('mode') === 'review';
+    const regularStudy = embedded.get('study') === 'regular';
+    const review = embedded.get('mode') === 'review' && !regularStudy;
     button.id = 'reader-study-start'; button.textContent = review ? '返回主界面' : '开始学习';
     button.onclick = () => {
       stop();
       if (!review) { button.disabled = true; button.textContent = '正在开始学习…'; }
-      parent.postMessage({ action: review ? 'close-note' : 'start-note-study', request }, location.origin);
+      parent.postMessage({ action: regularStudy ? 'start-regular-study' : review ? 'close-note' : 'start-note-study', request }, location.origin);
     };
     action.append(button); $('pages').after(action);
     window.addEventListener('message', event => {

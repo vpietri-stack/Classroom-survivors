@@ -1,0 +1,216 @@
+[
+  {
+    "kind": "title",
+    "index": 1,
+    "text": "Where do you live?",
+    "speaker": "Teacher",
+    "file": "title-1.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 7317,
+    "duration": 1.358
+  },
+  {
+    "kind": "title",
+    "index": 2,
+    "text": "How do you spell it?",
+    "speaker": "Teacher",
+    "file": "title-2.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 7557,
+    "duration": 1.411
+  },
+  {
+    "kind": "title",
+    "index": 3,
+    "text": "First name or family name?",
+    "speaker": "Teacher",
+    "file": "title-3.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 13557,
+    "duration": 2.612
+  },
+  {
+    "kind": "vocab",
+    "index": 4,
+    "text": "street",
+    "speaker": null,
+    "file": "street.mp3",
+    "source": "Youdao UK",
+    "bytes": 5637,
+    "duration": 1.032
+  },
+  {
+    "kind": "vocab",
+    "index": 5,
+    "text": "live in",
+    "speaker": null,
+    "file": "live-in.mp3",
+    "source": "Youdao UK",
+    "bytes": 5757,
+    "duration": 1.049
+  },
+  {
+    "kind": "vocab",
+    "index": 6,
+    "text": "spell",
+    "speaker": null,
+    "file": "spell.mp3",
+    "source": "Youdao UK",
+    "bytes": 5637,
+    "duration": 1.012
+  },
+  {
+    "kind": "vocab",
+    "index": 7,
+    "text": "first name",
+    "speaker": null,
+    "file": "first-name.mp3",
+    "source": "Youdao UK",
+    "bytes": 7317,
+    "duration": 1.368
+  },
+  {
+    "kind": "vocab",
+    "index": 8,
+    "text": "last name",
+    "speaker": null,
+    "file": "last-name.mp3",
+    "source": "Youdao UK",
+    "bytes": 7437,
+    "duration": 1.383
+  },
+  {
+    "kind": "vocab",
+    "index": 9,
+    "text": "family name",
+    "speaker": null,
+    "file": "family-name.mp3",
+    "source": "Youdao UK",
+    "bytes": 7077,
+    "duration": 1.314
+  },
+  {
+    "kind": "sentence",
+    "index": 10,
+    "text": "This is Monkey Street.",
+    "speaker": "Teacher",
+    "file": "monkey-street.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11517,
+    "duration": 2.194
+  },
+  {
+    "kind": "sentence",
+    "index": 11,
+    "text": "I live in Monkey Street.",
+    "speaker": "Tom",
+    "file": "live-monkey.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10797,
+    "duration": 2.064
+  },
+  {
+    "kind": "sentence",
+    "index": 12,
+    "text": "Where do you live?",
+    "speaker": "Mia",
+    "file": "where-live.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 7317,
+    "duration": 1.358
+  },
+  {
+    "kind": "sentence",
+    "index": 13,
+    "text": "I live in Guangdu Street.",
+    "speaker": "Tom",
+    "file": "live-guangdu.mp3",
+    "spoken": "I live in Gwang Doo Street.",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11517,
+    "duration": 2.194
+  },
+  {
+    "kind": "sentence",
+    "index": 14,
+    "text": "I can spell purple.",
+    "speaker": "Tom",
+    "file": "can-spell.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9117,
+    "duration": 1.724
+  },
+  {
+    "kind": "sentence",
+    "index": 15,
+    "text": "How do you spell purple?",
+    "speaker": "Tom",
+    "file": "how-spell.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9957,
+    "duration": 1.881
+  },
+  {
+    "kind": "sentence",
+    "index": 16,
+    "text": "P – U – R – P – L – E",
+    "speaker": "Mia",
+    "file": "spell-purple.mp3",
+    "spoken": "P. U. R. P. L. E.",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15477,
+    "duration": 2.998
+  },
+  {
+    "kind": "sentence",
+    "index": 17,
+    "text": "Mei Lin",
+    "speaker": "Teacher",
+    "file": "mei-lin.mp3",
+    "spoken": "Mei, Lin.",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9477,
+    "duration": 1.778
+  },
+  {
+    "kind": "sentence",
+    "index": 18,
+    "text": "My first name is Mei.",
+    "speaker": "Mia",
+    "file": "my-first-name.mp3",
+    "spoken": "My first name is May.",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10197,
+    "duration": 1.933
+  },
+  {
+    "kind": "sentence",
+    "index": 19,
+    "text": "My family name is Lin.",
+    "speaker": "Mia",
+    "file": "my-family-name.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9477,
+    "duration": 1.778
+  },
+  {
+    "kind": "sentence",
+    "index": 20,
+    "text": "What’s your last name?",
+    "speaker": "Tom",
+    "file": "whats-last-name.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 8277,
+    "duration": 1.541
+  },
+  {
+    "kind": "sentence",
+    "index": 21,
+    "text": "My last name is Lin.",
+    "speaker": "Mia",
+    "file": "my-last-name.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9477,
+    "duration": 1.778
+  }
+]

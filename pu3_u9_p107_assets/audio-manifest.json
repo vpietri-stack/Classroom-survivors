@@ -1,0 +1,652 @@
+[
+  {
+    "kind": "title",
+    "index": 1,
+    "text": "Size and Appearance",
+    "speaker": "Teacher",
+    "file": "title-1.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11757,
+    "duration": 2.247
+  },
+  {
+    "kind": "title",
+    "index": 2,
+    "text": "Sound and Light",
+    "speaker": "Teacher",
+    "file": "title-2.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9957,
+    "duration": 1.881
+  },
+  {
+    "kind": "title",
+    "index": 3,
+    "text": "How Good? How Hard?",
+    "speaker": "Teacher",
+    "file": "title-3.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12237,
+    "duration": 2.351
+  },
+  {
+    "kind": "title",
+    "index": 4,
+    "text": "Looks and Feelings",
+    "speaker": "Teacher",
+    "file": "title-4.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11157,
+    "duration": 2.116
+  },
+  {
+    "kind": "title",
+    "index": 5,
+    "text": "A Strange Street",
+    "speaker": "Teacher",
+    "file": "title-5.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 9957,
+    "duration": 1.881
+  },
+  {
+    "kind": "title",
+    "index": 6,
+    "text": "The Superhero’s Special Shoes",
+    "speaker": "Teacher",
+    "file": "title-6.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15477,
+    "duration": 2.978
+  },
+  {
+    "kind": "vocab",
+    "index": 1,
+    "text": "small",
+    "speaker": null,
+    "file": "small.mp3",
+    "source": "Youdao UK",
+    "bytes": 5277,
+    "duration": 0.952
+  },
+  {
+    "kind": "vocab",
+    "index": 2,
+    "text": "little",
+    "speaker": null,
+    "file": "little.mp3",
+    "source": "Youdao UK",
+    "bytes": 4557,
+    "duration": 0.815
+  },
+  {
+    "kind": "vocab",
+    "index": 3,
+    "text": "big",
+    "speaker": null,
+    "file": "big.mp3",
+    "source": "Youdao UK",
+    "bytes": 3717,
+    "duration": 0.627
+  },
+  {
+    "kind": "vocab",
+    "index": 4,
+    "text": "enormous",
+    "speaker": null,
+    "file": "enormous.mp3",
+    "source": "Youdao UK",
+    "bytes": 6117,
+    "duration": 1.109
+  },
+  {
+    "kind": "vocab",
+    "index": 5,
+    "text": "huge",
+    "speaker": null,
+    "file": "huge.mp3",
+    "source": "Youdao UK",
+    "bytes": 5277,
+    "duration": 0.957
+  },
+  {
+    "kind": "vocab",
+    "index": 6,
+    "text": "blond",
+    "speaker": null,
+    "file": "blond.mp3",
+    "source": "Youdao UK",
+    "bytes": 5277,
+    "duration": 0.955
+  },
+  {
+    "kind": "vocab",
+    "index": 7,
+    "text": "fair",
+    "speaker": null,
+    "file": "fair.mp3",
+    "source": "Sound of Text UK",
+    "bytes": 4677,
+    "duration": 0.84
+  },
+  {
+    "kind": "vocab",
+    "index": 8,
+    "text": "beautiful",
+    "speaker": null,
+    "file": "beautiful.mp3",
+    "source": "Youdao UK",
+    "bytes": 5277,
+    "duration": 0.943
+  },
+  {
+    "kind": "vocab",
+    "index": 9,
+    "text": "pretty",
+    "speaker": null,
+    "file": "pretty.mp3",
+    "source": "Youdao UK",
+    "bytes": 4677,
+    "duration": 0.823
+  },
+  {
+    "kind": "vocab",
+    "index": 10,
+    "text": "quiet",
+    "speaker": null,
+    "file": "quiet.mp3",
+    "source": "Youdao UK",
+    "bytes": 5397,
+    "duration": 0.972
+  },
+  {
+    "kind": "vocab",
+    "index": 11,
+    "text": "loud",
+    "speaker": null,
+    "file": "loud.mp3",
+    "source": "Youdao UK",
+    "bytes": 5037,
+    "duration": 0.897
+  },
+  {
+    "kind": "vocab",
+    "index": 12,
+    "text": "noisy",
+    "speaker": null,
+    "file": "noisy.mp3",
+    "source": "Youdao UK",
+    "bytes": 5277,
+    "duration": 0.953
+  },
+  {
+    "kind": "vocab",
+    "index": 13,
+    "text": "dark",
+    "speaker": null,
+    "file": "dark.mp3",
+    "source": "Sound of Text UK",
+    "bytes": 4557,
+    "duration": 0.801
+  },
+  {
+    "kind": "vocab",
+    "index": 14,
+    "text": "light",
+    "speaker": null,
+    "file": "light.mp3",
+    "source": "Youdao UK",
+    "bytes": 4797,
+    "duration": 0.863
+  },
+  {
+    "kind": "vocab",
+    "index": 15,
+    "text": "bright",
+    "speaker": null,
+    "file": "bright.mp3",
+    "source": "Youdao UK",
+    "bytes": 5037,
+    "duration": 0.905
+  },
+  {
+    "kind": "vocab",
+    "index": 16,
+    "text": "brilliant",
+    "speaker": null,
+    "file": "brilliant.mp3",
+    "source": "Youdao UK",
+    "bytes": 5157,
+    "duration": 0.921
+  },
+  {
+    "kind": "vocab",
+    "index": 17,
+    "text": "excellent",
+    "speaker": null,
+    "file": "excellent.mp3",
+    "source": "Youdao UK",
+    "bytes": 5757,
+    "duration": 1.048
+  },
+  {
+    "kind": "vocab",
+    "index": 18,
+    "text": "fantastic",
+    "speaker": null,
+    "file": "fantastic.mp3",
+    "source": "Youdao UK",
+    "bytes": 6477,
+    "duration": 1.18
+  },
+  {
+    "kind": "vocab",
+    "index": 19,
+    "text": "terrible",
+    "speaker": null,
+    "file": "terrible.mp3",
+    "source": "Youdao UK",
+    "bytes": 4917,
+    "duration": 0.872
+  },
+  {
+    "kind": "vocab",
+    "index": 20,
+    "text": "horrible",
+    "speaker": null,
+    "file": "horrible.mp3",
+    "source": "Youdao UK",
+    "bytes": 5637,
+    "duration": 1.01
+  },
+  {
+    "kind": "vocab",
+    "index": 21,
+    "text": "difficult",
+    "speaker": null,
+    "file": "difficult.mp3",
+    "source": "Youdao UK",
+    "bytes": 5397,
+    "duration": 0.962
+  },
+  {
+    "kind": "vocab",
+    "index": 22,
+    "text": "hard",
+    "speaker": null,
+    "file": "hard.mp3",
+    "source": "Youdao UK",
+    "bytes": 4917,
+    "duration": 0.883
+  },
+  {
+    "kind": "vocab",
+    "index": 23,
+    "text": "easy",
+    "speaker": null,
+    "file": "easy.mp3",
+    "source": "Youdao UK",
+    "bytes": 4677,
+    "duration": 0.838
+  },
+  {
+    "kind": "vocab",
+    "index": 24,
+    "text": "ugly",
+    "speaker": null,
+    "file": "ugly.mp3",
+    "source": "Sound of Text UK",
+    "bytes": 4677,
+    "duration": 0.832
+  },
+  {
+    "kind": "vocab",
+    "index": 25,
+    "text": "sad",
+    "speaker": null,
+    "file": "sad.mp3",
+    "source": "Youdao UK",
+    "bytes": 5037,
+    "duration": 0.9
+  },
+  {
+    "kind": "vocab",
+    "index": 26,
+    "text": "happy",
+    "speaker": null,
+    "file": "happy.mp3",
+    "source": "Youdao UK",
+    "bytes": 4317,
+    "duration": 0.766
+  },
+  {
+    "kind": "vocab",
+    "index": 27,
+    "text": "pleased",
+    "speaker": null,
+    "file": "pleased.mp3",
+    "source": "Youdao UK",
+    "bytes": 4797,
+    "duration": 0.844
+  },
+  {
+    "kind": "vocab",
+    "index": 28,
+    "text": "frightened",
+    "speaker": null,
+    "file": "frightened.mp3",
+    "source": "Youdao UK",
+    "bytes": 6357,
+    "duration": 1.154
+  },
+  {
+    "kind": "vocab",
+    "index": 29,
+    "text": "alone",
+    "speaker": null,
+    "file": "alone.mp3",
+    "source": "Youdao UK",
+    "bytes": 5037,
+    "duration": 0.896
+  },
+  {
+    "kind": "vocab",
+    "index": 30,
+    "text": "strange",
+    "speaker": null,
+    "file": "strange.mp3",
+    "source": "Youdao UK",
+    "bytes": 6957,
+    "duration": 1.28
+  },
+  {
+    "kind": "vocab",
+    "index": 31,
+    "text": "dangerous",
+    "speaker": null,
+    "file": "dangerous.mp3",
+    "source": "Youdao UK",
+    "bytes": 5757,
+    "duration": 1.043
+  },
+  {
+    "kind": "vocab",
+    "index": 32,
+    "text": "special",
+    "speaker": null,
+    "file": "special.mp3",
+    "source": "Youdao UK",
+    "bytes": 5277,
+    "duration": 0.944
+  },
+  {
+    "kind": "vocab",
+    "index": 33,
+    "text": "lucky",
+    "speaker": null,
+    "file": "lucky.mp3",
+    "source": "Youdao UK",
+    "bytes": 4437,
+    "duration": 0.791
+  },
+  {
+    "kind": "vocab",
+    "index": 34,
+    "text": "brave",
+    "speaker": null,
+    "file": "brave.mp3",
+    "source": "Youdao UK",
+    "bytes": 4917,
+    "duration": 0.866
+  },
+  {
+    "kind": "vocab",
+    "index": 35,
+    "text": "superhero",
+    "speaker": null,
+    "file": "superhero.mp3",
+    "source": "Youdao UK",
+    "bytes": 6717,
+    "duration": 1.234
+  },
+  {
+    "kind": "example",
+    "index": 1,
+    "text": "A little mouse lives under the steps.",
+    "speaker": "Teacher",
+    "file": "example-1.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 16197,
+    "duration": 3.135
+  },
+  {
+    "kind": "example",
+    "index": 2,
+    "text": "This dog is big, but that one is huge!",
+    "speaker": "Tom",
+    "file": "example-2.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 20637,
+    "duration": 4.023
+  },
+  {
+    "kind": "example",
+    "index": 3,
+    "text": "The girl has blond hair.",
+    "speaker": "Teacher",
+    "file": "example-3.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11517,
+    "duration": 2.194
+  },
+  {
+    "kind": "example",
+    "index": 4,
+    "text": "Look at that beautiful butterfly!",
+    "speaker": "Mia",
+    "file": "example-4.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12237,
+    "duration": 2.351
+  },
+  {
+    "kind": "example",
+    "index": 5,
+    "text": "The library is quiet. Everyone is reading.",
+    "speaker": "Teacher",
+    "file": "example-5.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 18957,
+    "duration": 3.683
+  },
+  {
+    "kind": "example",
+    "index": 6,
+    "text": "That dog is noisy. Its bark is very loud!",
+    "speaker": "Tom",
+    "file": "example-6.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 23637,
+    "duration": 4.624
+  },
+  {
+    "kind": "example",
+    "index": 7,
+    "text": "The room is dark with the light off.",
+    "speaker": "Teacher",
+    "file": "example-7.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 16437,
+    "duration": 3.187
+  },
+  {
+    "kind": "example",
+    "index": 8,
+    "text": "This room is light and bright in the morning.",
+    "speaker": "Mia",
+    "file": "example-8.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 13317,
+    "duration": 2.56
+  },
+  {
+    "kind": "example",
+    "index": 9,
+    "text": "That was a fantastic show!",
+    "speaker": "Tom",
+    "file": "example-9.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12957,
+    "duration": 2.482
+  },
+  {
+    "kind": "example",
+    "index": 10,
+    "text": "We had terrible weather for our picnic. It rained all day.",
+    "speaker": "Mia",
+    "file": "example-10.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 21717,
+    "duration": 4.232
+  },
+  {
+    "kind": "example",
+    "index": 11,
+    "text": "This puzzle is difficult. I can’t find the right piece.",
+    "speaker": "Tom",
+    "file": "example-11.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 20397,
+    "duration": 3.971
+  },
+  {
+    "kind": "example",
+    "index": 12,
+    "text": "This puzzle is easy. It only has six pieces.",
+    "speaker": "Mia",
+    "file": "example-12.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17157,
+    "duration": 3.318
+  },
+  {
+    "kind": "example",
+    "index": 13,
+    "text": "The monster mask is ugly.",
+    "speaker": "Tom",
+    "file": "example-13.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12237,
+    "duration": 2.351
+  },
+  {
+    "kind": "example",
+    "index": 14,
+    "text": "He’s sad because his toy broke.",
+    "speaker": "Teacher",
+    "file": "example-14.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17517,
+    "duration": 3.396
+  },
+  {
+    "kind": "example",
+    "index": 15,
+    "text": "She’s pleased with her drawing.",
+    "speaker": "Teacher",
+    "file": "example-15.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11157,
+    "duration": 2.116
+  },
+  {
+    "kind": "example",
+    "index": 16,
+    "text": "The boy is frightened by the thunder.",
+    "speaker": "Teacher",
+    "file": "example-16.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14997,
+    "duration": 2.9
+  },
+  {
+    "kind": "example",
+    "index": 17,
+    "text": "The superhero is alone in the street.",
+    "speaker": "Teacher",
+    "file": "example-17.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 19917,
+    "duration": 3.866
+  },
+  {
+    "kind": "example",
+    "index": 18,
+    "text": "That man is wearing a very strange hat.",
+    "speaker": "Mia",
+    "file": "example-18.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14757,
+    "duration": 2.847
+  },
+  {
+    "kind": "example",
+    "index": 19,
+    "text": "Don’t cross that bridge. It’s dangerous.",
+    "speaker": "Teacher",
+    "file": "example-19.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 19437,
+    "duration": 3.788
+  },
+  {
+    "kind": "example",
+    "index": 20,
+    "text": "These special shoes help her jump high.",
+    "speaker": "Tom",
+    "file": "example-20.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 16197,
+    "duration": 3.135
+  },
+  {
+    "kind": "example",
+    "index": 21,
+    "text": "She was lucky. She landed just next to the puddle.",
+    "speaker": "Teacher",
+    "file": "example-21.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 21597,
+    "duration": 4.206
+  },
+  {
+    "kind": "example",
+    "index": 22,
+    "text": "She was frightened, but she was brave enough to help.",
+    "speaker": "Teacher",
+    "file": "example-22.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 20757,
+    "duration": 4.049
+  },
+  {
+    "kind": "example",
+    "index": 23,
+    "text": "The superhero helps people.",
+    "speaker": "Teacher",
+    "file": "example-23.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 13197,
+    "duration": 2.534
+  },
+  {
+    "kind": "summary",
+    "index": 1,
+    "text": "Huge and enormous mean very big.",
+    "speaker": "Teacher",
+    "file": "size-summary.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 17517,
+    "duration": 3.396
+  }
+]

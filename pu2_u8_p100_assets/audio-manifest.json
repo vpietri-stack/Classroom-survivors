@@ -1,0 +1,312 @@
+[
+  {
+    "kind": "title",
+    "index": 1,
+    "text": "A Safer Street",
+    "speaker": "Teacher",
+    "file": "title-01.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 8157,
+    "duration": 1.515
+  },
+  {
+    "kind": "title",
+    "index": 2,
+    "text": "Around the Street",
+    "speaker": "Teacher",
+    "file": "title-02.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 7557,
+    "duration": 1.411
+  },
+  {
+    "kind": "title",
+    "index": 3,
+    "text": "Cross Safely",
+    "speaker": "Teacher",
+    "file": "title-03.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 6957,
+    "duration": 1.28
+  },
+  {
+    "kind": "vocab",
+    "index": 1,
+    "text": "pavement",
+    "speaker": null,
+    "file": "vocab-01.mp3",
+    "source": "Youdao UK",
+    "bytes": 5397,
+    "duration": 0.964
+  },
+  {
+    "kind": "vocab",
+    "index": 2,
+    "text": "pedestrian crossing",
+    "speaker": null,
+    "file": "vocab-02.mp3",
+    "source": "Sound of Text UK",
+    "bytes": 8877,
+    "duration": 1.668
+  },
+  {
+    "kind": "vocab",
+    "index": 3,
+    "text": "zebra crossing",
+    "speaker": null,
+    "file": "vocab-03.mp3",
+    "source": "Youdao UK",
+    "bytes": 7797,
+    "duration": 1.455
+  },
+  {
+    "kind": "vocab",
+    "index": 4,
+    "text": "traffic lights",
+    "speaker": null,
+    "file": "vocab-04.mp3",
+    "source": "Youdao UK",
+    "bytes": 6957,
+    "duration": 1.276
+  },
+  {
+    "kind": "vocab",
+    "index": 5,
+    "text": "street lamp",
+    "speaker": null,
+    "file": "vocab-05.mp3",
+    "source": "Youdao UK",
+    "bytes": 5997,
+    "duration": 1.092
+  },
+  {
+    "kind": "vocab",
+    "index": 6,
+    "text": "road",
+    "speaker": null,
+    "file": "vocab-06.mp3",
+    "source": "Youdao UK",
+    "bytes": 5397,
+    "duration": 0.964
+  },
+  {
+    "kind": "vocab",
+    "index": 7,
+    "text": "road sign",
+    "speaker": null,
+    "file": "vocab-07.mp3",
+    "source": "Youdao UK",
+    "bytes": 7557,
+    "duration": 1.399
+  },
+  {
+    "kind": "vocab",
+    "index": 8,
+    "text": "litter bin",
+    "speaker": null,
+    "file": "vocab-08.mp3",
+    "source": "Youdao UK",
+    "bytes": 6357,
+    "duration": 1.174
+  },
+  {
+    "kind": "vocab",
+    "index": 9,
+    "text": "bench",
+    "speaker": null,
+    "file": "vocab-09.mp3",
+    "source": "Youdao UK",
+    "bytes": 4197,
+    "duration": 0.741
+  },
+  {
+    "kind": "vocab",
+    "index": 10,
+    "text": "cross the road",
+    "speaker": null,
+    "file": "vocab-10.mp3",
+    "source": "Youdao UK",
+    "bytes": 5877,
+    "duration": 1.067
+  },
+  {
+    "kind": "vocab",
+    "index": 11,
+    "text": "stop, look and listen",
+    "speaker": null,
+    "file": "vocab-11.mp3",
+    "source": "Sound of Text UK",
+    "bytes": 11037,
+    "duration": 2.097
+  },
+  {
+    "kind": "vocab",
+    "index": 12,
+    "text": "hold a grown-up's hand",
+    "speaker": null,
+    "file": "vocab-12.mp3",
+    "source": "Sound of Text UK",
+    "bytes": 10077,
+    "duration": 1.92
+  },
+  {
+    "kind": "vocab",
+    "index": 13,
+    "text": "run across the road",
+    "speaker": null,
+    "file": "vocab-13.mp3",
+    "source": "Sound of Text UK",
+    "bytes": 8517,
+    "duration": 1.6
+  },
+  {
+    "kind": "vocab",
+    "index": 14,
+    "text": "carry a ball",
+    "speaker": null,
+    "file": "vocab-14.mp3",
+    "source": "Sound of Text UK",
+    "bytes": 7077,
+    "duration": 1.298
+  },
+  {
+    "kind": "vocab",
+    "index": 15,
+    "text": "play with a ball",
+    "speaker": null,
+    "file": "vocab-15.mp3",
+    "source": "Youdao UK",
+    "bytes": 7437,
+    "duration": 1.392
+  },
+  {
+    "kind": "sentence",
+    "index": 1,
+    "text": "We walk on the pavement.",
+    "speaker": "Tom",
+    "file": "sentence-01.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10197,
+    "duration": 1.933
+  },
+  {
+    "kind": "sentence",
+    "index": 2,
+    "text": "We cross the road at the pedestrian crossing.",
+    "speaker": "Mia",
+    "file": "sentence-02.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14997,
+    "duration": 2.9
+  },
+  {
+    "kind": "sentence",
+    "index": 3,
+    "text": "We wait for the green light and check that it’s safe to cross.",
+    "speaker": "Tom",
+    "file": "sentence-03.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 21717,
+    "duration": 4.232
+  },
+  {
+    "kind": "sentence",
+    "index": 4,
+    "text": "Street lamps help us see at night.",
+    "speaker": "Teacher",
+    "file": "sentence-04.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 15477,
+    "duration": 2.978
+  },
+  {
+    "kind": "sentence",
+    "index": 5,
+    "text": "Cars drive on the road.",
+    "speaker": "Teacher",
+    "file": "sentence-05.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 10797,
+    "duration": 2.064
+  },
+  {
+    "kind": "sentence",
+    "index": 6,
+    "text": "This road sign tells drivers to slow down.",
+    "speaker": "Teacher",
+    "file": "sentence-06.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 20997,
+    "duration": 4.101
+  },
+  {
+    "kind": "sentence",
+    "index": 7,
+    "text": "Put your rubbish in the litter bin.",
+    "speaker": "Teacher",
+    "file": "sentence-07.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 11997,
+    "duration": 2.299
+  },
+  {
+    "kind": "sentence",
+    "index": 8,
+    "text": "We can sit on the bench while we wait for the bus.",
+    "speaker": "Mia",
+    "file": "sentence-08.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 16557,
+    "duration": 3.213
+  },
+  {
+    "kind": "sentence",
+    "index": 9,
+    "text": "We cross the road when it’s safe.",
+    "speaker": "Tom",
+    "file": "sentence-09.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 14997,
+    "duration": 2.9
+  },
+  {
+    "kind": "sentence",
+    "index": 10,
+    "text": "Stop, look and listen before you cross.",
+    "speaker": "Teacher",
+    "file": "sentence-10.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 20997,
+    "duration": 4.101
+  },
+  {
+    "kind": "sentence",
+    "index": 11,
+    "text": "Hold a grown-up’s hand when you cross the road.",
+    "speaker": "Teacher",
+    "file": "sentence-11.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 18597,
+    "duration": 3.605
+  },
+  {
+    "kind": "sentence",
+    "index": 12,
+    "text": "You mustn’t run across the road.",
+    "speaker": "Teacher",
+    "file": "sentence-12.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 12237,
+    "duration": 2.351
+  },
+  {
+    "kind": "sentence",
+    "index": 13,
+    "text": "Carry your ball in the street. Don’t play with it there.",
+    "speaker": "Teacher",
+    "file": "sentence-13.mp3",
+    "source": "fish-audio/s2.1-pro-free:free",
+    "bytes": 20997,
+    "duration": 4.101
+  }
+]

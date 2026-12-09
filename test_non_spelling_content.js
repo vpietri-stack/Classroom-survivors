@@ -423,7 +423,13 @@ assert.equal(pu2Unit8.filter(e => e.answers).length, 29);
 assert.equal(pu2Unit8.filter(e => e.answer).length, 39);
 assert.ok(!pu2Unit8.some(e => e.id === 'M30' || e.id === 'F40'));
 assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8].map(e => e.key)).size, 468);
-for (const [page, missing, fix] of [[95,4,6],[96,7,10],[97,5,6],[98,10,15],[104,3,2]]) {
+const movedRoadSafetyBoards = pu2Unit8.filter(e => e.page === '100');
+assert.deepEqual(Array.from(movedRoadSafetyBoards, e => e.id).sort(), ['F38', 'F39', 'M27', 'M28', 'M29']);
+for (const e of movedRoadSafetyBoards) {
+    assert.equal(e.srPage, '104');
+    assert.equal(e.key, ('non-spelling:' + e.type + ':PU2:8:104:' + e.id).toLowerCase());
+}
+for (const [page, missing, fix] of [[95,4,6],[96,7,10],[97,5,6],[98,10,15],[100,3,2],[104,0,0]]) {
     const items = pu2Unit8.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
     assert.equal(items.filter(e => e.answer).length, fix);

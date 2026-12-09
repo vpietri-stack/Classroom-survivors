@@ -1329,7 +1329,7 @@ TEACHING_CONTENT["PU2"] = {
         "104": {
             vocab: [
                 'bus station', 'café', 'cinema', 'hospital', 'library', 'market', 'shopping centre', 'sports centre', 'supermarket', 'swimming pool', 'zoo',
-                'car park', 'litter bin', 'pavement', 'traffic lights', 'ticket',
+                'car park', 'ticket',
                 "buy - bought", "catch - caught", "come - came", "draw - drew", "drink - drank", "eat - ate",
                 "find - found", "give - gave", "have - had", "lose - lost", "make - made", "see - saw", "take - took", "wear - wore"],
             sentences: [
@@ -1503,8 +1503,15 @@ AVAILABLE_CONTENT["PU2"] = {
     "5": [57, 59, 60, 62, 64, 66],
     "6": [69, 71, 72, 81],
     "7": [83, 85, 87, 93],
-    "8": [95, 96, 97, 98, 104],
+    "8": [95, 96, 97, 98, 100, 104],
     "9": [107, 109, 116, 119]
+};
+
+// Road Safety pp.100–101: the three review words now belong to this lesson.
+TEACHING_CONTENT.PU2["8"]["100"] = {
+    vocab: ["pavement", "pedestrian crossing", "traffic lights", "street lamp", "road sign", "litter bin", "bench"],
+    sentences: [],
+    sentencePairs: []
 };
 
 // Page 64 uses Article Study and contributes no new SR content.

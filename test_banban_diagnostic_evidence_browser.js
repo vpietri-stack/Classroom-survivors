@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const fs = require('node:fs');
 const http = require('node:http');
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-core');
 
 test('mobile Study feedback reaches the inbox; retry and load probe report distinct evidence', async () => {
     const index = fs.readFileSync('index.html', 'utf8');

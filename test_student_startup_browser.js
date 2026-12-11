@@ -110,6 +110,86 @@ const server = http.createServer(async (req, res) => {
         assert.ok(!heavy.includes('/phaser.min.js'), 'Game engine remains deferred');
         assert.deepEqual(errors, []);
         console.log('PASS sign-in works while lesson assets are held, the assigned lesson opens after release, and the avatar picker saves the selected avatar across reload');
+        await page.close();
+
+        // Recreate a late login while an actual deferred file is still in
+        // flight. The page-open timer has already elapsed by the time they log in.
+        const delayed = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true});
+        const delayedErrors = [];
+        delayed.on('pageerror', error => delayedErrors.push(error.message));
+        let unblock, requestedAsset, acceptedReport;
+        const oneAsset = new Promise(resolve => { unblock = resolve; });
+        const requested = new Promise(resolve => { requestedAsset = resolve; });
+        await delayed.route('**/*', async route => {
+            const u = new URL(route.request().url());
+            if (u.origin === origin && u.pathname === '/translations.js') {
+                requestedAsset();
+                await oneAsset;
+            }
+            if (u.origin === origin && u.pathname === '/__banban_local/reports') {
+                const core = require('./api/src/functions/shared/bugReportCore');
+                acceptedReport = core.sanitize(route.request().postDataJSON(), 'e'.repeat(64));
+                return route.fulfill(acceptedReport ? {status:201, json:{id:acceptedReport.id}} : {status:400});
+            }
+            if (u.origin === origin && u.pathname.startsWith('/__banban_local/api/')) {
+                const headers = {
+                    'Access-Control-Allow-Origin': '*',
+                    'Access-Control-Allow-Headers': 'content-type,x-app-key,x-auth-token',
+                    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS'
+                };
+                if (route.request().method() === 'OPTIONS') return route.fulfill({status:204,headers});
+                return route.fulfill({headers,json:u.pathname === '/__banban_local/api/login' ? {
+                    id:'late-startup-fixture', fullName:'Late fixture', role:'student',
+                    avatar:'\u{1F642}', book:'PU1', unit:'1', page:'11'
+                } : {enabled:false,addedEventIds:[],duplicateEventIds:[]}});
+            }
+            if (u.origin !== origin || /\/(phaser\.min\.js|speech_adaptive_worker\.js|speech_assets\/|models\/|lib\/wasm\/)/.test(u.pathname)) return route.abort();
+            return route.continue();
+        });
+        try {
+            delayed.setDefaultTimeout(15000);
+            await delayed.goto(origin + '/index.html?feedback=1', {waitUntil:'commit'});
+            await delayed.locator('#loginOverlay').waitFor();
+            await requested;
+            // Use real time, not Playwright's fake performance timeline, so asset
+            // evidence comes from Chromium's real resource timing entries.
+            await delayed.waitForTimeout(12100);
+            const stalls = () => delayed.evaluate(() => BanBanFeedback.snapshot().events.filter(e => e.step === 'startup-stalled'));
+            assert.deepEqual(await stalls(), [], 'No startup timeout while an already usable sign-in screen is waiting for the student');
+            assert.equal(await delayed.locator('#studentBootRetry').isVisible(), false);
+            await delayed.locator('#login-username').fill('fixture');
+            await delayed.locator('#login-password').fill('fixture');
+            await delayed.locator('#loginOverlay').getByRole('button', {name:'\u767b\u5f55',exact:true}).click();
+            await delayed.locator('#studentBootStatus').waitFor();
+            assert.equal(await delayed.locator('#studentBootRetry').isVisible(), false, 'Previously elapsed shell time does not shorten the post-login deadline');
+            await delayed.locator('#studentBootRetry').waitFor();
+            const recorded = await stalls();
+            assert.equal(recorded.length, 1);
+            assert.equal(recorded[0].stage, 'sign-in-response');
+            assert.ok(recorded[0].durationMs >= 12000);
+            assert.ok(recorded[0].pendingAssetCount >= 1);
+            assert.ok(recorded[0].pendingAssets.includes('translations.js'), JSON.stringify(recorded[0]));
+            assert.ok(recorded[0].pendingAssets.every(asset => !asset.includes('?')));
+            assert.ok(!recorded[0].pendingAssets.includes('frontend_auth.js'));
+            await delayed.locator('#studentBootStatus [data-bb-report="lesson"]').click();
+            await delayed.locator('#bb-report textarea').fill('Synthetic stalled lesson');
+            await delayed.locator('#bb-report [name=followUp]').uncheck();
+            await delayed.locator('#bb-report button[type=submit]').click();
+            await delayed.locator('#bb-report [data-done]').waitFor();
+            assert.ok(acceptedReport, 'The report accepts timeout evidence');
+            assert.deepEqual(acceptedReport.report.diagnostics.events.find(e => e.step === 'startup-stalled'), recorded[0]);
+            await delayed.locator('#bb-report [data-done] button').click();
+            unblock();
+            await delayed.getByText('Hello, Late fixture!').waitFor();
+            await delayed.locator('#studentBootStatus').waitFor({state:'hidden'});
+            assert.equal(await delayed.evaluate(() => window.studentBoot.deadline), null);
+            assert.equal((await stalls()).length, 1, 'A successful late boot does not fire a second loading deadline');
+            assert.deepEqual(delayedErrors, []);
+            console.log('PASS late sign-in gets a fresh loading deadline; stall records safe required filenames and successful load recovers without another timeout');
+        } finally {
+            unblock();
+            await delayed.close();
+        }
     } finally {
         await browser.close();
         server.close();

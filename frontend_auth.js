@@ -14,7 +14,7 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-11a';
+const APP_VERSION = '2026-12-11b';
 window.BanBanFeedback?.version(APP_VERSION);
 
 // --- SESSION TOKEN (c) design) ---
@@ -1145,6 +1145,7 @@ async function trySilentRelogin() {
 function showStudentBootStatus(message, retry = false) {
     const status = document.getElementById('studentBootStatus');
     status.hidden = false;
+    if (retry) window.studentBoot?.clearDeadline?.();
     document.getElementById('studentBootMessage').textContent = message;
     document.getElementById('studentBootRetry').hidden = !retry;
     window.BanBanFeedback?.issue('lesson', retry);
@@ -1163,6 +1164,7 @@ function startStudentShell() {
     if (!testMode) {
         initAuth();
         document.getElementById('studentBootStatus').hidden = true;
+        boot.clearDeadline?.();
         markStudentStartup('shell-ready');
     }
     registerAppUpdateServiceWorker();
@@ -1173,7 +1175,9 @@ function startStudentShell() {
             if (testMode || boot.pending) showStudentBootStatus('课程加载失败。', true);
             return;
         }
+        boot.clearDeadline?.();
         window.BanBanFeedback?.mark('runtime-ready');
+        if (boot.timedOut) window.BanBanFeedback?.issue('lesson', false);
         document.getElementById('studentRuntimeContent').hidden = false;
         document.getElementById('studentBootStatus').hidden = true;
         if (testMode) initAuth();
@@ -1974,9 +1978,7 @@ function finishLogin() {
     if (boot && !boot.ready) {
         boot.pending = authActiveUser;
         showStudentBootStatus(boot.failed ? '课程加载失败。' : '正在加载课程…', boot.failed);
-        if (!boot.failed) setTimeout(() => {
-            if (boot.pending && !boot.ready) showStudentBootStatus('课程仍在加载…', true);
-        }, 12000);
+        if (!boot.failed) boot.armDeadline?.(() => showStudentBootStatus('课程仍在加载…', true));
         return;
     }
 

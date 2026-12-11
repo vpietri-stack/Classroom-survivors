@@ -196,3 +196,11 @@ clientDiagnostics retains signed self-upload and privileged history access. POST
 
 
 Hosted preview isolation is configured through Azure environment 1: Val-EslApp/Students-admin-dashboard-preview for profiles and Val-EslApp/client_diagnostics_preview for traces. Production uses Val-EslApp/Students and Val-EslApp/client_diagnostics. Val-EslApp-Test is the separate local integration-test database. Preview container setup shares existing throughput and never provisions an extra offer.
+
+### BanBan bug-report follow-up and startup timing
+
+Follow-up is selected by default, with a clear option to uncheck it and send anonymously. A signed-in learner who leaves it selected shares the verified name and class times from their account. Signed-out families can instead provide the student name and optional class time, shown as unverified. Identity is never taken from client-supplied account details. The private list shows only whether follow-up is available; details retain the existing 14-day report lifetime. Account tokens and contact details are not stored as identity fields. A missing session can fall back to manual or anonymous submission without losing the description.
+
+The visible loading screen has a fresh deadline after sign-in. On timeout, diagnostic reports record the last milestone and up to four local required assets whose load has not been confirmed. This is evidence of a stall, not proof of a network cause. An open report updates before its first submission, and retries retain the frozen payload. Normal startup adds no network requests.
+
+Local synthetic preview: `node scripts/banban_report_followup_local.cjs 8789`. It uses loopback and does not access production data.

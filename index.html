@@ -175,16 +175,25 @@
                     'study-open', 'game-picker-open', 'save-ack-complete', 'save-ack-incomplete',
                     'save-payload-invalid', 'save-failed', 'save-still-pending', 'save-send', 'save-result']);
                 const routes = new Map([['login', 'sign-in'], ['saveAnalytics', 'save-progress']]);
-                let version = 'unknown', loading, firstAssetFailure, firstAssetProbe;
+                const startupStages = new Set(['page-start', 'shell-ready', 'sign-in-start', 'sign-in-response',
+                    'cached-profile', 'runtime-ready', 'lesson-ready', 'lesson-content-ready', 'lesson-content-missing']);
+                const settledAssets = new WeakSet();
+                const requiredAsset = '[data-student-runtime], [data-bb-boot-asset]';
+                let version = 'unknown', loading, firstAssetFailure, firstAssetProbe, latestStartupStall;
+                let startupStage = 'page-start';
                 function elapsed() { return Math.round(performance.now() - started); }
                 function add(event) {
                     if (trail.length === 24) trail.shift();
                     const row = Object.assign({ atMs: elapsed() }, event);
                     if (!firstAssetFailure && row.step === 'asset-load-failed') firstAssetFailure = row;
                     if (!firstAssetProbe && row.step === 'asset-probe') firstAssetProbe = row;
+                    if (row.step === 'startup-stalled') latestStartupStall = row;
                     trail.push(row);
                 }
-                function mark(step) { if (steps.has(step)) add({ step }); }
+                function mark(step) {
+                    if (startupStages.has(step)) startupStage = step;
+                    if (steps.has(step)) add({ step });
+                }
                 function evidence(step, details) {
                     if (step === 'save-send' || step === 'save-result') add({ ...details, step });
                 }
@@ -244,11 +253,12 @@
                     const authSrc = document.querySelector('script[src^="frontend_auth.js?v="]')?.getAttribute('src');
                     const expected = authSrc && new URL(authSrc, location.href).searchParams.get('v');
                     const expectedVersion = /^20\d\d-\d\d-\d\d[a-z]{0,4}$/.test(expected || '') ? expected : 'unknown';
+                    const pinned = [firstAssetFailure, firstAssetProbe, latestStartupStall].filter(Boolean);
                     return {
                         version: version === 'unknown' ? expectedVersion : version, browser: browser ? browser[0].replace(/^Version\//i, 'Safari/') : 'unknown',
                         os: os ? os[0] : 'unknown',
                         serviceWorkerControlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
-                        events: Array.from(new Set([firstAssetFailure, firstAssetProbe, ...trail.slice(-22)].filter(Boolean))).concat(Array.from(pending.keys(), request => ({
+                        events: Array.from(new Set([...pinned, ...trail.slice(-(24 - pinned.length))])).concat(Array.from(pending.keys(), request => ({
                             step: request.route, batch: request.batch, atMs: request.atMs, durationMs: elapsed() - request.atMs, outcome: 'pending'
                         }))).map(item => Object.assign({}, item))
                     };
@@ -261,6 +271,27 @@
                         if (url.origin === location.origin && /^(?=.{1,120}$)(?:[\w-]+\/)*[\w.-]+\.(?:js|css)$/.test(asset)) return asset;
                     } catch {}
                     return null;
+                }
+                // A script can be pending without firing a resource error. Wait until
+                // the visible loading deadline before collecting these local filenames.
+                document.addEventListener('load', event => {
+                    if (event.target?.matches?.(requiredAsset)) settledAssets.add(event.target);
+                }, true);
+                function startupStalled(durationMs) {
+                    const assets = new Set();
+                    // Deferred load handlers may not run until an earlier script
+                    // unblocks. Don't treat already fetched files as pending.
+                    const fetched = new Set((performance.getEntriesByType?.('resource') || [])
+                        .filter(entry => entry.responseEnd > 0).map(entry => entry.name));
+                    for (const element of document.querySelectorAll(requiredAsset)) {
+                        const source = element.src || element.href;
+                        if (settledAssets.has(element) || fetched.has(source)) continue;
+                        const asset = appAsset(source);
+                        if (asset) assets.add(asset);
+                    }
+                    add({ step: 'startup-stalled', stage: startupStage, durationMs,
+                        pendingAssetCount: assets.size, pendingAssets: [...assets].slice(0, 4) });
+                    window.BanBanFeedback?.refreshReportDiagnostics?.();
                 }
                 // Class and source only. Exception messages/stacks can contain student input.
                 const types = new Set(['TypeError', 'ReferenceError', 'SyntaxError', 'RangeError', 'URIError']);
@@ -302,9 +333,10 @@
                             result: error?.name === 'AbortError' ? 'timeout' : 'no-response' }))
                         .finally(() => clearTimeout(deadline));
                 }
-                window.BanBanFeedback = { local: feedbackLocal, mark, begin, finish, snapshot, issue, evidence, newBatch,
+                window.BanBanFeedback = { local: feedbackLocal, mark, begin, finish, snapshot, issue, evidence, newBatch, startupStalled,
                     version(value) { if (/^[0-9a-z.-]{1,30}$/i.test(value)) version = value; },
                     failedAsset(element) {
+                        settledAssets.add(element);
                         diagnoseAsset(element.src || element.href);
                     }
                 };
@@ -318,7 +350,7 @@
                         const reportData = snapshot();
                         if (!loading) loading = new Promise((resolve, reject) => {
                             const script = document.createElement('script');
-                            script.src = 'banban_feedback_ui.js?v=1';
+                            script.src = 'banban_feedback_ui.js?v=followup-2';
                             const timer = setTimeout(() => { script.remove(); reject(); }, 8000);
                             script.onload = () => {
                                 clearTimeout(timer);
@@ -350,7 +382,29 @@
                 }, { once: true });
             })();
         }
-        window.studentBoot = { ready: false, failed: false, pending: null };
+        window.studentBoot = {
+            ready: false, failed: false, pending: null, deadline: null, timedOut: false,
+            clearDeadline() {
+                clearTimeout(this.deadline);
+                this.deadline = null;
+            },
+            armDeadline(onTimeout) {
+                this.clearDeadline();
+                const waitingSince = performance.now();
+                this.deadline = setTimeout(() => {
+                    this.deadline = null;
+                    const status = document.getElementById('studentBootStatus');
+                    if (this.ready || this.failed || !status || status.hidden) return;
+                    this.timedOut = true;
+                    window.BanBanFeedback?.startupStalled?.(Math.round(performance.now() - waitingSince));
+                    if (onTimeout) onTimeout();
+                    else {
+                        document.getElementById('studentBootRetry').hidden = false;
+                        window.BanBanFeedback?.issue('lesson', true);
+                    }
+                }, 12000);
+            }
+        };
         window.addEventListener('error', function (event) {
             const attrs = event.target.dataset;
             if (attrs && ('studentRuntime' in attrs || 'bbBootAsset' in attrs)) {
@@ -360,18 +414,21 @@
             if (attrs && 'studentRuntime' in attrs) {
                 studentBoot.failed = true;
                 if (studentBoot.pending && typeof showStudentBootStatus === 'function') showStudentBootStatus('课程加载失败。', true);
+                else {
+                    const status = document.getElementById('studentBootStatus');
+                    const retry = document.getElementById('studentBootRetry');
+                    if (status && !status.hidden && retry) {
+                        studentBoot.clearDeadline();
+                        retry.hidden = false;
+                    }
+                }
             }
         }, true);
-        window.setTimeout(function () {
-            if (!document.getElementById('studentBootStatus').hidden) {
-                document.getElementById('studentBootRetry').hidden = false;
-                window.BanBanFeedback?.mark('startup-stalled');
-                window.BanBanFeedback?.issue('lesson', true);
-            }
-        }, 12000);
+        // This first wait is for the sign-in shell. A later post-sign-in wait gets its own deadline.
+        studentBoot.armDeadline();
     </script>
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
-    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-11a"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-11b"></script>
     <script>
         if (typeof startStudentShell === 'function') startStudentShell();
     </script>

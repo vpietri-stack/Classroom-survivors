@@ -60,12 +60,40 @@ function description(value) {
         .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/g, '[token removed]')
         .replace(/(?:password|passcode|token|密码|验证码)\s*[:=：]\s*[^\s，。；,;]+/gi, '[credential removed]');
 }
+// The optional identity is separate from diagnostics. Manual details are not verified.
+function manualFollowUp(value) {
+    const name = typeof value.name === 'string' ? value.name.trim() : '';
+    const classTime = typeof value.classTime === 'string' ? value.classTime.trim() : '';
+    if (name.length < 1 || name.length > 60 || !/^[\p{L}\p{M}][\p{L}\p{M} .·'’\-]*$/u.test(name)
+        || classTime.length > 50 || !/^[\p{L}\p{M}\d :：().·/()\-]*$/u.test(classTime)
+        || /(?:\d[\s().-]*){7}/.test(classTime)) return null;
+    return { mode: 'manual', name, classTime };
+}
+function attachReporter(input, profile) {
+    const classTimes = [...new Set([profile.classTime, ...(Array.isArray(profile.classGroups) ? profile.classGroups.map(g => g?.classTime) : [])]
+        .filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 50)))].slice(0, 8);
+    input.report.followUp = { mode: 'account', name: String(profile.fullName || '').trim().slice(0, 120), classTimes };
+    // Keep retries stable if a teacher updates the display name/class while the form is open.
+    input.hash = crypto.createHash('sha256').update(JSON.stringify([input.hash, profile.id])).digest('hex');
+}
+const startupStages = new Set(['page-start', 'shell-ready', 'sign-in-start', 'sign-in-response', 'cached-profile',
+    'runtime-ready', 'lesson-ready', 'lesson-content-ready', 'lesson-content-missing']);
+const assetPath = /^(?=.{1,120}$)(?:[\w-]+\/)*[\w.-]+\.(?:js|css)$/;
 function sanitize(input, secret, now = Date.now()) {
     if (!input || typeof input.submissionId !== 'string' || !/^[a-f0-9]{32}$/.test(input.submissionId) ||
         !categories.has(input.category) || typeof input.description !== 'string' || input.description.length > 500) return null;
     const text = description(input.description);
     const serverMatches = [];
     const result = { category: input.category, description: text, diagnostics: null, serverMatches };
+    let followUp = null;
+    if (input.followUp != null) {
+        if (input.followUp.mode === 'account') followUp = { mode: 'account' };
+        else if (input.followUp.mode === 'manual') {
+            followUp = manualFollowUp(input.followUp);
+            if (!followUp) return null;
+            result.followUp = followUp;
+        } else return null;
+    }
     if (input.diagnostics !== null) {
         const d = input.diagnostics;
         if (!d || typeof d.version !== 'string' || !/^(?:unknown|20\d\d-\d\d-\d\d[a-z]{0,4})$/.test(d.version) ||
@@ -76,6 +104,15 @@ function sanitize(input, secret, now = Date.now()) {
         for (const row of d.events) {
             if (!row || !steps.has(row.step) || !count(row.atMs)) return null;
             const e = { step: row.step, atMs: row.atMs };
+            if (row.step === 'startup-stalled') {
+                if (startupStages.has(row.stage)) e.stage = row.stage;
+                if (count(row.durationMs)) e.durationMs = Math.min(row.durationMs, 120000);
+                if (count(row.pendingAssetCount)) e.pendingAssetCount = Math.min(row.pendingAssetCount, 300);
+                if (Array.isArray(row.pendingAssets)) {
+                    e.pendingAssets = [...new Set(row.pendingAssets.slice(0, 4)
+                        .filter(a => typeof a === 'string' && assetPath.test(a)))];
+                }
+            }
             if (['save-send', 'save-result', 'save-progress'].includes(row.step)
                 && typeof row.batch === 'string' && batchFormat.test(row.batch)) e.batch = row.batch;
             if (row.step === 'save-send' || row.step === 'save-result') {
@@ -121,13 +158,15 @@ function sanitize(input, secret, now = Date.now()) {
     return { id: 'BB-' + crypto.createHash('sha256').update('report-v1:' + input.submissionId).digest('hex').slice(0, 20).toUpperCase(),
         hash: crypto.createHash('sha256').update(JSON.stringify({ category: result.category, description: text,
             // Use the supplied receipt only as part of this digest so a later expiry does not break an otherwise identical retry.
-            diagnostics: input.diagnostics })).digest('hex'), report: result };
+            diagnostics: input.diagnostics, ...(followUp ? { followUp } : {}) })).digest('hex'), report: result };
 }
 function indexRow(r) {
     return { id: r.id, receivedAt: r.receivedAt, category: r.category, version: r.diagnostics?.version || null,
-        hasDiagnostics: !!r.diagnostics, matchedRequests: r.serverMatches?.length || 0 };
+        hasDiagnostics: !!r.diagnostics, matchedRequests: r.serverMatches?.length || 0,
+        ...(r.followUp?.mode ? { followUpMode: r.followUp.mode } : {}) };
 }
 function detailRow(r) {
-    return { id: r.id, receivedAt: r.receivedAt, category: r.category, description: r.description, diagnostics: r.diagnostics, serverMatches: r.serverMatches };
+    return { id: r.id, receivedAt: r.receivedAt, category: r.category, description: r.description, diagnostics: r.diagnostics, serverMatches: r.serverMatches,
+        ...(r.followUp ? { followUp: r.followUp } : {}) };
 }
-module.exports = { DAY, REPORT_TTL, receiptId, keyFormat, dateFormat, keyEqual, makeResponseReceipt, diagnosticReason, diagnosticBatch, batchFormat, withReason, sanitize, indexRow, detailRow };
+module.exports = { DAY, REPORT_TTL, receiptId, keyFormat, dateFormat, keyEqual, makeResponseReceipt, diagnosticReason, diagnosticBatch, batchFormat, withReason, sanitize, attachReporter, indexRow, detailRow };

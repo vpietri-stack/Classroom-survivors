@@ -3,6 +3,7 @@ const { app } = require('@azure/functions');
 const { CosmosClient } = require('@azure/cosmos');
 const auth = require('./shared/auth');
 const core = require('./shared/bugReportCore');
+const { getContainer } = require('./shared/db');
 
 const PK = 'feedback';
 const MAX_BYTES = 16000;
@@ -69,13 +70,14 @@ function makeStore(c, maxDaily = MAX_DAILY) {
         read,
         async list(since, before) {
             const sql = { query: 'SELECT TOP 26 c.id,c.receivedAt,c.category,c.diagnostics.version AS version, ' +
-                    'IS_OBJECT(c.diagnostics) AS hasDiagnostics, ARRAY_LENGTH(c.serverMatches) AS matchedRequests,c.sortKey FROM c ' +
+                    'IS_OBJECT(c.diagnostics) AS hasDiagnostics, ARRAY_LENGTH(c.serverMatches) AS matchedRequests,c.followUp.mode AS followUpMode,c.sortKey FROM c ' +
                     'WHERE c.kind = @kind AND c.sortKey >= @from AND c.sortKey < @to ORDER BY c.sortKey DESC',
                 parameters: [{ name: '@kind', value: 'report' }, { name: '@from', value: since }, { name: '@to', value: before }] };
             const { resources } = await c.items.query(sql, { partitionKey: PK, maxItemCount: 26 }).fetchAll();
             return { reports: resources.slice(0, 25).map(r => ({
                 id: r.id, receivedAt: r.receivedAt, category: r.category, version: r.version || null,
-                hasDiagnostics: r.hasDiagnostics === true, matchedRequests: r.matchedRequests || 0
+                hasDiagnostics: r.hasDiagnostics === true, matchedRequests: r.matchedRequests || 0,
+                ...(r.followUpMode ? { followUpMode: r.followUpMode } : {})
             })), before: resources.length > 25 ? resources[24].sortKey : null };
         }
     };
@@ -100,7 +102,14 @@ function getStore() {
     }
     return store;
 }
-function makeHandler({ get = getStore, config = settings, now = Date.now, sessionSecret = auth.SESSION_SECRET } = {}) {
+async function findReporter(id) {
+    const { resources } = await getContainer().items.query({
+        query: 'SELECT TOP 1 c.id,c.role,c.fullName,c.classTime,c.classGroups FROM c WHERE c.id = @id',
+        parameters: [{ name: '@id', value: id }]
+    }, { maxItemCount: 1 }).fetchAll();
+    return resources[0] || null;
+}
+function makeHandler({ get = getStore, config = settings, now = Date.now, sessionSecret = auth.SESSION_SECRET, reporterLookup = findReporter } = {}) {
     return async (req, context) => {
         const cfg = config(), time = now();
         if (!cfg.enabled || !cfg.origin || !core.keyFormat.test(cfg.signKey || '')) return response(404, { error: 'Report service disabled' });
@@ -116,6 +125,15 @@ function makeHandler({ get = getStore, config = settings, now = Date.now, sessio
                 if (body.error) return response(body.error, { error: 'Report too large' });
                 const input = core.sanitize(body.data, cfg.signKey, time);
                 if (!input) return response(400, { error: 'Invalid report' });
+                if (body.data.followUp?.mode === 'account') {
+                    const student = auth.verifyTokenString(req.headers.get('x-auth-token'), sessionSecret());
+                    if (!student?.sub || student.role !== 'student') return response(401, { error: 'Student sign-in needed for follow-up' });
+                    const profile = await reporterLookup(student.sub);
+                    if (!profile || profile.id !== student.sub || (profile.role && profile.role !== 'student')) {
+                        return response(401, { error: 'Student sign-in needed for follow-up' });
+                    }
+                    core.attachReporter(input, profile);
+                }
                 const outcome = await get().insert(input, time);
                 if (outcome === 'full') {
                     const tomorrow = Date.parse(utcDay(time + core.DAY) + 'T00:00:00Z');
@@ -123,7 +141,7 @@ function makeHandler({ get = getStore, config = settings, now = Date.now, sessio
                 }
                 if (outcome === 'conflict') return response(409, { error: 'Submission changed; open a new report' });
                 if (outcome === 'busy') return response(503, { error: 'Please retry' }, { 'Retry-After': '5' });
-                return response(outcome === 'created' ? 201 : 200, { id: input.id });
+                return response(outcome === 'created' ? 201 : 200, { id: input.id, ...(input.report.followUp ? { followUpAttached: true } : {}) });
             }
             if (req.method !== 'GET') return response(405, { error: 'Method not allowed' });
             // App-wide reports are not scoped to a learner, so BM/student tokens do not open this inbox.

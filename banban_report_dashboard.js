@@ -48,6 +48,7 @@
             for (const r of page.reports) {
                 const row = make('li', '');
                 const button = make('button', r.id + ' · ' + r.category + ' · ' + new Date(r.receivedAt).toLocaleString() +
+                    (r.followUpMode ? ' · follow-up available' : '') +
                     (r.hasDiagnostics ? ' · technical details' : ' · no technical details'));
                 button.type = 'button';
                 button.className = 'dash-action-btn';
@@ -67,6 +68,15 @@
             const r = await json('/' + encodeURIComponent(id));
             if (request !== ticket) return;
             content.append(make('h3', r.id), make('p', r.description || 'No description supplied.'));
+            if (r.followUp) {
+                const f = r.followUp;
+                const account = f.mode === 'account';
+                const classes = account ? (f.classTimes || []).join(' / ') : f.classTime;
+                content.appendChild(make('p', ['Follow up: ' + (f.name || 'Student name unavailable'), classes,
+                    account ? 'BanBan account verified' : 'Name supplied by reporter (not verified)'].filter(Boolean).join(' · ')));
+            } else {
+                content.appendChild(make('p', 'Anonymous report. No follow-up details shared.'));
+            }
             if (r.diagnostics) {
                 const d = r.diagnostics;
                 content.appendChild(make('p', [d.version, d.browser, d.os, d.serviceWorkerControlled ? 'Service worker controls page (cache source unknown)' : 'No service worker control'].join(' · ')));
@@ -79,6 +89,9 @@
                         explanation, e.durationMs === undefined ? '' : e.durationMs + 'ms',
                         e.status ? 'HTTP ' + e.status : '', e.assetVersion ? 'asset version ' + e.assetVersion : '',
                         e.step === 'asset-probe' ? 'one uncached retry: ' + (e.result || 'unknown') : e.result || '',
+                        e.step === 'startup-stalled' && e.stage ? 'last startup step: ' + e.stage : '',
+                        e.step === 'startup-stalled' && e.pendingAssetCount !== undefined ? e.pendingAssetCount + ' required files not yet confirmed loaded' : '',
+                        e.step === 'startup-stalled' && e.pendingAssets?.length ? e.pendingAssets.join(', ') : '',
                         e.batch ? 'batch ' + e.batch : '', ...showSaveEvidence(e),
                         match ? 'verified server response ' + match.requestId : '',
                         match?.reason ? reasonLabels[match.reason] || '' : ''];

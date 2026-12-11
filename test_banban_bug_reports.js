@@ -49,11 +49,11 @@ function fakeCosmos() {
         }
     };
 }
-function fixture(max = 100) {
+function fixture(max = 100, options = {}) {
     const cosmos = fakeCosmos(), cfg = { enabled: true, origin, signKey, readKey };
     let time = now;
     const service = { 'X-BanBan-Triage-Key': readKey };
-    const handler = makeHandler({ get: () => makeStore(cosmos, max), config: () => cfg, now: () => time, sessionSecret: () => secret });
+    const handler = makeHandler({ get: () => makeStore(cosmos, max), config: () => cfg, now: () => time, sessionSecret: () => secret, ...options });
     const post = (body, headers) => handler(request({ method: 'POST', body, headers }));
     const list = query => handler(request({ query, headers: service }));
     const detail = id => handler(request({ id, headers: service }));
@@ -63,6 +63,62 @@ const input = (description = '', diagnostics = null) => ({
     submissionId: crypto.randomBytes(16).toString('hex'), category: 'sign-in', description, diagnostics
 });
 const metadata = events => ({ version: '2026-12-04d', browser: 'MicroMessenger/8.0', os: 'Android 14', serviceWorkerControlled: false, events });
+
+test('opt-in follow-up distinguishes verified accounts, manual names and anonymous reports', async () => {
+    const lookupCalls = [];
+    const f = fixture(100, { reporterLookup: async id => {
+        lookupCalls.push(id);
+        return { id, role: 'student', fullName: 'Example Learner', classTime: 'Mon 19:00',
+            classGroups: [{ classTime: 'Sun 18:10' }], password: 'must-not-leak' };
+    } });
+    const token = session('student');
+    const anonymous = await f.post(input(), { 'X-Auth-Token': token });
+    assert.equal(anonymous.status, 201);
+    assert.equal((await f.detail(anonymous.jsonBody.id)).jsonBody.followUp, undefined);
+    assert.deepEqual(lookupCalls, []);
+    const typed = { ...input(), followUp: { mode: 'manual', name: ' Test-Student ', classTime: 'Sun 18:10', extra: 'ignore' } };
+    const manual = await f.post(typed);
+    assert.equal(manual.status, 201);
+    assert.deepEqual((await f.detail(manual.jsonBody.id)).jsonBody.followUp,
+        { mode: 'manual', name: 'Test-Student', classTime: 'Sun 18:10' });
+    assert.equal((await f.post({ ...input(), followUp: { mode: 'manual', name: 'bad@example.test', classTime: '' } })).status, 400);
+    assert.equal((await f.post({ ...input(), followUp: { mode: 'manual', name: 'Learner', classTime: '13812345678' } })).status, 400);
+    const optIn = { ...input(), followUp: { mode: 'account', id: 'forged-id', name: 'forged-name' } };
+    assert.equal((await f.post(optIn)).status, 401);
+    assert.equal((await f.post(optIn, { 'X-Auth-Token': session('admin') })).status, 401);
+    assert.equal((await f.post(optIn, { 'X-Auth-Token': 'stale' })).status, 401);
+    assert.deepEqual(lookupCalls, []);
+    const linked = await f.post(optIn, { 'X-Auth-Token': token });
+    assert.equal(linked.status, 201);
+    assert.deepEqual(lookupCalls, ['synthetic']);
+    const id = linked.jsonBody.id;
+    assert.deepEqual(linked.jsonBody, { id, followUpAttached: true });
+    const detail = (await f.detail(id)).jsonBody;
+    assert.deepEqual(detail.followUp, { mode: 'account', name: 'Example Learner', classTimes: ['Mon 19:00', 'Sun 18:10'] });
+    assert.doesNotMatch(JSON.stringify(detail), /synthetic|must-not-leak|forged|token/i);
+    assert.equal((await f.handler(request({ id, token }))).status, 403);
+    const index = (await f.list()).jsonBody.reports;
+    assert.equal(index.find(r => r.id === id).followUpMode, 'account');
+    assert.doesNotMatch(JSON.stringify(index), /Example Learner|Test-Student|18:10/);
+    assert.equal((await f.post(optIn, { 'X-Auth-Token': token })).status, 200);
+    const other = auth.signToken({ sub: 'another-account', role: 'student' }, secret, 600);
+    assert.equal((await f.post(optIn, { 'X-Auth-Token': other })).status, 409);
+    assert.equal((await f.post({ ...optIn, followUp: undefined })).status, 409);
+});
+
+test('startup stall stores only bounded same-origin file paths and milestone', async () => {
+    const f = fixture();
+    const r = await f.post(input('', metadata([{
+        step: 'startup-stalled', atMs: 42701, stage: 'sign-in-response', durationMs: 12000,
+        pendingAssetCount: 2, pendingAssets: ['game.js', 'api/src/functions/shared/previewNotesCore.js',
+            'https://external.test/private.js', 'config.js?secret=123', 'beyond-cap.js'], stack: 'private'
+    }])));
+    assert.equal(r.status, 201);
+    const e = (await f.detail(r.jsonBody.id)).jsonBody.diagnostics.events[0];
+    assert.deepEqual(e, { step: 'startup-stalled', atMs: 42701, stage: 'sign-in-response', durationMs: 12000,
+        pendingAssetCount: 2, pendingAssets: ['game.js', 'api/src/functions/shared/previewNotesCore.js'] });
+});
+
 
 test('anonymous intake, private admin/service reads, no write scope on reader key', async () => {
     const f = fixture();

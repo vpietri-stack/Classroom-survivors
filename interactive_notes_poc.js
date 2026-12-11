@@ -122,7 +122,8 @@
     const action = document.createElement('div'); action.className = 'reader-study-action';
     const button = document.createElement('button'); button.type = 'button';
     const regularStudy = embedded.get('study') === 'regular';
-    const review = embedded.get('mode') === 'review' && !regularStudy;
+    const assignedStudy = embedded.get('study') === 'assignment';
+    const review = embedded.get('mode') === 'review' && !regularStudy && !assignedStudy;
     button.id = 'reader-study-start'; button.textContent = review ? '返回主界面' : '开始学习';
     button.onclick = () => {
       stop();
@@ -135,6 +136,18 @@
         button.disabled = false; button.textContent = '开始学习';
       }
     });
+  }
+  if (lesson.startAssignedStudy === true && parent === window) {
+    const action = document.createElement('div'); action.className = 'reader-study-action';
+    const button = document.createElement('button'); button.type = 'button';
+    button.id = 'reader-study-start'; button.textContent = '开始学习';
+    button.onclick = () => {
+      stop();
+      const target = new URL('index.html', location.href);
+      target.searchParams.set('previewStudy', lesson.id);
+      location.assign(target);
+    };
+    action.append(button); $('pages').after(action);
   }
   $('showAreas').addEventListener('change', () => document.body.classList.toggle('show-areas', $('showAreas').checked));
   $('zoom').addEventListener('change', () => document.documentElement.style.setProperty('--zoom', $('zoom').value));

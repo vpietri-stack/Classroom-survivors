@@ -449,3 +449,7 @@ Assignable listening-only reader with three bilingual posters for street address
 ### PU3 Unit 8 p.95 Directions preview
 
 Four posters, including the labeled China map, use the shared reader at `pu3_u8_p95_notes.html`. Map labels and pins play complete standalone Mandarin recordings, not excerpts from English narration. The examples retain English sentences with Mandarin place names. Its catalog entry maps to `PU3:8:95`, uses the original PB and AB p.95 thumbnails, and opens the existing page 95 Study content without changing any exercise or review state. The loopback fixture is `node scripts/serve-pu3-u8-p95-local.cjs`. The base map is the Ministry of Natural Resources map (GS(2016)2923), [as reproduced here](https://www.sochina.com/images/geo/cn-map-admin.jpg).
+
+### Act 3 Unit 3: Going to the Playground (Page 19 Part 1)
+
+The four interactive posters are assigned to Act 3 Unit 3 page 18; page 19 is the printed textbook page, not a separate assignment. The preview has a Start Study footer for the active page 18 assignment. It launches normal Act 3 Study with the assigned vocabulary and sentences and existing spaced repetition; students with a different assignment can still review the posters.

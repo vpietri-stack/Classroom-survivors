@@ -145,12 +145,32 @@ TEACHING_CONTENT["Act3"] = {
                 "My backpack is big and blue."
             ]
         }
+    },
+    "3": {
+        "18": {
+            vocab: [
+                "playground", "swing", "slide", "seesaw", "jungle gym",
+                "doing", "I'm", "I am", "we're", "we are",
+                "playing", "on", "having fun"
+            ],
+            sentences: [
+                "What are you doing?",
+                "I'm playing on the swing.",
+                "I'm playing on the slide.",
+                "We're playing on the swings.",
+                "We're playing on the seesaw.",
+                "We're playing on the jungle gym.",
+                "I'm having fun!",
+                "We're having fun!"
+            ]
+        }
     }
 };
 
 AVAILABLE_CONTENT["Act3"] = {
     "1": ["3", "4", "5", "6"],
-    "2": ["11", "12", "13", "14"]
+    "2": ["11", "12", "13", "14"],
+    "3": ["18"]
 };
 
 const ACT3_ILLUSTRATED_WORDS = new Set([
@@ -158,7 +178,10 @@ const ACT3_ILLUSTRATED_WORDS = new Set([
     "bakery", "toy store", "is", "it's", "pilot", "librarian", "shop assistant", "zookeeper",
     "guide", "baker", "this", "does", "he", "she", "cashier",
     "hi", "our", "my", "at", "be", "your", "marker", "have",
-    "glue stick", "no", "isn't", "color", "hello", "boys", "girls", "and", "meet", "thank you", "show"
+    "glue stick", "no", "isn't", "color", "hello", "boys", "girls", "and", "meet", "thank you", "show",
+    "playground", "swing", "slide", "seesaw", "jungle gym", "doing",
+    "i'm", "i am", "we're", "we are", "playing", "on",
+    "having fun"
 ]);
 // Keep each revised image on its own cache version.
 const ACT3_ILLUSTRATION_VERSIONS = {
@@ -200,7 +223,30 @@ const ACT3_TRANSLATIONS = {
     "We're going to see a doctor.": "我们要去见一位医生。",
     "Pick up a marker.": "拿起一支马克笔。",
     "Hello, boys and girls.": "同学们，大家好！",
-    "My backpack is big and blue.": "我的书包很大，是蓝色的。"
+    "My backpack is big and blue.": "我的书包很大，是蓝色的。",
+
+    // Unit 3, pages 18–19 (assigned to page 18)
+    "playground": "儿童游乐场",
+    "swing": "秋千",
+    "slide": "滑梯",
+    "seesaw": "跷跷板",
+    "jungle gym": "儿童攀爬架",
+    "doing": "正在做",
+    "I'm": "I am 的缩写：我是／我正在",
+    "I am": "我是／我正在（完整形式）",
+    "we're": "we are 的缩写：我们是／我们正在",
+    "we are": "我们是／我们正在（完整形式）",
+    "playing": "正在玩",
+    "on": "在……上",
+    "having fun": "玩得很开心",
+    "What are you doing?": "你（们）在做什么？",
+    "I'm playing on the swing.": "我在荡秋千。",
+    "I'm playing on the slide.": "我在玩滑梯。",
+    "We're playing on the swings.": "我们在荡秋千。",
+    "We're playing on the seesaw.": "我们在玩跷跷板。",
+    "We're playing on the jungle gym.": "我们在攀爬架上玩。",
+    "I'm having fun!": "我玩得很开心！",
+    "We're having fun!": "我们玩得很开心！"
 };
 
 // Exact 0-based character indices of target letters for Act3 Rounds B (handwriting)
@@ -318,7 +364,22 @@ const ACT3_GAP_INDICES = {
     "meet": [0, 1],
     "show": [0, 1],
     "thank you": [0, 6],
-    "pencil": [0, 3]
+    "pencil": [0, 3],
+
+    // Page 18 (Unit 3 opening spread)
+    "playground": [0, 4],
+    "swing": [0, 1],
+    "slide": [0, 1],
+    "seesaw": [0, 3],
+    "jungle gym": [0, 3, 7],
+    "doing": [0, 2],
+    "i'm": [0, 2],
+    "i am": [0, 2],
+    "we're": [0, 3],
+    "we are": [0, 3],
+    "playing": [0, 4],
+    "on": [0, 1],
+    "having fun": [0, 2, 7]
 };
 
 /**

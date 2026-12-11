@@ -16,7 +16,7 @@
     const BOOK_ORDER = ['Phonics1', 'Act3', 'PU1', 'PU2', 'PU3', 'Think0', 'Think1', 'Think2'];
     const UNIT_TITLES = {
         Phonics1: { 1: { en: 'Letters and sounds', zh: '字母与发音' } },
-        Act3: { 1: { en: 'Exploring My Town', zh: '探索我的城镇' }, 2: { en: 'Going to the Library', zh: '去图书馆' } },
+        Act3: { 1: { en: 'Exploring My Town', zh: '探索我的城镇' }, 2: { en: 'Going to the Library', zh: '去图书馆' }, 3: { en: 'Going to the Playground', zh: '去游乐场' } },
         PU1: {
             0: { en: 'Hello', zh: '你好' },
             1: { en: 'Our new school', zh: '我们的新学校' },
@@ -385,6 +385,7 @@
         const url = new URL(note.reader, location.href);
         url.searchParams.set('embed', '1'); url.searchParams.set('mode', review ? 'review' : 'intro'); url.searchParams.set('request', request);
         if (note.startRegularStudy === true) url.searchParams.set('study', 'regular');
+        if (note.replayAssignedStudy === true && core.atPage(student)?.id === note.id) url.searchParams.set('study', 'assignment');
         url.searchParams.set('v', note.startRegularStudy === true ? 'regular-study-1' : '2026-11-05m');
         frame.addEventListener('load', () => {
             releaseMedia?.();
@@ -602,6 +603,17 @@
         const student = pendingLogin;
         pendingLogin = null;
         const note = core.atPage(student);
+        const requestedUrl = new URL(location.href);
+        if (requestedUrl.searchParams.get('previewStudy') === 'act3-u3-p18') {
+            requestedUrl.searchParams.delete('previewStudy');
+            history.replaceState(history.state, '', requestedUrl);
+            if (note?.id === 'act3-u3-p18' && note.replayAssignedStudy === true) {
+                if (initStudyMode({ previewNoteId: note.id })) { close(); return; }
+            } else {
+                showStudyNotice('这个学习按钮只适用于已分配到 Act 3 第 3 单元第 18 页的学生。');
+                return;
+            }
+        }
         if (note && !complete(student, note.id)) openNote(note.id, false);
     }
     function onLogin({ defer = false } = {}) {
@@ -690,7 +702,8 @@
             if (initStudyMode()) close();
             else current.frame.contentWindow.postMessage({ action: 'note-study-error', request: current.request }, location.origin);
         }
-        if (event.data.action === 'start-note-study' && !current.review) {
+        const canReplay = core.find(current.id)?.replayAssignedStudy === true && core.atPage(student)?.id === current.id;
+        if (event.data.action === 'start-note-study' && (!current.review || canReplay)) {
             if (initStudyMode({ previewNoteId: current.id })) close();
             else current.frame.contentWindow.postMessage({ action: 'note-study-error', request: current.request }, location.origin);
         }

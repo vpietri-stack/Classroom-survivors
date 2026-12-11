@@ -33,7 +33,13 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
  try{
   const context=await browser.newContext({viewport:{width:420,height:850}}),page=await context.newPage();
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
-  await context.addInitScript(value=>{window.testNote=value;},lesson);
+  await context.addInitScript(value=>{
+   window.testNote=value;
+   if(window===window.parent)return;
+   let ready=false;
+   window.finishSpeechPreparation=()=>{ready=true;window.dispatchEvent(new Event('speech-recognizer-ready'));};
+   window.AdaptiveSpeech={enabled:true,isReady:()=>ready,load:async()=>{}};
+  },lesson);
   await page.route('**/*',route=>{const u=route.request().url();return u.startsWith(base)&&!u.includes('/models/')&&!u.includes('/lib/wasm/')?route.continue():route.abort();});
   await page.goto(base+'/index.html');
   await page.waitForFunction(()=>window.PreviewNotes&&window.PU3CircusStudy);
@@ -53,13 +59,15 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   await page.screenshot({path:path.join(qa,'reader-phone.png')});
   ok(await reader.locator('#notes-mic').count()===1,'standard notes speech control is present');
   await reader.locator('.card').first().click();
-  ok(!(await reader.locator('#notes-mic').isDisabled()),'vocabulary tap enables pronunciation practice');
+  ok(await reader.locator('#notes-mic').isHidden(),'vocabulary remains available without a microphone prompt while cold');
+  await reader.locator('#notes-mic').evaluate(()=>window.finishSpeechPreparation());
+  ok(await reader.locator('#notes-mic').isVisible() && await reader.locator('#notes-mic').isEnabled(),'ready recognizer enables pronunciation practice for the selected word');
   await reader.locator('#article').scrollIntoViewIfNeeded();
   await reader.locator('.race-part img').first().scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector('#preview-notes-overlay iframe')?.contentDocument?.querySelector('.race-part img')?.naturalWidth>0,null,{timeout:30000});
   ok(true,'story image loads after scrolling into view');
   await reader.locator('.race-sentences button').first().click();
-  ok(!(await reader.locator('#notes-mic').isDisabled()),'article sentence tap enables pronunciation practice');
+  ok(await reader.locator('#notes-mic').isVisible() && await reader.locator('#notes-mic').isEnabled(),'article sentence offers speech when the recognizer is ready');
   await reader.locator('#reader-study-start').click();
   await page.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.parks);
   const srBefore=await page.evaluate(()=>JSON.stringify(authActiveUser.srState));

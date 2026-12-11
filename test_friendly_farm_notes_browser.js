@@ -96,6 +96,12 @@ async function verifyPlaybackAndSpeech(frameOrPage, clipId) {
   }, clipId);
   assert.equal(expected.count, expected.clipCount, 'renders one hotspot per bubble clip');
 
+  await frameOrPage.evaluate(() => {
+    const host=window.parent;
+    let ready=false;
+    window.finishFriendlyFarmSpeech=()=>{ready=true;host.dispatchEvent(new host.Event('speech-recognizer-ready'));};
+    host.AdaptiveSpeech={enabled:true,isReady:()=>ready,load:async()=>{}};
+  });
   await frameOrPage.locator(`.hotspot[data-clip="${clipId}"]`).first().click();
   await frameOrPage.waitForFunction(id => (
     window.InteractiveNotesPOC.snapshot().currentClip === id
@@ -110,7 +116,11 @@ async function verifyPlaybackAndSpeech(frameOrPage, clipId) {
 
   assert.equal(await frameOrPage.locator('#replay').isEnabled(), true);
   assert.equal(await frameOrPage.locator('#stop').isEnabled(), true);
-  assert.equal(await frameOrPage.locator('.notes-speech button').first().isEnabled(), true, 'speech practice button enabled');
+  const mic=frameOrPage.locator('#notes-mic');
+  assert.equal(await mic.isHidden(), true, 'story plays while speech is not ready');
+  await frameOrPage.evaluate(()=>window.finishFriendlyFarmSpeech());
+  await mic.waitFor({state:'visible'});
+  assert.equal(await mic.isEnabled(), true, 'speech practice button enabled once the recognizer is ready');
 
   await frameOrPage.locator('#speed').selectOption('0.8');
   assert.equal(await frameOrPage.evaluate(() => window.__lastAudio.playbackRate), 0.8);

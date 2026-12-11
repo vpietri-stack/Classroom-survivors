@@ -41,8 +41,19 @@ async function main() {
       await page.locator('#recInlineStop').click();
       if (kind !== 'deferred') await page.waitForFunction(() => !document.querySelector('.speech-rec-btn').disabled);
     }
-    await page.evaluate(() => { window.AdaptiveSpeech = { enabled: true, isReady: () => false }; });
-    assert(await page.evaluate(() => SpeechUI.canOfferPractice()));
+    await page.evaluate(() => { window.modelReady = false; window.AdaptiveSpeech = { enabled: true, isReady: () => modelReady }; });
+    assert.equal(await page.evaluate(() => SpeechUI.canOfferPractice()), false);
+    await page.evaluate(() => { modelReady = true; kind = 'unsupported'; });
+    assert.equal(await page.evaluate(() => SpeechUI.canOfferPractice()), false);
+    await page.evaluate(() => { kind = 'match'; });
+    assert.equal(await page.evaluate(() => SpeechUI.canOfferPractice()), true);
+    await open('match');
+    assert.equal(await page.locator('.speech-rec-btn').isVisible(), true);
+    await page.evaluate(() => { modelReady = false; dispatchEvent(new Event('speech-recognizer-ready')); });
+    assert.equal(await page.locator('.speech-rec-btn').isVisible(), false);
+    await page.locator('.speech-practice-continue').click();
+    assert.equal(await page.evaluate(() => finished.pop().reason), 'speech_not_ready');
+    await page.evaluate(() => { modelReady = true; }); checks++;
     await open('permission');
     assert((await page.locator('.speech-rec-btn').textContent()).includes('试试麦克风'));
     assert((await page.locator('.heard-feedback').innerText()).includes('允许'));
@@ -79,7 +90,7 @@ async function main() {
       await page.locator('.speech-practice-continue').click(); assert.equal(await page.evaluate(() => finished.at(-1).matchedTarget), null); checks++;
     }
     await page.evaluate(() => {
-      window.AdaptiveSpeech = { ...LocalEngine, enabled: true, isReady: () => false };
+      window.AdaptiveSpeech = { ...LocalEngine, enabled: true, isReady: () => true };
       window.finishAsr = null;
     });
     await record('deferred');

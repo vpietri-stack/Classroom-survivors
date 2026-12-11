@@ -90,34 +90,37 @@ const server = http.createServer((req, res) => {
       document.getElementById('studyModeOverlay').classList.remove('hidden'); startRoundC();
       roundCSlots().forEach((tile, i) => { tile.innerText = currentTTSWord[i]; }); checkRoundC();
     });
-    ok(await page.locator('#scramble-bank .speech-rec-btn').isVisible(),
-      'Study offers a microphone while the model is preparing');
+    await page.evaluate(() => __workers[0].emit({ progress: 14 }));
+    ok(await page.locator('#scramble-bank .speech-rec-btn').count() === 0,
+      'first-load 14% progress does not offer microphone in Study');
     ok(await page.evaluate(() => srStudyResults.length === 1 && __events.filter(e => e[0] === 'wordScramble').length === 1),
-      'opening cold speech preserves the spelling credit');
+      'skipping cold speech preserves the spelling credit');
+    await page.waitForFunction(() => STUDY_STATE.currentWordIndex === 1);
     await page.evaluate(() => {
       window.SpeechStatus = { isReady: () => true }; // stale preload status must not override real adaptive readiness
       STUDY_STATE.isTransitioning = false; STUDY_STATE.sentences = ['This is a pen.', 'This is a dog.']; startRoundE();
       Array.from(document.querySelectorAll('#sentence-drop-zone .sentence-slot')).forEach(zone => zone.appendChild(createWordTile(zone.dataset.expected, 0)));
       checkRoundE();
     });
-    ok(await page.locator('#sentence-word-bank .speech-rec-btn').isVisible(),
-      'Study sentence practice remains available during preparation');
+    ok(await page.locator('#sentence-word-bank .speech-rec-btn').count() === 0,
+      'Study sentences skip speech even with stale ready preload status');
+    await page.waitForFunction(() => STUDY_STATE.currentSentenceIndex === 1);
     await page.evaluate(() => {
       StudyRuntime.suspend(); SPELLING_WORDS = ['ball']; startSpellingGame('ball');
       const e = document.getElementById('spellingGame'), letters = JSON.parse(e.dataset.letters), used = new Set();
       e.dataset.placement = JSON.stringify([...'ball'].map(c => { const i=letters.findIndex((v,i)=>v===c&&!used.has(i));used.add(i);return i; }));
       buildSpellingSlots(); checkSpelling();
     });
-    ok(await page.locator('#spelling-speech-gate .speech-rec-btn').isVisible(), 'Game word practice remains available during preparation');
+    ok(await page.locator('#spelling-speech-gate').count() === 0 && await page.locator('#spelling-result-action').isVisible(), 'Game spelling keeps its reward without cold speech');
     await page.evaluate(() => {
       document.getElementById('spellingGame').classList.add('hidden'); startGrammarGame('This is a pen.');
       Array.from(document.querySelectorAll('#word-dock > .draggable')).forEach(tile => tile.remove());
       'This is a pen.'.split(' ').forEach((word,i) => { const tile=document.createElement('div');tile.className='draggable placed';tile.dataset.word=word;tile.textContent=word;document.querySelectorAll('#sentence-container .drop-zone')[i].appendChild(tile); });
       checkGrammar();
     });
-    ok(await page.locator('#grammar-speech-gate .speech-rec-btn').isVisible(), 'Game sentence practice remains available during preparation');
+    ok(await page.locator('#grammar-speech-gate').count() === 0 && await page.locator('#grammar-result-action').isVisible(), 'Game grammar can continue without cold speech');
     ok(await page.evaluate(() => __workers.length === 1 && __workers[0].alive), 'opening exercises leaves the original model preparation running');
-    await page.evaluate(() => __workers[0].emit({ ready: true }));
+    await page.evaluate(() => __workers[0].emit({ ready: true, zipaReady: false }));
     await page.waitForFunction(() => AdaptiveSpeech.isReady());
     await page.evaluate(() => {
       document.getElementById('grammarGame').classList.add('hidden'); STUDY_STATE.active=true;STUDY_STATE.isTransitioning=false;
@@ -125,7 +128,7 @@ const server = http.createServer((req, res) => {
       document.getElementById('studyModeOverlay').classList.remove('hidden');startRoundC();
       roundCSlots().forEach((tile,i)=>tile.innerText=currentTTSWord[i]);checkRoundC();
     });
-    ok(await page.locator('#scramble-slots .study-word-tile').count() === 2, 'ready model offers whole-word speaking tiles');
+    ok(await page.locator('#scramble-slots .study-word-tile').count() === 2 && await page.locator('#scramble-bank .speech-rec-btn').isVisible(), 'ready recognizer offers Study speech without waiting for the grader');
     async function record(selector) {
       await page.locator(selector + ' .speech-rec-btn').click();
       await page.waitForFunction(s => document.querySelector(s + ' .speech-rec-btn').dataset.speechState === 'recording', selector);
@@ -239,13 +242,13 @@ const server = http.createServer((req, res) => {
     await page.locator('#spelling-speech-gate .speech-practice-continue').click();
     ok(await page.locator('#spelling-result-action').isVisible(), 'recognition timeout cannot lose the spelling reward');
     await page.evaluate(saved => StudyRuntime.restore(saved), study);
-    ok(await page.locator('#scramble-bank .speech-rec-btn').isVisible(), 'restored Study word speech is available while the model restarts');
+    ok(await page.locator('#scramble-bank .speech-rec-btn').count() === 0, 'restored Study skips speech while the model restarts');
     ok(await page.evaluate(()=>srStudyResults.length===1), 'restoring cold speech preserves the spelling credit');
     await page.evaluate(()=>StudyRuntime.suspend());
     await page.evaluate(saved=>GameRuntime.restore(saved),before.saved);
-    ok(await page.locator('#spelling-speech-gate .speech-rec-btn').isVisible(), 'restored game word practice remains available while speech restarts');
+    ok(await page.locator('#spelling-speech-gate').count() === 0 && await page.locator('#spelling-result-action').isVisible(), 'restored game spelling skips speech and keeps reward during restart');
     await page.evaluate(saved=>GameRuntime.restore(saved),grammarSaved);
-    ok(await page.locator('#grammar-speech-gate .speech-rec-btn').isVisible(), 'restored game sentence practice remains available while speech restarts');
+    ok(await page.locator('#grammar-speech-gate').count() === 0 && await page.locator('#grammar-result-action').isVisible(), 'restored game grammar skips speech and can continue during restart');
     ok(await page.evaluate(() => __workers.length === 2 && !__workers[0].alive && __workers[1].requests.some(request => request.action === 'load')),
       'an assessment timeout starts a replacement worker automatically');
     await page.evaluate(() => __workers[1].emit({ ready: true }));
@@ -263,6 +266,42 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => { __workers[0].onerror(); __workers[1].emit({ ready: true }); });
     await page.waitForFunction(() => AdaptiveSpeech.isReady());
     ok(await page.evaluate(() => __workers[1].alive), 'late errors from an old worker cannot stop recovered preparation');
+    await page.evaluate(() => {
+      window.Recorder = class { static isSupported() { return true; } cancel() {} };
+      AdaptiveSpeech.resetLoad();
+      void AdaptiveSpeech.load().catch(() => {});
+      __workers[2].emit({ error: 'synthetic interrupted download' });
+    });
+    await page.waitForFunction(() => !__workers[2].alive);
+    ok(await page.evaluate(() => !SpeechUI.canOfferPractice()), 'a failed download does not enable speech');
+    await page.evaluate(() => {
+      STUDY_STATE.active = true;
+      STUDY_STATE.phonics = { stage: 'A', index: 0, words: ['axe'], letters: ['letter-a'], labels: { A: 'Listen', B: 'Look', C: 'Choose', D: 'Write' }, speech: null };
+      document.getElementById('studyModeOverlay').classList.remove('hidden');
+      document.getElementById('gameSelectionOverlay').classList.add('hidden');
+      document.getElementById('loginOverlay').classList.add('hidden');
+      PhonicsStudy.render();
+    });
+    const phonics = page.locator('#study-game-area');
+    ok(await phonics.locator('.speech-rec-btn').count() === 0 && await phonics.getByRole('button', { name: '继续 →' }).isVisible(),
+      'Phonics still offers listening and Continue after a failed download');
+    await page.evaluate(() => {
+      void AdaptiveSpeech.load();
+      __workers[3].emit({ ready: true, zipaReady: false });
+    });
+    await page.waitForFunction(() => AdaptiveSpeech.isReady());
+    await phonics.getByRole('button', { name: '继续 →' }).click();
+    ok(await phonics.locator('.speech-rec-btn').isVisible(), 'the next Phonics item offers speech once the recognizer is ready');
+    await page.evaluate(() => {
+      AdaptiveSpeech.resetLoad();
+      HTMLMediaElement.prototype.play = function() { queueMicrotask(() => this.onended?.()); return Promise.resolve(); };
+      PhonicsStudy.cancel();
+      STUDY_STATE.phonics = null;
+      STUDY_STATE.pictureBook = { index: 0, speech: null, completed: false, microphoneUnavailable: false };
+      PhonicsPictureBookStudy.render();
+    });
+    await phonics.locator('.story-speech button').waitFor({state:'visible'});
+    ok(await phonics.locator('.story-speech .speech-rec-btn').count() === 0, 'Phonics picture book offers listening-only continuation while cold');
     assert.deepEqual(errors, []); assert.deepEqual(uploads, []);
     console.log(checks + ' adaptive app integration checks passed');
   } finally { await browser.close(); server.close(); }

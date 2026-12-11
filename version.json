@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11b",
+  "version": "2026-12-11c",
   "deployedAt": "2026-12-11",
-  "notes": "BanBan bug report follow-up and startup loading diagnostics"
+  "notes": "Wait for the speech recognizer before offering microphone practice"
 }

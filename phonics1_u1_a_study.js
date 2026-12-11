@@ -160,7 +160,7 @@
   function render() {
     cleanup();
     save();
-    const names = { A: '听一听，读一读', B: '看图选答案', C: '听音认字', D: '写首字母', done: '练习完成' };
+    const names = { A: SpeechUI.canOfferPractice() ? '听一听，读一读' : '听一听', B: '看图选答案', C: '听音认字', D: '写首字母', done: '练习完成' };
     STUDY_STATE.phonics = { labels: names };
     STUDY_STATE.round = state.stage;
     STUDY_STATE.active = state.stage === 'D';
@@ -188,6 +188,12 @@
       $('continue').disabled = false;
       $('continue').textContent = '进入 Round B';
       save();
+    }
+    if (!SpeechUI.canOfferPractice()) {
+      $('instruction').textContent = `点击播放，听一听。第 ${state.index + 1} / ${targets().length} 项`;
+      $('speech-buttons').replaceChildren();
+      $('continue').disabled = false;
+      return;
     }
     mountStudyRecorder(id);
   }
@@ -420,6 +426,7 @@
     state = restore();
     hwEnsureFont();
     HWRecognition.load();
+    if (Recorder.isSupported()) void window.AdaptiveSpeech?.load().catch(() => {});
     render();
   });
 })();

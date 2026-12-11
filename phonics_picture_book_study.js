@@ -44,9 +44,16 @@
    function unlock(){
      if(ticket!==generation)return;
      slot.hidden=false;
-     status.textContent='听完啦！试着读一读。';ready=true;
+     ready=true;
      if(s.microphoneUnavailable || !window.Recorder?.isSupported()){s.microphoneUnavailable=true;listeningOnly();save();return;}
+     if(!SpeechUI.canOfferPractice()){
+       if(!gate)listeningOnly();
+       status.textContent='听完啦！可以继续听故事。';
+       return;
+     }
+     status.textContent='听完啦！试着读一读。';
      if(gate)return;
+     slot.replaceChildren();
      const tiles=(page.text.match(/[a-z]+/gi)||[]).map(word=>{const tile=element('span','study-word-tile',word);tile.dataset.word=word.toLowerCase();return tile;});
      const row=element('div','story-word-tiles');row.append(...tiles);slot.append(row);
      gate=SpeechUI.makeSentenceGate({target:page.text,wordTiles:tiles,book:'Phonics1',level:1,mode:'study',

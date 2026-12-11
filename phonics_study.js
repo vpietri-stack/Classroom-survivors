@@ -104,7 +104,9 @@
         STUDY_STATE.round = rounds[s.stage];
         STUDY_STATE.currentWordIndex = s.index;
         STUDY_STATE.isTransitioning = false;
-        updateStudyUI(`Round ${s.stage}: ${labels[s.stage]}`, s.stage === 'A' ? '听示范，再录音跟读。' : '听声音，选择正确答案。');
+        const speakingReady = s.stage === 'A' && SpeechUI.canOfferPractice();
+        const title = s.stage === 'A' && !speakingReady ? '听一听' : labels[s.stage];
+        updateStudyUI(`Round ${s.stage}: ${title}`, s.stage === 'A' ? (speakingReady ? '听示范，再录音跟读。' : '听示范。') : '听声音，选择正确答案。');
         area().replaceChildren();
         if (s.stage === 'D') {
             updateStudyUI('Round D: 写首字母', '写出缺少的首字母，大写或小写都可以。');
@@ -127,11 +129,23 @@
     }
     function speaking(wrapper) {
         const s = state(), id = targets()[s.index], item = info(id), config = item.config;
+        if (!Recorder.isSupported()) { s.microphoneUnavailable = true; enter('B'); return; }
         setAudio(id, 'A');
         const art = image(id); art.onclick = playAudio; wrapper.append(art);
         const meaning = document.createElement('div'); meaning.className = 'translation-hint';
         meaning.textContent = item.isLetter ? item.text + ' 字母与发音' : item.meaning;
         wrapper.append(meaning);
+        if (!SpeechUI.canOfferPractice()) {
+            const next = document.createElement('button');
+            next.type = 'button'; next.className = 'game-btn bg-emerald-600'; next.textContent = '继续 →';
+            next.onclick = () => {
+                next.disabled = true;
+                s.speech = null;
+                if (++s.index === targets().length) enter('B'); else render();
+            };
+            wrapper.append(next);
+            return;
+        }
         const expected = item.isLetter
             ? [config.letterName, config.letterName, config.soundText, config.soundText, config.soundText]
             : [config.letterName, config.soundText, id];
@@ -165,10 +179,6 @@
             }
         });
         wrapper.append(gate);
-        if (!Recorder.isSupported()) {
-            s.microphoneUnavailable = true;
-            enter('B');
-        }
     }
     function enter(stage) {
         const s = state(); s.stage = stage; s.index = 0; s.turn = 0; s.question = null; s.speech = null;

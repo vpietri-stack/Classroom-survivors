@@ -1132,7 +1132,7 @@ function checkRoundE() {
         recordStudySentenceSR(item, exerciseAttempts === 1);
         queueExerciseEvent('sentenceScramble', window.Act3Game?.active() ? 'game' : 'study', item);
 
-        // Offer speech as soon as the sentence is built, even during model loading.
+        // Offer speech only when the recognizer can assess it.
         if (window.SpeechUI && window.SpeechUI.makeSentenceGate && SpeechUI.canOfferPractice()) {
             mountStudySpeechGate();
         } else {
@@ -1141,10 +1141,9 @@ function checkRoundE() {
             if (window.__speechLog) {
                 const st = window.SpeechStatus;
                 window.__speechLog('Gate skipped: ' + (
-                    !st ? 'SpeechStatus missing'
-                    : !st.isReady() ? 'state=' + st.state + (st.message ? ' (' + st.message + ')' : '')
-                    : !window.SpeechUI ? 'SpeechUI missing'
-                    : 'makeSentenceGate missing'));
+                    !window.SpeechUI?.makeSentenceGate ? 'SpeechUI missing'
+                    : !SpeechUI.isReady() ? 'recognizer not ready; preload=' + (st?.state || 'unknown')
+                    : 'microphone unsupported'));
             }
             studyLater('sentence_next', advanceRoundESentence, 1000);
         }

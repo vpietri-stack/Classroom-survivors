@@ -222,6 +222,9 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         else alert('Microphone unavailable. Allow mic access in your browser/WeChat settings.');
         return;
       }
+      if (opts.requiresReady && !global.SpeechUI.isReady()) {
+        const error = new Error('Speech recognizer is not ready'); error.code = 'SPEECH_NOT_READY'; opts.onError?.(error); return;
+      }
       if (engine && engine.isBusy && engine.isBusy()) {
         const error = new Error('Previous recording is still finishing'); error.code = 'SPEECH_BUSY'; if (opts.onError) opts.onError(error); return;
       }
@@ -267,6 +270,9 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       const audioMs = recStartTs ? Date.now() - recStartTs : null;
       rec.stop().then(function (blob) {
         if (!current(ticket)) return;
+        if (opts.requiresReady && !global.SpeechUI.isReady()) {
+          const error = new Error('Speech recognizer is not ready'); error.code = 'SPEECH_NOT_READY'; throw error;
+        }
         if (!blob || !blob.size) {
           toIdle();
           if (opts.onGated) opts.onGated('empty', { audioMs: audioMs, durMs: 0, peak: 0 });
@@ -286,6 +292,9 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
             toIdle();
             if (opts.onGated) opts.onGated('too_quiet', { audioMs: audioMs, durMs: Math.round(stats.durMs), peak: stats.peak, blob: blob, sampleRate: stats.sampleRate, ownerId: recordingOwnerId });
             return;
+          }
+          if (opts.requiresReady && !global.SpeechUI.isReady()) {
+            const error = new Error('Speech recognizer is not ready'); error.code = 'SPEECH_NOT_READY'; throw error;
           }
           const t0 = Date.now();
           return engine.transcribe(blob, { signal: assessment.signal, onProgress: opts.onProgress, assessmentProfile: opts.assessmentProfile, ...(opts.assessmentTarget ? { target: opts.assessmentTarget } : {}) }).then(function (r) {
@@ -878,9 +887,11 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       if (!alive()) return; outcome = 'unassessed'; transcript.hidden = true; feedback.hidden = false;
       if (++errors <= 2) logSpeechEvent('error', mode, { target: target, level: level, flow: 'optional_practice_v1', message: String(err && err.message || err).slice(0, 200), ua: UA }, recordings || 1);
       bypassReason = permission ? 'microphone_blocked'
-        : err?.code === 'SPEECH_ASSESSMENT_TIMEOUT' ? 'speech_timeout' : 'speech_error';
+        : err?.code === 'SPEECH_ASSESSMENT_TIMEOUT' ? 'speech_timeout'
+        : err?.code === 'SPEECH_NOT_READY' ? 'speech_not_ready' : 'speech_error';
       if (permission) microphoneOpened = false;
       offer(permission ? '麦克风打不开。你可以继续。' :
+        err?.code === 'SPEECH_NOT_READY' ? '语音识别暂未就绪，可以继续练习。' :
         ['SPEECH_TIMEOUT', 'SPEECH_ASSESSMENT_TIMEOUT'].includes(err?.code) ? '这次等待有点久。可以继续，稍后再练。' :
         err && err.code === 'SPEECH_BUSY' ? '上一段录音还在结束处理中。可以稍后再练，也可以继续。' :
         '这次没能完成识别。可以再试一次，也可以继续。');
@@ -903,6 +914,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       assessmentTarget: target,
       assessmentProfile: opts.assessmentProfile,
       assessmentTimeoutMs: 10000,
+      requiresReady: !!global.AdaptiveSpeech?.enabled,
       engine: global.AdaptiveSpeech && global.AdaptiveSpeech.enabled ? global.AdaptiveSpeech : global.LocalEngine,
       onProgress: function (pct) { if (alive()) feedback.textContent = '正在准备朗读功能 ' + Math.round(pct) + '%，请稍候。'; },
       onStateChange: function (state) {
@@ -917,6 +929,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         if (state === 'busy') {
           cont.hidden = true; outcome = 'unassessed'; feedback.textContent = '正在听你的录音…';
         }
+        if (state === 'idle' && global.AdaptiveSpeech?.enabled) syncReadiness();
         if (opts.onStateChange) opts.onStateChange(state);
       },
       onRecorded: function () { if (alive()) recordings++; },
@@ -926,7 +939,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         recBtn.setSpeechIdleText(microphoneOpened ? '🎙️ 再读一次' : '🎙️ 试试麦克风');
         if (gradedTries || errors) offer('录音已取消，可以重新录音。');
       },
-      onDispose: function () { disposed = true; if (!done) spHeartbeat({ spGate: 0, spRec: 0 }); },
+      onDispose: function () { global.removeEventListener('speech-recognizer-ready', syncReadiness); disposed = true; if (!done) spHeartbeat({ spGate: 0, spRec: 0 }); },
       onResult: function (text, meta) {
         if (!alive()) return;
         if (opts.resolveTargetWords) meta = { ...meta, targetWords: opts.resolveTargetWords(text, meta) };
@@ -984,6 +997,22 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       recBtn.disposeSpeech(); spHeartbeat({ spGate: 0, spRec: 0 });
       logSpeechEvent('practice', mode, summary, recordings || null); onDone(summary);
     };
+    function syncReadiness() {
+      if (disposed || done || recBtn.dataset.speechState !== 'idle') return;
+      const waiting = !global.SpeechUI.isReady();
+      recBtn.hidden = waiting;
+      wrap.querySelector('.speech-practice-instruction').hidden = waiting;
+      const prompt = wrap.querySelector('b[lang="en"]');
+      if (prompt) prompt.parentElement.hidden = waiting;
+      if (waiting) {
+        if (!cont.hidden) return;
+        bypassReason = 'speech_not_ready';
+        feedback.hidden = false;
+        feedback.textContent = '语音识别暂未就绪，可以继续练习。';
+        cont.hidden = false;
+      }
+    }
+    if (global.AdaptiveSpeech?.enabled) global.addEventListener('speech-recognizer-ready', syncReadiness);
     buttons.appendChild(recBtn); buttons.appendChild(cont); spHeartbeat({ spGate: 1, spFails: 0 });
     wrap.studyResumeState = function () { return { recordings, gradedTries, errors, outcome, hintedWords,
       bypassReason, recordingState:recBtn.dataset.speechState||'idle', message:feedback.textContent, feedbackHidden:feedback.hidden, transcript:transcript.querySelector('p').textContent,
@@ -999,6 +1028,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       (saved.tileClasses||[]).forEach((cls,i)=>{if(wordTiles[i]){wordTiles[i].className=cls;if(saved.tileLabels&&saved.tileLabels[i])wordTiles[i].setAttribute('aria-label',saved.tileLabels[i]);}});
       if(['starting','recording','busy'].includes(saved.recordingState)) { cont.hidden=false;feedback.textContent='录音已中断，可以重新录音，也可以继续。'; }
     }
+    if (global.AdaptiveSpeech?.enabled) syncReadiness();
     return wrap;
   }
 
@@ -1041,8 +1071,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         !!(global.SpeechStatus && global.SpeechStatus.isReady());
     },
     canOfferPractice: function () {
-      return global.AdaptiveSpeech?.enabled && global.Recorder?.isSupported
-        ? global.Recorder.isSupported() : global.SpeechUI.isReady();
+      return !!global.Recorder?.isSupported?.() && global.SpeechUI.isReady();
     },
     injectAssets: injectAssets,
     makeRecordButton: makeRecordButton,

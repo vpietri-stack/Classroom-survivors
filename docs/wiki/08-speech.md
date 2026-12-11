@@ -11,11 +11,13 @@ already-started range can finish and be saved. Cached model preparation also
 waits before starting compilation if media is loading. The browser and worker
 can still finish work that was already scheduled.
 
-The first speaking exercise offers **试试麦克风**. The browser can ask for access
-as soon as the student taps, including while the recognizer is downloading.
-Speech-enabled notes load the recorder code when the reader opens and warm the
-recognizer after opening the microphone. A student can record while the models
-prepare. In both flows, the optional ZIPA grader starts after recognition is
+While the recognizer is downloading, preparing, or recovering, Study and Game
+skip speaking without grading an attempt or removing credit for the previous
+answer. Phonics offers listening and a way to continue. Speech-enabled notes
+start preparation in the background once a readable target is selected, and
+keep example audio available independently. When the recognizer is ready, the
+first available speaking prompt offers **试试麦克风**; only a tap can request
+browser microphone access. The optional ZIPA grader starts after recognition is
 ready and can finish separately. A denied request leaves listening or continued
 practice available. Study/Game practice summaries distinguish a blocked
 microphone, assessment timeout, or other speech error. In Study and Game,

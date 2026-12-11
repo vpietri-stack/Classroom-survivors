@@ -12,6 +12,11 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/\.mp3(?:\?|$)/.test(r.url()))mp3.push(r.url());});
   await page.route('**/*',route=>{const url=route.request().url();return url.startsWith(base)&&!url.includes('/api/')&&!url.includes('/models/')?route.continue():route.abort();});
   await page.addInitScript(()=>{const Native=window.Audio;window.Audio=function(...args){const audio=new Native(...args);window.__lastAudio=audio;return audio;};});
+  await page.addInitScript(()=>{
+   let ready=false;
+   window.finishSpeechPreparation=()=>{ready=true;dispatchEvent(new Event('speech-recognizer-ready'));};
+   window.AdaptiveSpeech={enabled:true,isReady:()=>ready,load:async()=>{}};
+  });
   await page.goto(base+'pu2_u5_p60_notes.html?v=media-check');await page.waitForFunction(()=>window.InteractiveNotesPOC&&window.NotesSpeech);
   // PU2 p60 has 3 pages
   for(let i=0;i<3;i++){const image=page.locator('.page-image').nth(i);await image.scrollIntoViewIfNeeded();await image.evaluate(image=>image.complete&&image.naturalWidth?true:new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;}));await image.evaluate(image=>image.decode());await page.locator('.paper').nth(i).screenshot({path:path.join(qa,'page-'+(i+1)+'.png')});}
@@ -20,7 +25,11 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
   assert.equal(mp3.length,0,'tap audio uses cached packs without individual MP3 requests');
   await page.locator('.hotspot[data-clip="run-running"]').first().tap();await page.locator('#speed').selectOption('0.8');
   assert.equal(await page.evaluate(()=>__lastAudio.playbackRate),.8);await page.locator('#replay').click();await page.waitForFunction(()=>__lastAudio.currentTime>.03);await page.locator('#stop').click();
-  assert.equal(await page.locator('.notes-speech button').first().isEnabled(),true,'selected word enables optional pronunciation');
+  const mic=page.locator('#notes-mic');
+  assert.equal(await mic.isHidden(),true,'example audio works while the recognizer prepares and the microphone is hidden');
+  await page.evaluate(()=>window.finishSpeechPreparation());
+  await mic.waitFor({state:'visible'});
+  assert.equal(await mic.isEnabled(),true,'the selected word offers optional pronunciation once recognition is ready');
   await page.setViewportSize({width:390,height:844});await page.locator('#zoom').selectOption('1');
   await page.locator('.paper').first().screenshot({path:path.join(qa,'phone-page-1.png')});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'phone reader fits viewport');

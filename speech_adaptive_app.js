@@ -11,6 +11,11 @@
   function isBusy() { return assessing || assessmentRequest !== null; }
   function error(message, code) { const e = new Error(message); e.code = code; return e; }
   function emit(pct, file) { listeners.forEach(fn => fn(pct, file)); }
+  function setReady(value) {
+    if (ready === value) return;
+    ready = value;
+    w.dispatchEvent?.(new Event('speech-recognizer-ready'));
+  }
   function pause() {
     if (!pending) return;
     if (pending.action === 'load' && document.hidden) pending.backgroundRecovery = true;
@@ -49,7 +54,7 @@
     }, Math.max(0, p.remaining));
   }
   function reset(reason) {
-    worker?.terminate(); worker = null; ready = false;
+    worker?.terminate(); worker = null; setReady(false);
     const p = pending; pending = null;
     if (p) { clearTimeout(p.timer); p.reject(reason || error('Speech stopped', 'SPEECH_ABORTED')); }
   }
@@ -65,7 +70,7 @@
     const p = pending;
     if (!p || p.action !== 'load' || (!document.hidden && !p.backgroundRecovery)) return false;
     pause(); p.backgroundRecovery = false; p.backgroundError = message;
-    worker?.terminate(); worker = null; ready = false;
+    worker?.terminate(); worker = null; setReady(false);
     if (!document.hidden) resume();
     return true;
   }
@@ -113,7 +118,7 @@
     if (!enabled) return Promise.reject(error('Adaptive speech is preview only', 'SPEECH_DISABLED'));
     if (progress) listeners.add(progress);
     if (ready) { if (progress) progress(100, ''); listeners.delete(progress); return Promise.resolve(); }
-    if (!loading) loading = request('load', {}, 300000).then(() => { ready = true; emit(100, ''); }).catch(e => { preferLocal = true; reset(e); throw e; }).finally(() => { loading = null; });
+    if (!loading) loading = request('load', {}, 300000).then(() => { setReady(true); emit(100, ''); }).catch(e => { preferLocal = true; reset(e); throw e; }).finally(() => { loading = null; });
     return loading.finally(() => { listeners.delete(progress); });
   }
   function abortable(promise, signal) {

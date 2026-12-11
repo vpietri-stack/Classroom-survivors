@@ -17,6 +17,8 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
    const pathname=mirror?url.split('/main/')[1]?.split('?')[0]:new URL(url).pathname.split('?')[0].replace('/Classroom-survivors-preview/','');
    if(!pathname)return route.abort();
    const file=path.resolve(root,'.'+decodeURIComponent(pathname));if(!file.startsWith(root+path.sep))return route.abort();
+   // This test covers lesson-media caching; speech model ranges are separate.
+   if (/^\/?models\//.test(pathname)) return route.abort();
    const isMedia=/\.(bin|webp|mp3)$/.test(file);
    if(isMedia){media.push({phase,mirror,path:pathname});if(phase==='warm')return route.abort();
     if((mode==='origin'&&mirror)||(mode==='mirror'&&!mirror)){await new Promise(r=>setTimeout(r,1500));try{return await route.abort();}catch{return;}}}

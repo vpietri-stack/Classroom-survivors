@@ -36,7 +36,13 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
  try{
   const context=await browser.newContext({viewport:{width:420,height:850}}),page=await context.newPage();
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
-  await context.addInitScript(value=>{window.testNote=value;},lesson);
+  await context.addInitScript(value=>{
+   window.testNote=value;
+   if(window===window.parent)return;
+   let ready=false;
+   window.finishSpeechPreparation=()=>{ready=true;window.dispatchEvent(new Event('speech-recognizer-ready'));};
+   window.AdaptiveSpeech={enabled:true,isReady:()=>ready,load:async()=>{}};
+  },lesson);
   await page.route('**/*',route=>{const u=route.request().url();return u.startsWith(base)&&!u.includes('/models/')&&!u.includes('/lib/wasm/')?route.continue():route.abort();});
   await page.goto(base+'/index.html');
   await page.waitForFunction(()=>window.PreviewNotes&&window.ThinkParksStudy);
@@ -51,14 +57,16 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   ok(await reader.locator('.card').count()===lesson.wordCount,'assigned student sees all vocabulary cards');
   ok(await reader.locator('#notes-mic').count()===1,'standard notes speech control is present');
   await reader.locator('.card').first().click();
-  ok(!(await reader.locator('#notes-mic').isDisabled()),'vocabulary tap enables pronunciation practice');
+  ok(await reader.locator('#notes-mic').isHidden(),'vocabulary remains available without a microphone prompt while cold');
+  await reader.locator('#notes-mic').evaluate(()=>window.finishSpeechPreparation());
+  ok(await reader.locator('#notes-mic').isVisible() && await reader.locator('#notes-mic').isEnabled(),'ready recognizer enables pronunciation practice for the selected word');
   if (diary) {
    ok(await reader.locator('.diary-column img').count()===3,'one photo per column');
    ok(await reader.locator('.diary-paragraph').count()===4,'four original paragraphs');
    ok(await reader.locator('.diary-sentence').count()===24,'all diary sentences are tappable');
   }
   await reader.locator(diary?'.diary-sentence':'.hotspot').first().click();
-  ok(!(await reader.locator('#notes-mic').isDisabled()),'article sentence tap enables pronunciation practice');
+  ok(await reader.locator('#notes-mic').isVisible() && await reader.locator('#notes-mic').isEnabled(),'article sentence offers speech when the recognizer is ready');
   await reader.locator('#reader-study-start').click();
   await page.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.parks);
   const srBefore=await page.evaluate(()=>JSON.stringify(authActiveUser.srState));

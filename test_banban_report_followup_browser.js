@@ -22,14 +22,26 @@ test('mobile form reaches real report intake and private inbox with all three co
             assert.equal(await page.locator('[name=followUp]').isChecked(), true);
             assert.equal(await page.locator('[name=studentName]').isVisible(), mode.includes('guest'));
         };
-        const send = async () => {
+        const send = async (description = '\u6253\u4e0d\u5f00') => {
+            if (description !== null) await page.locator('[name=description]').fill(description);
             await page.locator('button[type=submit]').click();
             await page.waitForFunction(() => /BB-[A-F0-9]{20}/.test(document.querySelector('[role=status]').textContent));
             return /BB-[A-F0-9]{20}/.exec(await page.locator('[role=status]').innerText())[0];
         };
         await open();
         await page.locator('[name=followUp]').uncheck();
-        const anonymous = await send();
+        const field = page.locator('[name=description]');
+        assert.equal(await field.getAttribute('required'), '');
+        await page.locator('[name=category]').selectOption('other');
+        for (const blank of ['', '  \u3000  ']) {
+            await field.fill(blank);
+            await page.locator('button[type=submit]').click();
+            assert.match(await page.locator('[role=status]').innerText(), /\u8bf7\u5199\u4e00\u53e5\u8bdd/);
+            assert.equal(await field.evaluate(el => document.activeElement === el), true);
+            assert.equal(demo.requests.length, 0);
+        }
+        const anonymous = await send('  \u5361\u4f4f  ');
+        assert.equal(demo.requests[0].payload.description, '\u5361\u4f4f');
         assert.equal(demo.requests[0].sentAuth, false);
         assert.equal(demo.requests[0].payload.followUp, undefined);
 
@@ -57,7 +69,7 @@ test('mobile form reaches real report intake and private inbox with all three co
         await page.locator('[name=studentName]').waitFor({state:'visible'});
         assert.equal(await page.locator('[name=description]').inputValue(), 'Keep this message');
         await page.locator('[name=followUp]').uncheck();
-        const fallback = await send();
+        const fallback = await send(null);
         assert.equal(demo.requests.at(-1).sentAuth, false);
         assert.equal(demo.requests.at(-1).payload.description, 'Keep this message');
 

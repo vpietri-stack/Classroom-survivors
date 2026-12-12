@@ -350,7 +350,7 @@
                         const reportData = snapshot();
                         if (!loading) loading = new Promise((resolve, reject) => {
                             const script = document.createElement('script');
-                            script.src = 'banban_feedback_ui.js?v=followup-2';
+                            script.src = 'banban_feedback_ui.js?v=required-description-1';
                             const timer = setTimeout(() => { script.remove(); reject(); }, 8000);
                             script.onload = () => {
                                 clearTimeout(timer);
@@ -428,7 +428,7 @@
         studentBoot.armDeadline();
     </script>
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
-    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-11c"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-12a"></script>
     <script>
         if (typeof startStudentShell === 'function') startStudentShell();
     </script>

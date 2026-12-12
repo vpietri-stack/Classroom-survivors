@@ -83,6 +83,7 @@ function sanitize(input, secret, now = Date.now()) {
     if (!input || typeof input.submissionId !== 'string' || !/^[a-f0-9]{32}$/.test(input.submissionId) ||
         !categories.has(input.category) || typeof input.description !== 'string' || input.description.length > 500) return null;
     const text = description(input.description);
+    if (!text) return null;
     const serverMatches = [];
     const result = { category: input.category, description: text, diagnostics: null, serverMatches };
     let followUp = null;

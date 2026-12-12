@@ -109,7 +109,7 @@ async function main() {
         assert.equal(Object.getOwnPropertySymbols(ctx.result).length, 0);
         assert.doesNotMatch(JSON.stringify(ctx.result), /account-not-found|password-rejected|session-expired|example-secret/);
         const report = core.sanitize({
-            submissionId: 'a'.repeat(32), category: 'sign-in', description:'',
+            submissionId: 'a'.repeat(32), category: 'sign-in', description:'I could not sign in.',
             diagnostics: { version:'2026-12-09b', os:'unknown', browser:'unknown', serviceWorkerControlled:false,
                 events: [{ step:'sign-in', atMs: 0, durationMs:1, outcome:'http', status:401, serverReceipt:receipt }] }
         }, signKey);

@@ -59,10 +59,24 @@ function fixture(max = 100, options = {}) {
     const detail = id => handler(request({ id, headers: service }));
     return { cosmos, cfg, post, list, detail, handler, setTime: v => { time = v; }, service };
 }
-const input = (description = '', diagnostics = null) => ({
+const input = (description = 'Could not open the lesson', diagnostics = null) => ({
     submissionId: crypto.randomBytes(16).toString('hex'), category: 'sign-in', description, diagnostics
 });
 const metadata = events => ({ version: '2026-12-04d', browser: 'MicroMessenger/8.0', os: 'Android 14', serviceWorkerControlled: false, events });
+
+test('all report categories require a non-blank description before writing', async () => {
+    const f = fixture();
+    for (const category of ['sign-in', 'lesson', 'save', 'other']) {
+        for (const description of [undefined, '', ' \t\n\u3000', null]) {
+            const result = await f.post({ ...input(), category, description });
+            assert.equal(result.status, 400);
+        }
+    }
+    assert.equal(f.cosmos.docs.size, 0);
+    const result = await f.post({ ...input('  \u5361\u4f4f  '), category: 'other' });
+    assert.equal(result.status, 201);
+    assert.equal((await f.detail(result.jsonBody.id)).jsonBody.description, '\u5361\u4f4f');
+});
 
 test('opt-in follow-up distinguishes verified accounts, manual names and anonymous reports', async () => {
     const lookupCalls = [];
@@ -108,7 +122,7 @@ test('opt-in follow-up distinguishes verified accounts, manual names and anonymo
 
 test('startup stall stores only bounded same-origin file paths and milestone', async () => {
     const f = fixture();
-    const r = await f.post(input('', metadata([{
+    const r = await f.post(input('Please check the lesson', metadata([{
         step: 'startup-stalled', atMs: 42701, stage: 'sign-in-response', durationMs: 12000,
         pendingAssetCount: 2, pendingAssets: ['game.js', 'api/src/functions/shared/previewNotesCore.js',
             'https://external.test/private.js', 'config.js?secret=123', 'beyond-cap.js'], stack: 'private'
@@ -160,7 +174,7 @@ test('receipt verifies the exact route/status; errors and contact details stay b
     assert.equal(report.diagnostics.events[2].requestId, undefined);
     assert.equal(report.diagnostics.events[3].outcome, 'no-response');
     assert.doesNotMatch(JSON.stringify(report), /parent@example|doNotSend|example\.com|serverReceipt|nope|password/);
-    assert.equal((await f.post(input('', metadata(Array(33).fill({ step: 'page-start', atMs: 2 }))))).status, 400);
+    assert.equal((await f.post(input('Please check the lesson', metadata(Array(33).fill({ step: 'page-start', atMs: 2 }))))).status, 400);
     assert.equal((await f.post('A'.repeat(17001))).status, 413);
 });
 test('duplicate submission is idempotent, daily cap is atomic, and TTL blocks old reads', async () => {
@@ -225,7 +239,7 @@ test('the admin sees verified reasons, and save reasons are bound to the origina
         { step: 'asset-load-failed', atMs: 7, asset: 'non_spelling_content.js', assetVersion: '2026-12-07b' },
         { step: 'asset-probe', atMs: 8, asset: 'non_spelling_content.js', assetVersion: '2026-12-07b', result: 'wrong-type', status: 200, durationMs: 23, url: 'https://private.example' }
     ];
-    const out = await f.post(input('', metadata(rows)));
+    const out = await f.post(input('Please check the lesson', metadata(rows)));
     assert.equal(out.status, 201);
     const { jsonBody: report } = await f.detail(out.jsonBody.id);
     assert.deepEqual(report.serverMatches.map(e => e.reason), ['account-not-found', 'password-rejected', 'store-throttled']);

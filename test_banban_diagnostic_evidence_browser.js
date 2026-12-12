@@ -95,6 +95,7 @@ test('mobile Study feedback reaches the inbox; retry and load probe report disti
         assert.equal(probes, 1);
         await page.getByRole('button',{name:'报告此问题'}).click();
         await page.locator('#bb-report [name=followUp]').uncheck();
+        await page.locator('#bb-report [name=description]').fill('My Study progress is still waiting to save.');
         await page.getByRole('button',{name:'发送反馈'}).click();
         await page.getByText(/已收到反馈。编号/).waitFor();
         assert.equal(sent.category,'save');

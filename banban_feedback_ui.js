@@ -23,8 +23,8 @@
             '<select id="bb-report-category" name="category" required><option value="">请选择</option>' +
             '<option value="sign-in">登录</option><option value="lesson">打开课程</option>' +
             '<option value="save">保存进度</option><option value="other">游戏、练习或其他</option></select>' +
-            '<label for="bb-report-description">发生了什么？（选填）</label>' +
-            '<textarea id="bb-report-description" name="description" maxlength="500" placeholder="例如：打开课程后一直显示加载中。"></textarea>' +
+            '<label for="bb-report-description">发生了什么？（必填）</label>' +
+            '<textarea id="bb-report-description" name="description" required maxlength="500" placeholder="例如：打开课程后一直显示加载中。"></textarea>' +
             '<p>请不要填写姓名、密码或联系方式。</p>' +
             '<label><input name="followUp" type="checkbox" checked> 随报告发送学生姓名和班级，方便老师跟进</label>' +
             '<p id="bb-report-followup-info" hidden></p>' +
@@ -40,6 +40,13 @@
             '</form><p role="status" aria-live="polite"></p><div data-done hidden><button type="button" data-close>返回</button></div>';
         document.body.appendChild(dialog);
         dialog.querySelector('form').addEventListener('submit', submit);
+        const descriptionField = form().elements.description;
+        descriptionField.addEventListener('invalid', event => {
+            if (descriptionField.validity.valueMissing && form().elements.category.value) {
+                event.preventDefault();
+                askForDescription(descriptionField);
+            }
+        });
         dialog.querySelector('[name=attach]').addEventListener('change', preview);
         dialog.querySelector('[name=followUp]').addEventListener('change', updateFollowUp);
         dialog.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
@@ -59,6 +66,10 @@
 
     function form() { return dialog.querySelector('form'); }
     function status(message) { dialog.querySelector('[role=status]').textContent = message; }
+    function askForDescription(field) {
+        status('请写一句话，告诉我们发生了什么。');
+        field.focus();
+    }
     function preview() {
         dialog.querySelector('pre').textContent = form().elements.attach.checked ?
             JSON.stringify(frozen, (k, v) => k === 'serverReceipt' ? '服务器响应凭证（仅用于核对请求）' : v, 2) : '不会发送技术信息。';
@@ -130,6 +141,11 @@
         event.preventDefault();
         if (sending || receipt) return;
         const fields = form().elements;
+        const description = fields.description.value.trim();
+        if (!description) {
+            askForDescription(fields.description);
+            return;
+        }
         let followUp = null, token;
         if (fields.followUp.checked) {
             if (viewer) {
@@ -156,7 +172,7 @@
         }
         const content = JSON.stringify({
             category: fields.category.value,
-            description: fields.description.value.trim(),
+            description,
             diagnostics: fields.attach.checked ? frozen : null,
             ...(followUp ? { followUp } : {})
         });

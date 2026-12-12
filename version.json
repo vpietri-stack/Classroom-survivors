@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11c",
-  "deployedAt": "2026-12-11",
-  "notes": "Wait for the speech recognizer before offering microphone practice"
+  "version": "2026-12-12a",
+  "deployedAt": "2026-12-12",
+  "notes": "Require a description on every bug report"
 }

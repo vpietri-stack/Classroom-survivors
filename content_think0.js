@@ -792,6 +792,77 @@ TEACHING_CONTENT["Think0"] = {
                 { a: "What's this?", b: "It's a brochure about my town." }
             ]
         }
+    },
+    "5": {
+        "50": {
+            "vocab": [
+                "play computer games",
+                "go shopping",
+                "do homework",
+                "chat online",
+                "dance",
+                "go dancing",
+                "hang out",
+                "ride my bike",
+                "play board games",
+                "read comics",
+                "watch online videos",
+                "go skating",
+                "always",
+                "usually",
+                "often",
+                "sometimes",
+                "never"
+            ],
+            "sentences": [
+                "I sometimes play computer games after school.",
+                "My sister never plays computer games at the weekend.",
+                "We often hang out with friends in the park.",
+                "Tom sometimes goes shopping with his dad.",
+                "I usually do my homework after dinner.",
+                "Mia always does her homework before dinner.",
+                "Leo often chats to his friends online.",
+                "My sister sometimes dances in her room.",
+                "My brother never watches TV before school.",
+                "Ben usually studies at home.",
+                "I am always happy at dance club.",
+                "They are often tired after football practice."
+            ],
+            "sentencePairs": [
+                {
+                    "a": "I often hang",
+                    "b": "out with my friends."
+                },
+                {
+                    "a": "Tom usually does",
+                    "b": "his homework after dinner."
+                },
+                {
+                    "a": "We sometimes go",
+                    "b": "shopping on Saturdays."
+                },
+                {
+                    "a": "Mia often chats to",
+                    "b": "her friends online."
+                },
+                {
+                    "a": "My cousin always practises",
+                    "b": "the piano before dinner."
+                },
+                {
+                    "a": "My brother never watches",
+                    "b": "TV before school."
+                },
+                {
+                    "a": "My friends are often",
+                    "b": "tired after football practice."
+                },
+                {
+                    "a": "Ella sometimes studies",
+                    "b": "English with her sister."
+                }
+            ]
+        }
     }
 };
 
@@ -800,5 +871,9 @@ AVAILABLE_CONTENT["Think0"] = {
     "1": [15, 17, 18],
     "2": [23, 25],
     "3": [30, 33, 35],
-    "4": [40, 41, 43, 44, "WB-41"]
+    "4": [40, 41, 43, 44, "WB-41"],
+    "5": [48, 50]
 };
+
+// The article has a separate preview Study session and contributes no regular items.
+TEACHING_CONTENT.Think0["5"]["48"] ??= { vocab: [], sentences: [], sentencePairs: [] };

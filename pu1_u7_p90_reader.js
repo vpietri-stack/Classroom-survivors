@@ -6,7 +6,7 @@
         return;
     }
 
-    const lesson = window.TwinsRobotsLesson || window.RoadToHopeLesson || window.KangarooStoryLesson || window.HomeSweetHomeLesson || parent.GoodFriendLesson || window.GoodFriendLesson;
+    const lesson = window.RoboticsClubLesson || window.MondayMorningStoryLesson || window.OldManSmallFishLesson || window.TwinsRobotsLesson || window.RoadToHopeLesson || window.KangarooStoryLesson || window.HomeSweetHomeLesson || parent.GoodFriendLesson || window.GoodFriendLesson;
     const assets = lesson.assets || "pu1_u7_p90_assets/";
     const query = new URLSearchParams(location.search);
     const request = query.get("request");
@@ -71,6 +71,7 @@
     }
 
     function highlight(clip) {
+        if (clip && lesson.posters) document.querySelectorAll(".robotics-poster .active").forEach(el => el.classList.remove("active"));
         parts.querySelectorAll(".story-tap.active").forEach(tap => tap.classList.remove("active"));
         if (clip) {
             parts.querySelectorAll('[data-clip="' + clip + '"]').forEach(tap => tap.classList.add("active"));
@@ -126,7 +127,31 @@
         img.src = path;
     }
 
-    for (const [text, zh, , path] of lesson.words) {
+    if (lesson.posters) lesson.posters.forEach((rows, number) => {
+        const poster = document.createElement("div");
+        poster.className = "robotics-poster";
+        const img = document.createElement("img");
+        img.alt = ["Free Time", "Better Alone or Together?", "Before You Read"][number];
+        loadImage(img, assets + "poster-" + (number + 1) + ".webp");
+        poster.append(img);
+        rows.forEach(([text, zh, key, left, top, width, height]) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "story-tap";
+            button.setAttribute("aria-label", text);
+            Object.assign(button.style, {
+                left: left+"%", top: top+"%", width: width+"%", height: height+"%"
+            });
+            button.onclick = () => {
+                document.querySelectorAll(".robotics-poster .active").forEach(el => el.classList.remove("active"));
+                button.classList.add("active");
+                play({text, zh, source: assets+"audio/"+key+".mp3"});
+            };
+            poster.append(button);
+        });
+        byId("robotics-poster-" + (number + 1)).append(poster);
+    });
+    else for (const [text, zh, , path] of lesson.words) {
         const card = document.createElement("button");
         card.type = "button";
         card.className = "card";

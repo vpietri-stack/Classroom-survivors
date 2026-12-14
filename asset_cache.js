@@ -71,6 +71,11 @@
     { prefix: 'act3_u1_p5_assets/', token: 'act3-u1-p5-v1' },
     { prefix: 'act3_u1_p4_assets/', token: 'act3-u1-p4-v1' },
     { prefix: 'act3_u1_p3_assets/', token: 'act3-u1-p3-v1' },
+    { prefix: 'pu2_u2_p26_assets/', token: 'pu2-u2-p26-v1' },
+    { prefix: 'pu3_u2_p26_assets/', token: 'pu3-u2-p26-v1' },
+    { prefix: 'pu1_u8_p97_assets/', token: 'pu1-u8-p97-v1' },
+    { prefix: 'think0_u5_p50_assets/', token: 'think0-u5-p50-v1' },
+    { prefix: 'think0_u5_p48_assets/', token: 'think0-u5-p48-v1' },
     { prefix: 'think0_wb41_assets/', token: 'think0-wb41-v1' },
     { prefix: 'think_parks_assets/', token: 'think-parks-v1' },
     { prefix: 'pu2_race_assets/', token: 'pu2-race-v1' },
@@ -378,7 +383,29 @@
   function vocabImagePath(word) {
     return 'images/vocab/' + word.trim().toLowerCase().replace(/ /g, '-') + '.png';
   }
+  var think0Unit5VocabImages = {
+      "play computer games": "think0_u5_p48_assets/activity-4.webp",
+      "go shopping": "images/vocab/go-shopping.png",
+      "do homework": "images/vocab/do-homework.png",
+      "dance": "images/vocab/dance.png",
+      "ride my bike": "think0_u5_p48_assets/activity-7.webp",
+      "read comics": "think0_u5_p48_assets/activity-6.webp",
+      "chat online": "images/vocab/think0-u5-chat-online.png",
+      "go dancing": "images/vocab/think0-u5-go-dancing.png",
+      "hang out": "images/vocab/think0-u5-hang-out.png",
+      "play board games": "images/vocab/think0-u5-play-board-games.png",
+      "watch online videos": "images/vocab/think0-u5-watch-online-videos.png",
+      "go skating": "images/vocab/think0-u5-go-skating.png",
+      "always": "images/vocab/think0-u5-always.png",
+      "usually": "images/vocab/think0-u5-usually.png",
+      "often": "images/vocab/think0-u5-often.png",
+      "sometimes": "images/vocab/think0-u5-sometimes.png",
+      "never": "images/vocab/think0-u5-never.png"
+  };
   function contextualVocabImagePath(word, book, unit) {
+    if (book === 'Think0' && String(unit) === '5' && Object.prototype.hasOwnProperty.call(think0Unit5VocabImages, word)) {
+      return think0Unit5VocabImages[word];
+    }
     return word === 'break' && book === 'PU3' && String(unit) === '6'
       ? 'images/vocab/pu3-u6-school-break.svg' : '';
   }

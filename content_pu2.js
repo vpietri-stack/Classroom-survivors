@@ -1497,7 +1497,7 @@ TEACHING_CONTENT["PU2"]["1"]["14"] = {
 AVAILABLE_CONTENT["PU2"] = {
     "0": [5],
     "1": [7, 9, 10, 14, 16],
-    "2": [19, 21, 22, 24],
+    "2": [19, 21, 22, 24, 26],
     "3": [31, 33, 40, 43],
     "4": [45, 46, 47, 54],
     "5": [57, 59, 60, 62, 64, 66],
@@ -1546,3 +1546,6 @@ TEACHING_CONTENT.PU2["5"]["66"] = {
         sentencePairs: [...u6["71"].sentencePairs, ...u6["72"].sentencePairs]
     };
 }
+
+// The article has a separate preview Study session and contributes no regular items.
+TEACHING_CONTENT.PU2["2"]["26"] ??= { vocab: [], sentences: [], sentencePairs: [] };

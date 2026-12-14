@@ -230,6 +230,42 @@ function checkNotesImages() {
             console.log(`${note.id}: ${lesson.words.length + lesson.sections.length} WebP images, ${total} bytes`);
             continue;
         }
+        const scannedUnit5OrUnit2 = {
+            'pu2-u2-p26-story': ['pu2_u2_p26', 'MondayMorningStoryLesson'],
+            'pu3-u2-p26-story': ['pu3_u2_p26', 'OldManSmallFishLesson'],
+            'think0-u5-p48-robotics': ['think0_u5_p48', 'RoboticsClubLesson']
+        }[note.id];
+        if (scannedUnit5OrUnit2) {
+            const [prefix, globalName] = scannedUnit5OrUnit2;
+            let registration;
+            const context = { window: { registerScannedArticleStudy(lesson, options) { registration = { lesson, options }; } } };
+            vm.runInNewContext(fs.readFileSync(path.join(root, prefix + '_lesson.js'), 'utf8'), context, { timeout: 1000 });
+            const lesson = context.window[globalName];
+            assert.equal(registration.options.id, note.id);
+            assert.equal(registration.lesson.words.length, note.wordCount);
+            assert.equal(lesson.sections.length, note.exerciseCount);
+
+            let total = 0;
+            const images = new Set();
+            const check = (file, dimensions) => {
+                const bytes = fs.readFileSync(path.join(root, file));
+                assert.ok(bytes.length <= PAGE_LIMIT, file);
+                const size = webpDimensions(bytes);
+                if (dimensions) { const [w, h] = dimensions; assert.ok([1, 2].some(scale => size[0] === scale * w && size[1] === scale * h), file + ": image density must match the hotspot coordinate space"); }
+                if (!images.has(file)) { total += bytes.length; images.add(file); }
+            };
+            for (const [, , , file] of lesson.words) check(file);
+            for (const [i, section] of lesson.sections.entries()) check(lesson.assets + 'story-' + (i + 1) + '.webp', section.dimensions);
+            for (const [i] of (lesson.posters || []).entries()) check(lesson.assets + 'poster-' + (i + 1) + '.webp');
+            assert.ok(total <= LESSON_LIMIT, note.id + ': ' + total + ' bytes exceeds image budget');
+            for (const thumb of note.thumbs || []) {
+                const bytes = fs.readFileSync(path.join(root, thumb.src));
+                assert.ok(bytes.length <= PAGE_LIMIT, thumb.src);
+                webpDimensions(bytes);
+            }
+            console.log(note.id + ': ' + images.size + ' WebP images, ' + total + ' bytes');
+            continue;
+        }
         if (note.reader.endsWith('_story.html')) {
             const prefix = note.reader.slice(0, -5);
             const folder = path.join(root, prefix + '_assets');

@@ -40,6 +40,7 @@ window.registerScannedArticleStudy = function (lesson, options) {
     }
 
     function renderCloze() {
+        if (options.playSectionAudio) audio.pause();
         const parks = STUDY_STATE.parks;
         const index = STUDY_STATE.currentSentenceIndex;
         const section = lesson.sections[index];
@@ -80,6 +81,7 @@ window.registerScannedArticleStudy = function (lesson, options) {
         viewport.setAttribute("aria-label", "课文填空区域");
         const page = document.createElement("div");
         page.className = "good-friend-cloze-page";
+        if (options.playSectionAudio) page.style.minWidth = "0";
         const maskedScan = scan.cloneNode();
         maskedScan.alt = (section.title || "第 " + (index + 1) + " 段") + " · 课文填空";
         page.append(maskedScan);
@@ -147,6 +149,33 @@ window.registerScannedArticleStudy = function (lesson, options) {
             tiles.forEach((tile, i) => { tile.hidden = parks.slots.includes(parks.dock[i]); });
             check.disabled = !!parks.verdict || parks.slots.includes(null);
             feedback.textContent = parks.verdict ? parks.verdict.every(Boolean) ? "全部答对了！" : "有些答案需要修改。所有词会回到词库，请再试一次。" : "";
+        }
+        if (options.centerGapColumn) {
+            // On narrow displays, show the text column rather than only the illustration.
+            if (viewport.scrollWidth > viewport.clientWidth + 3) {
+                const hint = document.createElement("small");
+                hint.className = "article-scroll-hint";
+                hint.style.cssText = "display:block;text-align:center;opacity:.8;margin:.2rem 0 .35rem";
+                hint.textContent = "↔ 可左右滑动课文";
+                viewport.before(hint);
+            }
+            const promptArea = viewport.getBoundingClientRect();
+            const allGaps = slots.flat().map(({ slot }) => slot.getBoundingClientRect());
+            const left = Math.min(...allGaps.map(rect => rect.left));
+            const right = Math.max(...allGaps.map(rect => rect.right));
+            if (right > promptArea.right && left >= promptArea.left) {
+                viewport.scrollLeft = Math.max(0, right - promptArea.right + 22);
+            }
+        }
+        if (section.studyAudio) {
+            const listen = makeButton("播放本段录音", "study-word-tile", () => {
+                if (audio.getAttribute("src") === section.studyAudio) {
+                    if (!audio.paused) { audio.pause(); return; }
+                    audio.currentTime = 0;
+                } else audio.src = section.studyAudio;
+                audio.play().catch(() => {});
+            });
+            board.append(listen);
         }
         board.append(reader, viewport, dock, check, feedback);
         $("study-game-area").replaceChildren(board);

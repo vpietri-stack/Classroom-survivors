@@ -1218,7 +1218,7 @@ TEACHING_CONTENT["PU3"] = {
 AVAILABLE_CONTENT["PU3"] = {
     "0": [5],
     "1": [7, 9, 11, 14, 16],
-    "2": [19, 21, 23, 24, 28],
+    "2": [19, 21, 23, 24, 26, 28],
     "3": [31, 33, 35, 36, 38],
     "4": [45, 47, 48, 54],
     "5": [57, 59, 60, 62],
@@ -1239,3 +1239,6 @@ TEACHING_CONTENT["PU3"]["9"]["114"] = { vocab: [], sentences: [], sentencePairs:
 
 // Page 38 uses Article Study and contributes no new SR content.
 TEACHING_CONTENT.PU3["3"]["38"] = { vocab: [], sentences: [], sentencePairs: [] };
+
+// The article has a separate preview Study session and contributes no regular items.
+TEACHING_CONTENT.PU3["2"]["26"] ??= { vocab: [], sentences: [], sentencePairs: [] };

@@ -20,6 +20,39 @@ const PU3_UNIT6_TRANSLATIONS = {
     "cut": "剪；（电脑操作）剪切",
 };
 
+// Think Starter Unit 5: context-specific translations for regular Study.
+const THINK0_UNIT5_TRANSLATIONS = {
+    "play computer games": "玩电脑游戏",
+    "go shopping": "去购物",
+    "do homework": "做作业",
+    "chat online": "在网上聊天",
+    "dance": "跳舞",
+    "go dancing": "去跳舞",
+    "hang out": "一起玩；一起消磨时间",
+    "ride my bike": "骑我的自行车",
+    "play board games": "玩桌游",
+    "read comics": "看漫画",
+    "watch online videos": "在网上看视频",
+    "go skating": "去滑冰",
+    "always": "总是",
+    "usually": "通常",
+    "often": "经常",
+    "sometimes": "有时",
+    "never": "从不",
+    "I sometimes play computer games after school.": "我有时放学后玩电脑游戏。",
+    "My sister never plays computer games at the weekend.": "我姐姐周末从不玩电脑游戏。",
+    "We often hang out with friends in the park.": "我们经常在公园里和朋友一起玩。",
+    "Tom sometimes goes shopping with his dad.": "汤姆有时和爸爸一起去购物。",
+    "I usually do my homework after dinner.": "我通常晚饭后做作业。",
+    "Mia always does her homework before dinner.": "米娅总是在晚饭前做作业。",
+    "Leo often chats to his friends online.": "利奥经常在网上和朋友聊天。",
+    "My sister sometimes dances in her room.": "我姐姐有时在自己的房间里跳舞。",
+    "My brother never watches TV before school.": "我弟弟上学前从不看电视。",
+    "Ben usually studies at home.": "本通常在家学习。",
+    "I am always happy at dance club.": "我在舞蹈社团时总是很开心。",
+    "They are often tired after football practice.": "足球训练后，他们经常觉得累。"
+};
+
 const LOCAL_TRANSLATIONS = {
     "pedestrian crossing": "人行横道",
     "road sign": "道路标志",

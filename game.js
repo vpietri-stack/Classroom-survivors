@@ -22,6 +22,11 @@ function getLocalTranslation(text, book = getSelectedContentBook()) {
     if (book === 'Act3' && typeof ACT3_TRANSLATIONS !== 'undefined' && Object.prototype.hasOwnProperty.call(ACT3_TRANSLATIONS, key)) {
         return ACT3_TRANSLATIONS[key];
     }
+    if (book === 'Think0' && typeof selectedClassContent !== 'undefined' &&
+        String(selectedClassContent?.unit) === '5' && typeof THINK0_UNIT5_TRANSLATIONS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(THINK0_UNIT5_TRANSLATIONS, key)) {
+        return THINK0_UNIT5_TRANSLATIONS[key];
+    }
     // These words are explicitly adverbs in the PU3 Unit 4 lesson.
     if (book === 'PU3' && typeof selectedClassContent !== 'undefined' && String(selectedClassContent?.unit) === '4') {
         if (key === 'hard') return '努力地；用力地';

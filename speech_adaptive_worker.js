@@ -90,7 +90,7 @@ function ensureZipa(){
  zipaLoading=(async()=>{
   let zipaBytesRef=null;
   try{
-   postMessage({log:'Preparing the sound grader in the background…'});
+   postMessage({graderState:'loading',log:'Preparing the sound grader in the background…'});
    const zipaAsset=await downloadZipaChunked();
    zipaNetworkBytes=zipaAsset.networkBytes;zipaReusedBytes=zipaAsset.reusedBytes;zipaTotalBytes=zipaAsset.totalBytes;
    zipaBytesRef=zipaAsset.bytes;
@@ -108,7 +108,7 @@ function ensureZipa(){
    try{
     zipaModel=await runtime.AutoModel.from_pretrained('zipa-w8',{device:'wasm',dtype:'fp32'});
     zipaError='';
-    postMessage({log:'Sound grader ready (stars & 3-color active)'});
+    postMessage({graderState:'ready',log:'Sound grader ready (stars & 3-color active)'});
     return zipaModel;
    }finally{
     zipaBytesRef=null;
@@ -118,7 +118,7 @@ function ensureZipa(){
    zipaModel=null;
    zipaRetryAt=Date.now()+30000;
    zipaError=String(err?.message||err).slice(0,200);
-   postMessage({log:'Sound grader paused: '+zipaError});
+   postMessage({graderState:'error',log:'Sound grader paused: '+zipaError});
    return null;
   }finally{
    zipaBytesRef=null;

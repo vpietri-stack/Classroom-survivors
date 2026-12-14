@@ -140,7 +140,53 @@
     if (retryEl) retryEl.style.display = (state === 'error' || state === 'unsupported') ? 'block' : 'none';
   }
 
+  function initHomeStatus() {
+    var card = document.getElementById('home-speech-status');
+    if (!card) return;
+    var badge = document.getElementById('home-speech-badge');
+    var detail = document.getElementById('home-speech-detail');
+    var previous;
+    function update() {
+      if (document.hidden) return;
+      var engine = global.AdaptiveSpeech;
+      var screen = document.getElementById('startScreen');
+      var greeting = document.getElementById('step-greeting');
+      var home = screen && greeting && !screen.classList.contains('hidden') &&
+        !greeting.classList.contains('hidden') && !document.getElementById('preview-notes-overlay') &&
+        !document.getElementById('study-resume-dialog') && !document.getElementById('game-resume-dialog');
+      card.hidden = !home;
+      if (!home) { card.open = false; return; }
+      var speech = global.SpeechStatus || {};
+      var grader = engine?.getGraderState?.();
+      var recognitionReady = engine?.enabled ? engine.isReady() : speech.isReady?.();
+      var color = '#93c5fd', label = '准备中', help;
+      if (recognitionReady && (!engine?.enabled || grader === 'ready')) {
+        color = '#86efac'; label = '✓ 已就绪 · 100%';
+        help = '语音已准备好，现在可以开始学习，也可以先关屏。';
+      } else if (speech.state === 'unsupported' || speech.state === 'error' || grader === 'error') {
+        color = '#fcd34d'; label = '暂未就绪';
+        help = '语音暂时没有准备好。可以先学习，不用一直等。';
+      } else if (recognitionReady) {
+        label = '发音评分准备中';
+        help = '语音识别已就绪，正在准备发音评分。请先让这页保持打开。';
+      } else {
+        var pct = Math.max(0, Math.min(99, Math.floor(Number(speech.pct) || 0)));
+        label = pct > 0 && pct < 99 ? '语音识别 ' + pct + '%' : '语音识别准备中';
+        help = '请让这页保持打开，等这里显示绿色的「已就绪」。';
+      }
+      var key = color + label + help;
+      if (key !== previous) {
+        badge.style.color = color; badge.textContent = label; detail.textContent = help; previous = key;
+      }
+    }
+    update();
+    card.addEventListener('toggle', update);
+    document.addEventListener('visibilitychange', update);
+    setInterval(update, 350);
+  }
+
   function init() {
+    initHomeStatus();
     // With user-facing feedback enabled, do not show a separate debug control
     // unless a developer explicitly requests it. The speech log hook stays active.
     if (global.BanBanFeedback && new URLSearchParams(global.location.search).get('speechDebug') !== '1') return;

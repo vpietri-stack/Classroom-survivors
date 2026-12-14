@@ -428,7 +428,7 @@
         studentBoot.armDeadline();
     </script>
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
-    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-12a"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-14a"></script>
     <script>
         if (typeof startStudentShell === 'function') startStudentShell();
     </script>
@@ -549,6 +549,10 @@
                     <button id="game-resume-button" class="game-btn text-xl bg-green-600 w-full hidden" onclick="GameRecovery.resume()">继续上次游戏</button>
                     <button id="study-resume-button" class="game-btn text-xl bg-green-600 w-full hidden" onclick="StudyRecovery.resume()">继续上次学习</button>
                 </div>
+                <details id="home-speech-status" hidden class="w-full rounded-lg border border-white/20 bg-slate-900/70 px-3 text-sm text-slate-100">
+                    <summary class="cursor-pointer py-2"><span aria-hidden="true">🐞</span> 语音准备 <span id="home-speech-badge"></span></summary>
+                    <p id="home-speech-detail" class="pb-2" role="status"></p>
+                </details>
             </div>
 
             <footer class="bb-feedback-entry" data-bb-only>
@@ -1113,7 +1117,7 @@
     <script defer fetchpriority="low" data-student-runtime src="speech_scorer.js?v=4"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_recorder.js?v=2026-11-02c"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_engine.js?v=2026-11-27a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=2026-12-11c"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=home-speech-status-1"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_ui.js?v=2026-12-11c"></script>
     <!-- TEMPORARY (research, 2026-10-11 → 2026-10-26): stores the WAV the
          recogniser received for CONSENTED students only, so candidate ASR
@@ -1124,7 +1128,7 @@
     <!-- TEMPORARY (debugging phase): on-screen speech-load diagnostics + defines
          window.__speechLog. Must load BEFORE speech_preload.js so the log hook
          exists when the model load starts. Remove once loading is reliable. -->
-    <script defer fetchpriority="low" data-student-runtime src="speech_debug.js?v=2026-12-06c"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_debug.js?v=home-speech-status-1"></script>
     <!-- Prepare speech after the welcome screen paints and yield to on-demand media. -->
     <script defer fetchpriority="low" data-student-runtime src="speech_preload.js?v=welcome-speech-1"></script>
     <!-- Tower Defense HUD (top bar) -->

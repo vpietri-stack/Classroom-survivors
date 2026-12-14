@@ -431,3 +431,7 @@ within the selected target while keeping the expression and word controls
 interactive. The standard controller handles recording replay, cancellation,
 stars and chimes. Reference word playback interrupts active recording, and
 closing the scan player disposes of the current recording.
+
+### Home screen speech status
+
+The signed-in welcome screen shows a small ladybug with a plain-language speech status. On the adaptive engine it only shows green 100% when both the recognizer and pronunciation grader are ready. The monitor is separate from reporting problems and does not change when speech prompts appear or start another model load. Closing the screen after readiness does not guarantee the browser keeps the speech worker in memory.

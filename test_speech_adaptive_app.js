@@ -49,6 +49,7 @@ const server = http.createServer((req, res) => {
     await page.goto(base + '/Classroom-survivors-preview/index.html');
     await page.waitForFunction(() => window.StudyRuntime && window.AdaptiveSpeech);
     ok(await page.evaluate(() => __workers.length === 0), 'the sign-in screen leaves speech idle');
+    ok(await page.locator('#home-speech-status').isHidden(), 'ladybug stays off sign-in');
     await page.evaluate(() => {
       authActiveUser = {
         id: 'speech-fixture', name: 'Speech fixture', role: 'student',
@@ -64,6 +65,10 @@ const server = http.createServer((req, res) => {
       return !document.getElementById('step-greeting').classList.contains('hidden') &&
         priority?.action === 'media-priority' && priority.held && load?.action === 'load';
     }), 'welcome starts speech with foreground priority already applied');
+    await page.locator('#home-speech-status summary').click();
+    await page.evaluate(() => __workers[0].emit({ progress: 14 }));
+    await page.waitForFunction(() => document.getElementById('home-speech-badge').textContent.includes('14%'));
+    ok(await page.locator('#home-speech-status[open]').isVisible(), 'welcome ladybug opens normal-language progress');
     await page.evaluate(() => __releaseForegroundMedia());
     ok(await page.evaluate(() => __workers[0].requests.some(r => r.action === 'media-priority' && !r.held)),
       'speech may continue with the same worker after foreground media settles');
@@ -87,10 +92,12 @@ const server = http.createServer((req, res) => {
       selectedClassContent = { book: 'PU1', unit: '1', page: '11' };
       document.getElementById('loginOverlay')?.classList.add('hidden');
       STUDY_STATE.active = true; STUDY_STATE.words = ['ice cream', 'ball']; STUDY_STATE.sentences = ['This is a pen.'];
+      document.getElementById('startScreen').classList.add('hidden');
       document.getElementById('studyModeOverlay').classList.remove('hidden'); startRoundC();
       roundCSlots().forEach((tile, i) => { tile.innerText = currentTTSWord[i]; }); checkRoundC();
     });
     await page.evaluate(() => __workers[0].emit({ progress: 14 }));
+    ok(await page.locator('#home-speech-status').isHidden(), 'ladybug does not overlay Study');
     ok(await page.locator('#scramble-bank .speech-rec-btn').count() === 0,
       'first-load 14% progress does not offer microphone in Study');
     ok(await page.evaluate(() => srStudyResults.length === 1 && __events.filter(e => e[0] === 'wordScramble').length === 1),
@@ -122,6 +129,16 @@ const server = http.createServer((req, res) => {
     ok(await page.evaluate(() => __workers.length === 1 && __workers[0].alive), 'opening exercises leaves the original model preparation running');
     await page.evaluate(() => __workers[0].emit({ ready: true, zipaReady: false }));
     await page.waitForFunction(() => AdaptiveSpeech.isReady());
+    await page.evaluate(() => document.getElementById('startScreen').classList.remove('hidden'));
+    await page.waitForFunction(() => !document.getElementById('home-speech-status').hidden &&
+      document.getElementById('home-speech-badge').textContent.includes('发音评分准备中'));
+    ok(!(await page.locator('#home-speech-badge').textContent()).includes('100%'), 'recognizer only never shows full readiness');
+    await page.evaluate(() => __workers[0].emit({ id: undefined, graderState:'error' }));
+    await page.waitForFunction(() => document.getElementById('home-speech-badge').textContent.includes('暂未就绪'));
+    await page.evaluate(() => __workers[0].emit({ id: undefined, graderState:'ready' }));
+    await page.waitForFunction(() => document.getElementById('home-speech-badge').textContent.includes('100%'));
+    ok((await page.locator('#home-speech-badge').textContent()).includes('已就绪'), 'both components ready is the only green completion');
+    await page.evaluate(() => document.getElementById('startScreen').classList.add('hidden'));
     await page.evaluate(() => {
       document.getElementById('grammarGame').classList.add('hidden'); STUDY_STATE.active=true;STUDY_STATE.isTransitioning=false;
       srStudyResults=[];__events=[];STUDY_STATE.words=['ice cream','ball'];STUDY_STATE.sentences=['This is a pen.'];

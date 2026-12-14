@@ -3,6 +3,7 @@ const { app } = require('@azure/functions');
 const { CosmosClient } = require('@azure/cosmos');
 const crypto = require('crypto');
 const auth = require('./shared/auth');
+const compatibility = require('./shared/compatibility');
 const { validateApiKey } = require('./shared/validateApiKey');
 let container;
 function getDiagnosticsContainer() {
@@ -104,9 +105,14 @@ function makeHandler(getContainer = getDiagnosticsContainer) {
         function metrics() { return { ...cost, serverMs: Date.now() - since }; }
         try {
             const c = getContainer();
+            if (request.query.get('view') === 'compatibility') return await compatibility.handle(c, request, token);
             const personal = await config(c,studentId,cost), global = await config(c,'_global',cost);
             const policy = effectiveConfig(personal,global);
             if (request.method === 'GET') {
+                if (request.query.get('compat') === '1' && token.role === 'student' && token.sub === studentId) {
+                    try { policy.compatibility = compatibility.studentConfig(await compatibility.policy(c), studentId); }
+                    catch (_) { policy.compatibility = null; }
+                }
                 if (request.query.get('view') !== 'events') return { status: 200, headers, jsonBody: policy };
                 if (!privileged) return auth.forbidden();
                 const cursor = request.query.get('cursor');

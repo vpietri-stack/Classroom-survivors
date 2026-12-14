@@ -1,5 +1,10 @@
 ## Student startup
 
+During an eligible compatibility survey the adaptive worker bridge shares only
+the action, failure flag, elapsed time and byte counts from ordinary work with
+the survey observer. The existing recording-start signal indicates microphone
+use. No extra speech job, audio capture or change to grading is involved.
+
 After sign-in, the Hello screen paints before starting the shared recognizer.
 Study entry, the game menu and session restoration also ensure preparation has
 started. The diagnostic Retry control can still start preparation directly.

@@ -1,5 +1,10 @@
 ## Student entry point
 
+`client_diagnostics.js` imports `compatibility_probe.js` for eligible sessions.
+`compatibility_dashboard.js` renders the admin panel and the standalone
+`compatibility.html` browser preview. See the automatic compatibility pilot in
+`14-telemetry.md` for collection limits.
+
 The Phaser scripts live in an inert template in index.html and execute in order when the game loader requests them. Student Tailwind utilities are served from lib/student-tailwind.css.
 
 # Project Structure & File Map

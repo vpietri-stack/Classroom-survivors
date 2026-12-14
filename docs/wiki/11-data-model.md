@@ -184,6 +184,13 @@ existing environment-specific student record, with no migration.
 
 ## Practice lifecycle and diagnostic chunks (2026-10-30)
 
+The diagnostics container also holds a non-expiring `compatibility_rollout`
+configuration per environment with the selected IDs, exclusions and deadline.
+`compatibility_summary` records use the student's partition, a 14-day TTL
+and immutable IDs per rollout, Beijing date, browser slot and stage. Each
+account has up to six profiles per day with two snapshots each. The second
+must match the first profile and include a practice signal.
+
 Permanent practice analytics use phase, runId, mode, game, stage/checkpoint metadata and explicit/inferred exit details. They follow normal event acknowledgement and archiving, carry no session credit, and link exercise/completion records through practiceRunId. Existing type guards keep targets unchanged.
 
 The separate client_diagnostics container now stores immutable client_diagnostics_chunk uploads and atomic client_diagnostics_usage daily quota reservations with 14-day TTL. Chunk IDs hash browser plus event IDs. Existing daily documents remain readable. A non-expiring _global/config policy has scope: all_students, enabled, paused and a hard endsAt; per-account opt-outs win. No container/throughput provisioning is part of this rollout.

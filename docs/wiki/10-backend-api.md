@@ -1,5 +1,13 @@
 # Backend API: Azure Functions
 
+The existing authenticated `clientDiagnostics?compat=1` GET adds only the
+requesting student's own rollout eligibility. `?view=compatibility` delegates
+to `shared/compatibility.js`. Admin GET returns the current rollout and reports.
+Admin POST uses the current revision for pilot, exclude, stop and reviewed
+expansion actions. Student POST accepts a bounded summary for the signed
+account only, rechecks the rollout and returns an explicit accepted flag.
+This policy remains independent of the detailed recorder.
+
 Production note catalog (5 November 2026) adds `pu1-u5-p59`, `pu3-u3-p35` and
 `pu3-u8-p97` at version 1. All use the existing five-word/five-exercise completion
 marker and saveAnalytics idempotency. Frontend and Functions ship the same catalog;

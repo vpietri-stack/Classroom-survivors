@@ -4,6 +4,39 @@ When existing opt-in client diagnostics are enabled, the boot event can include 
 
 # Telemetry & Data Delivery
 
+## Automatic compatibility pilot
+
+The regular signed-in student configuration read asks for compatibility eligibility.
+The separate survey defaults to off. Only an eligible account imports
+`compatibility_probe.js`. The first snapshot waits for the greeting and an idle
+opportunity. A small detached WebGL context is attempted only on a visible
+greeting and released where supported. A busy page can report deferred.
+The second snapshot follows an exercise/session checkpoint, normal microphone use
+or a speech assessment, after 90 seconds or on hiding the page. Uploads are
+best effort. The observer stops after 15 minutes, logout, expiry, rejection or
+the two accepted summaries. A page closed early can miss the follow-up.
+
+Browser families are estimates. The known Android 11 T1 is an iFlytek learning
+tablet. WeChat is a separate browser profile from an external browser on the
+same hardware. Profiles have random per-account rollout IDs in local storage.
+Unknown permission, missing performance marks and deferred graphics are gaps
+in evidence. A startup time covers sign-in start to lesson greeting when marked.
+Reported storage is the browser's estimated remaining quota. Request and save
+counts cover calls observed through the normal API wrapper. Snapshots can
+overlap or come from different page visits, so never sum their counters.
+No diagnostic recording, mic permission request, forced cache download,
+install prompt, 3D game benchmark, raw user agent, lesson content or error
+text is sent by this survey. Reports are linked to student accounts.
+
+Before enabling, confirm family coverage and exclusions. Verify the candidate
+API with isolated synthetic accounts including a nonparticipant, switched
+accounts, repeated and offline submissions, stop, expiry and denied expansion.
+During the pilot review five practice follow-ups, browser coverage, check time,
+save confirmations and errors alongside existing practice histories. Investigate
+any regressions before expanding. Missing reports can also mean no visit,
+incompatible scripts or blocked communication. Home-screen installation and
+representative game performance require separate validation.
+
 BanBan requests location permission once per browser profile and origin. Later
 student logins request a rounded fix only when the browser reports a current
 grant. If the grant expires or permission is unknown after the first request,

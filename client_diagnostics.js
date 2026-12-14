@@ -49,6 +49,9 @@
     }
     function record(type, detail, urgent) {
         try {
+            if (type === 'speech' && detail === 'audio: recording-started') w.BanBanCompatibility?.mic();
+            if (type === 'network' && typeof detail === 'string' && detail.startsWith('progress-ack:'))
+                w.BanBanCompatibility?.ack(detail.endsWith('complete=true'));
             if (!live()) return;
             var day = new Date().toISOString().slice(0, 10);
             if (budgetDay !== day) { budgetDay = day; dailyEvents = 0; }
@@ -67,6 +70,7 @@
         } catch (_) {} // diagnostics must never throw into the exercise
     }
     function checkpoint(name, state) {
+        try { if (state && (state.ex || state.sess)) w.BanBanCompatibility?.practice(); } catch (_) {}
         if (!live()) return;
         try {
             if (state && ((state.round && state.round !== context.round) || (state.mode && state.mode !== context.mode))) { context.word = ''; context.letter = ''; }
@@ -119,8 +123,12 @@
         if (!nativeFetch || typeof API_BASE_URL === 'undefined' || tokenOwner() !== owner) throw new Error('diagnostics unavailable');
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null, timeout;
         try {
-            var operation = nativeFetch(API_BASE_URL + '/clientDiagnostics', { method: method, cache: 'no-store',
-                headers: { 'Content-Type': 'application/json', 'X-Auth-Token': read('csSessionToken') || '' },
+            var originalOwner = owner;
+            var appKey = typeof getAppKey === 'function' ? await getAppKey() : '';
+            if (originalOwner !== owner || tokenOwner() !== owner) throw new Error('diagnostics account changed');
+            var query = method === 'GET' ? '?compat=1' : body?.action === 'compatibility' ? '?view=compatibility' : '';
+            var operation = nativeFetch(API_BASE_URL + '/clientDiagnostics' + query, { method: method, cache: 'no-store',
+                headers: { 'Content-Type': 'application/json', 'X-Auth-Token': read('csSessionToken') || '', 'X-App-Key': appKey },
                 body: body ? JSON.stringify(body) : undefined, signal: ctrl ? ctrl.signal : undefined });
             var r = await Promise.race([operation, new Promise(function (_, reject) {
                 timeout = setTimeout(function () { if (ctrl) ctrl.abort(); reject(new Error('diagnostic timeout')); }, 4000);
@@ -223,7 +231,29 @@
         } catch (_) {}
         save(); scheduleUpload(2000);
     }
+    // The short compatibility survey can run even when detailed recording is off.
+    var survey = null;
+    function detachSurvey() {
+        survey = null;
+        w.BanBanCompatibility?.stop();
+        w.BanBanCompatibility = null;
+    }
+    function configureSurvey(plan) {
+        if (survey && survey.owner === owner && survey.trial === plan?.trial && survey.endsAt === plan?.endsAt) return;
+        detachSurvey();
+        if (!plan?.trial || !(Date.parse(plan.endsAt) > Date.now())) return;
+        var current = survey = { owner: owner, trial: plan.trial, endsAt: plan.endsAt };
+        function active() { return current === survey && owner === current.owner && tokenOwner() === owner; }
+        import('./compatibility_probe.js?v=1').then(function (module) {
+            if (!active()) return;
+            w.BanBanCompatibility = module.observe(current, active, function (summary) {
+                if (!active()) return;
+                return request('POST', { action: 'compatibility', ...summary });
+            }, function () { if (survey === current) { survey = null; w.BanBanCompatibility = null; } });
+        }).catch(function () { if (survey === current) detachSurvey(); });
+    }
     function stop(discard) {
+        if (!discard) detachSurvey();
         if (enabled && !discard) { record('logout', 'account changed', true); heartbeat(true); }
         enabled = false; configGeneration++;
         clearInterval(timer); clearTimeout(uploadTimer); clearTimeout(saveTimer); clearTimeout(refreshTimer);
@@ -236,6 +266,7 @@
         if (!user || !user.id || (user.role && user.role !== 'student')) { stop(false); return; }
         if (attached && owner === user.id) return;
         if (enabled) stop(false);
+        else if (owner !== user.id) detachSurvey();
         if (owner !== user.id) {
             Object.keys(metrics).forEach(function (k) { metrics[k] = 0; });
             budgetUntil = 0; budgetDay = ''; dailyEvents = 0; suppressed = 0;
@@ -248,6 +279,7 @@
             try {
                 var cfg = await request('GET');
                 if (generation !== configGeneration) return;
+                configureSurvey(cfg.compatibility);
                 if (cfg.enabled && Date.parse(cfg.endsAt) > Date.now()) start(cfg);
                 else { stop(true); return; }
             } catch (_) {} // leave bounded cached configuration until its own expiry
@@ -255,9 +287,10 @@
         }
         refresh();
     }
-    w.ClientDiagnostics = { attach: attach, stop: stop, record: record, checkpoint: checkpoint, flush: flush,
+    w.ClientDiagnostics = { attach: attach, stop: function (discard) { if (discard) detachSurvey(); stop(discard); }, record: record, checkpoint: checkpoint, flush: flush,
         enabled: live, network: function (url, status, ms, error) {
             if (String(url).indexOf('clientDiagnostics') >= 0) return;
+            try { w.BanBanCompatibility?.network(status, ms, /\/saveAnalytics(?:\?|$)/.test(String(url))); } catch (_) {}
             record('network', { path: path(url), status: status, ms: Math.round(ms), error: error ? simple(error) : '' });
         } };
     w.addEventListener('error', function (e) {

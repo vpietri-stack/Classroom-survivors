@@ -95,6 +95,9 @@
       if (r.zipaAssessError) w.__speechLog?.('ZIPA assess error: ' + r.zipaAssessError);
       if (r.error && recover(r.error)) return;
       clearTimeout(p.timer); pending = null;
+      if (p.compat && p.compat === w.BanBanCompatibility) {
+        try { p.compat.speech(p.action, !!r.error, performance.now() - p.issued, r.totalMs, r.networkBytes, r.reusedBytes); } catch (_) {}
+      }
       if (r.error) p.reject(error(r.error, 'SPEECH_PREPARATION'));
       else p.resolve(r);
     };
@@ -109,6 +112,7 @@
     return new Promise((resolve, reject) => {
       try {
         startWorker(); pending = { id: ++sequence, action, data, resolve, reject, remaining: ms, startedAt: null, backgroundRecovery: document.hidden };
+        if (w.BanBanCompatibility) { pending.compat = w.BanBanCompatibility; pending.issued = performance.now(); }
         arm(); worker.postMessage({ id: pending.id, action, ...data });
       } catch (e) { if (pending) reset(e); else reject(e); }
     });

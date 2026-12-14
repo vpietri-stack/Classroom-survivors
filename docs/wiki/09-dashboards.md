@@ -1,5 +1,13 @@
 # Teacher & Admin Dashboards
 
+**Device compatibility** in the admin action bar opens `compatibility_dashboard.js`.
+Select five distinct students for seven days, inspect profile histories, exclude
+accounts or stop collection. Expansion to all eligible students for 14 days
+requires five practice follow-ups and admin review. An excluded participant
+blocks expansion of that pilot. Starting a fresh pilot switches the report view.
+`compatibility.html` offers an independent browser check and fictional example
+with no sign-in, student queries, uploads or rollout controls.
+
 Production 2026-10-28d labels/filters `speech_practice` as Speech practice (not graded), with a Not graded attempt badge and no pronunciation-grade claim. Speech attempt, gated and technical events have explicit labels. Optional-practice summaries describe recorded/unassessed completion.
 
 

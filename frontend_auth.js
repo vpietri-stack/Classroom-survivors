@@ -259,7 +259,7 @@ function queueSessionEvent(sessionType, data) {
     if (window.StudyRecovery) StudyRecovery.decorate(event);
     if (window.GameRecovery) GameRecovery.decorate(event);
     analyticsQueue.push(event);
-    persistAnalyticsQueue();
+    if (!persistAnalyticsQueue() && typeof updateRecoverySessions === 'function') updateRecoverySessions(event);
     window.BanBanFeedback?.practice?.completion(event);
     if (window.StudyRecovery) StudyRecovery.complete(event);
     if (window.GameRecovery) GameRecovery.complete(event);
@@ -709,11 +709,14 @@ function sessionSaveConfirmed(eventId) {
     return !!eventId && confirmedStudyReceipts.has(eventId);
 }
 function confirmStudyReceipts(events) {
+    const acknowledged = new Set();
     for (const e of events) {
         if (e?.type !== 'session' || !e.eventId) continue;
+        acknowledged.add(e.eventId);
         confirmedStudyReceipts.add(e.eventId);
         if (confirmedStudyReceipts.size > 128) confirmedStudyReceipts.delete(confirmedStudyReceipts.values().next().value);
     }
+    if (acknowledged.size && typeof updateRecoverySessions === 'function') updateRecoverySessions(null, acknowledged);
     const indicator = document.getElementById('study-save-state');
     if (indicator && sessionSaveConfirmed(indicator.dataset.eventId)) {
         indicator.textContent = '本次学习记录已保存';
@@ -904,8 +907,9 @@ async function sendAnalyticsBatch(opts) {
             // re-login with the cached credentials, then retry the flush once.
             // If that also fails, re-queue and surface a recoverable error.
             if (response.status === 401 && !opts._retried) {
-                const relogged = await trySilentRelogin();
+                const relogged = await trySilentRelogin(controller?.signal);
                 if (authActiveUser !== ownerAtSend) return;
+                if (controller?.signal.aborted) throw new Error('Save timed out during sign-in recovery');
                 if (relogged) {
                     // Restore pending SR state for the retry, then re-flush.
                     if (srPayload && !srPendingState) { srPendingState = srPayload; srPendingSeq = srSeqAtSend; srPendingDelta = srWire; srPendingIsDelta = srIsDelta; }
@@ -1180,7 +1184,7 @@ function bindLastBreathBeacon() {
  * fresh token was actually obtained and stored. Never blocks the UI or shows an
  * error — on failure the caller falls back to re-queueing.
  */
-async function trySilentRelogin() {
+async function trySilentRelogin(signal) {
     const owner = authActiveUser;
     try {
         const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
@@ -1190,11 +1194,12 @@ async function trySilentRelogin() {
         const response = await apiFetch(`${API_BASE}/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ login: me.login, password: me.password })
+            body: JSON.stringify({ login: me.login, password: me.password }),
+            signal
         }, { owner });
         if (!response.ok) return false;
         const data = await response.json();
-        if (!data || !data.token || owner !== authActiveUser || (data.id && data.id !== owner.id)) return false;
+        if (signal?.aborted || !data || !data.token || owner !== authActiveUser || (data.id && data.id !== owner.id)) return false;
 
         setSessionToken(data.token);
         // Update the in-memory user with anything the fresh login returned.
@@ -1388,13 +1393,9 @@ function showReloginOverlay() {
                 const data = await resp.json();
                 if (authActiveUser !== user || (data.id && data.id !== user.id)) return;
                 setSessionToken(data.token);
-                // Update cached password
-                if (user.id) {
-                    let savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
-                    const idx = savedUsers.findIndex(u => u.id === user.id);
-                    if (idx >= 0) { savedUsers[idx].password = pwd; localStorage.setItem('savedUsers', JSON.stringify(savedUsers)); }
-                }
-                if (authActiveUser) authActiveUser.password = pwd;
+                // A valid sign-in can still save when the profile cache is full.
+                authActiveUser.password = pwd;
+                saveActiveUserToCache();
                 // Hide overlay + banner, retry the flush
                 overlay.remove();
                 if (_updateBannerReason === 'save-401') {
@@ -1711,15 +1712,8 @@ async function loginWithProfile(user, clickedBtn) {
                 previewNotes: data.previewNotes || {}
             };
             
-            // Update the local cache with the fresh data
-            let savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
-            savedUsers = savedUsers.filter(u => u.id !== authActiveUser.id);
-            savedUsers.unshift(authActiveUser);
-            localStorage.setItem('savedUsers', JSON.stringify(savedUsers));
-            localStorage.setItem('activeUserId', authActiveUser.id);
-            
             window.authLoading = false;
-            finishLogin();
+            saveUserToLocalAndStart(authActiveUser);
             return;
         }
     } catch(e) {
@@ -1990,14 +1984,10 @@ function saveUserToLocalAndStart(user) {
     if (window.GameRecovery && authActiveUser && authActiveUser.id !== user.id) GameRecovery.detach();
     if (window.PracticeTelemetry && authActiveUser && authActiveUser.id !== user.id) PracticeTelemetry.detach('account_changed');
     authActiveUser = user;
-    let savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
-    // Remove if exists
-    savedUsers = savedUsers.filter(u => u.id !== user.id);
-    // Add to front
-    savedUsers.unshift(user);
-    localStorage.setItem('savedUsers', JSON.stringify(savedUsers));
-    localStorage.setItem('activeUserId', user.id);
-    
+    // Caching is optional. A quota failure must not turn a verified login
+    // into an offline profile or block this account's pending uploads.
+    saveActiveUserToCache();
+    try { localStorage.setItem('activeUserId', user.id); } catch {}
     finishLogin();
 }
 
@@ -2024,14 +2014,8 @@ function saveActiveUserToCache() {
             // most recent 500 events only.
             const original = authActiveUser.analytics;
             if (Array.isArray(original) && original.length > 500) {
-                authActiveUser.analytics = original.slice(-500);
-                try {
-                    savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]')
-                        .filter(u => u.id !== authActiveUser.id);
-                    savedUsers.unshift(authActiveUser);
-                    localStorage.setItem('savedUsers', JSON.stringify(savedUsers));
-                } catch { /* still full — cached profile unavailable; non-fatal */ }
-                authActiveUser.analytics = original;
+                savedUsers[0] = { ...authActiveUser, analytics:original.slice(-500) };
+                try { localStorage.setItem('savedUsers', JSON.stringify(savedUsers)); } catch {}
             }
         }
     } catch { /* storage unavailable — non-fatal */ }

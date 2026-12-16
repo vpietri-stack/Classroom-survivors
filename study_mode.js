@@ -1481,9 +1481,12 @@ async function finishStudySession() {
         : `<p class="study-text-xl text-yellow-400 mb-8 font-bold">记得发图片在群里给Val看看！!</p>`;
 
     const confirmed = typeof sessionSaveConfirmed === 'function' && sessionSaveConfirmed(completionId);
+    const localCopy = !confirmed && completionId && typeof loadPersistedAnalyticsQueue === 'function' &&
+        loadPersistedAnalyticsQueue().some(e => e?.type === 'session' && e.eventId === completionId);
+    const saveMessage = confirmed ? '本次学习记录已保存' : localCopy ? '练习已完成，学习记录还未确认保存。' :
+        '练习已完成，但记录暂时只能保留在这个页面。请先不要关闭，连接网络后重试保存。';
     const progressHtml = completionId
-        ? `<div data-study-save class="mb-4"><p id="study-save-state" data-event-id="${completionId}" role="status">${confirmed
-            ? '本次学习记录已保存' : '练习已完成，学习记录还未确认保存。'}</p>
+        ? `<div data-study-save class="mb-4"><p id="study-save-state" data-event-id="${completionId}" role="status">${saveMessage}</p>
             <button type="button" class="bb-feedback-action" data-retry-save ${confirmed ? 'hidden' : ''}>重试保存</button>
             <button type="button" class="bb-feedback-action" data-bb-only data-bb-report="save" ${confirmed ? 'hidden' : ''}>报告此问题</button></div>`
         : '';

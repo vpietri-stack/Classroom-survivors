@@ -93,6 +93,13 @@ A student tab keeps its own login token in memory even if another tab switches
 profiles. An offline cached login holds uploads until that profile reconnects.
 The server remains responsible for authenticating every request.
 
+An authenticated student can continue online even when caching the profile
+fails. The save watchdog also covers a silent sign-in attempt. If writing the
+entire analytics queue fails, the app tries a smaller per-owner copy of the
+completion, keeping any older queue intact. On login it merges by event ID.
+An explicit acknowledgement removes the extra copy. If the Study result has
+neither an acknowledgement nor a durable copy, keep the page open to retry.
+
 ## 2. Session token lifecycle
 
 - **Creation**: server mints an HMAC-SHA256 JWT-shaped token on `/login`

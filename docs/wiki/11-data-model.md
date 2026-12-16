@@ -101,6 +101,7 @@ Target-counting only ever uses `type:'session'` events in a date range; exercise
 | `savedUsers` | `frontend_auth.js` | Array of cached user profiles (incl. plaintext password for quick re-login); `activeUserId` selects. Device-wide by design — it *is* the profile picker. |
 | `csPendingSRState_<id>` | `teaching_content.js` (`persistPendingSR`) | SR state in flight to the server — survives an app-kill between finalize and flush; cleared on ack. Under **quota pressure** this may instead hold a delta envelope `{__srDelta:true, delta:{…}}`, which `loadPersistedSR` merges onto the cached full profile state (or holds alone). |
 | `csPendingSRIncrement_<id>` | `teaching_content.js` | `'1'` when the pending SR update should also bump `sessionCount` |
+| `csRecoverySessions_<id>` | `teaching_content.js` | Pending completions only if the regular queue write failed. Merge by ID on login, remove acknowledged rows. |
 | `csPendingSRSeq_<id>` / `csConfirmedSrSeq_<id>` | `teaching_content.js` | Monotonic seq of the pending SR update / highest server-confirmed seq (newer-wins gate, 2026-09-10) |
 | `csPageHeartbeat` | `frontend_auth.js` (`CS_HB_KEY`) | `{ps, state, ts}` breadcrumb of last activity — used to detect hard kills and emit crash breadcrumbs. Page-lifecycle, not per-account. |
 | `csCleanUnload` | `frontend_auth.js` (`CS_UNLOAD_KEY`) | `'1'` on graceful `pagehide` — absence + stale heartbeat = dirty kill |

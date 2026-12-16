@@ -793,6 +793,39 @@ function makeUser() {
      sandbox.analyticsQueue.length === 500 && sandbox.analyticsQueue[0].eventId === keepId &&
      JSON.parse(store.csAnalyticsQueue_student_doris_test)[0].eventId === keepId);
 
+  // ---- 16. If the full queue exceeds local quota, preserve the small
+  // session under the right owner without replacing the older exercise.
+  sandbox.resetInMemorySessionState();
+  sandbox.resetSaveRecovery();
+  store = {};
+  sandbox.authActiveUser = makeUser();
+  sandbox.queueExerciseEvent('spelling','study','x'.repeat(4000));
+  const oldQueue = store.csAnalyticsQueue_student_doris_test;
+  quotaLimit = 1000;
+  const quotaId = sandbox.queueSessionEvent('study',{durationMs:300000});
+  ok('a failed queue write preserves the prior copy and backs up just the completion',
+     store.csAnalyticsQueue_student_doris_test === oldQueue &&
+     JSON.parse(store.csRecoverySessions_student_doris_test).length === 1 &&
+     JSON.parse(store.csRecoverySessions_student_doris_test)[0].eventId === quotaId);
+  sandbox.resetInMemorySessionState();
+  sandbox.authActiveUser = {id:'different'};
+  sandbox.reloadAnalyticsQueueForActiveUser();
+  ok('a sibling cannot see the fallback completion',sandbox.analyticsQueue.length===0);
+  sandbox.authActiveUser = makeUser();
+  sandbox.reloadAnalyticsQueueForActiveUser();
+  quotaLimit = Infinity;
+  sandbox.persistAnalyticsQueue();
+  sandbox.reloadAnalyticsQueueForActiveUser();
+  ok('recovered primary and backup queues merge each ID once',
+     sandbox.analyticsQueue.length===2 && sandbox.analyticsQueue.filter(e=>e.eventId===quotaId).length===1);
+  sandbox.fetch=fetchStub;
+  fetchBehavior='silent200';
+  await sandbox.flushAnalytics();
+  ok('an empty HTTP 200 retains the fallback session',!!store.csRecoverySessions_student_doris_test);
+  fetchBehavior='ok';
+  await sandbox.flushAnalytics();
+  ok('a verified response retires the fallback and normal entry together',
+     sandbox.sessionSaveConfirmed(quotaId) && !store.csRecoverySessions_student_doris_test && !store.csAnalyticsQueue_student_doris_test);
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('TEST CRASH:', e); process.exit(1); });

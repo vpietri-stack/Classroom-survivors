@@ -49,15 +49,42 @@ function persistedQueueKey() {
     return PERSISTED_QUEUE_KEY;
 }
 
-function loadPersistedAnalyticsQueue() {
+function readStoredEvents(key) {
     try {
-        const raw = localStorage.getItem(persistedQueueKey());
+        const raw = localStorage.getItem(key);
         if (!raw) return [];
         const arr = JSON.parse(raw);
         return Array.isArray(arr) ? arr : [];
     } catch {
         return [];
     }
+}
+
+// A full exercise queue may no longer fit even though a single completion
+// still does. Preserve the original queue in place. Only the pending session
+// records go in this smaller, owner-scoped fallback, using their original IDs.
+function updateRecoverySessions(add, acknowledged) {
+    try {
+        if (!authActiveUser?.id) return;
+        const key = scopedKey('csRecoverySessions');
+        const rows = readStoredEvents(key).filter(e => e?.type === 'session' && e.ownerId === authActiveUser.id);
+        const keep = rows.filter(e => !acknowledged?.has(e.eventId));
+        if (add && add.ownerId === authActiveUser.id && !keep.some(e => e.eventId === add.eventId)) keep.push(add);
+        if (keep.length === rows.length) return;
+        if (keep.length) localStorage.setItem(key, JSON.stringify(keep.slice(-500)));
+        else localStorage.removeItem(key);
+    } catch { /* no space left, retain the in-memory queue */ }
+}
+
+function loadPersistedAnalyticsQueue() {
+    const rows = readStoredEvents(persistedQueueKey());
+    if (!authActiveUser?.id) return rows;
+    const extra = readStoredEvents(scopedKey('csRecoverySessions'));
+    for (const e of extra) {
+        if (e?.type === 'session' && e.ownerId === authActiveUser.id && e.eventId &&
+            !rows.some(row => row?.eventId === e.eventId)) rows.push(e);
+    }
+    return rows;
 }
 
 /**

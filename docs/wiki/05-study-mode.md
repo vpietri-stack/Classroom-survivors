@@ -775,3 +775,35 @@ The paired p. 72 assignment opens three clothing vocabulary posters and three gr
 The dashboard selects the paired assignments 94-95 and 96-97 under keys 94 and 96. Regular Study and Game draw the assigned vocabulary, scrambles, matches, Missing Words and Find and Fix using normal spaced repetition; the six Unit 10 article previews stay library-only. Unit 10 has scoped Simplified Chinese hints and illustrations for vocabulary and sentence scrambles. Adjective-adverb pairs are single review items using the standard spaced hyphen.
 
 Think 1 pp. 94–95 also has a listen-only vocabulary/grammar preview with original Student’s Book thumbnails. Its Start Study button hands off to regular p. 94 Study for matching placements; students in other placements can browse it without changing their assignment. This does not put poster-only examples into Study or Game.
+
+## Vocabulary and grammar preview artwork
+
+The teacher-approved Power Up 3 Unit 9 pp. 109 and 111 posters are the
+visual benchmark for new vocabulary and grammar previews in every course.
+Use full-page illustrations with expressive scenes, clear rounded type,
+English above contextual Simplified Chinese, and colour to show the rule.
+Do not substitute a grid of small generic pictures for a coherent illustration.
+Check the art and both languages at phone width before integrating the artwork.
+
+PU3 Unit 9 p. 109 adds an illustrated before/after/when preview with the
+original Pupil's Book and Activity Book page thumbnails. Start Study opens
+ordinary Study for a learner assigned to p. 109; library review from other
+assignments does not launch p. 109 Study or change spaced repetition.
+
+## PU2 Unit 8 school-bus story preview
+
+Pupil's Book pp. 102-103 are assignable at p. 102. The reader and the gap
+fills share four original textbook crops, and reader taps use the official
+Track 3.32 sentence clips. Ten Pupil's Book items enter the story's own
+Listen and Match round; seven Activity Book items are preview only. The
+ordinary Study and Game content registry has no story items for this page.
+The optional scan focus column lets the phone-sized gap boards show the
+complete text column first without removing the rest of the original crop.
+
+### PU1 Unit 6 page 69: A Day Out
+
+Page 69 is an assignable listen-only vocabulary preview, with three illustrated posters, hotspots and original PB and AB thumbnails. Start Study uses the normal Study flow for the assigned learner; library browsing from another assignment does not change placement. Poster examples do not enter Study or Game.
+
+Unit 6 regular Study is assigned under p. 69 vehicles and places, p. 71 there-forms and homophones, p. 72 zoo animals and Let’s (pp. 72–73), and p. 74 habitats (pp. 74–75). P. 70 remains a library-only story preview. P. 78 retains the poem-related bank, and p. 81 keeps cumulative review. Two p. 81 exercises are also available earlier: the tiger colour match on p. 72 and the jungle scramble on p. 74. All moved typed boards keep their original review keys.
+
+For illustrated previews in every course, use the approved PU3 Unit 9 pp. 109 and 111 references for the recurring Tom and Mia designs, not just the visual style. Carry the same stable face shapes, features and hairstyles across lessons, and keep the recurring parents consistent. Vary eyes, eyebrows, mouth and gaze to fit what each character is doing; avoid copying a fixed grin across scenes.

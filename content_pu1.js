@@ -1207,16 +1207,13 @@ TEACHING_CONTENT["PU1"] = {
         "66": { vocab: [], sentences: [], sentencePairs: [] }
     },
     "6": {
-        "78": {
-            vocab: [
-                "bus", "car", "lorry", "truck", "motorbike", "train",
-                "park", "shop", "shops", "bookshop", "garden", "street", "bus stop", "zoo",
-                "bear", "polar bear", "snake", "crocodile", "monkey", "tiger", "elephant",
-                "lizard", "giraffe", "hippo", "zebra", "penguin", "flamingo", "lion",
-                "panda", "rhino", "whale", "jellyfish", "chameleon", "frog", "spider",
-                "tree", "flower", "jungle", "grassland", "ice", "ocean", "water", "leaf", "land", "neck",
-                "old", "new", "young", "tall", "thin", "long", "scary", "big", "small"
-            ],
+        "69": {
+            vocab: ["bus", "car", "lorry", "truck", "motorbike", "train", "park", "shop", "shops", "bookshop", "garden", "street", "bus stop", "tree", "flower", "old"],
+            sentences: [],
+            sentencePairs: []
+        },
+        "71": {
+            vocab: ["there is", "there isn't", "there are", "there aren't", "any", "some", "new"],
             sentences: [
                 "There's a car.",
                 "There's a big lorry.",
@@ -1231,21 +1228,33 @@ TEACHING_CONTENT["PU1"] = {
                 "Yes, there are.",
                 "No, there aren't.",
                 "Yes, there is.",
-                "No, there isn't.",
-                "Let's play a game.",
-                "Let's colour the elephants grey.",
-                "Let's look at the zebras.",
-                "That's a good idea.",
-                "OK."
+                "No, there isn't."
             ],
             sentencePairs: [
                 { a: "Is there a bus?", b: "Yes, there is, but there isn't a train." },
                 { a: "Are there any animals?", b: "Yes, there are, but there aren't any shops." },
-                { a: "Let's play a game.", b: "OK, let's play on the computer" },
-                { a: "Let's look at the zebras.", b: "Good idea, they're my favourite animals." },
                 { a: "Is there a train?", b: "No, there isn't, but there is a bus." },
                 { a: "Are there any shops?", b: "No, there aren't, but there are some animals." }
             ]
+        },
+        "72": {
+            vocab: ["zoo", "bear", "polar bear", "snake", "crocodile", "monkey", "tiger", "elephant", "lizard", "giraffe", "hippo", "zebra", "young", "big", "small"],
+            sentences: ["Let's play a game.", "Let's colour the elephants grey.", "Let's look at the zebras.", "That's a good idea.", "OK."],
+            sentencePairs: [
+                { a: "Let's play a game.", b: "OK, let's play on the computer" },
+                { a: "Let's look at the zebras.", b: "Good idea, they're my favourite animals." },
+                { a: "Are the tigers orange and black?", b: "Yes, they are." }
+            ]
+        },
+        "74": {
+            vocab: ["penguin", "rhino", "whale", "jellyfish", "chameleon", "frog", "spider", "jungle", "grassland", "ice", "ocean", "water", "land"],
+            sentences: ["The monkeys are in the jungle."],
+            sentencePairs: []
+        },
+        "78": {
+            vocab: ["flamingo", "lion", "panda", "leaf", "neck", "tall", "thin", "long", "scary"],
+            sentences: [],
+            sentencePairs: []
         },
         "81": {
             vocab: [
@@ -1824,7 +1833,7 @@ AVAILABLE_CONTENT["PU1"] = {
     "3": [31, 32, 33, 34, 35, 36, 37, 43],
     "4": [45, 47, 48, 54],
     "5": [57, 59, 61, 63, 64, 66],
-    "6": [78, 81],
+    "6": [69, 71, 72, 74, 78, 81],
     "7": [83, 85, 87, 88, 90, 91, 92],
     "8": [95, 97, 99],
     "9": [107, 108, 110, 111]

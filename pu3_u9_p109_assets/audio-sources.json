@@ -1,0 +1,224 @@
+[
+  {
+    "id": "title-1",
+    "text": "Before or after?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413462-Nq5gG9onZD1sETWruzYu",
+    "edit": "End-trimmed to remove unintended trailing generated speech; full target preserved."
+  },
+  {
+    "id": "wash-hands",
+    "text": "Wash hands",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413454-NOaezvyJVcHZlGMXAc1U",
+    "edit": "End-trimmed to remove unintended trailing generated speech; full target preserved."
+  },
+  {
+    "id": "eat-lunch",
+    "text": "Eat lunch",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413481-KNdyGLxo6cA4AKBISTmt",
+    "edit": "End-trimmed to remove unintended trailing generated speech; full target preserved."
+  },
+  {
+    "id": "before",
+    "text": "before",
+    "source": "Youdao British English (type 1)"
+  },
+  {
+    "id": "after",
+    "text": "after",
+    "source": "Youdao British English (type 1)"
+  },
+  {
+    "id": "wash-before",
+    "text": "I washed my hands before I ate lunch.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414118-4M8cUq8oIFOzbwO6PSzY",
+    "seconds": 2.482
+  },
+  {
+    "id": "eat-after",
+    "text": "I ate lunch after I washed my hands.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414118-FQ28zELitPG6NcqWT7sx",
+    "seconds": 3.03
+  },
+  {
+    "id": "same-order",
+    "text": "The order is the same. First I washed my hands. Then I ate lunch.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413488-OyloCqKE0EWbmYiMp1aJ",
+    "edit": "End-trimmed to remove unintended trailing generated speech; full target preserved."
+  },
+  {
+    "id": "title-2",
+    "text": "When?",
+    "source": "Youdao British English (type 1)"
+  },
+  {
+    "id": "bell",
+    "text": "When the bell rang, the children stood up.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413532-9FldvknnY78gp5pJMQ6d",
+    "edit": "End-trimmed to remove unintended trailing generated speech; full target preserved."
+  },
+  {
+    "id": "beijing",
+    "text": "When I was six, I lived in Beijing.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414118-XCiwQ5T6UvjSC8a00dKW",
+    "seconds": 3.318
+  },
+  {
+    "id": "when-tip",
+    "text": "When tells us the time something happened.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413518-8jpgkTnUbbXh4P5D7Rjg"
+  },
+  {
+    "id": "title-3",
+    "text": "Same meaning, two ways",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413529-lzdILkIUifZ3XgXqipSk",
+    "edit": "End-trimmed to remove unintended trailing generated speech; full target preserved."
+  },
+  {
+    "id": "teeth-before",
+    "text": "I cleaned my teeth before I went to bed.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414149-aTQFlt6wXJfmqubIt7lx",
+    "seconds": 3.082
+  },
+  {
+    "id": "before-teeth",
+    "text": "Before I went to bed, I cleaned my teeth.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414127-IQJciHtUYzrBmgCUldNn",
+    "seconds": 2.847
+  },
+  {
+    "id": "tv-after",
+    "text": "I watched TV after I did my homework.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414129-GyXRHOIJU02x6XkpSvxh",
+    "seconds": 2.9
+  },
+  {
+    "id": "after-tv",
+    "text": "After I did my homework, I watched TV.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414131-VoBUYBU9MODezE7pyfN6",
+    "seconds": 3.683
+  },
+  {
+    "id": "comma-tip",
+    "text": "Put a comma after the time part when it comes first.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413560-tCH2stYoN1LWsFNYJfAO",
+    "edit": "End-trimmed to remove unintended trailing generated speech; full target preserved."
+  },
+  {
+    "id": "title-4",
+    "text": "What did you do?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413573-uAaDsV6bAJZ7fWyzvuJJ",
+    "edit": "End-trimmed to remove unintended trailing generated speech; full target preserved."
+  },
+  {
+    "id": "q-before",
+    "text": "What did you do before you had dinner?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "British adult female (KET Photo Club teacher)",
+    "voice_id": "b85455e9d73e492d95c554176a8913df",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414132-XWwpMFKHzBmq0FunbgGh",
+    "seconds": 1.778
+  },
+  {
+    "id": "a-before",
+    "text": "I washed my hands before I had dinner.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413566-4p6SmWefByIbsgjdgIRp"
+  },
+  {
+    "id": "q-after",
+    "text": "What did you do after you got up?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "British adult female (KET Photo Club teacher)",
+    "voice_id": "b85455e9d73e492d95c554176a8913df",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414151-nd2ZWuzumwdQUM8y7vEp",
+    "seconds": 2.011
+  },
+  {
+    "id": "a-after",
+    "text": "I got dressed after I got up.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "edit": "Regenerated with the same Tom voice for clearer final words."
+  },
+  {
+    "id": "q-when",
+    "text": "What did you do when you arrived at school?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "British adult female (KET Photo Club teacher)",
+    "voice_id": "b85455e9d73e492d95c554176a8913df",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797414145-tFjuBpWyVcRrtE6y4QgN",
+    "seconds": 1.959
+  },
+  {
+    "id": "a-when",
+    "text": "I said hello to my friends when I arrived at school.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797413578-sUY70HHdlntDRT828BKw"
+  }
+]

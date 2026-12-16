@@ -232,6 +232,7 @@ function checkNotesImages() {
         }
         const scannedUnit5OrUnit2 = {
             'pu2-u2-p26-story': ['pu2_u2_p26', 'MondayMorningStoryLesson'],
+            'pu2-u8-p102-story': ['pu2_u8_p102', 'SchoolBusStoryLesson'],
             'pu3-u2-p26-story': ['pu3_u2_p26', 'OldManSmallFishLesson'],
             'think0-u5-p48-robotics': ['think0_u5_p48', 'RoboticsClubLesson']
         }[note.id];

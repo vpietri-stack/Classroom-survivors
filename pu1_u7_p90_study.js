@@ -179,6 +179,24 @@ window.registerScannedArticleStudy = function (lesson, options) {
         }
         board.append(reader, viewport, dock, check, feedback);
         $("study-game-area").replaceChildren(board);
+        if (section.focusColumn) {
+            // Keep the full scan, but fit and reveal the printed text column on phones.
+            // Placement must happen after insertion, once the scroll viewport has a width.
+            const [left, right] = section.focusColumn;
+            const available = viewport.clientWidth;
+            if (available > 0 && available < width && right > left) {
+                const scaled = Math.max(available, Math.floor(width * (available - 12) / (right - left)));
+                page.style.minWidth = scaled + "px";
+                page.style.width = scaled + "px";
+                viewport.scrollLeft = Math.max(0, Math.round(left * scaled / width) - 6);
+                if (viewport.scrollWidth > available + 3) {
+                    const hint = document.createElement("small");
+                    hint.className = "article-scroll-hint";
+                    hint.textContent = "可以左右滑动，查看原图的其他部分。";
+                    viewport.before(hint);
+                }
+            }
+        }
         paint();
     }
 

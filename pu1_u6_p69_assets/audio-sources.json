@@ -1,0 +1,124 @@
+{
+  "title-1": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "edit": "Trimmed to the complete sentence before extraneous generated speech."
+  },
+  "park": {
+    "source": "Youdao British English (type 1)"
+  },
+  "beautiful-park": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "garden": {
+    "source": "Youdao British English (type 1)"
+  },
+  "garden-in-front": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "flower": {
+    "source": "Youdao British English (type 1)"
+  },
+  "look-flowers": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "tree": {
+    "source": "Youdao British English (type 1)"
+  },
+  "like-trees": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mum",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "in-front-of": {
+    "source": "Youdao British English (type 1)"
+  },
+  "animals": {
+    "source": "Youdao British English (type 1)"
+  },
+  "title-2": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "car": {
+    "source": "Youdao British English (type 1)"
+  },
+  "look-cars": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "lorry": {
+    "source": "Youdao British English (type 1)"
+  },
+  "old-lorries": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Dad",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "motorbike": {
+    "source": "Youdao British English (type 1)"
+  },
+  "look-motorbikes": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "old": {
+    "source": "Youdao British English (type 1)"
+  },
+  "title-3": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "edit": "Trimmed to the complete sentence before extraneous generated speech."
+  },
+  "train": {
+    "source": "Youdao British English (type 1)"
+  },
+  "go-on-the-train": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "bus": {
+    "source": "Sound of Text en-GB",
+    "reason": "Used clearer isolated pronunciation than Youdao."
+  },
+  "bus-next-to-stop": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "bus-stop": {
+    "source": "Youdao British English (type 1)"
+  },
+  "at-the-bus-stop": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  "shop": {
+    "source": "Youdao British English (type 1)"
+  },
+  "toy-shop": {
+    "source": "Youdao British English (type 1)"
+  },
+  "bus-next-to-shop": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "edit": "Trimmed to the complete sentence before extraneous generated speech."
+  },
+  "next-to": {
+    "source": "Youdao British English (type 1)"
+  }
+}

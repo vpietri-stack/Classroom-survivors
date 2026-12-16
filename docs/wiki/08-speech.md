@@ -5,9 +5,18 @@ the action, failure flag, elapsed time and byte counts from ordinary work with
 the survey observer. The existing recording-start signal indicates microphone
 use. No extra speech job, audio capture or change to grading is involved.
 
-After sign-in, the Hello screen paints before starting the shared recognizer.
-Study entry, the game menu and session restoration also ensure preparation has
-started. The diagnostic Retry control can still start preparation directly.
+After the greeting paints, idle time or a short fallback timer starts the
+recognizer. Entering or restoring Study or Game can start it earlier. A
+passive microphone permission check waits at most 500 ms and never records.
+Unknown, prompt, unsupported and denied states are distinct. A known denial
+skips speculative model preparation and optional speaking for that login.
+A confirmed denial during a recording attempt offers Continue immediately.
+Later questions skip speaking until a successful manual microphone retry,
+the greeting's 🐞 → 重新开启朗读 control, or a new login. This choice is only
+in memory. Re-enabling practice never opens the microphone by itself.
+A pending microphone request offers Continue after two seconds. Leaving the
+exercise invalidates the request so a late grant cannot start a recording.
+A worker still assessing the previous attempt also skips a new prompt.
 
 The app asks the recognizer and pronunciation grader to fetch one verified range
 at a time at low browser priority. On-demand lesson media, initial reader loads
@@ -22,8 +31,9 @@ answer. Phonics offers listening and a way to continue. Speech-enabled notes
 start preparation in the background once a readable target is selected, and
 keep example audio available independently. When the recognizer is ready, the
 first available speaking prompt offers **试试麦克风**; only a tap can request
-browser microphone access. The optional ZIPA grader starts after recognition is
-ready and can finish separately. A denied request leaves listening or continued
+browser microphone access. In the student app the optional ZIPA grader
+starts after the first audio assessment. The first recording may get word
+feedback without stars. The greeting distinguishes this from a loading grader. A denied request leaves listening or continued
 practice available. Study/Game practice summaries distinguish a blocked
 microphone, assessment timeout, or other speech error. In Study and Game,
 Continue appears when feedback is available or when the 10-second window after
@@ -41,8 +51,9 @@ every range is still checked against its manifest hash. The browser caches
 verified assets per site, so the move from the old GitHub address requires a
 fresh download on the new origin.
 
-The 70 MB ZIPA sound grader prepares in the background after the recognizer
-becomes ready. It uses the same verified range downloader with 1 MiB segments,
+The 70 MB ZIPA sound grader prepares in the background after first use.
+Verified whole recognizer files are reused without writing a second copy to
+the same cache entry. Both preparation stages expose bounded percentages. It uses the same verified range downloader with 1 MiB segments,
 starting with the mirror on BanBan. The worker can resume from saved segments
 when it is reopened and can still use verified whole parts from the earlier
 cache. After an interrupted download, a later speech assessment can restart

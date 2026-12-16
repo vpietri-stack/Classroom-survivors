@@ -147,6 +147,7 @@ export async function prepareAdaptiveAssets(progress=()=>{},options={}){
  for(const file of manifest.files){
   const key=new URL('__files__/'+file.sha256,assetBase).href;let data,legacy;
   try{const saved=await cache?.match(key);if(saved)data=await verifiedCachedAsset(await saved.arrayBuffer(),file);}catch(_){}
+  const alreadyVerifiedInCache = !!data;
   if(!data)for(const candidate of file.httpCacheURLs||[]){const url=new URL(candidate,appBase);if(url.origin!==appBase.origin)continue;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);try{const response=await fetcher(url,{cache:'only-if-cached',mode:'same-origin',signal:controller.signal});if(response.ok)data=await verifiedCachedAsset(await response.arrayBuffer(),file);else await response.body?.cancel();}catch(_){}finally{clearTimeout(timer);}if(data)break;}
   if(!data&&file.legacyName){legacy=await (options.legacyFile||legacyFile)(file.legacyName);data=await verifiedCachedAsset(legacy,file);}
   if(data){done+=file.bytes;reusedBytes+=file.bytes;notify('Reusing saved speech files');}
@@ -154,7 +155,12 @@ export async function prepareAdaptiveAssets(progress=()=>{},options={}){
    for(const variant of file.variants||[]){const saved=await verifiedCachedAsset(legacy,variant);if(saved){notify('Updating saved '+file.name);const patch=JSON.parse(new TextDecoder().decode(await helper(variant.patch)));data=await applyVerifiedBytePatch(saved,patch,file);done+=file.bytes;reusedBytes+=saved.byteLength;notify('Reusing saved speech model');break;}let savedParts=false;try{const prefix=new URL('__chunks__/'+variant.sha256+'/',assetBase).href;savedParts=(await cache?.keys()||[]).some(r=>r.url.startsWith(prefix));}catch(_){}if(!localOnly||options.allowVariantNetwork||savedParts){const previousDone=done;try{const source=await download(variant,file.bytes),patch=JSON.parse(new TextDecoder().decode(await helper(variant.patch)));data=await applyVerifiedBytePatch(source,patch,file);break;}catch(_){done=previousDone;}}}
    if(!data)data=await transfer(file,file.bytes);
   }
-  buffers.set(file.name,data);try{await cache?.put(key,new Response(data.slice(0)));}catch(_){}
+  buffers.set(file.name,data);
+  // A verified whole-file hit is already durable. Avoid copying and writing
+  // tens of megabytes back to the same key during a warm start.
+  if (!alreadyVerifiedInCache) {
+   try { await cache?.put(key, new Response(data.slice(0))); } catch (_) {}
+  }
  }
  const parse=name=>JSON.parse(new TextDecoder().decode(buffers.get(name))),patch=parse('encoder.patch.json');
  buffers.set('whisper/onnx/encoder_model_quantized.onnx',await applyEncoderPatch(buffers.get('whisper/onnx/encoder_model_quantized.onnx'),patch));

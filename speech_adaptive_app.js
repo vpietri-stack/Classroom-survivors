@@ -5,13 +5,18 @@
   const enabled = typeof SPEECH_PRACTICE_ENABLED !== 'undefined' && SPEECH_PRACTICE_ENABLED;
   let worker, pending, loading, ready = false, sequence = 0, preferLocal = false, assessing = false;
   let assessmentRequest = null;
-  let graderState = 'idle';
+  let graderState = 'idle', graderPct = 0;
+  let recognizerState = 'idle', recognizerPct = 0;
   let mediaHolds = 0;
   const listeners = new Set();
 
   function isBusy() { return assessing || assessmentRequest !== null; }
   function error(message, code) { const e = new Error(message); e.code = code; return e; }
-  function emit(pct, file) { listeners.forEach(fn => fn(pct, file)); }
+  function emit(pct, file, stage) {
+    recognizerPct = pct;
+    if (stage) recognizerState = stage;
+    listeners.forEach(fn => fn(pct, file, stage));
+  }
   function setReady(value) {
     if (ready === value) return;
     ready = value;
@@ -55,7 +60,8 @@
     }, Math.max(0, p.remaining));
   }
   function reset(reason) {
-    worker?.terminate(); worker = null; graderState = 'idle'; setReady(false);
+    recognizerState = reason ? 'error' : 'idle'; recognizerPct = 0;
+    worker?.terminate(); worker = null; graderState = 'idle'; graderPct = 0; setReady(false);
     const p = pending; pending = null;
     if (p) { clearTimeout(p.timer); p.reject(reason || error('Speech stopped', 'SPEECH_ABORTED')); }
   }
@@ -71,24 +77,25 @@
     const p = pending;
     if (!p || p.action !== 'load' || (!document.hidden && !p.backgroundRecovery)) return false;
     pause(); p.backgroundRecovery = false; p.backgroundError = message;
-    worker?.terminate(); worker = null; graderState = 'idle'; setReady(false);
+    worker?.terminate(); worker = null; graderState = 'idle'; graderPct = 0; setReady(false);
     if (!document.hidden) resume();
     return true;
   }
   function startWorker() {
     if (worker) return;
-    const instance = new Worker('speech_adaptive_worker.js?v=17&background=1' + (preferLocal ? '&local=1' : ''), { type: 'module' });
+    const instance = new Worker('speech_adaptive_worker.js?v=18&background=1' + (preferLocal ? '&local=1' : ''), { type: 'module' });
     worker = instance;
     if (mediaHolds) instance.postMessage({ action: 'media-priority', held: true });
     instance.onmessage = e => {
       if (worker === instance && e.data && e.data.id === undefined) {
-        if (['loading', 'ready', 'error'].includes(e.data.graderState)) graderState = e.data.graderState;
+        if (['loading','preparing','ready','error'].includes(e.data.graderState)) graderState = e.data.graderState;
+        if (Number.isFinite(e.data.graderPct)) graderPct = e.data.graderPct;
         if (e.data.log) w.__speechLog?.(e.data.log);
         return;
       }
       if (worker !== instance || !pending || e.data.id !== pending.id) return;
       const r = e.data, p = pending;
-      if (r.progress !== undefined) { emit(Math.min(99, r.progress), '正在准备朗读功能'); return; }
+      if (r.progress !== undefined) { emit(Math.min(99, r.progress), '正在准备朗读功能', r.log ? 'preparing' : 'loading'); return; }
       if (r.log) { w.__speechLog?.(r.log); emit(99, '正在启动朗读功能'); return; }
       if (r.ready && r.zipaReady) graderState = 'ready';
       if (r.ready) w.__speechLog?.('Speech ready (zipa=' + Boolean(r.zipaReady) + (r.zipaError ? ', ' + r.zipaError : '') + ')');
@@ -128,7 +135,13 @@
     if (!enabled) return Promise.reject(error('Adaptive speech is preview only', 'SPEECH_DISABLED'));
     if (progress) listeners.add(progress);
     if (ready) { if (progress) progress(100, ''); listeners.delete(progress); return Promise.resolve(); }
-    if (!loading) loading = request('load', {}, 300000).then(() => { setReady(true); emit(100, ''); }).catch(e => { preferLocal = true; reset(e); throw e; }).finally(() => { loading = null; });
+    if (!loading) {
+      recognizerState = 'loading'; recognizerPct = 0;
+      loading = request('load', { deferGrader: true }, 300000)
+        .then(() => { setReady(true); emit(100, '', 'ready'); })
+        .catch(e => { preferLocal = true; reset(e); throw e; })
+        .finally(() => { loading = null; });
+    }
     return loading.finally(() => { listeners.delete(progress); });
   }
   function abortable(promise, signal) {
@@ -185,6 +198,7 @@
     w.addEventListener('pageshow', e => { if (e.persisted && !document.hidden) resume(); });
   }
   w.AdaptiveSpeech = { enabled, load, transcribe, isBusy, holdForMedia, isReady: () => ready, getGraderState: () => graderState,
+    preparation: () => ({ recognizerState, recognizerPct, graderState, graderPct }),
     resetLoad: () => { if (!isBusy() && !loading) reset(); } };
 
   let starAudioCtx = null, starOverlayTimer = null, starCleanupTimer = null;

@@ -24,10 +24,13 @@
   function micDiagnostic(value) {
     try { (window.ClientDiagnostics || parent.ClientDiagnostics)?.record('speech', 'notes: microphone ' + value); } catch (_) {}
   }
+  function sessionSpeech() {
+    try { return parent.SpeechStatus; } catch (_) { return null; }
+  }
   function canPractice() { return !!target && (target.text.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || []).length >= 1; }
   function idle() {
     phase = 'idle';
-    mic.hidden = !canPractice() || !RecorderClass?.isSupported() || !recognizer?.isReady?.();
+    mic.hidden = sessionSpeech()?.microphone === 'denied' || !canPractice() || !RecorderClass?.isSupported() || !recognizer?.isReady?.();
     mic.disabled = mic.hidden;
     mic.setAttribute('aria-label', microphoneOpened ? '开始录音' : '试试麦克风');
     mic.textContent = microphoneOpened ? '🎤 试着读' : '🎙️ 试试麦克风';
@@ -100,11 +103,18 @@
   try { if (parent !== window) parent.addEventListener('speech-recognizer-ready', readyChanged); } catch (_) {}
 
   function prepareSpeech() {
+    if (sessionSpeech()?.microphone === 'denied') return;
     prepareRecorder();
     if (!RecorderClass?.isSupported() || warming || preparationFailed || recognizer?.isReady?.()) return;
-    warming = engine().then(api => {
+    warming = engine().then(async api => {
       recognizer = api;
       // Listening and target selection are never gated by this background load.
+      const session = sessionSpeech();
+      await session?.checkPermission?.();
+      if (session?.microphone === 'denied') {
+        message('已跳过朗读，可以继续点读。');
+        return;
+      }
       return api.load();
     }).then(readyChanged).catch(() => {
       // Do not restart a failing worker on every vocabulary tap.
@@ -168,6 +178,7 @@
       await recorder.start();
       if (ticket !== generation) return;
       microphoneOpened = true;
+      sessionSpeech()?.microphoneResult?.('opened');
       clearTimeout(timer); phase = 'recording'; mic.disabled = false; mic.textContent = '■ 停止录音'; mic.setAttribute('aria-label', '停止录音'); mic.setAttribute('aria-pressed', 'true');
       window.InteractiveNotesPOC.recordingStarted?.();
       message('正在录音，读完再点一次麦克风。');
@@ -176,6 +187,7 @@
       if (ticket !== generation) return;
       microphoneOpened = false;
       const blocked = ['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(error.name);
+      if (blocked) sessionSpeech()?.microphoneResult?.('denied');
       micDiagnostic(blocked ? 'blocked' : 'unavailable');
       cancel();
       message('麦克风打不开。你可以继续点读。');
@@ -193,6 +205,7 @@
     if (changed) discard();
     if (canPractice()) prepareSpeech();
     if (changed || interrupted) message(!canPractice() ? noTarget
+      : sessionSpeech()?.microphone === 'denied' ? '已跳过朗读，可以继续点读。'
       : microphoneOpened ? '点麦克风试读，读完再点一次停止。'
       : !mic.hidden ? micIntro : '正在打开朗读按钮…');
   });

@@ -19,6 +19,12 @@ bodies aren't visible to that harness. `test_session_flush_deadline.js` covers
 the ordinary-fetch retry, overlapping batches and queue pressure. The report
 browser test uses the Study card's retry button.
 
+`test_banban_speech_recovery_browser.js` verifies a denied microphone,
+an explicit retry, a new login, unavailable hardware, unanswered permission
+queries and progression through Study and Game. It uses synthetic permissions
+and a controlled worker. On Windows Playwright WebKit the denial test provides
+the missing AudioContext capability flag without allowing real capture.
+
 ## Student startup coverage
 
 `test_banban_startup_recovery_browser.js` blocks groups of prerequisites,

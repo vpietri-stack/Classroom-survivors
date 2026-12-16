@@ -235,6 +235,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       // there is no gesture to lose — we simply continue once permission resolves.
       rec.start().then(function () {
         if (!current(ticket)) { stopRecorder(); return; }
+        global.SpeechStatus?.microphoneResult?.('opened');
         clearWait(); global._activeRecorder = rec;
         state = 'recording';
         recStartTs = Date.now();
@@ -250,6 +251,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         if (!current(ticket)) return;
         // Permission denied / mic error -> clean, retryable reset (no stuck state).
         toIdle();
+        if (isPermissionError(err)) global.SpeechStatus?.microphoneResult?.('denied');
         if (isPermissionError(err) && opts.onPermissionDenied) opts.onPermissionDenied(err);
         else if (opts.onError) opts.onError(err);
         else alert('Mic error: ' + ((err && err.message) || err));
@@ -750,7 +752,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
     cont.className = 'speech-practice-continue game-btn bg-emerald-600 hover:bg-emerald-500 text-lg px-8 py-4 rounded-2xl shadow-lg';
     cont.textContent = '继续 ▶'; cont.hidden = true;
     if (!microphoneOpened) feedback.textContent = micIntro;
-    let bypassReason = null;
+    let bypassReason = null, permissionWait;
     const alive = function () { return !done && !disposed && wrap.isConnected; };
     function buildInlineStars(s) {
       if (global.SpeechStarFx && typeof global.SpeechStarFx.renderInlineStars === 'function') {
@@ -890,7 +892,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         : err?.code === 'SPEECH_ASSESSMENT_TIMEOUT' ? 'speech_timeout'
         : err?.code === 'SPEECH_NOT_READY' ? 'speech_not_ready' : 'speech_error';
       if (permission) microphoneOpened = false;
-      offer(permission ? '麦克风打不开。你可以继续。' :
+      offer(permission ? '麦克风打不开。点继续，接下来会跳过朗读。可在首页的🐞里重新开启。' :
         err?.code === 'SPEECH_NOT_READY' ? '语音识别暂未就绪，可以继续练习。' :
         ['SPEECH_TIMEOUT', 'SPEECH_ASSESSMENT_TIMEOUT'].includes(err?.code) ? '这次等待有点久。可以继续，稍后再练。' :
         err && err.code === 'SPEECH_BUSY' ? '上一段录音还在结束处理中。可以稍后再练，也可以继续。' :
@@ -920,7 +922,16 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       onStateChange: function (state) {
         if (!alive()) return;
         feedback.hidden = false;
-        if (state === 'starting') { clearHints(); transcript.hidden = true; cont.hidden = true; feedback.textContent = microphoneOpened ? '正在打开麦克风…' : micIntro; }
+        clearTimeout(permissionWait);
+        if (state === 'starting') {
+          clearHints(); transcript.hidden = true; cont.hidden = true;
+          feedback.textContent = microphoneOpened ? '正在打开麦克风…' : micIntro;
+          permissionWait = setTimeout(() => {
+            if (!alive() || recBtn.dataset.speechState !== 'starting') return;
+            feedback.textContent = '还在等待麦克风。你可以先继续练习。';
+            cont.hidden = false;
+          }, 2000);
+        }
         if (state === 'recording') {
           microphoneOpened = true;
           bypassReason = null;
@@ -939,7 +950,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         recBtn.setSpeechIdleText(microphoneOpened ? '🎙️ 再读一次' : '🎙️ 试试麦克风');
         if (gradedTries || errors) offer('录音已取消，可以重新录音。');
       },
-      onDispose: function () { global.removeEventListener('speech-recognizer-ready', syncReadiness); disposed = true; if (!done) spHeartbeat({ spGate: 0, spRec: 0 }); },
+      onDispose: function () { clearTimeout(permissionWait); global.removeEventListener('speech-recognizer-ready', syncReadiness); disposed = true; if (!done) spHeartbeat({ spGate: 0, spRec: 0 }); },
       onResult: function (text, meta) {
         if (!alive()) return;
         if (opts.resolveTargetWords) meta = { ...meta, targetWords: opts.resolveTargetWords(text, meta) };
@@ -983,7 +994,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         logSpeechEvent('gated', mode, { target: target, level: level, reason: reason, flow: 'optional_practice_v1', audioMs: meta && meta.audioMs, durMs: meta && meta.durMs, ua: UA }, recordings || 1);
         offer(readingMessage());
       },
-      onError: function (err) { technicalError(err, isPermissionError(err)); },
+      onError: function (err) { technicalError(err, false); },
       onPermissionDenied: function (err) { technicalError(err || new Error('Permission denied'), true); }
     });
     cont.onclick = function () {
@@ -1070,7 +1081,10 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       return global.AdaptiveSpeech && global.AdaptiveSpeech.enabled ? global.AdaptiveSpeech.isReady() :
         !!(global.SpeechStatus && global.SpeechStatus.isReady());
     },
+    resetMicrophone: function () { microphoneOpened = false; },
     canOfferPractice: function () {
+      if (global.SpeechStatus?.canPrompt?.() === false) return false;
+      if (global.AdaptiveSpeech?.enabled && global.AdaptiveSpeech.isBusy?.()) return false;
       return !!global.Recorder?.isSupported?.() && global.SpeechUI.isReady();
     },
     injectAssets: injectAssets,

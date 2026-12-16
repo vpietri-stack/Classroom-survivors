@@ -115,6 +115,12 @@ async function main() {
     await page.evaluate(() => { finishAsr({ text: 'late result' }); delete window.AdaptiveSpeech; });
     assert.equal(await page.evaluate(() => events.length), before.events + 1);
     assert.equal(await page.evaluate(() => samples.length), before.samples); checks++;
+    await open('pending'); await page.locator('.speech-rec-btn').click(); await page.clock.runFor(2100);
+    assert.equal(await page.locator('.speech-practice-continue').isVisible(), true);
+    await page.locator('.speech-practice-continue').click();
+    await page.evaluate(() => allowMic());
+    assert.equal(await page.locator('.rec-inline.show').count(), 0);
+    assert.equal(await page.evaluate(() => finished.at(-1).reason), 'student_continue'); checks++;
     await open('pending'); await page.locator('.speech-rec-btn').click(); await page.clock.runFor(15001);
     assert.equal(await page.locator('.speech-rec-btn').isDisabled(), false); assert.equal(await page.locator('.speech-practice-continue').isVisible(), true);
     await page.evaluate(() => allowMic()); assert.equal(await page.locator('.rec-inline.show').count(), 0); checks++;

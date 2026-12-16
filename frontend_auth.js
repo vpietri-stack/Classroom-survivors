@@ -2159,9 +2159,15 @@ function finishLogin() {
     document.getElementById('greeting-avatar').innerText = authActiveUser.avatar || '👤';
     markStudentStartup('lesson-ready');
     const speechUser = authActiveUser;
-    // Let the welcome screen paint before starting speculative model work.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    window.SpeechStatus?.beginSession?.();
+    // Give the greeting, recovery prompts and lesson media the first turn.
+    // Entering Study or Game can still begin preparation immediately.
+    const warmSpeech = () => {
         if (authActiveUser === speechUser) window.SpeechStatus?.start?.();
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (window.requestIdleCallback) window.requestIdleCallback(warmSpeech, { timeout: 1500 });
+        else setTimeout(warmSpeech, 600);
     }));
     if (window.ClientDiagnostics && !isTestMode) ClientDiagnostics.attach(authActiveUser, APP_VERSION);
 
@@ -2244,6 +2250,7 @@ function goBackToProfiles() {
     if (window.PracticeTelemetry) PracticeTelemetry.detach('logout');
     if (window.ClientDiagnostics) ClientDiagnostics.stop(false);
     authActiveUser = null;
+    window.SpeechStatus?.beginSession?.();
     resetSaveRecovery();
     resetInMemorySessionState();
     _offlineFallback = false;

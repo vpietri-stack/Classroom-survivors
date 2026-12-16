@@ -145,6 +145,11 @@
     if (!card) return;
     var badge = document.getElementById('home-speech-badge');
     var detail = document.getElementById('home-speech-detail');
+    var enable = document.getElementById('home-speech-enable');
+    if (enable) enable.onclick = function () {
+      global.SpeechStatus?.enablePractice?.();
+      update();
+    };
     var previous;
     function update() {
       if (document.hidden) return;
@@ -160,19 +165,26 @@
       var grader = engine?.getGraderState?.();
       var recognitionReady = engine?.enabled ? engine.isReady() : speech.isReady?.();
       var color = '#93c5fd', label = '准备中', help;
-      if (recognitionReady && (!engine?.enabled || grader === 'ready')) {
+      if (enable) enable.hidden = speech.microphone !== 'denied';
+      if (speech.microphone === 'denied') {
+        color = '#fcd34d'; label = '已跳过朗读';
+        help = '麦克风未获允许。你可以继续学习。想朗读时，请先在浏览器或微信设置中允许使用麦克风，再点下面的按钮。';
+      } else if (recognitionReady && (!engine?.enabled || grader === 'ready')) {
         color = '#86efac'; label = '✓ 已就绪 · 100%';
-        help = '语音已准备好，现在可以开始学习，也可以先关屏。';
+        help = '语音识别和发音评分都已准备好。';
       } else if (speech.state === 'unsupported' || speech.state === 'error' || grader === 'error') {
         color = '#fcd34d'; label = '暂未就绪';
         help = '语音暂时没有准备好。可以先学习，不用一直等。';
+      } else if (recognitionReady && grader === 'idle') {
+        label = '可以朗读';
+        help = '语音识别已就绪。第一次录音后会开始准备发音评分。';
       } else if (recognitionReady) {
         label = '发音评分准备中';
-        help = '语音识别已就绪，正在准备发音评分。请先让这页保持打开。';
+        help = '现在可以朗读，发音评分准备好后会显示星星。';
       } else {
         var pct = Math.max(0, Math.min(99, Math.floor(Number(speech.pct) || 0)));
         label = pct > 0 && pct < 99 ? '语音识别 ' + pct + '%' : '语音识别准备中';
-        help = '请让这页保持打开，等这里显示绿色的「已就绪」。';
+        help = '可以先开始学习。语音识别准备好后就能朗读。';
       }
       var key = color + label + help;
       if (key !== previous) {

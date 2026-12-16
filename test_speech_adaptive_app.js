@@ -63,7 +63,7 @@ const server = http.createServer((req, res) => {
     ok(await page.evaluate(() => {
       const [priority, load] = __workers[0].requests;
       return !document.getElementById('step-greeting').classList.contains('hidden') &&
-        priority?.action === 'media-priority' && priority.held && load?.action === 'load';
+        priority?.action === 'media-priority' && priority.held && load?.action === 'load' && load.deferGrader;
     }), 'welcome starts speech with foreground priority already applied');
     await page.locator('#home-speech-status summary').click();
     await page.evaluate(() => __workers[0].emit({ progress: 14 }));
@@ -131,7 +131,10 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(() => AdaptiveSpeech.isReady());
     await page.evaluate(() => document.getElementById('startScreen').classList.remove('hidden'));
     await page.waitForFunction(() => !document.getElementById('home-speech-status').hidden &&
-      document.getElementById('home-speech-badge').textContent.includes('发音评分准备中'));
+      document.getElementById('home-speech-badge').textContent.includes('可以朗读'));
+    ok(!(await page.locator('#home-speech-detail').textContent()).includes('请先让这页保持打开'), 'a deferred grader never asks the child to wait for it');
+    await page.evaluate(() => __workers[0].emit({ id: undefined, graderState:'loading' }));
+    await page.waitForFunction(() => document.getElementById('home-speech-badge').textContent.includes('发音评分准备中'));
     ok(!(await page.locator('#home-speech-badge').textContent()).includes('100%'), 'recognizer only never shows full readiness');
     await page.evaluate(() => __workers[0].emit({ id: undefined, graderState:'error' }));
     await page.waitForFunction(() => document.getElementById('home-speech-badge').textContent.includes('暂未就绪'));

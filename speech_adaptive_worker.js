@@ -1,4 +1,4 @@
-import {downloadVerifiedAsset, prepareAdaptiveAssets, verifiedCachedAsset} from './speech_adaptive_assets.js?v=8';
+import {downloadVerifiedAsset, prepareAdaptiveAssets, verifiedCachedAsset} from './speech_adaptive_assets.js?v=9';
 import {compactLexicon,decide,sentenceFeatures,binaryProbability} from './speech_adaptive_core.js?v=1';
 import {expectedWordSimilarity} from './speech_adaptive_phonetic.js?v=1';
 import {words,disposeTensors,stats} from './speech_target.js?v=2026-10-28b';
@@ -61,7 +61,15 @@ async function downloadZipaChunked() {
 
  const { vocab, idToTok } = parseZipaTokens(tokens);
  const bytes = new Uint8Array(manifest.totalBytes);
- let networkBytes = 0, reusedBytes = 0, offset = 0;
+ let networkBytes = 0, reusedBytes = 0, offset = 0, verified = 0, lastPct = 0;
+ function progress(length) {
+  verified += length;
+  const pct = Math.min(99, Math.floor(100 * verified / manifest.totalBytes));
+  if (pct >= lastPct + 5) {
+   lastPct = pct;
+   postMessage({graderState:'loading', graderPct:pct});
+  }
+ }
  for (const part of manifest.parts) {
   const oldCacheKey = new URL(part.sha256 + '/' + part.name, ZIPA_BASE).href;
   let data;
@@ -70,11 +78,11 @@ async function downloadZipaChunked() {
    if (saved) data = await verifiedCachedAsset(await saved.arrayBuffer(), part);
   } catch (_) {}
 
-  if (data) reusedBytes += data.byteLength;
+  if (data) { reusedBytes += data.byteLength; progress(data.byteLength); }
   else data = await downloadVerifiedAsset({ ...part, url: 'speech_option1/zipa/' + part.name }, {
    cache, cacheBase: ZIPA_BASE, chunkBytes, timeoutMs: 45000, ...background,
    onNetworkBytes: length => { networkBytes += length; },
-   onSegment: (length, reused) => { if (reused) reusedBytes += length; }
+   onSegment: (length, reused) => { if (reused) reusedBytes += length; progress(length); }
   });
   bytes.set(data, offset);
   offset += data.byteLength;
@@ -90,10 +98,11 @@ function ensureZipa(){
  zipaLoading=(async()=>{
   let zipaBytesRef=null;
   try{
-   postMessage({graderState:'loading',log:'Preparing the sound grader in the background…'});
+   postMessage({graderState:'loading',graderPct:0,log:'Preparing the sound grader in the background…'});
    const zipaAsset=await downloadZipaChunked();
    zipaNetworkBytes=zipaAsset.networkBytes;zipaReusedBytes=zipaAsset.reusedBytes;zipaTotalBytes=zipaAsset.totalBytes;
    zipaBytesRef=zipaAsset.bytes;
+   postMessage({graderState:'preparing',graderPct:99});
    do {
     await waitForMedia();
     if (busy) await new Promise(r=>setTimeout(r,150));
@@ -108,7 +117,7 @@ function ensureZipa(){
    try{
     zipaModel=await runtime.AutoModel.from_pretrained('zipa-w8',{device:'wasm',dtype:'fp32'});
     zipaError='';
-    postMessage({graderState:'ready',log:'Sound grader ready (stars & 3-color active)'});
+    postMessage({graderState:'ready',graderPct:100,log:'Sound grader ready (stars & 3-color active)'});
     return zipaModel;
    }finally{
     zipaBytesRef=null;
@@ -205,13 +214,15 @@ self.onmessage=async e=>{
   await load(id);
   if(action==='load'){
    if(e.data.waitForZipa){busy=false;await ensureZipa();}
-   else{void ensureZipa();}
+   else if(!e.data.deferGrader){void ensureZipa();}
    postMessage({id,ready:true,assetBytes:assets.total+zipaTotalBytes,networkBytes:assets.networkBytes+zipaNetworkBytes,reusedBytes:assets.reusedBytes+zipaReusedBytes,configuration:assets.config.id,zipaReady:Boolean(zipaModel),zipaError});
    return;
   }
   const targetWords=words(target||'');
   if(!(audio instanceof Float32Array)||!targetWords.length||targetWords.length>40||audio.some(x=>!Number.isFinite(x)))throw Error('Choose a short English word or sentence');
-  if(!zipaModel&&!zipaLoading&&Date.now()>=zipaRetryAt)void ensureZipa();
+  // A real assessment, not a speculative recognizer warm-up, is the
+  // first evidence the optional grader will be used. Start it after this
+  // turn's recognition work, without delaying delivery of the result.
   const audioStats=stats(audio),started=performance.now();
   const neutral=()=>({status:'unassessed',targetWords:targetWords.map(w=>({text:w.text,heardClear:false,basis:null})),transcript:'',pronunciation:{hasSpeech:false,overall:0,stars:0,headline:''},audioStats,totalMs:performance.now()-started});
   if(audioStats.seconds<assets.config.audio.minimumSeconds||audioStats.seconds>assets.config.audio.maximumSeconds){postMessage({id,...neutral()});return;}
@@ -295,5 +306,10 @@ self.onmessage=async e=>{
    }catch(err){pronunciation=null;zipaAssessError=String(err?.message||err).slice(0,200);}
   }
   postMessage({id,status:'checked',targetWords:targetResult,transcript:result.transcript,pronunciation,zipaError,zipaAssessError,phonicsInitials,phonicsWordTranscript,phonicsWordInitials,phonicsAlternatives,phonicsSoundUnassessed,audioStats,totalMs:performance.now()-started,contextMinimumSec:contextSeconds,vadMax:Math.max(...vadScores),sharedEncoderVerified:result.sharedEncoderVerifiedByRunCount,configuration:assets.config.id});
- }catch(e){postMessage({id,error:String(e.message||e).slice(0,400)});}finally{busy=false;}
+ }catch(e){postMessage({id,error:String(e.message||e).slice(0,400)});}
+ finally{
+  busy=false;
+  if(action==='assess' && audio instanceof Float32Array && audio.length &&
+     pipe && vad && !zipaModel && !zipaLoading && Date.now()>=zipaRetryAt) void ensureZipa();
+ }
 };

@@ -343,9 +343,11 @@ function checkNotesImages() {
             console.log(`${note.id}: 1 WebP + audio-1.bin, ${total} bytes`);
             continue;
         }
-        if (note.reader.startsWith('think1_u9_reader.html?')) {
+        const thinkUnitMatch = /^think1_u(9|10)_reader\.html\?/.exec(note.reader);
+        if (thinkUnitMatch) {
+            const unit = thinkUnitMatch[1];
             const slug = new URLSearchParams(note.reader.split('?')[1]).get('page');
-            const assetDir = path.join(root, 'think1_u9_reader_assets');
+            const assetDir = path.join(root, `think1_u${unit}_reader_assets`);
             const manifest = JSON.parse(fs.readFileSync(path.join(assetDir, `${slug}.json`), 'utf8'));
             assert.ok(manifest.scan && manifest.scan.endsWith('.webp'), `${note.id}: scan must be WebP`);
             const imgBytes = fs.readFileSync(path.join(assetDir, manifest.scan));
@@ -371,7 +373,7 @@ function checkNotesImages() {
                     for (const w of t.words || []) if (w.audio) checkAudio(w.audio, `${cue.id}/word`);
                 }
             }
-            const thumbPath = path.join(root, 'images', 'notes_thumbs', `think1-u9-${slug}.webp`);
+            const thumbPath = path.join(root, 'images', 'notes_thumbs', `think1-u${unit}-${slug}.webp`);
             assert.ok(fs.existsSync(thumbPath), `${note.id}: missing thumbnail ${thumbPath}`);
             assert.ok(webpDimensions(fs.readFileSync(thumbPath))[0] > 0, `${note.id}: invalid thumbnail`);
             let total = imgBytes.length;

@@ -81,6 +81,21 @@
             text-decoration: underline; text-underline-offset: .15em; min-height: 44px; padding: .25rem .55rem; }
         .bb-feedback-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
         #bb-study-report { margin-top: .4rem; font-size: .875rem; color: #b9c8de; }
+        body.kid-friendly #bb-study-report { color: #684527; }
+        [data-study-save] { padding: .65rem .75rem; border-radius: .85rem; font-size: 1rem; line-height: 1.5; }
+        [data-study-save="pending"] { background: #302513; color: #ffda86; border: 1px solid #99661a; }
+        [data-study-save="pending"] button { margin-top: .4rem; }
+        [data-study-save] [data-retry-save] { border-radius: .65rem; padding-inline: 1rem; color: #402400;
+            background: #ffcf63; text-decoration: none; font-weight: bold; }
+        [data-study-save="confirmed"] { background: #103429; color: #9bf6cd; font-weight: bold; }
+        body.kid-friendly [data-study-save="pending"] { background: #fff8e7; color: #713e02; }
+        body.kid-friendly [data-study-save="confirmed"] { background: #d6f8e6; color: #145235; }
+        #study-target-text { text-wrap: balance; word-break: keep-all; font-variant-numeric: tabular-nums; }
+        body.kid-friendly #study-credit > div { background: #fffcf5; border-color: #e2b69f; }
+        #studyModeOverlay:has(#study-credit) #study-progress-indicator { padding-inline: 3rem; }
+        body:has(#studyModeOverlay:not(.hidden) #study-credit) #themeToggleBtn {
+            top: .75rem; left: .75rem; right: auto; bottom: auto; width: 2.5rem; height: 2.5rem; font-size: 1.15rem;
+        }
         #studyModeOverlay:has(.speech-rec-btn:is([data-speech-state="starting"], [data-speech-state="recording"])) #bb-study-report { display: none; }
         .bb-feedback-hint { font-size: .875rem; color: #e2e8f0; overflow-wrap: anywhere; }
         #loginOverlay .bb-feedback-action { display: inline-block; width: auto; margin: 0; }

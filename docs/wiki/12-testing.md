@@ -20,7 +20,9 @@ follows a failed completion through the private fixture inbox and manual retry.
 and backwards compatibility.
 
 `test_banban_recovery_browser.js` uses two synthetic profiles, unavailable writes,
-lost receipts, offline login and a simulated token change in another tab. It runs
+lost receipts, offline login, stalled reauthentication and a simulated token change
+in another tab. It also exercises two live tabs on the same profile, full
+storage and target display after late or duplicate acknowledgement. It runs
 on Chromium by default or local Playwright WebKit with `BANBAN_WEBKIT=1`.
 The WebKit fixture exercises the keepalive fallback because intercepted Blob
 bodies aren't visible to that harness. `test_session_flush_deadline.js` covers

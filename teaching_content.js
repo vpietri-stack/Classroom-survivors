@@ -60,16 +60,23 @@ function readStoredEvents(key) {
     }
 }
 
-// A full exercise queue may no longer fit even though a single completion
-// still does. Preserve the original queue in place. Only the pending session
-// records go in this smaller, owner-scoped fallback, using their original IDs.
+// This small per-account copy survives quota pressure on the larger exercise
+// queue and writes by stale tabs. Never clear it on a mere queue write. Only
+// an explicit acknowledgement for that session removes its original ID.
 function updateRecoverySessions(add, acknowledged) {
     try {
         if (!authActiveUser?.id) return;
         const key = scopedKey('csRecoverySessions');
         const rows = readStoredEvents(key).filter(e => e?.type === 'session' && e.ownerId === authActiveUser.id);
         const keep = rows.filter(e => !acknowledged?.has(e.eventId));
-        if (add && add.ownerId === authActiveUser.id && !keep.some(e => e.eventId === add.eventId)) keep.push(add);
+        if (add) {
+            const known = new Set(keep.map(e => e.eventId));
+            for (const e of Array.isArray(add) ? add : [add]) {
+                if (e?.type !== 'session' || e.ownerId !== authActiveUser.id || !e.eventId || known.has(e.eventId)) continue;
+                keep.push(e);
+                known.add(e.eventId);
+            }
+        }
         if (keep.length === rows.length) return;
         if (keep.length) localStorage.setItem(key, JSON.stringify(keep.slice(-500)));
         else localStorage.removeItem(key);
@@ -96,6 +103,7 @@ function loadPersistedAnalyticsQueue() {
 function reloadAnalyticsQueueForActiveUser() {
     try {
         analyticsQueue = loadPersistedAnalyticsQueue();
+        if (analyticsQueue.some(e => e?.type === 'session')) updateRecoverySessions(analyticsQueue);
     } catch { analyticsQueue = []; }
 }
 
@@ -171,6 +179,7 @@ function persistPendingSR() {
         const K = migrateScopedKey(PERSISTED_SR_KEY);
         const KI = migrateScopedKey(PERSISTED_SR_INCR_KEY);
         const KS = migrateScopedKey(PERSISTED_SR_SEQ_KEY);
+        if (Number(localStorage.getItem(KS)) > (srPendingSeq || confirmedSrSeq || 0)) return;
         if (srPendingState) {
             localStorage.setItem(K, JSON.stringify(srPendingState));
         } else {
@@ -191,7 +200,9 @@ function persistPendingSR() {
 
 function persistConfirmedSrSeq() {
     try {
-        localStorage.setItem(migrateScopedKey(CONFIRMED_SR_SEQ_KEY), String(confirmedSrSeq || 0));
+        const key = migrateScopedKey(CONFIRMED_SR_SEQ_KEY);
+        if (Number(localStorage.getItem(key)) > confirmedSrSeq) return;
+        localStorage.setItem(key, String(confirmedSrSeq || 0));
     } catch { /* non-fatal */ }
 }
 
@@ -224,8 +235,11 @@ function loadPersistedSR() {
     } catch { /* non-fatal */ }
 }
 
-function clearPersistedSR() {
+function clearPersistedSR(acknowledgedSeq) {
     try {
+        // A successful older save may arrive after another tab has already
+        // persisted its next practice update. Only clear the one we sent.
+        if (acknowledgedSeq && Number(localStorage.getItem(scopedKey(PERSISTED_SR_SEQ_KEY))) > acknowledgedSeq) return;
         localStorage.removeItem(scopedKey(PERSISTED_SR_KEY));
         localStorage.removeItem(scopedKey(PERSISTED_SR_INCR_KEY));
         localStorage.removeItem(scopedKey(PERSISTED_SR_SEQ_KEY));

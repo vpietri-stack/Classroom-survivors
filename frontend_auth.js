@@ -259,7 +259,10 @@ function queueSessionEvent(sessionType, data) {
     if (window.StudyRecovery) StudyRecovery.decorate(event);
     if (window.GameRecovery) GameRecovery.decorate(event);
     analyticsQueue.push(event);
-    if (!persistAnalyticsQueue() && typeof updateRecoverySessions === 'function') updateRecoverySessions(event);
+    persistAnalyticsQueue();
+    // A second tab on the same student can replace the main queue with its
+    // own pending exercises. Protect completions independently until ACK.
+    if (typeof updateRecoverySessions === 'function') updateRecoverySessions(event);
     window.BanBanFeedback?.practice?.completion(event);
     if (window.StudyRecovery) StudyRecovery.complete(event);
     if (window.GameRecovery) GameRecovery.complete(event);
@@ -267,7 +270,7 @@ function queueSessionEvent(sessionType, data) {
     csPageHeartbeat({ sess: sessionType });
     if (authActiveUser) {
         if (!authActiveUser.analytics) authActiveUser.analytics = [];
-        authActiveUser.analytics.push(event);
+        if (!authActiveUser.analytics.some(e => e?.eventId === event.eventId)) authActiveUser.analytics.push(event);
         saveActiveUserToCache();
     }
     scheduleAnalyticsFlush();
@@ -716,11 +719,40 @@ function confirmStudyReceipts(events) {
         confirmedStudyReceipts.add(e.eventId);
         if (confirmedStudyReceipts.size > 128) confirmedStudyReceipts.delete(confirmedStudyReceipts.values().next().value);
     }
-    if (acknowledged.size && typeof updateRecoverySessions === 'function') updateRecoverySessions(null, acknowledged);
+    if (!acknowledged.size) return;
+    if (typeof updateRecoverySessions === 'function') updateRecoverySessions(null, acknowledged);
+    // The profile returned at login can predate a successful recovery POST.
+    // Merge only confirmed completions and never count a duplicate receipt twice.
+    const history = authActiveUser.analytics || (authActiveUser.analytics = []);
+    let recovered = false;
+    for (const row of events) {
+        if (row?.type !== 'session' || !row.eventId || history.some(e => e?.eventId === row.eventId)) continue;
+        history.push(row);
+        recovered = true;
+    }
+    if (recovered) saveActiveUserToCache();
+    // Presentation cannot turn a confirmed write into a retry or restore an
+    // already-applied spaced-review increment.
+    try { updateConfirmedSessionUI(); } catch (error) { console.warn('Could not refresh save status', error); }
+}
+function updateConfirmedSessionUI() {
+    const targetText = getActiveTargetText();
+    if (targetText) {
+        for (const id of ['greeting-target-banner', 'study-target-text', 'gomoku-target-banner', 'uno-target-banner', 'vs-target-banner']) {
+            const label = document.getElementById(id);
+            if (label) { label.textContent = targetText; label.classList.remove('hidden'); }
+        }
+    }
     const indicator = document.getElementById('study-save-state');
     if (indicator && sessionSaveConfirmed(indicator.dataset.eventId)) {
         indicator.textContent = '本次学习记录已保存';
-        indicator.closest('[data-study-save]')?.querySelectorAll('button').forEach(button => { button.hidden = true; });
+        const panel = indicator.closest('[data-study-save]');
+        if (panel) {
+            panel.dataset.studySave = 'confirmed';
+            panel.querySelectorAll('button').forEach(button => { button.hidden = true; });
+        }
+        const credit = document.getElementById('study-credit');
+        if (credit) credit.hidden = false;
     }
 }
 
@@ -975,8 +1007,8 @@ async function sendAnalyticsBatch(opts) {
                 }
                 if (incrementSession) srIncrementSession = true;
                 persistPendingSR();
-            } else if (!srPendingState && typeof clearPersistedSR === 'function') {
-                clearPersistedSR();
+            } else if (sendSr && !srPendingState && typeof clearPersistedSR === 'function') {
+                clearPersistedSR(srSeqAtSend);
             }
             if (srvSeq !== null && srvSeq > (confirmedSrSeq || 0)) {
                 confirmedSrSeq = srvSeq;
@@ -2310,7 +2342,12 @@ function selectStudentTarget(student) {
  */
 function getActiveTargetText(studentOverride) {
     const student = studentOverride || authActiveUser;
-    const sel = selectStudentTarget(student);
+    // The on-device history also contains this tab's unsent sessions. Keep
+    // that history intact for recovery, but display only confirmed credit.
+    const pending = new Set(!studentOverride && typeof analyticsQueue !== 'undefined'
+        ? analyticsQueue.filter(e => e?.type === 'session' && e.eventId).map(e => e.eventId) : []);
+    const sel = selectStudentTarget(pending.size && student ? { ...student,
+        analytics:(student.analytics || []).filter(e => !pending.has(e?.eventId)) } : student);
     if (!sel) return null;
 
     const { target, completed, status } = sel;
@@ -2323,7 +2360,8 @@ function getActiveTargetText(studentOverride) {
                  : status === 'past'   ? '上阶段'
                  : '未开始';
 
-    return `${startStr} - ${endStr} ${prefix}: ${completed}/${target.targetSessions}`;
+    return `${startStr} - ${endStr} ${prefix}: ${completed}/${target.targetSessions}` +
+        (pending.size ? '（有记录待确认）' : '');
 }
 
 /**

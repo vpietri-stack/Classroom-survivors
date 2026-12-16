@@ -1477,8 +1477,8 @@ async function finishStudySession() {
     if (parks && (!STUDY_STATE.active || STUDY_STATE.startTime !== completedStudyStart || !authActiveUser || authActiveUser.id !== parksOwner)) return;
     const targetText = typeof getActiveTargetText === 'function' ? getActiveTargetText() : null;
     const messageHtml = targetText 
-        ? `<div class="mb-8 py-3 px-6 bg-indigo-900/50 border border-indigo-400/50 rounded-xl inline-block"><p class="study-text-xl text-indigo-200 font-bold tracking-wide">${targetText}</p></div>`
-        : `<p class="study-text-xl text-yellow-400 mb-8 font-bold">记得发图片在群里给Val看看！!</p>`;
+        ? `<div class="mb-8 py-3 px-6 bg-indigo-900/50 border border-indigo-400/50 rounded-xl inline-block"><p id="study-target-text" class="study-text-xl text-indigo-200 font-bold tracking-wide">${targetText}</p></div>`
+        : `<p class="study-text-xl text-yellow-400 mb-8 font-bold">记得发图片在群里给Val看看！</p>`;
 
     const confirmed = typeof sessionSaveConfirmed === 'function' && sessionSaveConfirmed(completionId);
     const localCopy = !confirmed && completionId && typeof loadPersistedAnalyticsQueue === 'function' &&
@@ -1486,7 +1486,7 @@ async function finishStudySession() {
     const saveMessage = confirmed ? '本次学习记录已保存' : localCopy ? '练习已完成，学习记录还未确认保存。' :
         '练习已完成，但记录暂时只能保留在这个页面。请先不要关闭，连接网络后重试保存。';
     const progressHtml = completionId
-        ? `<div data-study-save class="mb-4"><p id="study-save-state" data-event-id="${completionId}" role="status">${saveMessage}</p>
+        ? `<div data-study-save="${confirmed ? 'confirmed' : 'pending'}" class="mb-4"><p id="study-save-state" data-event-id="${completionId}" role="status">${saveMessage}</p>
             <button type="button" class="bb-feedback-action" data-retry-save ${confirmed ? 'hidden' : ''}>重试保存</button>
             <button type="button" class="bb-feedback-action" data-bb-only data-bb-report="save" ${confirmed ? 'hidden' : ''}>报告此问题</button></div>`
         : '';
@@ -1497,7 +1497,7 @@ async function finishStudySession() {
             <h2 class="study-text-2xl text-green-400 font-bold mb-3">Great job ${player}!</h2>
             <p class="study-text-lg text-white mb-2">You completed this session in <span class="text-yellow-400 font-bold">${timeStr}</span></p>
             ${progressHtml}
-            ${messageHtml}
+            <div id="study-credit" ${completionId && !confirmed ? 'hidden' : ''}>${messageHtml}</div>
             
             <div class="flex flex-col gap-3 items-center w-full">
                 <button onclick="${STUDY_STATE.pictureBook ? `PreviewNotes.openNote('${PhonicsPictureBookContent.id}', true)` : parks ? `PreviewNotes.openNote('${ArticleStudy.active(STUDY_STATE).id}', false)` : "initStudyMode()"}" class="game-btn bg-blue-600 text-lg sm:text-xl w-full">再学习一下</button>
@@ -1579,10 +1579,9 @@ function updateStudyProgress() {
     const article = parks && ArticleStudy.active(STUDY_STATE);
     const rounds = act3 ? ['A', 'B', 'C', 'D', 'E'] : STUDY_STATE.pictureBook ? Array(PhonicsPictureBookContent.pages.length).fill('A') : STUDY_STATE.phonics ? ['A', 'B', 'C', 'D'] : article ? [...Array(article.setCount).fill('A'), ...Array(article.exerciseCount).fill('E')] : mixed ? STUDY_ROUNDS.slice(0, 4) : STUDY_ROUNDS;
     const currentRound = act3 ? act3.stage : STUDY_STATE.phonics ? STUDY_STATE.phonics.stage : mixed && STUDY_STATE.round === 'F' ? 'E' : STUDY_STATE.round;
-    const currentIdx = act3
-        ? (STUDY_STATE.srFinalized ? rounds.length : rounds.indexOf(currentRound))
+    const currentIdx = STUDY_STATE.srFinalized ? rounds.length
         : STUDY_STATE.pictureBook ? (STUDY_STATE.pictureBook.completed ? rounds.length : STUDY_STATE.pictureBook.index) : parks
-        ? STUDY_STATE.srFinalized ? rounds.length : currentRound === 'A' ? parks.set : article.setCount + STUDY_STATE.currentSentenceIndex
+        ? currentRound === 'A' ? parks.set : article.setCount + STUDY_STATE.currentSentenceIndex
         : rounds.indexOf(currentRound);
     let bar = document.getElementById('study-progress-indicator');
     if (!bar) {

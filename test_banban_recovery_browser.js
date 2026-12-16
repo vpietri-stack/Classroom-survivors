@@ -218,11 +218,102 @@ test('Study warns when neither a receipt nor a persistent copy exists, then reco
         await finishStudySession();
     },profile('pear'));
     await page.getByText(/请先不要关闭/).waitFor();
+    assert.doesNotMatch(await page.locator('#studyModeOverlay').innerText(),/发图片/);
     assert.equal(await page.locator('#bb-study-report').isVisible(),false);
     assert.equal(await page.evaluate(()=>BanBanFeedback.snapshot().practice.completion),'queued');
     online=true;
     await page.getByRole('button',{name:'重试保存'}).click();
     await page.getByText('本次学习记录已保存').waitFor();
+    assert.match(await page.locator('#studyModeOverlay').innerText(),/发图片/);
     assert.equal(ids.size,1);
+    assert.deepEqual(errors,[]);
+});
+
+test('activity in an older tab cannot erase a completion from the same profile before recovery',async t=>{
+    let network=false;
+    const received=new Map();
+    const {page,url,errors}=await fixture(t,async(route,u,req)=>{
+        if(u.pathname!=='/__banban_local/api/saveAnalytics')return false;
+        if(!network){await route.abort();return true;}
+        const events=req.postDataJSON().events;
+        const duplicateEventIds=events.filter(e=>received.has(e.eventId)).map(e=>e.eventId);
+        const addedEventIds=events.filter(e=>!received.has(e.eventId)).map(e=>e.eventId);
+        for(const e of events)received.set(e.eventId,e);
+        await route.fulfill({json:{duplicateEventIds,addedEventIds,srSeq:req.postDataJSON().srSeq}});
+        return true;
+    });
+    const older=await page.context().newPage();
+    const enter=async p=>{
+        await p.goto(url);
+        await p.evaluate(user=>{
+            authActiveUser={...user,analytics:[]};setSessionToken('fixture-pear');
+            reloadAnalyticsQueueForActiveUser();
+            loadPersistedSR();
+        },profile('pear'));
+    };
+    await enter(older);
+    await enter(page);
+    const id=await page.evaluate(async()=>{
+        srPendingState={vocab:{pear:{interval:2}}};srPendingSeq=105;srIncrementSession=true;
+        persistPendingSR();
+        const id=queueSessionEvent('study',{durationMs:350000});
+        await flushAnalytics();
+        return id;
+    });
+    assert.ok(await page.evaluate(()=>localStorage.csAnalyticsQueue_pear));
+    network=true;
+    await older.evaluate(async()=>{
+        queueExerciseEvent('wordScramble','study','orange');
+        await flushAnalytics();
+    });
+    await page.close();
+    await enter(older);
+    const state=await older.evaluate(()=>({ids:analyticsQueue.map(e=>e.eventId),seq:srPendingSeq}));
+    assert.deepEqual(state,{ids:[id],seq:105});
+    await older.evaluate(()=>flushAnalytics({foreground:true}));
+    assert.equal([...received.values()].filter(e=>e.type==='session').length,1);
+    assert.equal(await older.evaluate(()=>loadPersistedAnalyticsQueue().length),0);
+    assert.deepEqual(errors,[]);
+});
+
+test('student does not see unconfirmed target credit, then sees one on retry, including recovered completions',async t=>{
+    let available=false;
+    const {page,url,errors}=await fixture(t,async(route,u,req)=>{
+        if (u.pathname!=='/__banban_local/api/saveAnalytics')return false;
+        if(!available)await route.abort();
+        else await route.fulfill({json:{duplicateEventIds:req.postDataJSON().events.map(e=>e.eventId)}});
+        return true;
+    });
+    await page.goto(url);
+    await page.evaluate(async user=>{
+        authActiveUser={...user,analytics:[],targets:[{startTime:new Date(Date.now()-60000).toISOString(),
+            endTime:new Date(Date.now()+60000).toISOString(),targetSessions:10}]};
+        document.getElementById('studyModeOverlay').classList.remove('hidden');
+        STUDY_STATE.active=true;
+        STUDY_STATE.startTime=Date.now()-380000;
+        await finishStudySession();
+    },profile('pear'));
+    await page.getByText('练习已完成，学习记录还未确认保存。').waitFor();
+    const overlay=page.locator('#studyModeOverlay');
+    const pending=await page.evaluate(()=>getActiveTargetText());
+    assert.doesNotMatch(await overlay.innerText(),/1\/10|发图片/);
+    assert.doesNotMatch(pending,/1\/10/);
+    available=true;
+    await page.locator('[data-retry-save]').click();
+    await page.getByText('本次学习记录已保存').waitFor();
+    assert.match(await overlay.innerText(),/1\/10/);
+    assert.match(await page.locator('#greeting-target-banner').innerText(),/1\/10/);
+    await page.evaluate(async()=>{
+        // Simulate next-login server history loaded before the device sends its queue.
+        const backup={type:'session',ownerId:authActiveUser.id,eventId:'se_recovered',sessionType:'study',
+            timestamp:new Date().toISOString(),data:{durationMs:380000}};
+        analyticsQueue.push(backup);
+        persistAnalyticsQueue();
+        await flushAnalytics();
+        analyticsQueue.push({...backup});
+        await flushAnalytics();
+    });
+    assert.match(await overlay.innerText(),/2\/10/);
+    assert.equal(await page.evaluate(()=>authActiveUser.analytics.filter(e=>e.type==='session').length),2);
     assert.deepEqual(errors,[]);
 });

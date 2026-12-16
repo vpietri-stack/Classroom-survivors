@@ -94,11 +94,17 @@ profiles. An offline cached login holds uploads until that profile reconnects.
 The server remains responsible for authenticating every request.
 
 An authenticated student can continue online even when caching the profile
-fails. The save watchdog also covers a silent sign-in attempt. If writing the
-entire analytics queue fails, the app tries a smaller per-owner copy of the
-completion, keeping any older queue intact. On login it merges by event ID.
-An explicit acknowledgement removes the extra copy. If the Study result has
-neither an acknowledgement nor a durable copy, keep the page open to retry.
+fails. The save watchdog also covers a silent sign-in attempt. A smaller
+per-owner copy of pending completions survives a failed full queue write or
+a separate tab replacing that queue. Login merges by event ID. Only an
+explicit acknowledgement removes a pending completion. An exercise-only
+response cannot clear another tab's newer spaced-review state.
+
+Keep the page open to retry when the Study result has neither a receipt nor
+a durable copy. The result holds the screenshot reminder and target until
+confirmation. On a late receipt, merge any missing session into the local
+history once and refresh the result and home target displays. Eligibility
+rules remain in the existing counter.
 
 ## 2. Session token lifecycle
 

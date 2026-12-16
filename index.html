@@ -329,6 +329,7 @@
                             add({ step: 'asset-probe', asset, assetVersion, durationMs: elapsed() - start,
                                 status: response.status, result: !response.ok ? 'http-error' : matches ? 'ok' : 'wrong-type' });
                             if (response.body) response.body.cancel().catch(() => {});
+                            if (response.ok && matches) window.studentBoot?.probeSucceeded?.();
                         }, error => add({ step: 'asset-probe', asset, assetVersion, durationMs: elapsed() - start,
                             result: error?.name === 'AbortError' ? 'timeout' : 'no-response' }))
                         .finally(() => clearTimeout(deadline));
@@ -384,6 +385,50 @@
         }
         window.studentBoot = {
             ready: false, failed: false, pending: null, deadline: null, timedOut: false,
+            retryPage: new URLSearchParams(location.search).get('bb_boot_retry') === '1',
+            probeOk: !window.BanBanFeedback,
+            probeSucceeded() { this.probeOk = true; this.tryRecovery(); },
+            // Several dependent classic scripts may have partially executed.
+            // Replaying individual tags can redeclare globals or bind handlers
+            // twice. Start one clean document, preserving the original order.
+            tryRecovery() {
+                if (!this.failed || this.ready || this.reloading || this.retryPage || !this.probeOk ||
+                    !this.parsed || navigator.onLine === false || this.reporting || window.authLoading) return;
+                // Leave login forms and account choices alone while in use.
+                if (!this.shellFailed && !this.pending && !this.testMode) return;
+                if (this.pending) {
+                    if (!this.canResume || !this.pending.id || this.pending !== window.authActiveUser) return;
+                    try {
+                        if (localStorage.getItem('activeUserId') !== this.pending.id) return;
+                        sessionStorage.setItem('bbBootProfile', JSON.stringify({ id:this.pending.id, at:Date.now() }));
+                    } catch { return; }
+                }
+                this.reloading = true;
+                this.clearDeadline();
+                document.getElementById('studentBootMessage').textContent = '正在重新加载课程…';
+                const next = new URL(location.href);
+                next.searchParams.set('bb_boot_retry', '1');
+                location.replace(next.href);
+            },
+            takeProfile() {
+                try {
+                    const raw = sessionStorage.getItem('bbBootProfile');
+                    sessionStorage.removeItem('bbBootProfile');
+                    if (!this.retryPage || !raw) return;
+                    const { id, at } = JSON.parse(raw);
+                    const age = Date.now() - at;
+                    if (!(age >= 0 && age < 60000) || !id || id !== localStorage.getItem('activeUserId')) return;
+                    const profiles = JSON.parse(localStorage.getItem('savedUsers') || '[]');
+                    const index = profiles.findIndex(user => user.id === id);
+                    if (index >= 0) return { profiles, index };
+                } catch { /* the regular profile picker is still available */ }
+            },
+            clearRetryFlag() {
+                if (!this.retryPage) return;
+                const clean = new URL(location.href);
+                clean.searchParams.delete('bb_boot_retry');
+                try { history.replaceState(history.state, '', clean.href); } catch {}
+            },
             clearDeadline() {
                 clearTimeout(this.deadline);
                 this.deadline = null;
@@ -410,19 +455,26 @@
             if (attrs && ('studentRuntime' in attrs || 'bbBootAsset' in attrs)) {
                 window.BanBanFeedback?.failedAsset(event.target);
                 window.BanBanFeedback?.issue('lesson', true);
-            }
-            if (attrs && 'studentRuntime' in attrs) {
                 studentBoot.failed = true;
+                if ('bbBootAsset' in attrs) studentBoot.shellFailed = true;
                 if (studentBoot.pending && typeof showStudentBootStatus === 'function') showStudentBootStatus('课程加载失败。', true);
                 else {
                     const status = document.getElementById('studentBootStatus');
                     const retry = document.getElementById('studentBootRetry');
                     if (status && !status.hidden && retry) {
                         studentBoot.clearDeadline();
+                        document.getElementById('studentBootMessage').textContent = '课程加载失败。';
                         retry.hidden = false;
                     }
                 }
             }
+        }, true);
+        document.addEventListener('DOMContentLoaded', () => {
+            studentBoot.parsed = true;
+            studentBoot.tryRecovery();
+        }, { once:true });
+        document.addEventListener('click', event => {
+            if (event.target.closest?.('[data-bb-report]')) studentBoot.reporting = true;
         }, true);
         // This first wait is for the sign-in shell. A later post-sign-in wait gets its own deadline.
         studentBoot.armDeadline();
@@ -430,7 +482,7 @@
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
     <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-16b"></script>
     <script>
-        if (typeof startStudentShell === 'function') startStudentShell();
+        if (!studentBoot.shellFailed && typeof startStudentShell === 'function') startStudentShell();
     </script>
 
     <link fetchpriority="low" data-student-runtime rel="stylesheet" href="lib/student-tailwind.css?v=1">

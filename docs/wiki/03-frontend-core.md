@@ -19,6 +19,21 @@ Conservation, selection boundaries and legacy compatibility are covered by
 
 ## Student startup
 
+The controlling service worker gives a same-origin script or stylesheet one
+extra network attempt on transient HTTP failure or an HTML response. POSTs
+and the diagnostic probe bypass it. A failed required resource can leave
+other classic scripts only partially initialized. Once sign-in succeeds,
+a successful diagnostic probe permits **one** clean document retry. With
+feedback disabled, a known failed resource can retry without a probe.
+The shell itself can retry before sign-in. A slow file alone never triggers
+a reload. Login fields, feedback in progress and offline profiles are left alone.
+
+`bb_boot_retry=1` prevents another automatic retry and is removed when ready.
+A short-lived, single-use `sessionStorage.bbBootProfile` holds only the selected
+profile ID and time. It restores the same active profile through ordinary
+authentication, without putting credentials into the URL or the retry record.
+A persistent failure leaves reload and feedback available.
+
 PU3 Unit 3 page 35 uses the existing AssetCache/IndexedDB system for its six
 infographics and six binary audio packs. Group token `pu3-u3-p35-v2` invalidates
 the earlier media only. `getBlobUrl(path, { race: true })` retains memory/IDB-first

@@ -11,6 +11,8 @@
     "test_study_resume.js",
     "test_game_resume.js",
     "test_student_startup_browser.js",
+    "test_banban_startup_recovery_browser.js",
+    "test_banban_worker_recovery.js",
     "test_game_resume_browser.js",
     "test_study_resume_state.js",
     "test_study_resume_browser.js",

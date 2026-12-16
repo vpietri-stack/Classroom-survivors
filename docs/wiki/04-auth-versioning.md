@@ -12,7 +12,7 @@ against account changes. Existing note eligibility and completion rules remain.
 
 ## Student startup stages
 
-The student entry point can authenticate before its lesson runtime finishes loading. The authorized account is held until the runtime is ready. The shell displays course loading and a reload option if startup stalls or a required resource fails. The dashboard keeps its existing startup path.
+The student entry point can authenticate before its lesson runtime finishes loading. The authorized account is held until the runtime is ready. The shell displays course loading and a reload option if startup stalls or a required resource fails. See [startup recovery](03-frontend-core.md#student-startup) for the one-time retry and profile handoff. The dashboard keeps its existing startup path.
 
 # Authentication, Sessions & Version Watchdog
 

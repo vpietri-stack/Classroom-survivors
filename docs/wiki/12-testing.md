@@ -21,6 +21,12 @@ browser test uses the Study card's retry button.
 
 ## Student startup coverage
 
+`test_banban_startup_recovery_browser.js` blocks groups of prerequisites,
+keeps a file unavailable across a retry and checks shell failures, wrong
+content types, sign-in continuity and reporting. It also supports
+`BANBAN_WEBKIT=1`. `test_banban_worker_recovery.js` uses a real Chromium
+service worker on loopback to check execution order and bounded retries.
+
 The startup browser fixture holds lesson scripts and styles, checks the real form reaches a mocked login endpoint, then releases the assets and verifies the assigned lesson and distinct timing marks.
 
 The browser startup test intercepts Phaser and speech model requests, then checks that a fresh login form and saved profiles render independently. The game recovery browser suite exercises on-demand UNO loading during a resume.

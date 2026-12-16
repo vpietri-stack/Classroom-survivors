@@ -40,13 +40,16 @@ self.addEventListener('fetch', (event) => {
   // not this worker's normal revalidation/fallback path.
   if (url.searchParams.get('bb_asset_probe') === '1' && /\.(?:js|css)$/.test(url.pathname)) return;
 
-  // Bypass the HTTP cache entirely: revalidate from the network every time.
-  // The browser still honors 304 Not-Modified, so unchanged files are cheap.
+  // Retry a transient script/style response before the parser runs scripts
+  // that depend on it. A network exception already has one cache fallback.
+  const code = (req.destination === 'script' || req.destination === 'style') &&
+    /\.(js|css)$/.test(url.pathname);
   event.respondWith(
-    fetch(req, { cache: 'no-cache', redirect: 'follow' })
-      .catch(() => {
-        // If offline, fall back to whatever the browser has (best effort).
-        return fetch(req);
-      })
+    fetch(req, { cache: 'no-cache', redirect: 'follow' }).then(response => {
+      const html = response.ok && /^text\/html\b/i.test(response.headers.get('content-type') || '');
+      if (!code || (!html && response.status !== 408 && response.status < 500)) return response;
+      return fetch(req, { cache: 'reload' }).catch(() => response).then(retry =>
+        retry.ok && /^text\/html\b/i.test(retry.headers.get('content-type') || '') ? Response.error() : retry);
+    }, () => fetch(req))
   );
 });

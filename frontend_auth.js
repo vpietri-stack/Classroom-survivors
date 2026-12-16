@@ -1223,7 +1223,9 @@ function markStudentStartup(stage) {
 function startStudentShell() {
     const boot = window.studentBoot;
     const testMode = new URLSearchParams(location.search).get('testMode') === 'true';
-    if (!testMode) {
+    boot.testMode = testMode;
+    const retryProfile = !testMode && boot.takeProfile?.();
+    if (!testMode && !retryProfile) {
         initAuth();
         document.getElementById('studentBootStatus').hidden = true;
         boot.clearDeadline?.();
@@ -1234,15 +1236,22 @@ function startStudentShell() {
     document.addEventListener('DOMContentLoaded', () => {
         boot.ready = !boot.failed && typeof loadContent === 'function' && !!window.StudyRuntime;
         if (!boot.ready) {
-            if (testMode || boot.pending) showStudentBootStatus('课程加载失败。', true);
+            if (testMode || retryProfile || boot.pending) showStudentBootStatus('课程加载失败。', true);
             return;
         }
         boot.clearDeadline?.();
+        boot.clearRetryFlag?.();
         window.BanBanFeedback?.mark('runtime-ready');
         if (boot.timedOut) window.BanBanFeedback?.issue('lesson', false);
         document.getElementById('studentRuntimeContent').hidden = false;
         document.getElementById('studentBootStatus').hidden = true;
         if (testMode) initAuth();
+        if (retryProfile) {
+            const { profiles, index } = retryProfile;
+            showProfileSelection(profiles);
+            const selected = document.querySelectorAll('#profile-list .profile-btn')[index];
+            void loginWithProfile(profiles[index], selected);
+        }
         if (boot.pending && authActiveUser === boot.pending) finishLogin();
         boot.pending = null;
     }, { once: true });
@@ -1262,12 +1271,8 @@ document.addEventListener('DOMContentLoaded', () => {
 // sign-in recovery asks for sign-in again. Queued progress still follows the
 // existing persistence and navigation/flush hooks.
 //
-// SAVE-BLOCKED DETECTOR (2026-09-16, "Val PC uBlock"): consecutive NETWORK
-// failures (fetch threw — blocked/offline) with the page itself loading fine
-// means a content-blocker or captive portal is eating our API host, NOT a
-// server problem. After N straight network failures, show a distinct banner
-// telling the user to check their ad-blocker — the update banner's
-// "re-enter password" wording would send them down the wrong path.
+// Consecutive missing responses do not identify a particular network cause.
+// Keep this retry separate from version and authentication prompts.
 let _netFailStreak = 0;
 const NET_FAIL_BANNER_AFTER = 5;
 let _netBannerShown = false;
@@ -2041,8 +2046,10 @@ function finishLogin() {
     const boot = window.studentBoot;
     if (boot && !boot.ready) {
         boot.pending = authActiveUser;
+        boot.canResume = !_offlineFallback;
         showStudentBootStatus(boot.failed ? '课程加载失败。' : '正在加载课程…', boot.failed);
         if (!boot.failed) boot.armDeadline?.(() => showStudentBootStatus('课程仍在加载…', true));
+        else if (!_offlineFallback) boot.tryRecovery?.();
         return;
     }
 

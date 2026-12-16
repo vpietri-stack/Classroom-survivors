@@ -28,11 +28,9 @@ var selectedClassContent = null;
 
 // --- AUTH & ANALYTICS STATE ---
 var authActiveUser = typeof authActiveUser === 'undefined' ? null : authActiveUser;
-// NOTE: analyticsQueue is intentionally NOT reset to [] on script load. It is
-// hydrated from localStorage (see loadPersistedAnalyticsQueue) so events that
-// could not be delivered before the app was killed/closed are retried on the
-// next launch instead of being lost.
-var analyticsQueue = loadPersistedAnalyticsQueue();
+// The runtime may load before OR after sign-in. Hydrate only at the shared
+// student login boundary, before even the first diagnostic event is queued.
+var analyticsQueue = [];
 var analyticsFlushTimer = null;
 
 // --- PERSISTENT ANALYTICS QUEUE (survives killed app / closed tab) ---
@@ -76,27 +74,33 @@ function reloadAnalyticsQueueForActiveUser() {
 
 /**
  * In-memory session reset (2026-09-16, cross-account): clears the volatile
- * leftovers of the previous login (SR pending triple, debounce timer,
- * page-session breadcrumb) BEFORE hydrating the new account's persisted
- * state. Idempotent; safe to call when nothing is set.
+ * leftovers of the previous login before hydrating the next account. Leave
+ * the restart breadcrumb alone until finishLogin has read it.
  */
 function resetInMemorySessionState() {
     try {
         srPendingState = null;
         srIncrementSession = false;
         srPendingSeq = 0;
+        srPendingDelta = null;
+        srPendingIsDelta = false;
+        confirmedSrSeq = 0;
+        analyticsQueue = [];
         if (typeof analyticsFlushTimer !== 'undefined' && analyticsFlushTimer) {
             clearTimeout(analyticsFlushTimer);
             analyticsFlushTimer = null;
         }
     } catch { /* non-fatal */ }
-    try {
-        if (typeof csNewPageSession === 'function') csNewPageSession();
-    } catch { /* cs breadcrumb lives in frontend_auth — may be undefined here */ }
 }
 
 function persistAnalyticsQueue() {
     try {
+        // Session-first sorting must not make an unconfirmed completion the
+        // first victim of a long offline run. Bound all event producers here.
+        while (analyticsQueue.length > 500) {
+            const expendable = analyticsQueue.findIndex(e => e?.type !== 'session');
+            analyticsQueue.splice(Math.max(0, expendable), 1);
+        }
         // Only persist when there is genuinely unsent work.
         if (!analyticsQueue || analyticsQueue.length === 0) {
             localStorage.removeItem(persistedQueueKey());
@@ -173,6 +177,8 @@ function loadPersistedSR() {
             // full profile state if present, else hold the delta alone — the
             // flush ships srPendingDelta either way.
             if (parsed && parsed.__srDelta && parsed.delta) {
+                srPendingDelta = parsed.delta;
+                srPendingIsDelta = true;
                 try {
                     const saved = JSON.parse(localStorage.getItem('savedUsers') || '[]');
                     const me = saved.find(u => authActiveUser && u.id === authActiveUser.id);

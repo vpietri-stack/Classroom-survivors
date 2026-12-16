@@ -102,9 +102,11 @@ test('mobile Study feedback reaches the inbox; retry and load probe report disti
         assert.ok(report.diagnostics.events.some(e => e.step==='save-result' && e.persisted && e.queued===2));
         assert.ok(report.diagnostics.events.some(e => e.step==='asset-probe' && e.result==='wrong-type'));
         await page.getByRole('button',{name:'返回',exact:true}).click();
-        await page.evaluate(async () => { await fetch('/control/allow'); await flushAnalytics(); });
+        await page.evaluate(() => fetch('/control/allow').then(r => r.ok));
+        await page.getByRole('button',{name:'重试保存'}).click();
         await page.getByText('本次学习记录已保存').waitFor();
         assert.equal(await page.getByRole('button',{name:'报告此问题'}).count(),0);
+        assert.equal(await page.getByRole('button',{name:'重试保存'}).count(),0);
         await page.goto(base+'/inbox');
         await page.getByRole('button',{name:/BB-/}).click();
         await page.getByText(/local queue persisted/).first().waitFor();

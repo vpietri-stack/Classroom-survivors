@@ -82,15 +82,16 @@ global key exists, copy then delete the global — so pre-09-16 installs keep th
 `activeUserId`, `csSessionToken` (deliberately device-wide), `csPageHeartbeat`/`csCleanUnload`
 (page-lifecycle breadcrumbs). See [Data Model](11-data-model.md) for the full localStorage inventory.
 
-Three helpers make the switch safe, all called from `saveUserToLocalAndStart()`
-(frontend_auth.js:1593) **in this order**:
-1. `resetInMemorySessionState()` — clears the *previous* login's volatile leftovers first
-   (`srPendingState`/`srIncrementSession`/`srPendingSeq`, the debounce timer, and mints a fresh
-   `csPageSessionId`).
-2. `authActiveUser = user` — only then is the active user assigned, because the scoped-key helpers
-   read the id off it.
-3. `reloadAnalyticsQueueForActiveUser()` + `loadPersistedSR()` — hydrate *this* account's
-   persisted queue and pending SR.
+Both saved-profile and password login reach `finishLogin()` after the runtime is
+ready. Before any restart or login event can overwrite a durable queue, clear
+the old volatile state and receipt set, then restore the selected student's
+queue, pending SR and confirmation watermark. Read the restart breadcrumb
+before minting a new page session. Selecting a profile after scripts load and
+signing in while scripts are still deferred must produce the same result.
+
+A student tab keeps its own login token in memory even if another tab switches
+profiles. An offline cached login holds uploads until that profile reconnects.
+The server remains responsible for authenticating every request.
 
 ## 2. Session token lifecycle
 
@@ -116,7 +117,7 @@ Three helpers make the switch safe, all called from `saveUserToLocalAndStart()`
 
 ## 3. Analytics flush pipeline
 
-State: `analyticsQueue` is hydrated from localStorage (`csAnalyticsQueue_<id>`) at script load —
+State: `analyticsQueue` is hydrated from localStorage (`csAnalyticsQueue_<id>`) at student sign-in —
 `teaching_content.js` (`loadPersistedAnalyticsQueue` / `persistAnalyticsQueue`). Queueing:
 `queueExerciseEvent()` (:164), `queueSessionEvent()` (:211), `queueDeviceInfoEvent()` — each event
 carries a stable `eventId` + page-session `ps` stamp + **`ownerId`** (2026-09-16a), then
@@ -142,9 +143,9 @@ flowchart TD
       PH --> LB["csLastBreathBeacon(cause) — diagnostic device event, fires even with empty queue (:818)"]
     end
     subgraph login paths
-      FIN["finishLogin()"] --> LF["flushAnalyticsOnLogin() — force beacon, non-blocking (:787)"]
+      FIN["finishLogin()"] --> LF["flushAnalyticsOnLogin() — non-blocking beacon"]
       FIN --> RD["csDetectRestartAndQueueDiagnostic() — one diagnostic:'restart' event after a hard kill"]
-      FIN --> DR["drain backlog via scheduleAnalyticsFlush"]
+      FIN --> DR["request a receipt immediately for a queued session"]
     end
     subgraph completion paths
       GO["study/VS/uno/gomoku game-over"] --> DL["flushAnalyticsWithDeadline(4000) (:756) — AWAIT before end screen"]
@@ -153,11 +154,19 @@ flowchart TD
 
 | Flush path | Trigger | Transport | Queue cleared? |
 |---|---|---|---|
-| `scheduleAnalyticsFlush` → `flushAnalytics` (:325, :544) | every queued event | `fetch` `keepalive:true` | only on full ack |
+| `scheduleAnalyticsFlush` → `flushAnalytics` (:325, :544) | debounced queue | small first request uses keepalive, large or failed foreground uploads use ordinary fetch | only on full ack |
 | `flushAnalyticsViaBeacon` (:472) | `pagehide` / `visibilitychange:hidden` | `navigator.sendBeacon` (text/plain Blob), fallback `fetch keepalive`; token+appKey travel in the **body** because SWA drops query params on POST | **never** — server de-dup by `eventId` makes re-send idempotent |
-| `flushAnalyticsOnLogin` (:787) | student login, immediately | forced beacon (`{force:true}`) | never (2026-08-28a startup-kill fix) |
+| `flushAnalyticsOnLogin` (:787) | student login, immediately | beacon if queued | never (2026-08-28a startup-kill fix) |
 | `flushAnalyticsWithDeadline(4000)` (:756) | game-over / session-complete screens (callers **await**) | retried `flushAnalyticsOnGameOver()` (:732, 3 attempts @ `400 * attempt` ms) raced against the deadline | via inner `flushAnalytics` |
 | `csLastBreathBeacon` (:818) | pagehide/beforeunload/hidden | one-shot `device` event with `diagnostic:'lastBreath'` + breadcrumb snapshot | n/a (diagnostic only) |
+
+Only one foreground batch per login can consume pending SR. A foreground
+retry uses ordinary fetch after a connection failure, even for a tiny payload.
+The end screen waits up to 4 seconds. An unfinished connection gets an abort
+signal after 12 seconds. A session still awaiting confirmation has three
+additional visible-page retries after 5, 15 and 45 seconds. Coming online,
+returning to the page, manual retry and the next login also seek a receipt.
+The Study card's retry resends existing event IDs without finalizing again.
 
 **Ack discipline (2026-09-03a, "Doris silent-200")** — `flushAnalytics` drains the
 persisted queue only when the response's `addedEventIds` ∪ `duplicateEventIds` accounts for

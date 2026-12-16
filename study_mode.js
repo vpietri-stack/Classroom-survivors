@@ -1448,6 +1448,7 @@ async function finishStudySession() {
     const previewNote = window.PreviewNotes ? PreviewNotes.completeStudy() : null;
     const previewOwner = previewNote && STUDY_STATE.previewNote.owner;
     const completedStudyStart = STUDY_STATE.startTime;
+    const completedUser = authActiveUser;
     STUDY_STATE.srFinalized = true;
     if (!parks && !STUDY_STATE.pictureBook) finalizeSession(srStudyResults, true, window.StudyRecovery && StudyRecovery.runId());
 
@@ -1468,6 +1469,7 @@ async function finishStudySession() {
     // persisted queue for the next-login drain).
     if (typeof flushAnalyticsWithDeadline === 'function') await flushAnalyticsWithDeadline(4000);
     else flushAnalyticsOnGameOver(); // Reliable flush with retry on session end
+    if (completedUser !== authActiveUser || STUDY_STATE.startTime !== completedStudyStart || STUDY_STATE.active === false) return;
     if (previewNote && (!STUDY_STATE.active || STUDY_STATE.startTime !== completedStudyStart || !authActiveUser || authActiveUser.id !== previewOwner)) return;
 
     if (parks && (!STUDY_STATE.active || STUDY_STATE.startTime !== completedStudyStart || !authActiveUser || authActiveUser.id !== parksOwner)) return;
@@ -1480,6 +1482,7 @@ async function finishStudySession() {
     const progressHtml = completionId
         ? `<div data-study-save class="mb-4"><p id="study-save-state" data-event-id="${completionId}" role="status">${confirmed
             ? '本次学习记录已保存' : '练习已完成，学习记录还未确认保存。'}</p>
+            <button type="button" class="bb-feedback-action" data-retry-save ${confirmed ? 'hidden' : ''}>重试保存</button>
             <button type="button" class="bb-feedback-action" data-bb-only data-bb-report="save" ${confirmed ? 'hidden' : ''}>报告此问题</button></div>`
         : '';
     const container = document.getElementById('study-game-area');
@@ -1497,6 +1500,19 @@ async function finishStudySession() {
             </div>
         </div>
     `;
+    const retry = container.querySelector('[data-retry-save]');
+    if (retry) retry.onclick = async () => {
+        if (completedUser !== authActiveUser || sessionSaveConfirmed(completionId)) return;
+        retry.disabled = true;
+        retry.textContent = '正在保存…';
+        try {
+            if (_offlineFallback) await retryOfflineLogin();
+            else await flushAnalytics({ foreground: true });
+        } finally {
+            retry.disabled = false;
+            retry.textContent = '重试保存';
+        }
+    };
     updateStudyUI("Session Complete", "");
 }
 

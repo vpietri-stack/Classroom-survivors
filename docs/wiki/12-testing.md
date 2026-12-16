@@ -9,6 +9,16 @@ automatic display, and unchanged completion/library eligibility. It saves the
 combined-menu screenshot under `.checks/resume-notes/` and runs in the full and
 notes suites. Fixtures do not use real student accounts or recordings.
 
+## Practice recovery
+
+`test_banban_recovery_browser.js` uses two synthetic profiles, unavailable writes,
+lost receipts, offline login and a simulated token change in another tab. It runs
+on Chromium by default or local Playwright WebKit with `BANBAN_WEBKIT=1`.
+The WebKit fixture exercises the keepalive fallback because intercepted Blob
+bodies aren't visible to that harness. `test_session_flush_deadline.js` covers
+the ordinary-fetch retry, overlapping batches and queue pressure. The report
+browser test uses the Study card's retry button.
+
 ## Student startup coverage
 
 The startup browser fixture holds lesson scripts and styles, checks the real form reaches a mocked login endpoint, then releases the assets and verifies the assigned lesson and distinct timing marks.

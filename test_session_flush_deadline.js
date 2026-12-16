@@ -731,6 +731,68 @@ function makeUser() {
   ok('a key lookup completing after account switch never posts the old batch', crossAccountPosts === 0 && sandbox.analyticsQueue.length === 0);
   sandbox.getAppKey = oldKeyLoader;
 
+  // ---- 13. No HTTP response on a tiny keepalive POST. The server may have
+  // committed before the connection died. Retry the original IDs/sequence
+  // with ordinary fetch and accept a duplicate receipt as confirmation.
+  store = {};
+  sandbox.authActiveUser = makeUser();
+  sandbox.resetInMemorySessionState();
+  sandbox.resetSaveRecovery();
+  const attempts = [], committed = new Set();
+  sandbox.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    attempts.push({ body, keepalive:options.keepalive });
+    const duplicates = body.events.filter(e => committed.has(e.eventId)).map(e => e.eventId);
+    body.events.forEach(e => committed.add(e.eventId));
+    if (options.keepalive) throw new TypeError('no response');
+    return { ok:true, json:async () => ({ duplicateEventIds:duplicates, srSeq:body.srSeq }) };
+  };
+  const gameId = vm.runInContext(`
+    srPendingState = {vocab:{test:{interval:1}}}; srPendingSeq=1005; srIncrementSession=true;
+    persistPendingSR();
+    queueExerciseEvent("match", "game"); queueSessionEvent("game", {durationMs:350000});
+  `, sandbox);
+  const gameSaved = await sandbox.flushAnalyticsWithDeadline(2000);
+  ok('no-response switches a small completion from keepalive to ordinary fetch',
+      attempts.length === 2 && attempts[0].keepalive && !attempts[1].keepalive);
+  ok('lost receipt recovers the same game and SR without creating new IDs',
+      gameSaved && sandbox.sessionSaveConfirmed(gameId) && committed.size === 2 &&
+      attempts.every(a => a.body.srSeq === 1005 && a.body.incrementSession && a.body.events[0].eventId === gameId));
+
+  // ---- 14. A slow exercise save is still running at completion. Its ACK
+  // must not clear pending SR or substitute for the later session's receipt.
+  let releaseExercise;
+  const held = new Promise(resolve => { releaseExercise = resolve; });
+  const overlap = [];
+  sandbox.fetch = async (url, options) => {
+    const sent = JSON.parse(options.body);
+    overlap.push(sent);
+    if (overlap.length === 1) await held;
+    return {ok:true, json:async () => ({addedEventIds:sent.events.map(e => e.eventId), srSeq:sent.srSeq})};
+  };
+  sandbox.queueExerciseEvent('match','study');
+  const earlier = sandbox.flushAnalytics();
+  const lateId = vm.runInContext(`
+    srPendingState={vocab:{test:{interval:2}}}; srPendingSeq=1006; persistPendingSR();
+    queueSessionEvent("study", {durationMs:350000});
+  `, sandbox);
+  const later = sandbox.flushAnalyticsWithDeadline(2000);
+  releaseExercise();
+  await earlier;
+  ok('only one batch can consume pending progress at once',
+     overlap.length === 1 && !!store.csPendingSRState_student_doris_test && !sandbox.sessionSaveConfirmed(lateId));
+  ok('completion waits for its own receipt after a smaller batch drains',
+     await later && overlap.length === 2 && overlap[1].srSeq === 1006 && sandbox.sessionSaveConfirmed(lateId));
+
+  // ---- 15. Session-first sorting should not evict the unconfirmed session
+  // when another exercise or diagnostic is appended to a full queue.
+  const keepId = sandbox.queueSessionEvent('study',{});
+  vm.runInContext(`for(let i=0;i<502;i++) analyticsQueue.push({type:'exercise',eventId:'q'+i});
+    persistAnalyticsQueue();`, sandbox);
+  ok('a capped queue retains unconfirmed credit ahead of old exercises',
+     sandbox.analyticsQueue.length === 500 && sandbox.analyticsQueue[0].eventId === keepId &&
+     JSON.parse(store.csAnalyticsQueue_student_doris_test)[0].eventId === keepId);
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('TEST CRASH:', e); process.exit(1); });

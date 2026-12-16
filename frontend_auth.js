@@ -24,10 +24,15 @@ window.BanBanFeedback?.version(APP_VERSION);
 // client-supplied student/creator id for scoping.
 const SESSION_TOKEN_KEY = 'csSessionToken';
 
+// Keep this tab's student requests tied to its own login if another tab
+// switches profiles. The dashboard still inherits the stored token.
+let tabSessionToken;
 function getSessionToken() {
+    if (tabSessionToken !== undefined) return tabSessionToken;
     try { return localStorage.getItem(SESSION_TOKEN_KEY) || null; } catch { return null; }
 }
 function setSessionToken(token) {
+    tabSessionToken = token || null;
     try { if (token) localStorage.setItem(SESSION_TOKEN_KEY, token); else localStorage.removeItem(SESSION_TOKEN_KEY); } catch {}
 }
 
@@ -186,7 +191,6 @@ function queuePracticeLifecycle(record) {
     const event = { type: 'practice', ...record, timestamp: new Date().toISOString(),
         eventId: 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10),
         ownerId: authActiveUser.id, ps: csPageSessionId, appVersion: APP_VERSION };
-    if (analyticsQueue.length >= 500) analyticsQueue.splice(0, analyticsQueue.length - 499);
     analyticsQueue.push(event);
     persistAnalyticsQueue();
     if (!authActiveUser.analytics) authActiveUser.analytics = [];
@@ -199,15 +203,6 @@ function queueExerciseEvent(exerciseType, mode, itemDetails = null, customAttemp
     if (!authActiveUser || isTestMode) return;  // Skip recording in test mode
     const durationMs = Date.now() - exerciseStartTime;
 
-    // Backpressure cap (2026-09-16): when saves never succeed (blocker,
-    // offline), the queue would grow until serialization throws and the page
-    // wedges (Val PC log: Invalid string length). Shed the OLDEST exercises
-    // first — the session record + newest work matter most.
-    if (analyticsQueue.length >= 500) {
-        const drop = analyticsQueue.length - 499;
-        analyticsQueue.splice(0, drop);
-    }
-    
     const event = {
         type: 'exercise',
         exerciseType: exerciseType,
@@ -247,6 +242,7 @@ function queueExerciseEvent(exerciseType, mode, itemDetails = null, customAttemp
 
 function queueSessionEvent(sessionType, data) {
     if (!authActiveUser || isTestMode) return;  // Skip recording in test mode
+    saveRetryIndex = 0;
     const event = {
         type: 'session',
         sessionType: sessionType,
@@ -280,7 +276,6 @@ function queueSessionEvent(sessionType, data) {
 // completion, target credit, recovery completion, or SR/session increment.
 function queuePictureBookAccessEvent(id) {
     if (!authActiveUser || isTestMode || window.PreviewNotesState?.find(id)?.kind !== 'picture-book') return;
-    if (analyticsQueue.length >= 500) analyticsQueue.splice(0, analyticsQueue.length - 499);
     const event = { type: 'picture-book-access', data: { id }, timestamp: new Date().toISOString(),
         eventId: 'pb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10), ownerId: authActiveUser.id, ps: csPageSessionId };
     analyticsQueue.push(event);
@@ -467,7 +462,11 @@ function queueDrainReportEvent() {
 
 function scheduleAnalyticsFlush() {
     if (analyticsFlushTimer) clearTimeout(analyticsFlushTimer);
-    analyticsFlushTimer = setTimeout(flushAnalytics, 2000);
+    const owner = authActiveUser;
+    analyticsFlushTimer = setTimeout(() => {
+        analyticsFlushTimer = null;
+        if (owner === authActiveUser) void flushAnalytics();
+    }, 2000);
 }
 
 // --- RESTART TELEMETRY (2026-08-26a, "Doris mid-session reload" round 2) -----
@@ -604,11 +603,17 @@ function bindUnloadAnalyticsFlush() {
     if (_unloadFlushBound) return;
     _unloadFlushBound = true;
 
-    const sendNow = () => flushAnalyticsViaBeacon();
+    const sendNow = () => flushAnalyticsViaBeacon().catch(() => {});
     const retryPending = () => {
-        if (authActiveUser && analyticsQueue.length) scheduleAnalyticsFlush();
+        if (!authActiveUser) return;
+        if (_offlineFallback) { void retryOfflineLogin(); return; }
+        if (analyticsQueue.length) {
+            if (analyticsQueue.some(e => e?.type === 'session')) void flushAnalytics({ foreground: true });
+            else scheduleAnalyticsFlush();
+        }
     };
     window.addEventListener('online', retryPending);
+    window.addEventListener('pageshow', event => { if (event.persisted) retryPending(); });
     // `pagehide` is the modern, reliable unload signal (covers mobile Safari).
     // `visibilitychange` -> hidden catches tab switches / app backgrounding on
     // iOS where pagehide may not fire promptly.
@@ -619,11 +624,8 @@ function bindUnloadAnalyticsFlush() {
     });
 }
 
-async function flushAnalyticsViaBeacon(opts = {}) {
-    // The empty-queue guard normally skips idle unloads. opts.force lets the
-    // login path fire a best-effort beacon even though the debounced flush
-    // hasn't run yet (2026-08-28a startup-kill blind-spot fix).
-    if (!authActiveUser || (analyticsQueue.length === 0 && !opts.force)) return;
+async function flushAnalyticsViaBeacon() {
+    if (!authActiveUser || _offlineFallback || !analyticsQueue.length) return;
 
     const owner = authActiveUser;
     const events = analyticsQueue.filter(e => e && (!e.ownerId || e.ownerId === owner.id));
@@ -632,12 +634,12 @@ async function flushAnalyticsViaBeacon(opts = {}) {
     const incrementSession = srIncrementSession;
 
     const body = { studentId: owner.id, events };
-    if (srPayload && srPendingSeq) {
+    if (srPayload && srPendingSeq > confirmedSrSeq) {
         body.srState = srPendingIsDelta && srPendingDelta ? srPendingDelta : srPayload;
         body.srSeq = srPendingSeq;
         if (srPendingIsDelta && srPendingDelta) body.srDelta = true;
-    } else if (srPayload) body.srState = srPayload;
-    if (incrementSession) body.incrementSession = true;
+        if (incrementSession) body.incrementSession = true;
+    }
 
     const token = getSessionToken();
     const appKey = await getAppKey();
@@ -680,7 +682,7 @@ async function flushAnalyticsViaBeacon(opts = {}) {
                 headers: { 'Content-Type': 'application/json' },
                 body: payload,
                 keepalive: true
-            });
+            }).catch(() => {});
             sent = true;
         } catch { sent = false; }
     }
@@ -713,12 +715,57 @@ function confirmStudyReceipts(events) {
     const indicator = document.getElementById('study-save-state');
     if (indicator && sessionSaveConfirmed(indicator.dataset.eventId)) {
         indicator.textContent = '本次学习记录已保存';
-        indicator.closest('[data-study-save]')?.querySelector('button')?.setAttribute('hidden', '');
+        indicator.closest('[data-study-save]')?.querySelectorAll('button').forEach(button => { button.hidden = true; });
     }
 }
 
+// Only one foreground POST can consume an owner's pending SR at a time.
+let saveInFlight = null;
+let preferForegroundSave = false;
+let saveRetryTimer = null, saveRetryIndex = 0;
+const saveRetryDelays = [5000, 15000, 45000];
+
+function clearSaveRetries() {
+    clearTimeout(saveRetryTimer);
+    saveRetryTimer = null;
+    saveRetryIndex = 0;
+    preferForegroundSave = false;
+}
+
+function resetSaveRecovery() {
+    clearSaveRetries();
+    saveInFlight = null;
+    confirmedStudyReceipts.clear();
+    noteFlushNetworkSuccess();
+}
+
+function scheduleCompletionRetry(owner) {
+    if (saveRetryTimer || saveRetryIndex >= saveRetryDelays.length ||
+        !analyticsQueue.some(e => e?.type === 'session') || document.visibilityState === 'hidden') return;
+    saveRetryTimer = setTimeout(() => {
+        saveRetryTimer = null;
+        if (authActiveUser === owner && document.visibilityState !== 'hidden' &&
+            analyticsQueue.some(e => e?.type === 'session')) void flushAnalytics({ foreground: true });
+    }, saveRetryDelays[saveRetryIndex++]);
+}
+
 async function flushAnalytics(opts = {}) {
-    if (!authActiveUser || analyticsQueue.length === 0) return;
+    const owner = authActiveUser;
+    if (!owner || _offlineFallback || !analyticsQueue.length) return;
+    if (saveInFlight?.owner === owner) return saveInFlight.promise;
+    if (typeof analyticsFlushTimer !== 'undefined' && analyticsFlushTimer) {
+        clearTimeout(analyticsFlushTimer);
+        analyticsFlushTimer = null;
+    }
+    const flight = { owner };
+    saveInFlight = flight;
+    flight.promise = sendAnalyticsBatch(opts).finally(() => {
+        if (saveInFlight === flight) saveInFlight = null;
+    });
+    return flight.promise;
+}
+
+async function sendAnalyticsBatch(opts) {
 
     // Cross-account guard (2026-09-16): drop events owned by a DIFFERENT
     // login instead of flushing them under this account's name. (Pre-scoped
@@ -791,7 +838,8 @@ async function flushAnalytics(opts = {}) {
         if (incrementSession) body.incrementSession = true;
     }
 
-    let batchId, reachedHttp = false, shrunkWithoutSr = false;
+    let batchId, reachedHttp = false, shrunkWithoutSr = false, requestTimer;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
     try {
         // keepalive:true lets the browser complete the request even if the page
         // is being torn down (WeChat/iOS WebView killing the tab right after
@@ -823,17 +871,22 @@ async function flushAnalytics(opts = {}) {
             ? new TextEncoder().encode(bodyJson).length : bodyJson.length * 3;
         // Browser keepalive has a small shared byte budget. Allow a larger
         // foreground retry to drain without relying on that budget.
-        const keepalive = wireBytes <= 48 * 1024;
+        const foreground = (opts.foreground || preferForegroundSave) && document.visibilityState !== 'hidden';
+        const keepalive = !foreground && wireBytes <= 48 * 1024;
         if (batch) feedback?.evidence?.('save-send', {
             batch, queued: analyticsQueue.length,
             sessions: events.filter(e => e.type === 'session').length,
             exercises: events.filter(e => e.type === 'exercise').length,
             bytes: wireBytes, keepalive
         });
+        // The completion screen has its own shorter deadline. Also release a
+        // wedged connection so it can't block later foreground saves forever.
+        if (controller) requestTimer = setTimeout(() => controller.abort(), 12000);
         const response = await apiFetch(`${API_BASE}/saveAnalytics`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: bodyJson,
+            signal: controller?.signal,
             keepalive
         }, { batch, owner: ownerAtSend });
         reachedHttp = true;
@@ -855,7 +908,7 @@ async function flushAnalytics(opts = {}) {
                     if (srPayload && !srPendingState) { srPendingState = srPayload; srPendingSeq = srSeqAtSend; srPendingDelta = srWire; srPendingIsDelta = srIsDelta; }
                     if (incrementSession) srIncrementSession = true;
                     if (typeof persistPendingSR === 'function') persistPendingSR();
-                    return await flushAnalytics({ ...opts, _retried: true });
+                    return await sendAnalyticsBatch({ ...opts, _retried: true });
                 }
             }
             // Do not infer a newer app version from an authentication failure.
@@ -880,8 +933,8 @@ async function flushAnalytics(opts = {}) {
         });
         if (authActiveUser !== ownerAtSend) return;
         const acked = new Set([
-            ...((resBody && resBody.addedEventIds) || []),
-            ...((resBody && resBody.duplicateEventIds) || [])
+            ...(Array.isArray(resBody?.addedEventIds) ? resBody.addedEventIds : []),
+            ...(Array.isArray(resBody?.duplicateEventIds) ? resBody.duplicateEventIds : [])
         ]);
         const accounted = events.every(e => !e.eventId || acked.has(e.eventId));
         window.BanBanFeedback?.mark(accounted ? 'save-ack-complete' : 'save-ack-incomplete');
@@ -895,6 +948,7 @@ async function flushAnalytics(opts = {}) {
         const srvSeq = (resBody && typeof resBody.srSeq === 'number') ? resBody.srSeq : null;
         if (typeof noteFlushNetworkSuccess === 'function') noteFlushNetworkSuccess();
         if (accounted) {
+            clearSaveRetries();
             const sentSet = new Set(events);
             analyticsQueue = analyticsQueue.filter(e => !sentSet.has(e));
             const persisted = persistAnalyticsQueue();
@@ -930,6 +984,7 @@ async function flushAnalytics(opts = {}) {
             if (srPayload && !srPendingState) { srPendingState = srPayload; srPendingSeq = srSeqAtSend; srPendingDelta = srWire; srPendingIsDelta = srIsDelta; }
             if (incrementSession) srIncrementSession = true;
             const persisted = persistAnalyticsQueue();
+            scheduleCompletionRetry(ownerAtSend);
             feedback?.evidence?.('save-result', {
                 batch, result: resBody ? 'incomplete-ack' : 'invalid-ack',
                 queued: analyticsQueue.length, persisted
@@ -939,7 +994,11 @@ async function flushAnalytics(opts = {}) {
         if (authActiveUser !== ownerAtSend) return;
         // Network threw (blocked/offline/timeout) — track the streak for the
         // save-blocked banner, then re-queue + restore SR as before.
-        if (!reachedHttp && typeof noteFlushNetworkFailure === 'function') noteFlushNetworkFailure();
+        if (!reachedHttp) {
+            preferForegroundSave = true;
+            noteFlushNetworkFailure();
+        }
+        if (_updateBannerReason !== 'save-401') scheduleCompletionRetry(ownerAtSend);
         window.BanBanFeedback?.mark('save-failed');
         window.BanBanFeedback?.issue('save', true);
         console.warn('Failed to flush analytics:', e);
@@ -951,6 +1010,8 @@ async function flushAnalytics(opts = {}) {
         window.BanBanFeedback?.evidence?.('save-result', {
             batch: batchId, result: 'retry-pending', queued: analyticsQueue.length, persisted
         });
+    } finally {
+        clearTimeout(requestTimer);
     }
 }
 
@@ -966,15 +1027,16 @@ async function flushAnalytics(opts = {}) {
  * login drain cover the rest.)
  */
 async function flushAnalyticsOnGameOver() {
-    const MAX_RETRIES = 3;
-    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-        const queueLen = analyticsQueue.length;
-        if (!authActiveUser || queueLen === 0) return; // nothing to send
-        await flushAnalytics();
-        // If queue drained, the flush succeeded.
-        if (analyticsQueue.length < queueLen || analyticsQueue.length === 0) return;
-        // Still queued — wait briefly then retry.
-        if (attempt < MAX_RETRIES) await new Promise(r => setTimeout(r, 400 * attempt));
+    const owner = authActiveUser;
+    const completion = analyticsQueue.slice().reverse().find(e => e?.type === 'session');
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        if (!owner || owner !== authActiveUser || !analyticsQueue.length || _offlineFallback) return;
+        await flushAnalytics({ foreground: attempt > 1 });
+        // An exercise-only POST already in flight can drain part of the queue
+        // without touching the completion that the result card is waiting for.
+        if (owner !== authActiveUser || !analyticsQueue.length || _updateBannerReason === 'save-401' ||
+            (completion && sessionSaveConfirmed(completion.eventId))) return;
+        if (attempt < 3) await new Promise(r => setTimeout(r, 400 * attempt));
     }
 }
 
@@ -1022,7 +1084,7 @@ async function flushAnalyticsWithDeadline(maxMs = 4000) {
  */
 function flushAnalyticsOnLogin() {
     // Fire-and-forget — do NOT await. The login device event must leave NOW.
-    return flushAnalyticsViaBeacon({ force: true }).catch(() => {});
+    return flushAnalyticsViaBeacon().catch(() => {});
 }
 
 /**
@@ -1129,7 +1191,7 @@ async function trySilentRelogin() {
         }, { owner });
         if (!response.ok) return false;
         const data = await response.json();
-        if (!data || !data.token || owner !== authActiveUser) return false;
+        if (!data || !data.token || owner !== authActiveUser || (data.id && data.id !== owner.id)) return false;
 
         setSessionToken(data.token);
         // Update the in-memory user with anything the fresh login returned.
@@ -1218,6 +1280,11 @@ function noteFlushNetworkFailure() {
 }
 function noteFlushNetworkSuccess() {
     _netFailStreak = 0;
+    if (_netBannerShown && !_updateBannerReason && !_offlineFallback) {
+        const banner = document.getElementById('appUpdateBanner');
+        if (banner) banner.style.display = 'none';
+        _netBannerShown = false;
+    }
 }
 function registerSaveBlockedBanner() {
     if (_updateBannerReason) return;
@@ -1234,8 +1301,8 @@ function registerSaveBlockedBanner() {
         banner.setAttribute('role', 'alert');
         try { document.body.appendChild(banner); } catch { return; }
     }
-    banner.innerHTML = '⚠️ 保存被浏览器拦截 — 请检查广告拦截器 (uBlock/AdGuard) 是否阻止了本页面，然后点击重试';
-    banner.onclick = () => { _netBannerShown = false; _netFailStreak = 0; flushAnalytics(); };
+    banner.innerHTML = '⚠️ 进度还未确认保存。请检查网络，点击重试。';
+    banner.onclick = () => { void flushAnalytics({ foreground: true }); };
     banner.style.display = 'block';
 }
 let _updateBannerReason = null;
@@ -1311,6 +1378,7 @@ function showReloginOverlay() {
             });
             if (resp.ok) {
                 const data = await resp.json();
+                if (authActiveUser !== user || (data.id && data.id !== user.id)) return;
                 setSessionToken(data.token);
                 // Update cached password
                 if (user.id) {
@@ -1648,11 +1716,13 @@ async function loginWithProfile(user, clickedBtn) {
         }
     } catch(e) {
         console.warn("Failed to refresh profile from server, falling back to local cache", e);
-        // Network failure — mark offline so we can warn the student and retry.
-        _offlineFallback = true;
     }
 
     // Fallback to cached user if offline or server error
+    // A cached profile alone cannot establish which student owns the
+    // browser's stored token. Hold saves until this profile reconnects.
+    tabSessionToken = null;
+    _offlineFallback = true;
     window.BanBanFeedback?.mark('cached-profile');
     authActiveUser = user;
     window.authLoading = false;
@@ -1687,6 +1757,7 @@ function showOfflineBanner() {
 
 async function retryOfflineLogin() {
     if (!_offlineFallback || !authActiveUser) return;
+    const owner = authActiveUser;
     try {
         const res = await apiFetch(`${API_BASE}/login`, {
             method: 'POST',
@@ -1695,6 +1766,7 @@ async function retryOfflineLogin() {
         });
         if (res.ok) {
             const data = await res.json();
+            if (owner !== authActiveUser || owner.id !== data.id || !_offlineFallback) return;
             setSessionToken(data.token);
             // Merge fresh DB data into the active user
             authActiveUser.srState = data.srState || authActiveUser.srState;
@@ -1909,15 +1981,7 @@ function saveUserToLocalAndStart(user) {
     if (window.StudyRecovery && authActiveUser && authActiveUser.id !== user.id) StudyRecovery.detach();
     if (window.GameRecovery && authActiveUser && authActiveUser.id !== user.id) GameRecovery.detach();
     if (window.PracticeTelemetry && authActiveUser && authActiveUser.id !== user.id) PracticeTelemetry.detach('account_changed');
-    // Cross-account reset (2026-09-16): in-memory session leftovers (SR
-    // pending triple, queue, page-session breadcrumb) belong to the PREVIOUS
-    // login. Clear them FIRST, then hydrate this account's persisted state.
-    if (typeof resetInMemorySessionState === 'function') resetInMemorySessionState();
     authActiveUser = user;
-    if (typeof reloadAnalyticsQueueForActiveUser === 'function') reloadAnalyticsQueueForActiveUser();
-    if (typeof loadPersistedSR === 'function') {
-        try { loadPersistedSR(); } catch { /* non-fatal */ }
-    }
     let savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
     // Remove if exists
     savedUsers = savedUsers.filter(u => u.id !== user.id);
@@ -1982,6 +2046,13 @@ function finishLogin() {
         return;
     }
 
+    // Both saved-profile and password login arrive here, including a login
+    // completed before the deferred runtime. Hydrate BEFORE the first enqueue
+    // can overwrite a previous browser session's pending work.
+    resetInMemorySessionState();
+    resetSaveRecovery();
+    reloadAnalyticsQueueForActiveUser();
+    loadPersistedSR();
     window.PreviewNotes?.remapPlacement(authActiveUser);
 
     // FIX #2: arm the pagehide/visibilitychange flush now that a student is
@@ -2042,12 +2113,13 @@ function finishLogin() {
     // blackout. The 2s debounce below remains the reliable in-session path.
     flushAnalyticsOnLogin();
 
-    // FIX #3: flush any events carried over in localStorage from a previous
-    // session that was killed/closed before it could deliver them.
-    if (typeof loadPersistedSR === 'function') loadPersistedSR(); // restore SR state that survived app-kill
     // Drain whatever is queued (backlog + any restart diagnostic queued at
     // the top of finishLogin) so it rides the first flush.
-    if (analyticsQueue.length > 0) scheduleAnalyticsFlush();
+    if (analyticsQueue.some(e => e?.type === 'session')) {
+        // The previous page may have exhausted the browser's keepalive budget.
+        // Seek a receipt on a normal POST even if the login beacon was accepted.
+        void flushAnalytics({ foreground: true });
+    } else if (analyticsQueue.length > 0) scheduleAnalyticsFlush();
 
     // Auto-resolve the student's class content
     if (authActiveUser) {
@@ -2165,6 +2237,11 @@ function goBackToProfiles() {
     if (window.PracticeTelemetry) PracticeTelemetry.detach('logout');
     if (window.ClientDiagnostics) ClientDiagnostics.stop(false);
     authActiveUser = null;
+    resetSaveRecovery();
+    resetInMemorySessionState();
+    _offlineFallback = false;
+    clearInterval(_offlineRetryTimer);
+    _offlineRetryTimer = null;
     setSessionToken(null); // (c) clear session token on logout
     const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
     if (savedUsers.length > 0) {

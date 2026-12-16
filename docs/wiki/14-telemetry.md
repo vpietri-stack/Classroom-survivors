@@ -94,7 +94,7 @@ Every rule here exists because an *unbounded* queue turns a save failure into a 
 
 | Layer | Limit | Why |
 |---|---|---|
-| Enqueue backpressure | `analyticsQueue` capped at **500** events; over that, the OLDEST are shed (`splice(0, n-499)`) | When saves never succeed (content blocker, offline) the queue grows until serialization throws. Newest work + the session record matter more than a 300-event-old exercise. |
+| Enqueue backpressure | `analyticsQueue` capped at **500** events; over that, shed the oldest non-session first, then the oldest session if all 500 are sessions | When saves never succeed (content blocker, offline) the queue grows until serialization throws. Newest work + the session record matter more than a 300-event-old exercise. |
 | Flush batch cap | **200** events per flush (`MAX_BATCH`), rest drains progressively via the 2s debounce | Keeps a single request body small enough to stringify and to fit keepalive limits. |
 | Stringify guard | `JSON.stringify` is wrapped in its own try/catch; on `Invalid string length` it shrinks to the **oldest 50** events and `events.splice(50)`s so ack/drain accounting stays consistent with what actually shipped | The throw happens *synchronously, before* the enclosing `try`'s first `await` — so it would escape the existing catch and wedge the caller. This is the layer that makes "the page froze" impossible rather than unlikely. |
 
@@ -257,7 +257,10 @@ Lifecycle checkpoints are immutable event snapshots. Teacher outcomes give a rec
   pending note and an immediate feedback button unless that session's event ID is
   explicitly acknowledged. A failed POST leaves the original queue intact; retries do
   not copy events back into it. Legacy duplicate IDs are collapsed per owner. Large
-  foreground batches avoid browser keepalive limits; a beacon is best-effort only.
+  foreground batches and small foreground retries after a connection failure avoid
+  browser keepalive. A beacon is best-effort only. The saved-profile path must
+  hydrate before enqueuing login work even if all scripts have already run.
+  See [Auth and recovery](04-auth-versioning.md#3-analytics-flush-pipeline).
 - The bounded, opt-in report includes save attempt IDs, queue size, counts by event
   type, byte size/transport, ack counts and whether local storage accepted the queue.
   A server receipt can bind the exact batch to a verified persistence/auth outcome.

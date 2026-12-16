@@ -27,6 +27,11 @@ function getLocalTranslation(text, book = getSelectedContentBook()) {
         Object.prototype.hasOwnProperty.call(THINK0_UNIT5_TRANSLATIONS, key)) {
         return THINK0_UNIT5_TRANSLATIONS[key];
     }
+    if (book === 'Think1' && typeof selectedClassContent !== 'undefined' &&
+        String(selectedClassContent?.unit) === '10' && typeof THINK1_UNIT10_TRANSLATIONS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(THINK1_UNIT10_TRANSLATIONS, key)) {
+        return THINK1_UNIT10_TRANSLATIONS[key];
+    }
     // These words are explicitly adverbs in the PU3 Unit 4 lesson.
     if (book === 'PU3' && typeof selectedClassContent !== 'undefined' && String(selectedClassContent?.unit) === '4') {
         if (key === 'hard') return '努力地；用力地';
@@ -56,6 +61,19 @@ function showTranslation(elementId, text, book) {
     if (cn) {
         el.textContent = cn;
         el.classList.remove('hidden');
+    }
+}
+
+function showStudySentenceImage(elementId, sentence) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    const book = getSelectedContentBook();
+    const unit = typeof selectedClassContent === 'undefined' ? undefined : selectedClassContent?.unit;
+    if (book === 'Think1' && String(unit) === '10' && window.AssetCache?.contextualVocabImagePath?.(sentence, book, unit)) {
+        showVocabImage(elementId, sentence, book);
+    } else {
+        delete el.dataset.pendingVocab;
+        el.classList.add('hidden');
     }
 }
 
@@ -1820,6 +1838,7 @@ function startGrammarGame(selectedSentence) {
     grammarGameEl.dataset.validOptions = JSON.stringify(possibilities);
     grammarGameEl.dataset.targetSentence = primarySentence;
     showTranslation('grammar-translation', primarySentence);
+    showStudySentenceImage('grammar-context-image', primarySentence);
 
 
     const sentContainer = document.getElementById('sentence-container');

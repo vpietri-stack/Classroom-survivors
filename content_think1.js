@@ -716,6 +716,124 @@ TEACHING_CONTENT["Think1"] = {
                 { a: "What's the best way to get close to Niagara Falls?", b: "You can take a boat to see the falls." },
             ]
         }
+    },
+    "10": {
+        "94": {
+            "vocab": [
+                "concert hall",
+                "sports centre",
+                "shopping mall",
+                "bus station",
+                "police station",
+                "post office",
+                "football stadium",
+                "car park",
+                "airport",
+                "motorway",
+                "city centre",
+                "the underground",
+                "railway station"
+            ],
+            "sentences": [
+                "I'm going to send a letter at the post office.",
+                "We're going to watch a match at the football stadium.",
+                "She isn't going to take the underground.",
+                "Are you going to buy anything at the shopping mall?",
+                "Is Ella going to visit the city centre?",
+                "I'm meeting my cousin at the railway station at ten.",
+                "Dad's taking me to the sports centre on Saturday.",
+                "We aren't flying from that airport tomorrow.",
+                "What are you doing on Sunday afternoon?",
+                "Would you like to go to the concert with us?"
+            ],
+            "sentencePairs": [
+                {
+                    "a": "Where can I post this letter?",
+                    "b": "You can send it from the post office."
+                },
+                {
+                    "a": "What are you going to do with your old football boots?",
+                    "b": "I'm going to sell them."
+                },
+                {
+                    "a": "When are you meeting Ella at the station?",
+                    "b": "Our train leaves at ten, so we're meeting at half past nine."
+                },
+                {
+                    "a": "Would you like to see a film with us on Saturday?",
+                    "b": "I'd love to. What film are we seeing?"
+                },
+                {
+                    "a": "Do you want to study together this afternoon?",
+                    "b": "I'm sorry, I can't. I've got a dentist appointment."
+                }
+            ]
+        },
+        "96": {
+            "vocab": [
+                "billboard",
+                "cycle lane",
+                "graffiti wall",
+                "high street",
+                "litter bin",
+                "speed camera",
+                "youth club",
+                "zebra crossing",
+                "playground",
+                "skateboard park",
+                "climbing wall",
+                "arts centre",
+                "quick - quickly",
+                "happy - happily",
+                "easy - easily",
+                "safe - safely",
+                "cheap - cheaply",
+                "slow - slowly",
+                "careful - carefully",
+                "dangerous - dangerously",
+                "nervous - nervously",
+                "quiet - quietly",
+                "bad - badly",
+                "loud - loudly",
+                "fast - fast",
+                "good - well"
+            ],
+            "sentences": [
+                "There's a speed camera just ahead.",
+                "You can cross safely at the zebra crossing.",
+                "We ride our bikes in the cycle lane.",
+                "Why don't we build a playground near the youth club?",
+                "How about putting more litter bins on the high street?",
+                "The music studio lets local bands record music cheaply.",
+                "He's a careful driver, and he drives carefully.",
+                "My sister speaks quietly in the library.",
+                "She plays table tennis really well.",
+                "The cars are driving too fast near the school.",
+                "He drives his car carefully near the school."
+            ],
+            "sentencePairs": [
+                {
+                    "a": "Where can I ride my bike safely?",
+                    "b": "Use the cycle lane."
+                },
+                {
+                    "a": "What's that big sign advertising the new restaurant?",
+                    "b": "It's a billboard."
+                },
+                {
+                    "a": "Where do young people go to play table tennis after school?",
+                    "b": "They go to the youth club."
+                },
+                {
+                    "a": "Why don't we put more bins on the high street?",
+                    "b": "Good idea. There's too much rubbish on the ground."
+                },
+                {
+                    "a": "How did she finish the test so quickly?",
+                    "b": "It was easy for her."
+                }
+            ]
+        }
     }
 };
 
@@ -729,5 +847,6 @@ AVAILABLE_CONTENT["Think1"] = {
     "6": [58, 64],
     "7": [66, 68, 69, 70, 71, 72],
     "8": [81],
-    "9": [84]
+    "9": [84],
+    "10": [94, 96]
 };

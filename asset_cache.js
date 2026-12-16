@@ -74,6 +74,7 @@
     { prefix: 'pu2_u2_p26_assets/', token: 'pu2-u2-p26-v1' },
     { prefix: 'pu3_u2_p26_assets/', token: 'pu3-u2-p26-v1' },
     { prefix: 'pu1_u8_p97_assets/', token: 'pu1-u8-p97-v1' },
+    { prefix: 'think1_u10_p94_assets/', token: 'think1-u10-p94-v2' },
     { prefix: 'think0_u5_p50_assets/', token: 'think0-u5-p50-v1' },
     { prefix: 'think0_u5_p48_assets/', token: 'think0-u5-p48-v1' },
     { prefix: 'think0_wb41_assets/', token: 'think0-wb41-v1' },
@@ -402,7 +403,72 @@
       "sometimes": "images/vocab/think0-u5-sometimes.png",
       "never": "images/vocab/think0-u5-never.png"
   };
+  var think1Unit10Images = {
+    "concert hall": "images/study/think1-u10/concert-hall.webp",
+    "sports centre": "images/study/think1-u10/sports-centre.webp",
+    "shopping mall": "images/vocab/shopping-centre.png",
+    "bus station": "images/study/think1-u10/bus-station.webp",
+    "police station": "images/study/think1-u10/police-station.webp",
+    "post office": "images/vocab/post-office.png",
+    "football stadium": "images/study/think1-u10/football-stadium.webp",
+    "car park": "images/study/think1-u10/car-park.webp",
+    "airport": "images/study/think1-u10/airport.webp",
+    "motorway": "images/study/think1-u10/motorway.webp",
+    "city centre": "images/study/think1-u10/city-centre.webp",
+    "the underground": "images/study/think1-u10/the-underground.webp",
+    "railway station": "images/vocab/train-station.png",
+    "billboard": "images/study/think1-u10/billboard.webp",
+    "cycle lane": "images/study/think1-u10/cycle-lane.webp",
+    "graffiti wall": "images/study/think1-u10/graffiti-wall.webp",
+    "high street": "images/study/think1-u10/high-street.webp",
+    "litter bin": "images/vocab/litter-bin.png",
+    "speed camera": "images/study/think1-u10/speed-camera.webp",
+    "youth club": "images/study/think1-u10/youth-club.webp",
+    "zebra crossing": "images/study/think1-u10/zebra-crossing.webp",
+    "playground": "images/vocab/playground.png",
+    "skateboard park": "images/vocab/skate-park.png",
+    "climbing wall": "images/study/think1-u10/climbing-wall.webp",
+    "arts centre": "images/study/think1-u10/arts-centre.webp",
+    "quick - quickly": "images/vocab/quick.png",
+    "happy - happily": "images/study/think1-u10/happy---happily.webp",
+    "easy - easily": "images/vocab/easy---easier-than.png",
+    "safe - safely": "images/study/think1-u10/safe---safely.webp",
+    "cheap - cheaply": "images/study/think1-u10/cheap---cheaply.webp",
+    "slow - slowly": "images/vocab/slow.png",
+    "careful - carefully": "images/vocab/carefully.png",
+    "dangerous - dangerously": "images/vocab/dangerous.png",
+    "nervous - nervously": "images/vocab/nervous.png",
+    "quiet - quietly": "images/vocab/quietly.png",
+    "bad - badly": "images/vocab/badly.png",
+    "loud - loudly": "images/vocab/loudly.png",
+    "fast - fast": "images/study/think1-u10/fast---fast.webp",
+    "good - well": "images/vocab/good.png",
+    "I'm going to send a letter at the post office.": "images/study/think1-u10/sentence-01.webp",
+    "We're going to watch a match at the football stadium.": "images/study/think1-u10/sentence-02.webp",
+    "She isn't going to take the underground.": "images/study/think1-u10/sentence-03.webp",
+    "Are you going to buy anything at the shopping mall?": "images/study/think1-u10/sentence-04.webp",
+    "Is Ella going to visit the city centre?": "images/study/think1-u10/sentence-05.webp",
+    "I'm meeting my cousin at the railway station at ten.": "images/study/think1-u10/sentence-06.webp",
+    "Dad's taking me to the sports centre on Saturday.": "images/study/think1-u10/sentence-07.webp",
+    "We aren't flying from that airport tomorrow.": "images/study/think1-u10/sentence-08.webp",
+    "What are you doing on Sunday afternoon?": "images/study/think1-u10/sentence-09.webp",
+    "Would you like to go to the concert with us?": "images/study/think1-u10/sentence-10.webp",
+    "There's a speed camera just ahead.": "images/study/think1-u10/sentence-11.webp",
+    "You can cross safely at the zebra crossing.": "images/study/think1-u10/sentence-12.webp",
+    "We ride our bikes in the cycle lane.": "images/study/think1-u10/sentence-13.webp",
+    "Why don't we build a playground near the youth club?": "images/study/think1-u10/sentence-14.webp",
+    "How about putting more litter bins on the high street?": "images/study/think1-u10/sentence-15.webp",
+    "The music studio lets local bands record music cheaply.": "images/study/think1-u10/sentence-16.webp",
+    "He's a careful driver, and he drives carefully.": "images/study/think1-u10/sentence-17.webp",
+    "My sister speaks quietly in the library.": "images/study/think1-u10/sentence-18.webp",
+    "She plays table tennis really well.": "images/study/think1-u10/sentence-19.webp",
+    "The cars are driving too fast near the school.": "images/study/think1-u10/sentence-20.webp",
+    "He drives his car carefully near the school.": "images/study/think1-u10/sentence-21.webp"
+};
   function contextualVocabImagePath(word, book, unit) {
+    if (book === 'Think1' && String(unit) === '10' && Object.prototype.hasOwnProperty.call(think1Unit10Images, word)) {
+      return think1Unit10Images[word];
+    }
     if (book === 'Think0' && String(unit) === '5' && Object.prototype.hasOwnProperty.call(think0Unit5VocabImages, word)) {
       return think0Unit5VocabImages[word];
     }
@@ -442,6 +508,10 @@
       });
       (pageData.sentences || []).forEach(function (s) {
         if (typeof s !== 'string' || !s) return;
+        if (scc.book === 'Think1' && String(scc.unit) === '10') {
+          var sentenceImage = contextualVocabImagePath(s, scc.book, scc.unit);
+          if (sentenceImage) paths.push(sentenceImage);
+        }
         var act3Audio = act3 && typeof getAct3SentenceAudioPath === 'function' && getAct3SentenceAudioPath(s);
         paths.push(act3Audio || audioPath(s));
       });

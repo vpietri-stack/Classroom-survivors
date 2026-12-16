@@ -102,7 +102,7 @@
         const container = overlay.querySelector('.minigame-container');
         const heading = container.querySelector('h3');
         typedGame = { heading, title: heading.textContent, hidden: [] };
-        ['sentence-container', 'word-dock', 'grammar-actions', 'grammar-result-action', 'grammar-translation', 'grammar-speech-gate'].forEach(id => {
+        ['sentence-container', 'word-dock', 'grammar-actions', 'grammar-result-action', 'grammar-translation', 'grammar-context-image', 'grammar-speech-gate'].forEach(id => {
             const el = document.getElementById(id);
             if (el) { typedGame.hidden.push({ el, hidden: el.classList.contains('hidden') }); el.classList.add('hidden'); }
         });

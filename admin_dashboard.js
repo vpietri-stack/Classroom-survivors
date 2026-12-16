@@ -90,7 +90,9 @@ function populatePageSelect(selId, book, unit, currentVal) {
     if (pairedUnit6 && String(currentVal) === '73') currentVal = '72';
     AVAILABLE_CONTENT[book][unit].forEach(p => {
         const ps = String(p);
-        const label = book === 'PU3' && String(unit) === '4' && ps === '48' ? '48–49' :
+        const label = book === 'Think1' && String(unit) === '10' && ps === '94' ? '94–95' :
+            book === 'Think1' && String(unit) === '10' && ps === '96' ? '96–97' :
+            book === 'PU3' && String(unit) === '4' && ps === '48' ? '48–49' :
             book === 'PU3' && String(unit) === '5' && ps === '60' ? '60–61' :
             book === 'PU3' && String(unit) === '5' && ps === '62' ? '62–63' :
             pairedUnit6 && ps === '72' ? '72–73' :

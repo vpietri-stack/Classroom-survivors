@@ -17,7 +17,26 @@
         title: label + ' · ' + title, reader: 'think1_u9_reader.html?page=' + slug,
         thumbs: [{ label, src: 'images/notes_thumbs/think1-u9-' + slug + '.webp' }]
     }));
-    const catalog = [...phonicsNotes, ...think1Unit9Notes, { id: 'phonics1-u1-picture-book-p4', kind: 'picture-book', storyTitle: 'The Big Bag', book: 'Phonics1', unit: '1', page: '4', version: 1, title: 'Phonics 1 · Unit 1 · Page 4 · The Big Bag（大包）', reader: 'phonics1_u1_picture_book_review.html', wordCount: 14, exerciseCount: 10 }, { id: 'pu1-u7-p88', book: 'PU1', unit: '7', page: '88', version: 1,
+    const think1Unit10Notes = [
+        ['travel-emails', '93', 'SB p.93', 'Ryan and Bettina’s travel emails（旅行邮件）'],
+        ['town-forum', '96', 'SB p.96', 'The town forum（小镇论坛）'],
+        ['mythical-places', '98', 'SB p.98', 'Mythical places around the world（世界各地的传说之地）'],
+        ['cape-town-email', '99', 'SB p.99', 'An informal email: Cape Town（非正式邮件：开普敦）'],
+        ['unusual-towns', 'WB-94', 'WB p.94', 'Unusual towns（不寻常的小镇）'],
+        ['informal-email', 'WB-95', 'WB p.95', 'An informal email: Bristol（非正式邮件：布里斯托尔）']
+    ].map(([slug, page, label, title]) => ({
+        id: 'think1-u10-' + slug, book: 'Think1', unit: '10', page, version: 1, libraryOnly: true,
+        title: label + ' · ' + title, reader: 'think1_u10_reader.html?page=' + slug,
+        thumbs: [{ label, src: 'images/notes_thumbs/think1-u10-' + slug + '.webp' }]
+    }));
+    const catalog = [...phonicsNotes, ...think1Unit9Notes, ...think1Unit10Notes,
+        { id: 'think1-u10-p94', book: 'Think1', unit: '10', page: '94', version: 1, listenOnly: true,
+          startRegularStudy: true, regularStudyAssignedOnly: true,
+          title: 'SB pp.94–95 · Places in Town, Plans and Invitations (城镇、计划与邀请)',
+          reader: 'think1_u10_p94_notes.html', thumbs: [
+              {label:'SB p.94',src:'think1_u10_p94_assets/textbook-p94.webp'},
+              {label:'SB p.95',src:'think1_u10_p94_assets/textbook-p95.webp'}
+          ] }, { id: 'phonics1-u1-picture-book-p4', kind: 'picture-book', storyTitle: 'The Big Bag', book: 'Phonics1', unit: '1', page: '4', version: 1, title: 'Phonics 1 · Unit 1 · Page 4 · The Big Bag（大包）', reader: 'phonics1_u1_picture_book_review.html', wordCount: 14, exerciseCount: 10 }, { id: 'pu1-u7-p88', book: 'PU1', unit: '7', page: '88', version: 1,
         title: 'Power Up 1 · Unit 7 · 第88页 · Body Power（身体的力量）', reader: 'pu1_u7_p88.html', wordCount: 21, exerciseCount: 3 },
         { id: 'pu3-u8-p100', book: 'PU3', unit: '8', page: '100', version: 1,
             title: 'Power Up 3 · Unit 8 · 第100–101页 · Home, sweet home（还是家里好）', reader: 'pu3_u8_p100.html', wordCount: 39, exerciseCount: 3 },

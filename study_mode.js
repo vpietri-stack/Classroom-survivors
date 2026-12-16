@@ -967,6 +967,7 @@ function nextRoundESentence() {
     container.innerHTML = `
         <div class="flex flex-col gap-3 w-full max-w-2xl mx-auto px-2">
              ${act3Listen ? '<button id="act3-sentence-audio" aria-label="Play Audio" class="audio-play-btn mx-auto"><i class="fas fa-volume-up"></i></button>' : ''}
+             <img id="roundE-context-image" class="hidden mx-auto rounded-xl" style="width:min(300px,100%);height:auto" width="420" height="144" alt="">
              <div id="roundE-translation" class="translation-hint hidden"></div>
              <div id="sentence-drop-zone" class="bg-gray-800/50 p-4 rounded-xl min-h-[80px] flex flex-wrap gap-[var(--gap-sm)] items-center justify-center border-2 border-dashed border-gray-500">
                 <!-- Word slots -->
@@ -983,6 +984,7 @@ function nextRoundESentence() {
         </div>
     `;
     showTranslation('roundE-translation', sentence, act3Listen ? 'Act3' : undefined);
+    showStudySentenceImage('roundE-context-image', sentence);
 
     // Build fixed word-slots (one per token, in order).
     const tokens = sentence.split(' ');

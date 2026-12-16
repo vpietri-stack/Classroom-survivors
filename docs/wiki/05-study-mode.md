@@ -647,6 +647,8 @@ starts at reading size with horizontal scrolling on narrow screens and a fit
 control. Scan data and audio packs load on demand through `AssetCache` and the
 reader uses the existing library-only route without Study or completion.
 
+Think 1 Unit 10 follows the same library-only format for Student's Book pp.93, 96, 98–99 and Workbook pp.94–95. The reader uses the matching official tracks for the main readings, with separate narration for material not recorded in the books. These six entries do not gate student placement, launch Study, or update spaced repetition.
+
 Think 1 Unit 9 p.84 is the assignable practice placement for the whole unit.
 It has 55 vocabulary entries, 27 scrambles, 16 sentence matches, 16 find-and-fix
 items and 14 two-sentence missing-word boards in the ordinary practice pool.
@@ -767,3 +769,9 @@ Page 71 opens four illustrated grammar posters before regular Study: now versus 
 ### PU2 Unit 6 pages 72-73: Clothes and what was in the room
 
 The paired p. 72 assignment opens three clothing vocabulary posters and three grammar posters comparing the bedroom now with yesterday. The reader uses dictionary pronunciation for isolated terms, teacher narration for headings and rules, and Tom and Mia for the illustrated examples and dialogue. P. 73 is the second half of the preview, not a separate dashboard key. The reader hands off to the existing p. 72 Study pool; no preview-only words or example sentences are added to Study or games.
+
+### Think 1 Unit 10: Out and About
+
+The dashboard selects the paired assignments 94-95 and 96-97 under keys 94 and 96. Regular Study and Game draw the assigned vocabulary, scrambles, matches, Missing Words and Find and Fix using normal spaced repetition; the six Unit 10 article previews stay library-only. Unit 10 has scoped Simplified Chinese hints and illustrations for vocabulary and sentence scrambles. Adjective-adverb pairs are single review items using the standard spaced hyphen.
+
+Think 1 pp. 94–95 also has a listen-only vocabulary/grammar preview with original Student’s Book thumbnails. Its Start Study button hands off to regular p. 94 Study for matching placements; students in other placements can browse it without changing their assignment. This does not put poster-only examples into Study or Game.

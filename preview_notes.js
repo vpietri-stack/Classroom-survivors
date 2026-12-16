@@ -53,7 +53,7 @@
             8: { en: 'City break', zh: '城市短途游' },
             9: { en: 'Let’s travel!', zh: '去旅行吧！' }
         },
-        Think1: { 9: { en: 'Wild and Wonderful', zh: '奇妙的大自然' } },
+        Think1: { 9: { en: 'Wild and Wonderful', zh: '奇妙的大自然' }, 10: { en: 'Out and About', zh: '走出家门' } },
         Think0: {
             1: { en: 'All together', zh: '欢聚一堂' },
             2: { en: 'I’m excited', zh: '我很兴奋' },
@@ -159,7 +159,13 @@
         'think1-u9-dialogue': [{ label: 'SB p.90', src: 'images/notes_thumbs/think1-u9-dialogue.webp' }],
         'think1-u9-community': [{ label: 'SB p.91', src: 'images/notes_thumbs/think1-u9-community.webp' }],
         'think1-u9-pole': [{ label: 'WB p.86', src: 'images/notes_thumbs/think1-u9-pole.webp' }],
-        'think1-u9-email': [{ label: 'WB p.87', src: 'images/notes_thumbs/think1-u9-email.webp' }]
+        'think1-u9-email': [{ label: 'WB p.87', src: 'images/notes_thumbs/think1-u9-email.webp' }],
+        'think1-u10-travel-emails': [{ label: 'SB p.93', src: 'images/notes_thumbs/think1-u10-travel-emails.webp' }],
+        'think1-u10-town-forum': [{ label: 'SB p.96', src: 'images/notes_thumbs/think1-u10-town-forum.webp' }],
+        'think1-u10-mythical-places': [{ label: 'SB p.98', src: 'images/notes_thumbs/think1-u10-mythical-places.webp' }],
+        'think1-u10-cape-town-email': [{ label: 'SB p.99', src: 'images/notes_thumbs/think1-u10-cape-town-email.webp' }],
+        'think1-u10-unusual-towns': [{ label: 'WB p.94', src: 'images/notes_thumbs/think1-u10-unusual-towns.webp' }],
+        'think1-u10-informal-email': [{ label: 'WB p.95', src: 'images/notes_thumbs/think1-u10-informal-email.webp' }]
     };
 
     const isBanbanProduction = () => location.hostname === 'banban.quest';

@@ -295,3 +295,22 @@ test('a concurrent save re-reads a legacy learner in the same partition and sign
     assert.equal(result[core.diagnosticReason], 'persisted');
     assert.equal(result[core.diagnosticBatch], batch);
 });
+
+test('practice at report open is bounded, optional and projected without any raw learner data', () => {
+    const point = { screen:'studyModeOverlay', activity:'study', round:'D', exercise:'findAndFix',
+        position:2, book:'PU1', unit:8, page:97, id:'F7' };
+    const valid = { current:point, lastCompleted:{ ...point, atMs:310 }, entry:{mode:'study',result:'restored',atMs:122},
+        foreground:true, lastHiddenMs:159, lastReturnMs:212, atMs:500, microphone:'denied', recognizer:'ready',
+        recognizerPct:100, grader:'loading', graderPct:23, completion:'queued', completionActivity:'study', queuedSessions:1 };
+    const malicious = { ...valid, current:{...point, answer:'raw', input:'raw', key:'raw', url:'raw'},
+        lastCompleted:{...valid.lastCompleted, accountId:'raw'}, entry:{...valid.entry, runId:'raw'},
+        lastExit:{screen:'<raw>', activity:'raw', exercise:'raw', position:1e6, book:'raw', unit:-1, page:4000, id:'M2 raw', round:'E4'},
+        audio:'raw', eventId:'raw', recorder:'raw', token:'raw' };
+    const project = d => core.sanitize(input('Practice stopped', d), signKey, now).report.diagnostics;
+    assert.deepEqual(project({...metadata([]), practice:malicious, startupRetried:true}),
+        {...metadata([]), practice:valid, startupRetried:true});
+    assert.deepEqual(project({...metadata([]), practice:{microphone:['denied'], recognizerPct:101, graderPct:-1,
+        entry:{mode:'study',result:'raw'}, completion:1, queuedSessions:501, foreground:'yes'}, startupRetried:'1'}), metadata([]));
+    assert.deepEqual(project(metadata([])), metadata([]));
+    assert.equal(project(null), null);
+});

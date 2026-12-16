@@ -253,6 +253,20 @@ Lifecycle checkpoints are immutable event snapshots. Teacher outcomes give a rec
 
 ## Bug inbox: actionable evidence without background report uploads
 
+- Tapping 反馈问题 in Study captures the current exercise before loading the
+  form. Typing in it leaves practice inputs alone. The optional technical
+  attachment can include the visible round, exercise type and position, and a
+  short authored ID with its actual source page for mixed exercises. The
+  assignment may differ from the item being reviewed. No sentence or word is
+  used as a fallback ID. The last completed exercise and the last interrupted
+  screen are separate, in-memory observations cleared across accounts.
+- The report distinguishes a fresh run, Continue requested, cancelled,
+  unavailable, failed or successfully restored. A speech skip is unrelated.
+  Visibility changes, microphone, recorder and the two model stages describe
+  this tab only. A device-reported completion confirmation follows an explicit
+  event acknowledgement. It is separate from a verified server receipt and
+  does not establish target eligibility. The optional attachment adds no
+  background requests or new persistent history.
 - Study completion and save confirmation are different. The completion card shows a
   pending note and an immediate feedback button unless that session's event ID is
   explicitly acknowledged. A failed POST leaves the original queue intact; retries do

@@ -129,5 +129,5 @@
         document.getElementById('exercise-widget').prepend(instruction);
         return true;
     }
-    window.NonSpellingFlow = { enabled, prepareStudy, beginStudy, advanceStudy, restoreStudy: saved => { STUDY_STATE._mixedActive=true; document.getElementById('studyModeOverlay').classList.add('nse-mixed'); nextStudy(true,saved); }, cleanupStudy, startGame, cleanupGame, restoreGame:saved=>startGame(saved), gameState:()=>typedGame?{item:typedGame.item,recorded:typedGame.tracking.recorded,widget:NonSpellingWidget.getState()}:null };
+    window.NonSpellingFlow = { enabled, prepareStudy, beginStudy, advanceStudy, restoreStudy: saved => { STUDY_STATE._mixedActive=true; document.getElementById('studyModeOverlay').classList.add('nse-mixed'); nextStudy(true,saved); }, cleanupStudy, startGame, cleanupGame, restoreGame:saved=>startGame(saved), gameItem:()=>typedGame?.item, gameState:()=>typedGame?{item:typedGame.item,recorded:typedGame.tracking.recorded,widget:NonSpellingWidget.getState()}:null };
 })();

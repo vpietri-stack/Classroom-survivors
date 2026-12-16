@@ -231,6 +231,7 @@ function queueExerciseEvent(exerciseType, mode, itemDetails = null, customAttemp
     if (window.GameRecovery) GameRecovery.decorate(event);
     analyticsQueue.push(event);
     persistAnalyticsQueue();
+    window.BanBanFeedback?.practice?.exercise(exerciseType, mode, itemDetails);
     csPageHeartbeat({ ex: exerciseType, mode: mode });
     if (authActiveUser) {
         if (!authActiveUser.analytics) authActiveUser.analytics = [];
@@ -259,6 +260,7 @@ function queueSessionEvent(sessionType, data) {
     if (window.GameRecovery) GameRecovery.decorate(event);
     analyticsQueue.push(event);
     persistAnalyticsQueue();
+    window.BanBanFeedback?.practice?.completion(event);
     if (window.StudyRecovery) StudyRecovery.complete(event);
     if (window.GameRecovery) GameRecovery.complete(event);
     if (window.PracticeTelemetry) PracticeTelemetry.complete(sessionType);
@@ -733,6 +735,7 @@ function clearSaveRetries() {
 }
 
 function resetSaveRecovery() {
+    window.BanBanFeedback?.practice?.reset();
     clearSaveRetries();
     saveInFlight = null;
     confirmedStudyReceipts.clear();
@@ -2059,6 +2062,7 @@ function finishLogin() {
     resetInMemorySessionState();
     resetSaveRecovery();
     reloadAnalyticsQueueForActiveUser();
+    window.BanBanFeedback?.practice?.reset(analyticsQueue);
     loadPersistedSR();
     window.PreviewNotes?.remapPlacement(authActiveUser);
 

@@ -80,6 +80,8 @@
         .bb-feedback-action { color: inherit; background: transparent; border: 0; cursor: pointer;
             text-decoration: underline; text-underline-offset: .15em; min-height: 44px; padding: .25rem .55rem; }
         .bb-feedback-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        #bb-study-report { margin-top: .4rem; font-size: .875rem; color: #b9c8de; }
+        #studyModeOverlay:has(.speech-rec-btn:is([data-speech-state="starting"], [data-speech-state="recording"])) #bb-study-report { display: none; }
         .bb-feedback-hint { font-size: .875rem; color: #e2e8f0; overflow-wrap: anywhere; }
         #loginOverlay .bb-feedback-action { display: inline-block; width: auto; margin: 0; }
         /* On short touch screens the footer can scroll without stealing game input. */
@@ -254,7 +256,13 @@
                     const expected = authSrc && new URL(authSrc, location.href).searchParams.get('v');
                     const expectedVersion = /^20\d\d-\d\d-\d\d[a-z]{0,4}$/.test(expected || '') ? expected : 'unknown';
                     const pinned = [firstAssetFailure, firstAssetProbe, latestStartupStall].filter(Boolean);
+                    // Capture at the tap, before the lazy form loads. A partial
+                    // startup must still be able to send its original timeline.
+                    let practice;
+                    try { practice = window.BanBanFeedback?.practice?.snapshot(); } catch {}
                     return {
+                        ...(practice ? { practice } : {}),
+                        ...(window.studentBoot?.retryPage ? { startupRetried: true } : {}),
                         version: version === 'unknown' ? expectedVersion : version, browser: browser ? browser[0].replace(/^Version\//i, 'Safari/') : 'unknown',
                         os: os ? os[0] : 'unknown',
                         serviceWorkerControlled: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
@@ -351,7 +359,7 @@
                         const reportData = snapshot();
                         if (!loading) loading = new Promise((resolve, reject) => {
                             const script = document.createElement('script');
-                            script.src = 'banban_feedback_ui.js?v=required-description-1';
+                            script.src = 'banban_feedback_ui.js?v=practice-context-1';
                             const timer = setTimeout(() => { script.remove(); reject(); }, 8000);
                             script.onload = () => {
                                 clearTimeout(timer);
@@ -729,6 +737,7 @@
             <div id="study-game-area" class="w-full flex-grow flex flex-col items-center">
                 <!-- Game content injected here -->
             </div>
+            <button id="bb-study-report" type="button" class="bb-feedback-action" data-bb-only data-bb-report="other">反馈问题</button>
         </div>
 
         <button

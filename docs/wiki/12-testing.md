@@ -11,6 +11,14 @@ notes suites. Fixtures do not use real student accounts or recordings.
 
 ## Practice recovery
 
+`test_banban_practice_report_browser.js` exercises the real Study form on a
+phone-sized viewport, both keyboard handlers, report-time capture, authored
+IDs, foreground changes, opt-out and account reset. The resume browser suites
+check the outcome after a real renderer restart. The diagnostic evidence test
+follows a failed completion through the private fixture inbox and manual retry.
+`test_banban_bug_reports.js` covers malformed or excessive practice fields
+and backwards compatibility.
+
 `test_banban_recovery_browser.js` uses two synthetic profiles, unavailable writes,
 lost receipts, offline login and a simulated token change in another tab. It runs
 on Chromium by default or local Playwright WebKit with `BANBAN_WEBKIT=1`.

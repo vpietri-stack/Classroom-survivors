@@ -20,7 +20,7 @@ test('mobile Study feedback reaches the inbox; retry and load probe report disti
         <script>${feedback}</script>
         <script src="/sr_engine.js"></script><script src="/teaching_content.js"></script><script>
         var API_BASE_URL = location.origin + '/api';
-        </script><script src="/frontend_auth.js"></script>
+        </script><script src="/frontend_auth.js"></script><script src="/practice_telemetry.js"></script>
         <script>
         ${finish}
         var selectedStudent='Test learner';
@@ -66,7 +66,7 @@ test('mobile Study feedback reaches the inbox; retry and load probe report disti
         }
         if (path === '/api/bugReports') return res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify({reports:[core.indexRow(report)]}));
         if (path === '/api/bugReports/' + report?.id) return res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify(core.detailRow(report)));
-        if (['/sr_engine.js','/teaching_content.js','/frontend_auth.js','/banban_feedback_ui.js','/banban_report_dashboard.js'].includes(path))
+        if (['/sr_engine.js','/teaching_content.js','/frontend_auth.js','/practice_telemetry.js','/banban_feedback_ui.js','/banban_report_dashboard.js'].includes(path))
             return res.writeHead(200, {'Content-Type':'text/javascript; charset=UTF-8'}).end(fs.readFileSync('.'+path));
         return res.writeHead(404).end();
     });
@@ -99,18 +99,22 @@ test('mobile Study feedback reaches the inbox; retry and load probe report disti
         await page.getByRole('button',{name:'发送反馈'}).click();
         await page.getByText(/已收到反馈。编号/).waitFor();
         assert.equal(sent.category,'save');
+        assert.equal(report.diagnostics.practice.completion, 'queued');
+        assert.equal(report.diagnostics.practice.queuedSessions, 1);
         assert.ok(report.diagnostics.events.some(e => e.step==='save-result' && e.persisted && e.queued===2));
         assert.ok(report.diagnostics.events.some(e => e.step==='asset-probe' && e.result==='wrong-type'));
         await page.getByRole('button',{name:'返回',exact:true}).click();
         await page.evaluate(() => fetch('/control/allow').then(r => r.ok));
         await page.getByRole('button',{name:'重试保存'}).click();
         await page.getByText('本次学习记录已保存').waitFor();
+        assert.equal(await page.evaluate(() => BanBanFeedback.snapshot().practice.completion),'confirmed');
         assert.equal(await page.getByRole('button',{name:'报告此问题'}).count(),0);
         assert.equal(await page.getByRole('button',{name:'重试保存'}).count(),0);
         await page.goto(base+'/inbox');
         await page.getByRole('button',{name:/BB-/}).click();
         await page.getByText(/local queue persisted/).first().waitFor();
         await page.getByText(/one uncached retry: wrong-type/).waitFor();
+        await page.getByText(/Latest study completion queued on device/).waitFor();
     } finally {
         if (browser) await browser.close();
         await new Promise(resolve=>server.close(resolve));

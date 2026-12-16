@@ -14,7 +14,7 @@ async function routes(context){await context.route('**/*',async route=>{const re
  else if(url.includes('Diagnostics')||url.includes('Config')||url.includes('Consent'))data={enabled:false};
  return route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(data)});
  }return url.startsWith(base)&&!url.includes('/models/')&&!url.includes('/lib/wasm/')?route.continue():route.abort();});}
-async function open(context){const page=await context.newPage();page.on('pageerror',e=>console.log('BROWSER_ERROR '+e.message));await page.goto(base+'/Classroom-survivors-preview/index.html');await page.waitForFunction(()=>window.StudyRuntime&&window.StudyRecovery);return page;}
+async function open(context){const page=await context.newPage();page.on('pageerror',e=>console.log('BROWSER_ERROR '+e.message));await page.goto(base+'/Classroom-survivors-preview/index.html?feedback=1');await page.waitForFunction(()=>window.StudyRuntime&&window.StudyRecovery);return page;}
 async function login(page,id='student_resume_a'){
  await page.evaluate(id=>{window.playTTS=()=>{};window.synthGem=()=>{};window.synthError=()=>{};window.playHappySound=()=>{};window.SpeechStatus={isReady:()=>false};if(window.AdaptiveSpeech)AdaptiveSpeech.enabled=false;if(window.HWRecognition)HWRecognition.load=()=>Promise.resolve();if(navigator.geolocation)navigator.geolocation.getCurrentPosition=()=>{};setSessionToken('x.'+btoa(JSON.stringify({sub:id}))+'.x');saveUserToLocalAndStart({id,role:'student',name:'Resume test',fullName:'Resume test',avatar:'🙂',book:'PU1',unit:'1',page:'11',sessionCount:2,srState:{vocab:{},sentences:{},sentencePairs:{}},analytics:[]});},id);
  await page.waitForTimeout(180);
@@ -24,8 +24,10 @@ async function crash(context,page){const crashed=page.waitForEvent('crash');cons
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port;const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
  try{const context=await browser.newContext({viewport:{width:1024,height:900}});await routes(context);let page=await open(context);await login(page);
  await page.evaluate(()=>initStudyMode());await page.waitForFunction(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('csStudyResume_v1_'));return k&&JSON.parse(localStorage.getItem(k)).snapshot.state.round==='A';});
+ ok(await page.evaluate(()=>BanBanFeedback.snapshot().practice.entry.result==='fresh'),'feedback distinguishes a new Study run');
  const recognition=await saved(page);ok(recognition.snapshot.exercise.attempts===1,'the first recognition round is recoverable before any exercise is completed');
  page=await crash(context,page);await page.locator('#study-resume-yes').click();await page.waitForFunction(()=>StudyRecovery.active());
+ ok(await page.evaluate(()=>BanBanFeedback.snapshot().practice.entry.result==='restored'),'feedback confirms a completed Study restore');
  ok(await page.evaluate(target=>currentTTSWord===target,recognition.snapshot.ui.tts),'initial recognition restores the same listening target');
  ok(JSON.stringify(await page.locator('#roundA-container button').allTextContents())===JSON.stringify(recognition.snapshot.ui.aOrder),'initial recognition restores the same word order');
  await page.evaluate(()=>{STUDY_STATE.words=['want','cat','dog','pen','sun'];STUDY_STATE.sentences=['I want a pen.','This is a cat.','I can see a dog.','It is a pen.','It is sunny.'];STUDY_STATE.nonSpellingExercises=null;startRoundC();});
@@ -34,6 +36,7 @@ async function crash(context,page){const crashed=page.waitForEvent('crash');cons
  const before=await saved(page);ok(before.snapshot.state.round==='C','Study starts a durable versioned checkpoint');const run=before.runId;
  page=await crash(context,page);await page.screenshot({path:path.join(qa,'resume-prompt-desktop.png')});ok((await page.locator('#study-resume-dialog').textContent()).includes('看起来你上次的学习还没有完成'),'real renderer crash is followed by the Chinese login prompt');
  delayGET=350;await page.locator('#study-resume-yes').click();await page.locator('#study-resume-no').click();await page.waitForTimeout(450);delayGET=0;
+ ok(await page.evaluate(()=>BanBanFeedback.snapshot().practice.entry.result==='cancelled'),'an abandoned Continue never reports a successful restore');
  ok(!await page.evaluate(()=>StudyRecovery.active()),'No cancels a pending Yes request without opening the session afterwards');
  ok(await page.locator('#study-resume-button').isVisible(),'No returns to the menu and keeps Continue last session');ok((await saved(page)).runId===run,'No keeps the unfinished session');
  await page.locator('#study-resume-button').click();await page.waitForFunction(()=>StudyRecovery.active());

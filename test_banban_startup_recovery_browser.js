@@ -32,6 +32,7 @@ test('failed prerequisites get one clean startup after sign-in and recover the a
     assert.equal(logins,2,'the previously selected profile reauthenticates once');
     assert.equal(probes,1);
     assert.equal(page.url(),url + '&td=0#home');
+    assert.equal(await page.evaluate(() => BanBanFeedback.snapshot().startupRetried),true);
     assert.deepEqual(await page.evaluate(() => [
         studentBoot.ready, selectedClassContent.book, selectedClassContent.page,
         sessionStorage.getItem('bbBootProfile'), JSON.parse(localStorage.csAnalyticsQueue_sibling)[0].eventId,

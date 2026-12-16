@@ -110,7 +110,7 @@
         active = true; blocked = false; restoring = false; action = 'begin';
         capture(); schedule(0);
     }
-    function pause() { if(active){capture();active=false;restoreMenuContent();}menu();schedule(0); }
+    function pause() { if(active){w.BanBanFeedback?.practice?.leaving();capture();active=false;restoreMenuContent();}menu();schedule(0); }
     function decorate(event) {
         if (!own() || !snapshot || !active || event.mode !== 'game' && event.sessionType !== snapshot.game) return;
         if (event.type === 'session') {
@@ -145,20 +145,21 @@
         const yes=document.createElement('button'),no=document.createElement('button');yes.type=no.type='button';
         yes.id='game-resume-yes';no.id='game-resume-no';yes.textContent='是，继续游戏';no.textContent='否，返回主菜单';
         yes.className='game-btn bg-green-600';no.className='game-btn bg-gray-500';
-        yes.onclick=()=>resume();no.onclick=()=>{choice++;closePrompt();menu();document.getElementById('game-resume-button')?.focus();finishOffer(false);};
+        yes.onclick=()=>resume();no.onclick=()=>{w.BanBanFeedback?.practice?.entry('game', 'cancelled');choice++;closePrompt();menu();document.getElementById('game-resume-button')?.focus();finishOffer(false);};
         buttons.append(yes,no);card.append(heading,text,buttons);dialog.append(card);document.body.append(dialog);yes.focus();
         dialog.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();no.click();}if(e.key==='Tab'){e.preventDefault();(document.activeElement===yes?no:yes).focus();}};
     }
     async function resume() {
         if (!own() || !offer || active) return false;
         const ticket=generation, attempt=++choice, button=document.getElementById('game-resume-yes'); if(button){button.disabled=true;button.textContent='正在恢复游戏…';}
+        w.BanBanFeedback?.practice?.entry('game', 'requested');
         let chosen=offer, remoteKnown=false, remoteRun=null;
         try {
             const r=await request();
             if(ticket!==generation||attempt!==choice||!own())return false;
             if(r.ok&&r.data.enabled){
                 version=r.data.version||0;remoteKnown=true;remoteRun=r.data.runId||r.data.snapshot&&r.data.snapshot.runId||null;
-                if(!core.pending(chosen,r.data.completed)||r.data.closedRunId===chosen.runId) { remember(r.data.completed&&r.data.completed.runId);offer=null;closePrompt();menu();finishOffer(false);return false; }
+                if(!core.pending(chosen,r.data.completed)||r.data.closedRunId===chosen.runId) { w.BanBanFeedback?.practice?.entry('game', 'unavailable'); remember(r.data.completed&&r.data.completed.runId);offer=null;closePrompt();menu();finishOffer(false);return false; }
                 const remote=r.data.snapshot;
                 if(remote&&remote.runId===chosen.runId&&remote.seq>chosen.seq)chosen=remote;
                 else if(remote&&remote.runId!==chosen.runId&&remote.createdAt>chosen.createdAt)chosen=remote;
@@ -170,10 +171,12 @@
         active=true;restoring=true;blocked=false;brandNew=false;action=remoteKnown&&remoteRun!==snapshot.runId?'begin':'claim';supersedes=remoteRun;handshake=!remoteKnown;
         try { await GameRuntime.restore(snapshot); } catch (_) {
             if(ticket!==generation||attempt!==choice||!own())return false;
+            w.BanBanFeedback?.practice?.entry('game', 'failed');
             GameRuntime.suspend();active=false;offer=chosen;restoreMenuContent();document.getElementById('startScreen').classList.remove('hidden');
             if(typeof showStudyNotice==='function')showStudyNotice('这次游戏的进度暂时无法恢复，可以返回主菜单再试。');menu();finishOffer(false);return false;
         } finally { restoring=false; }
         if(ticket!==generation||attempt!==choice||!own())return false;
+        w.BanBanFeedback?.practice?.entry('game', 'restored');
         capture();schedule(0);menu();finishOffer(true);return true;
     }
     function finalSave() {

@@ -555,6 +555,7 @@
     if (options.resumeState) restoreState(options.resumeState);
   }
   function handleKeyboard(event) {
+    if (event.target?.closest?.('#bb-report, #bb-study-report')) return;
     if (!isActive()) return;
     event.stopImmediatePropagation();
     if (cursor >= session.length || event.ctrlKey || event.metaKey || event.altKey) return;

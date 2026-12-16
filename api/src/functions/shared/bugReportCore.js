@@ -79,6 +79,55 @@ function attachReporter(input, profile) {
 const startupStages = new Set(['page-start', 'shell-ready', 'sign-in-start', 'sign-in-response', 'cached-profile',
     'runtime-ready', 'lesson-ready', 'lesson-content-ready', 'lesson-content-missing']);
 const assetPath = /^(?=.{1,120}$)(?:[\w-]+\/)*[\w.-]+\.(?:js|css)$/;
+// A practice snapshot is optional even on a new client. Project every leaf
+// independently so unknown model stages or a partial boot cannot discard the
+// report. Never store a client object, exercise key, prompt or response here.
+function practiceContext(p) {
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return;
+    const out = {};
+    const pick = (to, from, key, values) => { if (values.includes(from[key])) to[key] = from[key]; };
+    const integer = (to, from, key, max = 2147483647, min = 0) => {
+        if (count(from[key]) && from[key] >= min && from[key] <= max) to[key] = from[key];
+    };
+    const modes = ['study','game'], activities = ['study','uno','gomoku','vampireSurvivors','towerDefense'];
+    const stages = ['idle','loading','preparing','ready','error','unsupported'];
+    const screens = ['study-resume-dialog','game-resume-dialog','preview-notes-overlay','studyModeOverlay','study-complete',
+        'spellingGame','wordRecGame','grammarGame','sentenceMatchGame','gameOverScreen','gomokuGameOverScreen',
+        'unoGameOverScreen','tdGameOverScreen','gameSelectionOverlay','step-greeting','startScreen',
+        'profileSelectionOverlay','loginOverlay','studentBootStatus','game','unknown'];
+    for (const key of ['current','lastCompleted','lastExit']) {
+        const value = p[key], point = {};
+        if (!value || typeof value !== 'object') continue;
+        pick(point, value, 'screen', screens);
+        pick(point, value, 'activity', [...activities, 'game']);
+        pick(point, value, 'exercise', ['wordRecognition','wordScramble','handwriting','sentenceScramble','sentenceMatch',
+            'findAndFix','missingWord','spelling','handwritingAssisted','listenRepeat','missingLetters']);
+        pick(point, value, 'book', ['PU1','PU2','PU3','Think0','Think1','Think2','Phonics1','Act3']);
+        if (typeof value.round === 'string' && /^[A-F][1-3]?$/.test(value.round)) point.round = value.round;
+        if (typeof value.id === 'string' && /^[FM]\d{1,3}$/.test(value.id)) point.id = value.id;
+        integer(point, value, 'unit', 99);
+        integer(point, value, 'page', 999);
+        integer(point, value, 'position', 9999, 1);
+        integer(point, value, 'atMs');
+        if (Object.keys(point).length) out[key] = point;
+    }
+    if (p.entry && modes.includes(p.entry.mode) && ['fresh','requested','restored','failed','unavailable','cancelled'].includes(p.entry.result)) {
+        out.entry = { mode:p.entry.mode, result:p.entry.result };
+        integer(out.entry, p.entry, 'atMs');
+    }
+    for (const key of ['atMs','lastHiddenMs','lastReturnMs']) integer(out, p, key);
+    if (typeof p.foreground === 'boolean') out.foreground = p.foreground;
+    pick(out, p, 'microphone', ['unknown','prompt','granted','denied','opened','unsupported']);
+    pick(out, p, 'recorder', ['idle','starting','recording','busy']);
+    for (const key of ['recognizer','grader']) {
+        pick(out, p, key, stages);
+        integer(out, p, key + 'Pct', 100);
+    }
+    integer(out, p, 'queuedSessions', 500);
+    pick(out, p, 'completion', ['queued','confirmed','unconfirmed']);
+    pick(out, p, 'completionActivity', activities);
+    if (Object.keys(out).length) return out;
+}
 function sanitize(input, secret, now = Date.now()) {
     if (!input || typeof input.submissionId !== 'string' || !/^[a-f0-9]{32}$/.test(input.submissionId) ||
         !categories.has(input.category) || typeof input.description !== 'string' || input.description.length > 500) return null;
@@ -154,6 +203,9 @@ function sanitize(input, secret, now = Date.now()) {
             events.push(e);
         }
         result.diagnostics = { version: d.version, os: d.os, browser: d.browser, serviceWorkerControlled: d.serviceWorkerControlled, events };
+        const practice = practiceContext(d.practice);
+        if (practice) result.diagnostics.practice = practice;
+        if (d.startupRetried === true) result.diagnostics.startupRetried = true;
     }
     // Receipt is stable across a retry and contains no student/installation identifier.
     return { id: 'BB-' + crypto.createHash('sha256').update('report-v1:' + input.submissionId).digest('hex').slice(0, 20).toUpperCase(),

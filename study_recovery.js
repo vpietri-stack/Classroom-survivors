@@ -144,20 +144,21 @@
         const yes=document.createElement('button'),no=document.createElement('button');yes.type=no.type='button';
         yes.id='study-resume-yes';no.id='study-resume-no';yes.textContent='是，继续学习';no.textContent='否，返回主菜单';
         yes.className='game-btn bg-green-600';no.className='game-btn bg-gray-500';
-        yes.onclick=()=>resume();no.onclick=()=>{choice++;closePrompt();menu();document.getElementById('study-resume-button')?.focus();finishOffer(false);};
+        yes.onclick=()=>resume();no.onclick=()=>{w.BanBanFeedback?.practice?.entry('study', 'cancelled');choice++;closePrompt();menu();document.getElementById('study-resume-button')?.focus();finishOffer(false);};
         buttons.append(yes,no);card.append(heading,text,buttons);dialog.append(card);document.body.append(dialog);yes.focus();
         dialog.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();no.click();}if(e.key==='Tab'){e.preventDefault();(document.activeElement===yes?no:yes).focus();}};
     }
     async function resume() {
         if (!own() || !offer || active) return false;
         const ticket=generation, attempt=++choice, button=document.getElementById('study-resume-yes'); if(button){button.disabled=true;button.textContent='正在恢复学习…';}
+        w.BanBanFeedback?.practice?.entry('study', 'requested');
         let chosen=offer, remoteKnown=false, remoteRun=null;
         try {
             const r=await request();
             if(ticket!==generation||attempt!==choice||!own())return false;
             if(r.ok&&r.data.enabled){
                 version=r.data.version||0;remoteKnown=true;remoteRun=r.data.runId||r.data.snapshot&&r.data.snapshot.runId||null;
-                if(!core.pending(chosen,r.data.completed)||r.data.closedRunId===chosen.runId) { remember(r.data.completed&&r.data.completed.runId);offer=null;closePrompt();menu();finishOffer(false);return false; }
+                if(!core.pending(chosen,r.data.completed)||r.data.closedRunId===chosen.runId) { w.BanBanFeedback?.practice?.entry('study', 'unavailable'); remember(r.data.completed&&r.data.completed.runId);offer=null;closePrompt();menu();finishOffer(false);return false; }
                 const remote=r.data.snapshot;
                 if(remote&&remote.runId===chosen.runId&&remote.seq>chosen.seq)chosen=remote;
                 else if(remote&&remote.runId!==chosen.runId&&remote.createdAt>chosen.createdAt)chosen=remote;
@@ -173,9 +174,11 @@
         known=Array.from(new Set(known.concat(snapshot.knownCompletions||[]))).slice(-40);
         active=true;restoring=true;blocked=false;brandNew=false;action=remoteKnown&&remoteRun!==snapshot.runId?'begin':'claim';supersedes=remoteRun;handshake=!remoteKnown;
         try { StudyRuntime.restore(snapshot); } catch (_) {
+            w.BanBanFeedback?.practice?.entry('study', 'failed');
             StudyRuntime.suspend();active=false;offer=chosen;restoreMenuContent();document.getElementById('startScreen').classList.remove('hidden');
             if(typeof showStudyNotice==='function')showStudyNotice('这次的进度暂时无法恢复，可以返回主菜单再试。');menu();finishOffer(false);return false;
         } finally { restoring=false; }
+        w.BanBanFeedback?.practice?.entry('study', 'restored');
         capture();schedule(0);menu();finishOffer(true);return true;
     }
     function finalSave() {

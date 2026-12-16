@@ -1796,6 +1796,7 @@ function checkWordRec(selected, target, btn) {
     if (selected === target) {
         // Correct word clicked → win immediately. (Word-level speech was removed;
         // speech now happens on full sentences after a correct unscramble.)
+        window.BanBanFeedback?.practice?.exercise('wordRecognition', 'game');
         handleMinigameSuccess('rec');
     } else {
         synthError();

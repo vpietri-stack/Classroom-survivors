@@ -289,7 +289,7 @@ function checkRoundA(word, btnElement) {
         if (STUDY_STATE.parks) {
             queueExerciseEvent('wordRecognition', 'study', word);
             startExerciseTracking();
-        }
+        } else window.BanBanFeedback?.practice?.exercise('wordRecognition', 'study');
 
         // Remove from list
         STUDY_STATE.remainingWordsRoundA = STUDY_STATE.remainingWordsRoundA.filter(w => w !== word);
@@ -1450,6 +1450,8 @@ async function finishStudySession() {
     const completedStudyStart = STUDY_STATE.startTime;
     const completedUser = authActiveUser;
     STUDY_STATE.srFinalized = true;
+    const feedbackButton = document.getElementById('bb-study-report');
+    if (feedbackButton) feedbackButton.hidden = true;
     if (!parks && !STUDY_STATE.pictureBook) finalizeSession(srStudyResults, true, window.StudyRecovery && StudyRecovery.runId());
 
     const completionId = queueSessionEvent('study', {
@@ -1517,6 +1519,7 @@ async function finishStudySession() {
 }
 
 function exitStudyMode() {
+    window.BanBanFeedback?.practice?.leaving();
     if (window.StudyRecovery) StudyRecovery.pause();
     studyRuntimeEpoch++; studyCancelPending();
     if (window.StudyRuntime) StudyRuntime.cancel();
@@ -1555,6 +1558,8 @@ const STUDY_ROUNDS = ['A', 'C', 'D', 'E', 'F'];
 const STUDY_ROUND_LABELS = { A: 'Listen', C: 'Scramble', D: 'Write', E: 'Sentence', F: 'Match' };
 
 function updateStudyUI(title, subtitle) {
+    const feedbackButton = document.getElementById('bb-study-report');
+    if (feedbackButton) feedbackButton.hidden = !!(STUDY_STATE.srFinalized || window.Act3Game?.active());
     document.getElementById('study-title').innerText = title;
     document.getElementById('study-instruction').innerText = subtitle;
     // Restart telemetry (2026-08-26a): keep the kill-surviving breadcrumb
@@ -1607,6 +1612,7 @@ function playHappySound() {
 
 // --- KEYBOARD SUPPORT ---
 window.addEventListener('keydown', (e) => {
+    if (e.target?.closest?.('#bb-report, #bb-study-report')) return;
     if (!STUDY_STATE.active) return;
     if (STUDY_STATE.pictureBook || (STUDY_STATE.phonics && STUDY_STATE.round !== 'D')) return;
 

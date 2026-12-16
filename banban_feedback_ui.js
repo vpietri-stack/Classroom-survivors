@@ -35,6 +35,7 @@
                 '<input id="bb-report-student-class" name="studentClass" type="text" maxlength="50" autocomplete="off" placeholder="例如：周日 18:10">' +
             '</div>' +
             '<label><input name="attach" type="checkbox" checked> 附上技术信息（推荐）</label>' +
+            '<p>包括当前页面、练习进度、语音准备和保存状态。不含录音或答题内容。</p>' +
             '<details><summary>查看将发送的技术信息</summary><pre tabindex="0"></pre></details>' +
             '<div class="bb-report-actions"><button type="submit">发送反馈</button><button type="button" data-close>取消</button></div>' +
             '</form><p role="status" aria-live="polite"></p><div data-done hidden><button type="button" data-close>返回</button></div>';
@@ -52,6 +53,7 @@
         dialog.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
         dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
         dialog.addEventListener('keydown', event => {
+            event.stopPropagation();
             if (!dialog.classList.contains('bb-report-fallback')) return;
             if (event.key === 'Escape') { event.preventDefault(); close(); }
             if (event.key === 'Tab') {

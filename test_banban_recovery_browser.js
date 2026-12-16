@@ -52,8 +52,10 @@ test('late profile selection recovers only that account, even after a lost ackno
     await page.evaluate(() => flushAnalytics());
     const pending = () => page.evaluate(() => JSON.parse(localStorage.getItem('csAnalyticsQueue_pear') || '[]').map(e => e.eventId));
     assert.ok((await pending()).includes('se_pear'), 'failed saves and login diagnostics must preserve the completion');
+    assert.equal(await page.evaluate(() => BanBanFeedback.snapshot().practice.completion),'queued');
     assert.ok(writes.some(w => w.body.events.some(e => e.eventId === 'se_pear')));
     await page.evaluate(() => goBackToProfiles());
+    assert.equal(await page.evaluate(() => BanBanFeedback.snapshot().practice.completion),undefined);
     available = true;
     await signIn('plum');
     await page.evaluate(() => flushAnalytics());
@@ -65,6 +67,7 @@ test('late profile selection recovers only that account, even after a lost ackno
     await page.reload();
     await signIn('pear');
     await page.waitForFunction(() => sessionSaveConfirmed('se_pear'));
+    assert.equal(await page.evaluate(() => BanBanFeedback.snapshot().practice.completion),'confirmed');
     assert.deepEqual(await pending(), []);
     assert.equal(await page.evaluate(() => localStorage.getItem('csPendingSRState_pear')), null);
     assert.equal([...received.values()].filter(e => e.type === 'session').length, 2);

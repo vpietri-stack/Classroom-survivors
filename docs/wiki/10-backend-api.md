@@ -211,4 +211,12 @@ Follow-up is selected by default, with a clear option to uncheck it and send ano
 
 The visible loading screen has a fresh deadline after sign-in. On timeout, diagnostic reports record the last milestone and up to four local required assets whose load has not been confirmed. This is evidence of a stall, not proof of a network cause. An open report updates before its first submission, and retries retain the frozen payload. Normal startup adds no network requests.
 
+The optional `diagnostics.practice` snapshot and `startupRetried` flag are
+independent of the existing event timeline. `bugReportCore.practiceContext`
+projects known screens, exercise types, short textbook IDs, bounded positions,
+timings, visibility, speech stages, restore and acknowledgement states. It
+discards unknown fields and invalid values. Account, run and event IDs,
+responses, prompts and recordings do not belong in this object. Older reports
+render without it. The 16,000-byte request and 32-event limits still apply.
+
 Local synthetic preview: `node scripts/banban_report_followup_local.cjs 8789`. It uses loopback and does not access production data.

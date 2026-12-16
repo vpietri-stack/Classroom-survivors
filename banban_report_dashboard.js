@@ -22,6 +22,33 @@
         ];
         return [];
     }
+    function showPractice(root, p) {
+        if (!p) return;
+        const at = ms => Number.isFinite(ms) ? '+' + (ms / 1000).toFixed(1) + 's' : '';
+        const line = (...parts) => {
+            const text = parts.filter(Boolean).join(' · ');
+            if (text) root.appendChild(make('p', text));
+        };
+        const screens = { 'step-greeting':'Home', studyModeOverlay:'Study', 'study-complete':'Study results',
+            gameSelectionOverlay:'Game picker', loginOverlay:'Sign in', profileSelectionOverlay:'Saved profiles',
+            studentBootStatus:'Loading', 'preview-notes-overlay':'Preview notes' };
+        for (const [label, item] of [['When opened',p.current], ['Last completed exercise',p.lastCompleted], ['Left practice',p.lastExit]]) {
+            if (!item) continue;
+            const screen = screens[item.screen] || item.screen;
+            line(label, at(item.atMs ?? p.atMs), screen, item.activity !== screen?.toLowerCase() && item.activity,
+                item.round && 'Round ' + item.round, item.exercise, item.position && '#' + item.position,
+                item.book, item.unit !== undefined && 'U' + item.unit, item.page !== undefined && 'p. ' + item.page, item.id);
+        }
+        line(p.entry && [p.entry.mode, 'entry', p.entry.result, at(p.entry.atMs)].join(' '),
+            p.foreground === undefined ? '' : p.foreground ? 'Foreground' : 'Background',
+            p.lastHiddenMs !== undefined && 'Hidden ' + at(p.lastHiddenMs), p.lastReturnMs !== undefined && 'Returned ' + at(p.lastReturnMs));
+        const model = (label, state, pct) => state && label + ' ' + state +
+            (Number.isFinite(pct) && ['loading','preparing'].includes(state) ? ' ' + pct + '%' : '');
+        line(p.microphone && 'Microphone ' + p.microphone, p.recorder && 'Recorder ' + p.recorder,
+            model('Recognizer',p.recognizer,p.recognizerPct), model('Grader',p.grader,p.graderPct));
+        line(p.completion && 'Latest ' + (p.completionActivity || 'session') + ' completion ' + p.completion + ' on device',
+            p.queuedSessions !== undefined && p.queuedSessions + ' sessions waiting locally');
+    }
     function setStatus(message) { get().querySelector('[data-report-status]').textContent = message; }
     function make(tag, text) {
         const node = document.createElement(tag);
@@ -80,6 +107,8 @@
             if (r.diagnostics) {
                 const d = r.diagnostics;
                 content.appendChild(make('p', [d.version, d.browser, d.os, d.serviceWorkerControlled ? 'Service worker controls page (cache source unknown)' : 'No service worker control'].join(' · ')));
+                if (d.startupRetried) content.appendChild(make('p', 'Page opened after one startup retry.'));
+                showPractice(content, d.practice);
                 const timeline = make('ol', '');
                 for (const e of [...d.events].sort((a, b) => a.atMs - b.atMs)) {
                     const match = r.serverMatches.find(m => m.requestId === e.requestId && m.step === e.step && m.status === e.status);

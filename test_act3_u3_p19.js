@@ -35,7 +35,7 @@ const server = http.createServer((req, res) => {
         const page = await context.newPage();
         await page.goto(origin + '/Classroom-survivors-preview/index.html');
         await page.waitForFunction(() => window.Act3Study && typeof initStudyMode === 'function');
-        const result = await page.evaluate(({ vocab, sentences }) => {
+        const result = await page.evaluate(async ({ vocab, sentences }) => {
             const id = 'act3_p19_fixture';
             setSessionToken('x.' + btoa(JSON.stringify({ sub: id })) + '.x');
             saveUserToLocalAndStart({ id, role:'student', name:'Act 3 fixture', book:'Act3', unit:'3', page:'19',
@@ -58,7 +58,14 @@ const server = http.createServer((req, res) => {
                     recordedPath: getAct3SentenceAudioPath(s)
                 };
             });
+            const imageWidths = await Promise.all(vocab.map(async word => {
+                const img = new Image();
+                img.src = getAct3VocabImagePath(word);
+                await img.decode();
+                return img.naturalWidth;
+            }));
             return {
+                imageWidths,
                 assigned: TEACHING_CONTENT.Act3['3']['19'], available: AVAILABLE_CONTENT.Act3['3'],
                 selected, words, prompts, options, exercise,
                 translatedVocab: vocab.map(w => ACT3_TRANSLATIONS[w]),
@@ -72,6 +79,7 @@ const server = http.createServer((req, res) => {
         assert.deepEqual(result.assigned.sentences, sentences);
         assert.deepEqual(result.assigned.nonSpellingExercises, sentences.map(sentence => ({ type:'sentence-scramble', sentence })));
         assert.equal(result.selected, '19');
+        assert.deepEqual(result.imageWidths, [320,320,320,320]);
         assert.equal(result.words.length, 5);
         assert.ok(result.earlierWord);
         assert.equal(result.prompts.length, 5);
@@ -90,7 +98,7 @@ const server = http.createServer((req, res) => {
         await teacher.goto(origin + '/Classroom-survivors-preview/teacher_dashboard.html');
         await teacher.waitForFunction(() => Array.isArray(AVAILABLE_CONTENT?.Act3?.['3']));
         assert.deepEqual(await teacher.evaluate(() => AVAILABLE_CONTENT.Act3['3']), ['18','19']);
-        console.log('PASS browser: p19 is assignable, regular Study fills five slots, recognition offers three choices, and all eight translated scrambles render with Listen.');
+        console.log('PASS browser: p19 is assignable, regular Study fills five slots, four vocab images decode, recognition offers three choices, and all eight translated scrambles render with Listen.');
     } finally {
         if (browser) await browser.close();
         server.close();

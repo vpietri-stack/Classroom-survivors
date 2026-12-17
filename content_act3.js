@@ -194,7 +194,7 @@ const ACT3_ILLUSTRATED_WORDS = new Set([
     "glue stick", "no", "isn't", "color", "hello", "boys", "girls", "and", "meet", "thank you", "show",
     "playground", "swing", "slide", "seesaw", "jungle gym", "doing",
     "i'm", "i am", "we're", "we are", "playing", "on",
-    "having fun"
+    "having fun", "monkey bars", "merry-go-round", "tube", "in"
 ]);
 // Keep each revised image on its own cache version.
 const ACT3_ILLUSTRATION_VERSIONS = {

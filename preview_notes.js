@@ -616,13 +616,14 @@
         pendingLogin = null;
         const note = core.atPage(student);
         const requestedUrl = new URL(location.href);
-        if (requestedUrl.searchParams.get('previewStudy') === 'act3-u3-p18') {
+        const requestedStudy = core.find(requestedUrl.searchParams.get('previewStudy'));
+        if (requestedStudy?.book === 'Act3' && requestedStudy.replayAssignedStudy === true) {
             requestedUrl.searchParams.delete('previewStudy');
             history.replaceState(history.state, '', requestedUrl);
-            if (note?.id === 'act3-u3-p18' && note.replayAssignedStudy === true) {
+            if (note?.id === requestedStudy.id) {
                 if (initStudyMode({ previewNoteId: note.id })) { close(); return; }
             } else {
-                showStudyNotice('这个学习按钮只适用于已分配到 Act 3 第 3 单元第 18 页的学生。');
+                showStudyNotice('只有被分配到这节 Act 3 课程的学生才能开始练习。');
                 return;
             }
         }
@@ -650,7 +651,7 @@
         if (note.book === 'Act3') {
             const words = getStudyContentSR(note.book, note.unit, note.page, 'vocab', 5);
             const sentences = getStudyContentSR(note.book, note.unit, note.page, 'sentences', 5);
-            if (!window.Act3Study || words.length !== 5 || sentences.length !== 5) {
+            if (!window.Act3Study || words.length === 0 || sentences.length === 0) {
                 showStudyNotice('这一页的学习内容暂时没有准备好，请稍后再试。');
                 return null;
             }

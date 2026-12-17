@@ -200,10 +200,8 @@ const ACT3_ILLUSTRATED_WORDS = new Set([
 const ACT3_ILLUSTRATION_VERSIONS = {
     "be": 2, "does": 2, "have": 2, "is": 2, "it's": 2, "thank you": 3
 };
-const ACT3_SENTENCES = new Set(Object.entries(TEACHING_CONTENT.Act3)
-    .flatMap(([unit, pages]) => Object.entries(pages)
-        .filter(([page]) => unit !== "3" || page !== "19") // Page 19 uses regular TTS until recordings are bundled.
-        .flatMap(([, data]) => data.sentences)));
+const ACT3_SENTENCES = new Set(Object.values(TEACHING_CONTENT.Act3)
+    .flatMap(unit => Object.values(unit).flatMap(page => page.sentences)));
 
 function getAct3VocabImagePath(word) {
     const key = word.trim().toLowerCase();

@@ -83,7 +83,7 @@
   }
   function startWorker() {
     if (worker) return;
-    const instance = new Worker('speech_adaptive_worker.js?v=18&background=1' + (preferLocal ? '&local=1' : ''), { type: 'module' });
+    const instance = new Worker('speech_adaptive_worker.js?v=19&background=1' + (preferLocal ? '&local=1' : ''), { type: 'module' });
     worker = instance;
     if (mediaHolds) instance.postMessage({ action: 'media-priority', held: true });
     instance.onmessage = e => {

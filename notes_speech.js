@@ -85,7 +85,7 @@
     if (!runtime) runtime = (async () => {
       if (!window.AdaptiveSpeech?.enabled) {
         if (typeof SPEECH_PRACTICE_ENABLED === 'undefined') await script('config.js?v=2026-11-27a');
-        await script('speech_adaptive_app.js?v=2026-12-11c');
+        await script('speech_adaptive_app.js?v=2026-12-17a');
       }
       if (!window.AdaptiveSpeech?.enabled) throw new Error('Adaptive speech unavailable');
       return window.AdaptiveSpeech;

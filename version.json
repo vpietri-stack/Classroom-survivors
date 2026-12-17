@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16b",
-  "deployedAt": "2026-12-16",
-  "notes": "PU3 Unit 9 p.109 grammar preview, PU2 Unit 8 pp.102–103 story preview, and PU1 Unit 6 p.69 vocabulary preview and Study split"
+  "version": "2026-12-17a",
+  "deployedAt": "2026-12-17",
+  "notes": "Approved BanBan reliability fixes: queued saves, sign-in recovery, startup, speech, and practice feedback"
 }

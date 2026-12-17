@@ -163,6 +163,19 @@ TEACHING_CONTENT["Act3"] = {
                 "I'm having fun!",
                 "We're having fun!"
             ]
+        },
+        "19": {
+            vocab: ["monkey bars", "merry-go-round", "tube", "in"],
+            sentences: [
+                "I'm playing on the monkey bars.",
+                "We're playing on the monkey bars.",
+                "I'm playing on the merry-go-round.",
+                "We're playing on the merry-go-round.",
+                "I'm playing on the tube.",
+                "We're playing on the tube.",
+                "I'm playing in the tube.",
+                "We're playing in the tube."
+            ]
         }
     }
 };
@@ -170,7 +183,7 @@ TEACHING_CONTENT["Act3"] = {
 AVAILABLE_CONTENT["Act3"] = {
     "1": ["3", "4", "5", "6"],
     "2": ["11", "12", "13", "14"],
-    "3": ["18"]
+    "3": ["18", "19"]
 };
 
 const ACT3_ILLUSTRATED_WORDS = new Set([
@@ -187,8 +200,10 @@ const ACT3_ILLUSTRATED_WORDS = new Set([
 const ACT3_ILLUSTRATION_VERSIONS = {
     "be": 2, "does": 2, "have": 2, "is": 2, "it's": 2, "thank you": 3
 };
-const ACT3_SENTENCES = new Set(Object.values(TEACHING_CONTENT.Act3)
-    .flatMap(unit => Object.values(unit).flatMap(page => page.sentences)));
+const ACT3_SENTENCES = new Set(Object.entries(TEACHING_CONTENT.Act3)
+    .flatMap(([unit, pages]) => Object.entries(pages)
+        .filter(([page]) => unit !== "3" || page !== "19") // Page 19 uses regular TTS until recordings are bundled.
+        .flatMap(([, data]) => data.sentences)));
 
 function getAct3VocabImagePath(word) {
     const key = word.trim().toLowerCase();
@@ -246,7 +261,21 @@ const ACT3_TRANSLATIONS = {
     "We're playing on the seesaw.": "我们在玩跷跷板。",
     "We're playing on the jungle gym.": "我们在攀爬架上玩。",
     "I'm having fun!": "我玩得很开心！",
-    "We're having fun!": "我们玩得很开心！"
+    "We're having fun!": "我们玩得很开心！",
+
+    // Unit 3, page 19
+    "monkey bars": "攀爬横梯",
+    "merry-go-round": "游乐场转盘",
+    "tube": "游乐场的管道",
+    "in": "在……里面",
+    "I'm playing on the monkey bars.": "我在攀爬横梯上玩。",
+    "We're playing on the monkey bars.": "我们在攀爬横梯上玩。",
+    "I'm playing on the merry-go-round.": "我在游乐场转盘上玩。",
+    "We're playing on the merry-go-round.": "我们在游乐场转盘上玩。",
+    "I'm playing on the tube.": "我在管道上面玩。",
+    "We're playing on the tube.": "我们在管道上面玩。",
+    "I'm playing in the tube.": "我在管道里面玩。",
+    "We're playing in the tube.": "我们在管道里面玩。"
 };
 
 // Exact 0-based character indices of target letters for Act3 Rounds B (handwriting)
@@ -379,7 +408,13 @@ const ACT3_GAP_INDICES = {
     "we are": [0, 3],
     "playing": [0, 4],
     "on": [0, 1],
-    "having fun": [0, 2, 7]
+    "having fun": [0, 2, 7],
+
+    // Page 19 (Unit 3, Part 2)
+    "monkey bars": [0, 3, 7],
+    "merry-go-round": [0, 3, 6, 9],
+    "tube": [0, 1],
+    "in": [0, 1]
 };
 
 /**

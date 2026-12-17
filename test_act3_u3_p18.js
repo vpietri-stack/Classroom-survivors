@@ -9,8 +9,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'content_act3.js'),'utf8'),sandbo
 const fn=(expr)=>vm.runInContext(expr,sandbox);
 const evalFor=(expr,val)=>fn(expr+'('+JSON.stringify(val)+')');
 const assignment=fn('TEACHING_CONTENT.Act3[3][18]');
-assert.deepEqual(Array.from(fn('AVAILABLE_CONTENT.Act3[3]')),['18']);
-assert.equal(fn('TEACHING_CONTENT.Act3[3][19]'),undefined);
+assert.ok(Array.from(fn('AVAILABLE_CONTENT.Act3[3]')).includes('18'));
 assert.deepEqual(Array.from(assignment.vocab),vocab.map(x=>x[0]));
 assert.deepEqual(Array.from(assignment.sentences),sentences.map(x=>x[0]));
 for(const [word,gaps] of vocab){
@@ -22,7 +21,7 @@ for(const [s,zh] of sentences){
  assert.equal(fn('ACT3_TRANSLATIONS['+JSON.stringify(s)+']'),zh);
  assert.ok(fs.statSync(path.join(root,evalFor('getAct3SentenceAudioPath',s))).size>6000,s);
 }
-console.log('PASS p18 only, 13 display forms with Chinese, 13 image routes, preset gaps, eight translated audio routes');
+console.log('PASS p18 assignment, 13 display forms with Chinese, 13 image routes, preset gaps, eight translated audio routes');
 const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.mp3':'audio/mpeg','.webp':'image/webp'};
 const server=http.createServer((req,res)=>{
  try {

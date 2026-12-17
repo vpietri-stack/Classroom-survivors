@@ -2477,7 +2477,7 @@ function handleGameSpellingKeyDown(key) {
 // --- THEME SYSTEM (KID FRIENDLY / DARK THEME) ---
 function toggleTheme() {
     const isKidFriendly = document.body.classList.toggle('kid-friendly');
-    localStorage.setItem('theme-kid-friendly', isKidFriendly ? 'true' : 'false');
+    try { localStorage.setItem('theme-kid-friendly', isKidFriendly ? 'true' : 'false'); } catch { /* keep this page's choice */ }
     updateThemeUI(isKidFriendly);
 }
 
@@ -2489,8 +2489,10 @@ function updateThemeUI(isKidFriendly) {
 }
 
 function initTheme() {
-    const savedTheme = localStorage.getItem('theme-kid-friendly');
-    const isKidFriendly = savedTheme === 'true';
+    // A browser can disable site storage entirely. Keep the default theme
+    // and let the rest of the student runtime initialize.
+    let isKidFriendly = false;
+    try { isKidFriendly = localStorage.getItem('theme-kid-friendly') === 'true'; } catch {}
     if (isKidFriendly) {
         document.body.classList.add('kid-friendly');
     } else {

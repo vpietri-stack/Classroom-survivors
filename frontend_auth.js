@@ -1522,6 +1522,15 @@ async function startVersionWatchdog() {
     setInterval(tick, 60000);
 }
 
+// The profile picker is a convenience. An unavailable or damaged list must
+// leave password sign-in usable without deleting anyone's saved queue.
+function savedProfileChoices() {
+    try {
+        const profiles = JSON.parse(localStorage.getItem('savedUsers') || '[]');
+        return Array.isArray(profiles) ? profiles.filter(user => user && user.id) : [];
+    } catch { return []; }
+}
+
 function initAuth() {
     // Only run on pages that have the student UI (not teacher_dashboard.html)
     if (!document.getElementById('loginOverlay')) return;
@@ -1570,7 +1579,7 @@ function initAuth() {
     // Hide start screen if it is visible
     document.getElementById('startScreen')?.classList.add('hidden');
     
-    const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
+    const savedUsers = savedProfileChoices();
     if (savedUsers.length > 0) {
         showProfileSelection(savedUsers);
     } else {
@@ -1835,7 +1844,7 @@ function showLoginScreen(isFirstTime = false) {
 }
 
 function cancelLogin() {
-    const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
+    const savedUsers = savedProfileChoices();
     if (savedUsers.length > 0) {
         showProfileSelection(savedUsers);
     }
@@ -1860,6 +1869,7 @@ async function handleLoginSubmit() {
     }
 
     // --- Visual feedback: disable form, show spinner on button ---
+    const canCancel = cancelBtn && !cancelBtn.classList.contains('hidden');
     window.authLoading = true;
     markStudentStartup('sign-in-start');
     window.BanBanFeedback?.issue('sign-in', false);
@@ -1873,7 +1883,8 @@ async function handleLoginSubmit() {
     if (passwordInput) passwordInput.disabled = true;
     if (cancelBtn) cancelBtn.classList.add('hidden');
 
-    // Helper to restore the login form UI (used on failure)
+    // A family may add another student without reloading this document.
+    // Restore the form after success as well as after a rejected login.
     function restoreLoginUI() {
         window.authLoading = false;
         if (submitBtn) {
@@ -1883,9 +1894,7 @@ async function handleLoginSubmit() {
         }
         if (usernameInput) usernameInput.disabled = false;
         if (passwordInput) passwordInput.disabled = false;
-        // Only re-show cancel if there are saved profiles
-        const hasSaved = JSON.parse(localStorage.getItem('savedUsers') || '[]').length > 0;
-        if (cancelBtn && hasSaved) cancelBtn.classList.remove('hidden');
+        if (canCancel) cancelBtn.classList.remove('hidden');
     }
     
     try {
@@ -1927,7 +1936,9 @@ async function handleLoginSubmit() {
             previewNotes: data.previewNotes || {}
         };
         
-        window.authLoading = false;
+        restoreLoginUI();
+        usernameInput.value = '';
+        passwordInput.value = '';
         if (data.needsPasswordChange) {
             showChangePasswordScreen(data.fullName);
         } else if (!data.avatar) {
@@ -2277,7 +2288,7 @@ function goBackToProfiles() {
     clearInterval(_offlineRetryTimer);
     _offlineRetryTimer = null;
     setSessionToken(null); // (c) clear session token on logout
-    const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
+    const savedUsers = savedProfileChoices();
     if (savedUsers.length > 0) {
         showProfileSelection(savedUsers);
     } else {

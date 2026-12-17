@@ -317,3 +317,113 @@ test('student does not see unconfirmed target credit, then sees one on retry, in
     assert.equal(await page.evaluate(()=>authActiveUser.analytics.filter(e=>e.type==='session').length),2);
     assert.deepEqual(errors,[]);
 });
+
+test('two students can each use password sign-in on one page without sharing a pending completion',async t=>{
+    let firstCanSave=false;
+    const saved=[];
+    const {page,errors,url}=await fixture(t,async(route,u,req)=>{
+        if(u.pathname!=='/__banban_local/api/saveAnalytics')return false;
+        const {studentId,events}=req.postDataJSON();
+        if(studentId==='pear'&&!firstCanSave){await route.abort();return true;}
+        for(const e of events)if(e.type==='session')saved.push([studentId,e.ownerId,e.eventId,req.headers()['x-auth-token']]);
+        await route.fulfill({json:{addedEventIds:events.map(e=>e.eventId)}});
+        return true;
+    });
+    await page.addInitScript(()=>Object.defineProperty(navigator,'sendBeacon',{value:()=>true}));
+    await page.goto(url);
+    async function signIn(id){
+        const login=page.locator('#login-username'),password=page.locator('#login-password');
+        assert.equal(await login.isEnabled(),true,'new login accepts a username');
+        assert.equal(await password.isEnabled(),true,'new login accepts a password');
+        assert.equal(await login.inputValue(),'');
+        assert.equal(await password.inputValue(),'');
+        await login.fill(id);
+        await password.fill('fixture');
+        await page.locator('#loginOverlay').getByRole('button',{name:'登录',exact:true}).click();
+        await page.getByText('Hello, '+id+'!').waitFor();
+        await page.locator('#preview-notes-overlay .preview-notes-close-btn').click();
+    }
+    const back=page.locator('#step-greeting').getByRole('button',{name:/返回/});
+    await signIn('pear');
+    const pending=await page.evaluate(async()=>{
+        const id=queueSessionEvent('study',{durationMs:380000});
+        await flushAnalytics();
+        return id;
+    });
+    await back.click();
+    await page.getByText('添加新用户',{exact:true}).click();
+    await signIn('plum');
+    await page.evaluate(()=>flushAnalytics());
+    assert.deepEqual(saved,[]);
+    assert.equal(await page.evaluate(()=>BanBanFeedback.snapshot().practice.completion),undefined);
+    firstCanSave=true;
+    await back.click();
+    await page.locator('#profile-list').getByText('pear',{exact:true}).click();
+    await page.waitForFunction(id=>sessionSaveConfirmed(id),pending);
+    assert.deepEqual(saved,[['pear','pear',pending,'fixture-pear']]);
+    assert.deepEqual(errors,[]);
+});
+
+test('an unreadable profile list leaves password sign-in and pending work usable',async t=>{
+    const {page,url,errors}=await fixture(t,async(route,u,req)=>{
+        if(u.pathname!=='/__banban_local/api/saveAnalytics')return false;
+        await route.fulfill({json:{addedEventIds:req.postDataJSON().events.map(e=>e.eventId)}});
+        return true;
+    });
+    await page.addInitScript(()=>{
+        Object.defineProperty(navigator,'sendBeacon',{value:()=>true});
+        localStorage.setItem('savedUsers','[broken');
+        localStorage.setItem('csAnalyticsQueue_pear',JSON.stringify([
+            {ownerId:'pear',type:'session',sessionType:'study',eventId:'se_pending'}
+        ]));
+    });
+    await page.goto(url);
+    assert.equal(await page.locator('#login-username').isVisible(),true);
+    await page.locator('#login-username').fill('pear');
+    await page.locator('#login-password').fill('fixture');
+    await page.locator('#loginOverlay').getByRole('button',{name:'登录',exact:true}).click();
+    await page.getByText('Hello, pear!').waitFor();
+    await page.waitForFunction(()=>sessionSaveConfirmed('se_pending'));
+    await page.locator('#preview-notes-overlay .preview-notes-close-btn').click();
+    await page.locator('#step-greeting').getByRole('button',{name:/返回/}).click();
+    await page.locator('#loginOverlay').waitFor();
+    assert.equal(await page.locator('#login-username').isEnabled(),true);
+    assert.deepEqual(errors,[]);
+});
+
+test('students can sign in, complete Study and return to login when the browser blocks storage',async t=>{
+    const {page,url,errors}=await fixture(t,async(route,u,req)=>{
+        if(u.pathname!=='/__banban_local/api/saveAnalytics')return false;
+        await route.fulfill({json:{addedEventIds:req.postDataJSON().events.map(e=>e.eventId)}});
+        return true;
+    });
+    await page.addInitScript(()=>{
+        Object.defineProperty(navigator,'sendBeacon',{value:()=>true});
+        for(const key of ['localStorage','sessionStorage'])Object.defineProperty(window,key,{
+            get(){throw new DOMException('Test without storage','SecurityError')}
+        });
+    });
+    await page.goto(url);
+    await page.locator('#login-username').fill('pear');
+    await page.locator('#login-password').fill('fixture');
+    await page.locator('#loginOverlay').getByRole('button',{name:'登录',exact:true}).click();
+    await page.getByText('Hello, pear!').waitFor();
+    await page.locator('#preview-notes-overlay .preview-notes-close-btn').click();
+    await page.locator('#themeToggleBtn').click();
+    assert.equal(await page.evaluate(()=>document.body.classList.contains('kid-friendly')),true);
+    await page.getByRole('button',{name:'我想直接练习'}).click();
+    await page.locator('#roundA-container button').first().waitFor();
+    await page.evaluate(async()=>{
+        studyCancelPending();
+        STUDY_STATE.startTime=Date.now()-300000;
+        queueExerciseEvent('wordScramble','study','fixture');
+        srStudyResults.push({type:'vocab',key:'item',firstAttempt:true});
+        await finishStudySession();
+    });
+    await page.getByText('本次学习记录已保存').waitFor();
+    await page.locator('#study-close').click();
+    await page.locator('#step-greeting').getByRole('button',{name:/返回/}).click();
+    await page.locator('#loginOverlay').waitFor();
+    assert.equal(await page.locator('#login-username').isEnabled(),true);
+    assert.deepEqual(errors,[]);
+});

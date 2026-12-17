@@ -93,8 +93,11 @@ A student tab keeps its own login token in memory even if another tab switches
 profiles. An offline cached login holds uploads until that profile reconnects.
 The server remains responsible for authenticating every request.
 
-An authenticated student can continue online even when caching the profile
-fails. The save watchdog also covers a silent sign-in attempt. A smaller
+When the saved profile list is unavailable or unreadable, offer password
+login. Leave the stored queues alone. Restore the sign-in controls after a
+successful login and clear both inputs so a sibling can use Add User in the
+same tab. An authenticated student can continue online even when caching
+the profile fails. The save watchdog also covers a silent sign-in attempt. A smaller
 per-owner copy of pending completions survives a failed full queue write or
 a separate tab replacing that queue. Login merges by event ID. Only an
 explicit acknowledgement removes a pending completion. An exercise-only

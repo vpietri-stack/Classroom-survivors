@@ -95,58 +95,58 @@ const server = http.createServer((req, res) => {
         result.translatedVocab.forEach(zh => assert.match(zh, /\p{Script=Han}/u));
         assert.deepEqual(result.gaps, [[0,3,7],[0,3,6,9],[0,1],[0,1]]);
 
-const columns = await context.newPage();
-await columns.goto(origin + '/Classroom-survivors-preview/act3_u3_p19_notes.html');
-await columns.waitForFunction(() => window.InteractiveNotesPOC && window.InteractiveNotesData?.loadAudio);
-const data = await columns.evaluate(() => ({ id: InteractiveNotesData.id, pages: InteractiveNotesData.pages, clips: Object.keys(InteractiveNotesData.clips) }));
-assert.equal(data.id, 'act3-u3-p19');
-assert.equal(data.pages.length, 2);
-assert.equal(data.clips.length, 13);
-for (const poster of data.pages) {
-    for (const { rect: [x,y,w,h] } of poster.hotspots) assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=poster.width&&y+h<=poster.height);
-    for (const [i, a] of poster.hotspots.entries()) for (const b of poster.hotspots.slice(i+1)) {
-        const [ax,ay,aw,ah]=a.rect, [bx,by,bw,bh]=b.rect;
-        assert.ok(ax+aw<=bx || bx+bw<=ax || ay+ah<=by || by+bh<=ay, a.clip+' overlaps '+b.clip);
-    }
-}
-for (let i=0;i<2;i++){
-    const poster=columns.locator('#page-'+(i+1)+' img');
-    await poster.scrollIntoViewIfNeeded();
-    await columns.waitForFunction(i=>document.querySelectorAll('.page-image')[i].naturalWidth===1055,i);
-}
-await columns.evaluate(() => {
-    window.__clipsStarted = [];
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play=function(){
-        this.addEventListener('playing',()=>window.__clipsStarted.push(InteractiveNotesPOC.snapshot().currentClip),{once:true});
-        return play.call(this);
-    };
-});
-for (const clip of data.clips) {
-    await columns.locator('[data-clip="'+clip+'"]').click();
-    await columns.waitForFunction(clip=>window.__clipsStarted.includes(clip),clip);
-    await columns.locator('#stop').click();
-}
-const handoff=columns.waitForRequest(req=>req.isNavigationRequest()&&new URL(req.url()).searchParams.get('previewStudy')==='act3-u3-p19');
-await columns.locator('#reader-study-start').click();
-await handoff;
-await columns.close();
-await page.evaluate(()=>{
-    exitStudyMode();
-    const original = getStudyContentSR;
-    getStudyContentSR = (book,unit,number,type,count) => book==='Act3'&&number==='19'&&type==='vocab'
-        ? TEACHING_CONTENT.Act3[3][19].vocab.slice() : original(book,unit,number,type,count);
-    PreviewNotes.close();
-    PreviewNotes.openNote('act3-u3-p19',true);
-});
-const iframe = page.locator('#preview-notes-overlay iframe');
-const reader = page.frameLocator('#preview-notes-overlay iframe');
-await reader.locator('#reader-study-start').waitFor();
-assert.ok((await iframe.getAttribute('src')).includes('study=assignment'));
-await reader.locator('#reader-study-start').click();
-await page.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.previewNote?.id==='act3-u3-p19');
-assert.deepEqual(await page.evaluate(()=>[STUDY_STATE.previewNote.page,STUDY_STATE.words.length]),['19',4]);
-console.log('PASS both posters and 13 tappable clips play; the assigned Start Study button opens page 19 even with only four available words.');
+        const columns = await context.newPage();
+        await columns.goto(origin + '/Classroom-survivors-preview/act3_u3_p19_notes.html');
+        await columns.waitForFunction(() => window.InteractiveNotesPOC && window.InteractiveNotesData?.loadAudio);
+        const data = await columns.evaluate(() => ({ id: InteractiveNotesData.id, pages: InteractiveNotesData.pages, clips: Object.keys(InteractiveNotesData.clips) }));
+        assert.equal(data.id, 'act3-u3-p19');
+        assert.equal(data.pages.length, 2);
+        assert.equal(data.clips.length, 13);
+        for (const poster of data.pages) {
+            for (const { rect: [x,y,w,h] } of poster.hotspots) assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=poster.width&&y+h<=poster.height);
+            for (const [i, a] of poster.hotspots.entries()) for (const b of poster.hotspots.slice(i+1)) {
+                const [ax,ay,aw,ah]=a.rect, [bx,by,bw,bh]=b.rect;
+                assert.ok(ax+aw<=bx || bx+bw<=ax || ay+ah<=by || by+bh<=ay, a.clip+' overlaps '+b.clip);
+            }
+        }
+        for (let i=0;i<2;i++){
+            const poster=columns.locator('#page-'+(i+1)+' img');
+            await poster.scrollIntoViewIfNeeded();
+            await columns.waitForFunction(i=>document.querySelectorAll('.page-image')[i].naturalWidth===1055,i);
+        }
+        await columns.evaluate(() => {
+            window.__clipsStarted = [];
+            const play = HTMLMediaElement.prototype.play;
+            HTMLMediaElement.prototype.play=function(){
+                this.addEventListener('playing',()=>window.__clipsStarted.push(InteractiveNotesPOC.snapshot().currentClip),{once:true});
+                return play.call(this);
+            };
+        });
+        for (const clip of data.clips) {
+            await columns.locator('[data-clip="'+clip+'"]').click();
+            await columns.waitForFunction(clip=>window.__clipsStarted.includes(clip),clip);
+            await columns.locator('#stop').click();
+        }
+        const handoff=columns.waitForRequest(req=>req.isNavigationRequest()&&new URL(req.url()).searchParams.get('previewStudy')==='act3-u3-p19');
+        await columns.locator('#reader-study-start').click();
+        await handoff;
+        await columns.close();
+        await page.evaluate(()=>{
+            exitStudyMode();
+            const original = getStudyContentSR;
+            getStudyContentSR = (book,unit,number,type,count) => book==='Act3'&&number==='19'&&type==='vocab'
+                ? TEACHING_CONTENT.Act3[3][19].vocab.slice() : original(book,unit,number,type,count);
+            PreviewNotes.close();
+            PreviewNotes.openNote('act3-u3-p19',true);
+        });
+        const iframe = page.locator('#preview-notes-overlay iframe');
+        const reader = page.frameLocator('#preview-notes-overlay iframe');
+        await reader.locator('#reader-study-start').waitFor();
+        assert.ok((await iframe.getAttribute('src')).includes('study=assignment'));
+        await reader.locator('#reader-study-start').click();
+        await page.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.previewNote?.id==='act3-u3-p19');
+        assert.deepEqual(await page.evaluate(()=>[STUDY_STATE.previewNote.page,STUDY_STATE.words.length]),['19',4]);
+        console.log('PASS both posters and 13 tappable clips play; the assigned Start Study button opens page 19 even with only four available words.');
 
         const teacher = await context.newPage();
         await teacher.goto(origin + '/Classroom-survivors-preview/teacher_dashboard.html');
@@ -158,4 +158,3 @@ console.log('PASS both posters and 13 tappable clips play; the assigned Start St
         server.close();
     }
 })().catch(e => { console.error(e); process.exitCode = 1; });
-

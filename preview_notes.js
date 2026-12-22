@@ -645,9 +645,21 @@
     }
     function prepareStudy(id) {
         const student = user(), note = core.find(id);
-        if (!enabled() || !isStudent(student) || !note || note.libraryOnly || note.listenOnly || !core.atPage(student) || core.atPage(student).id !== id) return null;
+        if (!enabled() || !isStudent(student) || !note || note.libraryOnly || (note.listenOnly && !note.scopedStudy) || !core.atPage(student) || core.atPage(student).id !== id) return null;
         if (!selectedClassContent || !core.atPage(selectedClassContent) || core.atPage(selectedClassContent).id !== id) return null;
         const context = { id: note.id, owner: student.id, book: note.book, unit: note.unit, page: note.page, version: note.version };
+        if (note.scopedStudy) {
+            const scope = note.scopedStudy;
+            const words = shuffleArray(Object.keys(scope.words)).slice(0, 5);
+            const pairScopeKey = pair => itemKey(pair).replace(/\u2019/g, "'");
+            const allowedPairs = new Set(scope.pairs.map(pairScopeKey));
+            const exercises = NonSpellingContent.selectPage(note.book, note.unit, note.page, 5, {
+                acceptItem: item => scope.typedIds.includes(item.id),
+                acceptPair: pair => allowedPairs.has(pairScopeKey(pair))
+            });
+            if (!words.length || !exercises.length) return null;
+            return { words, exercises, context: { ...context, scoped: true } };
+        }
         if (note.book === 'Act3') {
             const words = getStudyContentSR(note.book, note.unit, note.page, 'vocab', 5);
             const sentences = getStudyContentSR(note.book, note.unit, note.page, 'sentences', 5);
@@ -666,6 +678,13 @@
         const exercises = NonSpellingContent.selectPage(note.book, note.unit, note.page, 5);
         if (words.length !== 5 || exercises.length !== 5) { showStudyNotice('这一页的学习内容暂时没有准备好，请稍后再试。'); return null; }
         return { words, exercises, context };
+    }
+    function scopedStudyWord(text) {
+        const state = typeof STUDY_STATE === 'undefined' ? null : STUDY_STATE;
+        if (!state?.active || state.srFinalized || !state.previewNote?.scoped || !state.words.includes(text)) return null;
+        const scope = core.find(state.previewNote.id)?.scopedStudy;
+        const word = scope?.words[text];
+        return word ? { translation: word[0], audio: scope.audioRoot + word[1] + '.mp3' } : null;
     }
     function completeStudy() {
         const student = user(), state = typeof STUDY_STATE === 'undefined' ? null : STUDY_STATE, context = state && state.previewNote;
@@ -690,7 +709,7 @@
             const { owner, ...marker } = context;
             return { ...marker, wordCount: article.words.length, exerciseCount: article.exerciseCount };
         }
-        if (!context || !student || context.owner !== student.id || !state.active || state.words.length !== 5
+        if (!context || context.scoped || !student || context.owner !== student.id || !state.active || state.words.length !== 5
             || !state.nonSpellingExercises || state.nonSpellingExercises.length !== 5 || state.currentNonSpellingIndex !== 5) return null;
         const { owner, ...marker } = context;
         return { ...marker, wordCount: 5, exerciseCount: 5 };
@@ -711,8 +730,9 @@
             || event.origin !== location.origin || event.data?.request !== current.request) return;
         if (event.data.action === 'close-note') close();
         if (event.data.action === 'start-regular-study' && allowsRegularStudy(core.find(current.id), student)) {
-            // Use exactly the same placement, SR state and exercise pool as the main-menu button.
-            if (initStudyMode()) close();
+            const note = core.find(current.id);
+            // Only explicitly scoped previews bypass the normal mixed-page SR picker.
+            if (initStudyMode(note.scopedStudy ? { previewNoteId: note.id } : {})) close();
             else current.frame.contentWindow.postMessage({ action: 'note-study-error', request: current.request }, location.origin);
         }
         const canReplay = core.find(current.id)?.replayAssignedStudy === true && core.atPage(student)?.id === current.id;
@@ -721,5 +741,5 @@
             else current.frame.contentWindow.postMessage({ action: 'note-study-error', request: current.request }, location.origin);
         }
     });
-    window.PreviewNotes = { isReader: frame => !!opening && opening.frame.contentWindow === frame && user()?.id === opening.owner, onLogin, continueLogin, onMainMenu, close, openLibrary, openPictureBooks, openNote, blocksAdvance, prepareStudy, completeStudy, markComplete, enabled, remapPlacement, bookLabel, unitMeta, buildCatalogTree };
+    window.PreviewNotes = { isReader: frame => !!opening && opening.frame.contentWindow === frame && user()?.id === opening.owner, onLogin, continueLogin, onMainMenu, close, openLibrary, openPictureBooks, openNote, blocksAdvance, prepareStudy, scopedStudyWord, completeStudy, markComplete, enabled, remapPlacement, bookLabel, unitMeta, buildCatalogTree };
 })();

@@ -33,6 +33,7 @@
     return letters.join('');
   }
   function fullAnswer(index) { return withGivenLetters(index, input[index]) + suffix(index); }
+  function answerOptions(index, target) { return [target, ...(current().answerAlternatives?.[index] || [])]; }
   function makeButton(className, label, handler) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -135,7 +136,9 @@
   function startExercise() {
     const exercise = current();
     const targets = exercise.type === 'missing' ? exercise.answers : [exercise.answer];
-    letters = shuffle([...new Set(targets.map((target, index) => [...target].slice(prefix(index).length, target.length - suffix(index).length).filter((_, position) => !givenPositions(index).includes(position + prefix(index).length)).join('')).join('').toLowerCase())]);
+    letters = shuffle([...new Set(targets.flatMap((target, index) =>
+      answerOptions(index, target).map(option => [...option].slice(prefix(index).length, option.length - suffix(index).length)
+        .filter((_, position) => !givenPositions(index).includes(position + prefix(index).length)).join(''))).join('').toLowerCase())]);
     $('summary').hidden = true;
     $('sentences').hidden = false;
     $('actions').hidden = false;
@@ -169,6 +172,9 @@
     $('sentences').querySelector('[data-box="' + index + '"]').focus({ preventScroll: true });
   }
   function answerBox(index, target) {
+    const submitted = fullAnswer(index);
+    // Keep the canonical spelling for hints, but grade and display an accepted variant as entered.
+    if (verdict && current().type === 'missing' && answerOptions(index, target).includes(submitted)) target = submitted;
     const button = makeButton('nse-answer', '', () => chooseBox(index));
     button.dataset.box = index;
     button.setAttribute('aria-label', '第' + (index + 1) + '个空格：' + (fullAnswer(index) || '未填写'));
@@ -421,7 +427,7 @@
     if (input.some((value, index) => value.length <= prefix(index).length)) return message('请先填好所有空格。');
     exercise.attempts++;
     if (exercise.type === 'missing') {
-      verdict = { spelling: input.every((value, index) => fullAnswer(index) === exercise.answers[index]) };
+      verdict = { spelling: input.every((value, index) => answerOptions(index, exercise.answers[index]).includes(fullAnswer(index))) };
     } else {
       const correctPosition = !Number.isInteger(exercise.wrongIndex) || binnedWord === exercise.wrongIndex;
       verdict = { word: correctPosition && plainWord(exercise.sentence.split(' ')[binnedWord]) === exercise.wrongWord, spelling: input[0] === exercise.answer };

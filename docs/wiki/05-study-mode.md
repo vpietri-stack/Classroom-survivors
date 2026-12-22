@@ -800,6 +800,10 @@ ordinary Study and Game content registry has no story items for this page.
 The optional scan focus column lets the phone-sized gap boards show the
 complete text column first without removing the rest of the original crop.
 
+### PU1 Unit 8 pages 98 and 100: household objects and places
+
+Page 98 holds the former page 99 household-object and position exercises. Page 100 holds the existing M28 houseboat/treehouse board and a recognition-only sentence match for a detached house. The match is a one-pair board until more p. 100 matches are authored; it adds no spelling target. The separate pp. 100–101 illustrated preview is cataloged only at assignment page 100 and its Start Study opens a scoped run: five of ten illustrated house vocabulary cards and only M28 and the detached-house recognition pair. Ordinary Study/Game still use the standard review pool. Page 99 is not a new assignment choice; existing page 99 placements can still run regular Study and Game with earlier content. The moved typed boards retain page 99 in their spaced-review keys; vocabulary, scrambles, and matches retain their unchanged text keys. The separate pp. 98–99 preview is cataloged only at assignment page 98. Five bilingual posters use the shared listening reader; Start Study opens ordinary page 98 Study only for the matching assignment. The poster examples do not enter the exercise pool.
+
 ### PU1 Unit 6 page 69: A Day Out
 
 Page 69 is an assignable listen-only vocabulary preview, with three illustrated posters, hotspots and original PB and AB thumbnails. Start Study uses the normal Study flow for the assigned learner; library browsing from another assignment does not change placement. Poster examples do not enter Study or Game.

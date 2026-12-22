@@ -14,7 +14,7 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-22a';
+const APP_VERSION = '2026-12-22b';
 window.BanBanFeedback?.version(APP_VERSION);
 
 // --- SESSION TOKEN (c) design) ---
@@ -2547,6 +2547,8 @@ function checkAndAdvancePageIfAllOnCooldown() {
                     && !(AVAILABLE_CONTENT.PU3?.['3'] || []).some(value => String(value) === '40')) break;
                 if (nextPage.book === 'PU2' && nextPage.unit === '6' && nextPage.page === '78'
                     && !(AVAILABLE_CONTENT.PU2?.['6'] || []).some(value => String(value) === '78')) break;
+                if (nextPage.book === 'PU1' && nextPage.unit === '8' && nextPage.page === '99'
+                    && !(AVAILABLE_CONTENT.PU1?.['8'] || []).some(value => String(value) === '99')) break;
                 book = nextPage.book;
                 unit = nextPage.unit;
                 page = nextPage.page;

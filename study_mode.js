@@ -125,7 +125,7 @@ function initStudyMode(options = {}) {
         : notePlan?.sentences || getStudyContentSR(book, unit, page, 'sentences', 5);
     const sentenceCount = mixed ? mixed.length : SR_SENTENCES.length;
 
-    if (!picturePlan && !phonicsPlan && !parks && (SR_WORDS.length < 5 || sentenceCount < 5)) {
+    if (!picturePlan && !phonicsPlan && !parks && !notePlan?.context?.scoped && (SR_WORDS.length < 5 || sentenceCount < 5)) {
         if (SR_WORDS.length === 0 || sentenceCount === 0) {
             showStudyNotice("Not enough content for Study Mode on this page yet.");
             return;
@@ -1500,7 +1500,7 @@ async function finishStudySession() {
             <div id="study-credit" ${completionId && !confirmed ? 'hidden' : ''}>${messageHtml}</div>
             
             <div class="flex flex-col gap-3 items-center w-full">
-                <button onclick="${STUDY_STATE.pictureBook ? `PreviewNotes.openNote('${PhonicsPictureBookContent.id}', true)` : parks ? `PreviewNotes.openNote('${ArticleStudy.active(STUDY_STATE).id}', false)` : "initStudyMode()"}" class="game-btn bg-blue-600 text-lg sm:text-xl w-full">再学习一下</button>
+                <button onclick="${STUDY_STATE.pictureBook ? `PreviewNotes.openNote('${PhonicsPictureBookContent.id}', true)` : parks ? `PreviewNotes.openNote('${ArticleStudy.active(STUDY_STATE).id}', false)` : STUDY_STATE.previewNote?.scoped ? "PreviewNotes.openNote(STUDY_STATE.previewNote.id, true)" : "initStudyMode()"}" class="game-btn bg-blue-600 text-lg sm:text-xl w-full">再学习一下</button>
                 <button onclick="showGameSelection()" class="game-btn bg-orange-500 text-lg sm:text-xl w-full">边玩边学</button>
             </div>
         </div>

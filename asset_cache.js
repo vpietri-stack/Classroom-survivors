@@ -77,6 +77,8 @@
     { prefix: 'pu2_u8_p102_assets/', token: 'pu2-u8-p102-story-v1' },
     { prefix: 'pu3_u2_p26_assets/', token: 'pu3-u2-p26-v1' },
     { prefix: 'pu1_u8_p97_assets/', token: 'pu1-u8-p97-v1' },
+    { prefix: 'pu1_u8_p98_assets/', token: 'pu1-u8-p98-v1' },
+    { prefix: 'pu1_u8_p100_assets/', token: 'pu1-u8-p100-v2' },
     { prefix: 'think1_u10_p94_assets/', token: 'think1-u10-p94-v2' },
     { prefix: 'think0_u5_p50_assets/', token: 'think0-u5-p50-v1' },
     { prefix: 'think0_u5_p48_assets/', token: 'think0-u5-p48-v1' },
@@ -395,12 +397,12 @@
       "dance": "images/vocab/dance.png",
       "ride my bike": "think0_u5_p48_assets/activity-7.webp",
       "read comics": "think0_u5_p48_assets/activity-6.webp",
-      "chat online": "images/vocab/think0-u5-chat-online.png",
-      "go dancing": "images/vocab/think0-u5-go-dancing.png",
-      "hang out": "images/vocab/think0-u5-hang-out.png",
-      "play board games": "images/vocab/think0-u5-play-board-games.png",
-      "watch online videos": "images/vocab/think0-u5-watch-online-videos.png",
-      "go skating": "images/vocab/think0-u5-go-skating.png",
+      "chat online": "images/vocab/think0-u5-chat-online.webp",
+      "go dancing": "images/vocab/think0-u5-go-dancing.webp",
+      "hang out": "images/vocab/think0-u5-hang-out.webp",
+      "play board games": "images/vocab/think0-u5-play-board-games.webp",
+      "watch online videos": "images/vocab/think0-u5-watch-online-videos.webp",
+      "go skating": "images/vocab/think0-u5-go-skating.webp",
       "always": "images/vocab/think0-u5-always.png",
       "usually": "images/vocab/think0-u5-usually.png",
       "often": "images/vocab/think0-u5-often.png",
@@ -470,6 +472,10 @@
     "He drives his car carefully near the school.": "images/study/think1-u10/sentence-21.webp"
 };
   function contextualVocabImagePath(word, book, unit) {
+    if (book === 'PU1' && String(unit) === '8' &&
+        ['armchair', 'clock', 'floor', 'hall', 'lamp', 'painting', 'phone', 'rug', 'sofa'].includes(word)) {
+      return 'images/vocab/pu1-u8-' + word + '.png';
+    }
     if (book === 'Think1' && String(unit) === '10' && Object.prototype.hasOwnProperty.call(think1Unit10Images, word)) {
       return think1Unit10Images[word];
     }

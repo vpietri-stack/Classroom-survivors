@@ -286,6 +286,13 @@ function getSortedPagesForBook(book) {
                 placement?.book === 'PU2' && String(placement.unit) === '6' && String(placement.page) === '78')) {
                 pages.push(78);
             }
+            // Page 99 has no direct PU1 Unit 8 drills after the reassignment.
+            // Preserve it as a review boundary for existing placements and resumes.
+            if (b === 'PU1' && unit === '8' && [authActiveUser, selectedClassContent].some(placement =>
+                placement?.book === 'PU1' && String(placement.unit) === '8' && String(placement.page) === '99')
+                && !pages.some(page => String(page) === '99')) {
+                pages.push(99);
+            }
             pages.sort((a, b) => (parseInt(a) || Infinity) - (parseInt(b) || Infinity));
             pages.forEach(page => {
                 sorted.push({ book: b, unit, page: page.toString(), absIndex: absIndex++ });

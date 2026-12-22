@@ -19,6 +19,13 @@ function getVocabSurfaceWord(item) {
 function getLocalTranslation(text, book = getSelectedContentBook()) {
     if (!text) return '';
     const key = text.trim();
+    const previewWord = window.PreviewNotes?.scopedStudyWord?.(key);
+    if (previewWord) return previewWord.translation;
+    if (book === 'PU1' && typeof selectedClassContent !== 'undefined' &&
+        String(selectedClassContent?.unit) === '8') {
+        const homeLabels = { clock: '挂钟', hall: '门厅', lamp: '台灯', painting: '一幅画' };
+        if (Object.prototype.hasOwnProperty.call(homeLabels, key)) return homeLabels[key];
+    }
     if (book === 'Act3' && typeof ACT3_TRANSLATIONS !== 'undefined' && Object.prototype.hasOwnProperty.call(ACT3_TRANSLATIONS, key)) {
         return ACT3_TRANSLATIONS[key];
     }
@@ -792,6 +799,16 @@ const playTTS = (book = getSelectedContentBook()) => {
             window.speechSynthesis.speak(u);
         }
     };
+
+    const previewWord = window.PreviewNotes?.scopedStudyWord?.(text);
+    if (previewWord) {
+        const isCurrent = () => recordingRequest === act3RecordingRequest && currentTTSWord === text
+            && !!window.PreviewNotes?.scopedStudyWord?.(text);
+        activeAct3Recording = tryAudioWithTimeout(previewWord.audio, 'Preview recording', () => {
+            if (isCurrent()) playCachedMP3();
+        }, 3000);
+        return;
+    }
 
     // Serve verified recordings before a dictionary can pronounce uppercase IT as "it".
     // If the recording is unavailable, keep the letter names in device speech.

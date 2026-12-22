@@ -56,7 +56,7 @@ for (const e of entries.filter(e => e.book === 'PU1' && Number(e.unit) <= 3)) {
         `Early PU1 must keep its original labels: ${JSON.stringify(e)}`);
 }
 // Identical-looking words with different meanings/roles are not global replacements.
-includes('PU1', '8', '99', ['painting']);
+includes('PU1', '8', '98', ['painting']);
 includes('PU3', '8', '95', ['left']);
 includes('PU3', '5', '59', ['cut']);
 includes('Think0', '0', '11', ['put']);

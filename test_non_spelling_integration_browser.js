@@ -298,6 +298,24 @@ async function waitBoard(page, index) { await page.waitForFunction(i => STUDY_ST
             ok(active && words === 5 && boards === 5, 'PU2 Unit 6 page ' + p + ' starts real Study with vocabulary and exercises');
             ok(translated, 'PU2 Unit 6 page ' + p + ' has Simplified Chinese vocabulary and scramble translations');
         }
+        const m4 = await page.evaluate(() => TEACHING_CONTENT.PU3['2']['19'].nonSpellingExercises.find(e => e.id === 'M4'));
+        assert.ok(m4, 'PU3 Unit 2 M4 is in the approved curriculum');
+        for (const [presentation, spelling, accepted] of [['study','yogurt',true], ['game','yoghurt',true], ['game','yogrt',false]]) {
+            await page.evaluate(({item, presentation}) => {
+                document.getElementById('studyModeOverlay').classList.toggle('hidden', presentation !== 'study');
+                document.getElementById('grammarGame').classList.toggle('hidden', presentation !== 'game');
+                const host = presentation === 'study' ? document.getElementById('study-game-area') : document.querySelector('#grammarGame .minigame-container');
+                NonSpellingWidget.mount(host, item, { presentation, onCheck() {}, onNext() {} });
+            }, { item: m4, presentation });
+            await fillMissing(page, ['trawberries', spelling.slice(1)]);
+            await click(page, '#check');
+            ok(await page.evaluate(() => NonSpellingWidget.getState().solved) === accepted, presentation + ' grades ' + spelling + ' correctly');
+            if (accepted) {
+                ok(await page.locator('[data-box="1"].all-correct').textContent() === spelling && await page.locator('[data-box="1"] .wrong').count() === 0,
+                    'accepted ' + spelling + ' stays visible with no incorrect letter markers');
+            }
+        }
+        await page.evaluate(() => NonSpellingWidget.destroy());
         ok(errors.length === 0, 'no real-app browser script errors: ' + errors.join('; '));
         console.log(assertions + ' real-app integration checks passed.');
     } finally { await browser.close(); }

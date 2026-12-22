@@ -638,7 +638,7 @@ console.log('Mixed non-spelling selection: 400 varied rounds, cooldown, proximit
 }
 
 const unit8Pu1Typed = new Map();
-for (const [page, missing, fixes] of [[95,8,10], [97,10,14], [99,10,11]]) {
+for (const [page, missing, fixes] of [[95,8,10], [97,10,14], [98,9,11], [100,1,0]]) {
     const items = content.buildPool('PU1', 8, page, {pageOnly:true}).entries.map(e=>e.item);
     const typed = items.filter(e=>e.id && ['missing-word','find-fix'].includes(e.type));
     assert.equal(typed.filter(e=>e.type==='missing-word').length, missing);
@@ -663,6 +663,42 @@ for (const [page, missing, fixes] of [[95,8,10], [97,10,14], [99,10,11]]) {
     }
 }
 assert.equal(unit8Pu1Typed.size,63);
+const pu1Unit8 = vm.runInContext('TEACHING_CONTENT.PU1[8]', sandbox);
+assert.deepEqual(Array.from(vm.runInContext('AVAILABLE_CONTENT.PU1[8]', sandbox)), [95, 97, 98, 100]);
+assert.deepEqual([pu1Unit8[98].vocab.length, pu1Unit8[98].sentences.length, pu1Unit8[98].sentencePairs.length], [16, 9, 10]);
+assert.equal(pu1Unit8[99], undefined);
+assert.deepEqual([pu1Unit8[100].vocab.length, pu1Unit8[100].sentences.length, pu1Unit8[100].sentencePairs.length], [0, 0, 1]);
+const p100Match = content.buildPool('PU1', 8, 100, { pageOnly: true }).entries.find(e => e.item.type === 'sentence-match');
+assert.equal(p100Match.item.page, '100');
+assert.equal(p100Match.item.pairs.length, 1);
+assert.equal(p100Match.item.pairs[0].a, "This house doesn’t touch another house.");
+assert.equal(p100Match.item.pairs[0].b, "A detached house.");
+assert.ok(!content.buildPool('PU1', 8, 98).entries.some(e => e.item.pairs?.some(p => p.b === "A detached house.")));
+const pu1p100 = pu1Unit8[100].nonSpellingExercises;
+pu1p100.push({ type: 'sentence-match', pairs: [{ a: 'Where is the lamp?', b: 'On the desk.' }] });
+const filteredPreviewItems = content.selectPage('PU1', '8', '100', 5, {
+    acceptItem: item => item.id === 'M28',
+    acceptPair: pair => pair.b === 'A detached house.'
+});
+assert.equal(filteredPreviewItems.length, 2);
+assert.ok(filteredPreviewItems.every(item => item.page === '100'));
+assert.equal(filteredPreviewItems.find(item => item.type === 'sentence-match').pairs.length, 1);
+assert.equal(filteredPreviewItems.find(item => item.type === 'missing-word').id, 'M28');
+pu1p100.pop();
+for (const item of unit8Pu1Typed.values()) {
+    if (item.page === '98' || item.page === '100') {
+        assert.equal(item.key, ['non-spelling', item.type, 'pu1', '8', '99', item.id.toLowerCase()].join(':'));
+    }
+}
+assert.deepEqual(Array.from(unit8Pu1Typed.get('M28').prefixes), ['houseb', 'treeh']);
+assert.equal(unit8Pu1Typed.get('M28').page, '100');
+assert.ok(!content.buildPool('PU1', 8, 98).entries.some(e => e.item.unit === '8' && e.item.id === 'M28'));
+assert.equal(content.buildPool('PU1', 8, 99).activeIndex, -1);
+vm.runInContext("selectedClassContent = {book: 'PU1', unit: '8', page: '99'}", sandbox);
+assert.ok(content.buildPool('PU1', 8, 99).entries.some(e => e.item.unit === '8' && e.item.page === '98'));
+assert.ok(!content.buildPool('PU1', 8, 99).entries.some(e => e.item.unit === '8' && e.item.id === 'M28'));
+assert.equal(content.buildPool('PU1', 8, 99, {pageOnly:true}).entries.length, 0);
+vm.runInContext('selectedClassContent = null', sandbox);
 assert.deepEqual([...unit8Pu1Typed.get('M1').givenPositions[1]],[3]);
 assert.equal(unit8Pu1Typed.get('M2').sentences[1],"Mum's cooking dinner in the ___.");
 assert.equal(unit8Pu1Typed.get('M4').answers[0],'bath');

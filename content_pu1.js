@@ -1699,7 +1699,8 @@ TEACHING_CONTENT["PU1"] = {
                 { a: "He can't ride a horse,", b: "but he can ride a bike." }
             ]
         },
-        "99": {
+        "98": {
+            srPage: "99", // Preserve review history when moving the existing typed boards.
             vocab: [
                 'armchair', 'clock', 'lamp', 'painting', 'phone', 'rug', 'sofa', 'hall', 'floor',
                 'behind', 'between', 'in front of', 'next to', 'on', 'under', 'in'
@@ -1726,6 +1727,13 @@ TEACHING_CONTENT["PU1"] = {
                 { a: "Is the sofa behind the armchairs?", b: "No, it isn't. It's between them." },
                 { a: "Are the armchairs next to the sofa?", b: "Yes, they are." },
                 { a: "Are the armchairs in front of the sofa?", b: "No, they aren't. They're next to it." }
+            ]
+        },
+        "100": {
+            vocab: [],
+            sentences: [],
+            sentencePairs: [
+                { a: "This house doesn’t touch another house.", b: "A detached house." }
             ]
         }
     },
@@ -1835,7 +1843,7 @@ AVAILABLE_CONTENT["PU1"] = {
     "5": [57, 59, 61, 63, 64, 66],
     "6": [69, 71, 72, 74, 78, 81],
     "7": [83, 85, 87, 88, 90, 91, 92],
-    "8": [95, 97, 99],
+    "8": [95, 97, 98, 100],
     "9": [107, 108, 110, 111]
 };
 

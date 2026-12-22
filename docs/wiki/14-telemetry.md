@@ -4,7 +4,20 @@ When existing opt-in client diagnostics are enabled, the boot event can include 
 
 # Telemetry & Data Delivery
 
-## Automatic compatibility pilot
+## Automatic compatibility diagnostics
+
+The 14-day expansion uses a new trial and requires version 2. The browser
+keeps confirmed WebGL support for that trial. Desktop and embedded-browser
+signals are estimates. A launch mode is observed independently of install
+prompts. Browsers that have no launch evidence remain ordinary browser visits.
+
+Separate opening the login screen, waiting there, sign-in response and greeting.
+Visible sign-in time subtracts hidden intervals. A resumed page and a new visit
+after an earlier device report are flagged separately. API failure counters
+group the same failures by operation and by HTTP class. Never add those groups.
+Sample up to 120 visible animation-frame intervals for up to five seconds
+during practice, excluding background intervals. These measure responsiveness
+of the running page and cannot establish game frame rates.
 
 The regular signed-in student configuration read asks for compatibility eligibility.
 The separate survey defaults to off. Only an eligible account imports
@@ -16,8 +29,8 @@ or a speech assessment, after 90 seconds or on hiding the page. Uploads are
 best effort. The observer stops after 15 minutes, logout, expiry, rejection or
 the two accepted summaries. A page closed early can miss the follow-up.
 
-Browser families are estimates. The known Android 11 T1 is an iFlytek learning
-tablet. WeChat is a separate browser profile from an external browser on the
+Browser families are estimates. Only the pilot's specific Android 11 T1 was
+confirmed as iFlytek. WeChat is a separate browser profile from an external browser on the
 same hardware. Profiles have random per-account rollout IDs in local storage.
 Unknown permission, missing performance marks and deferred graphics are gaps
 in evidence. A startup time covers sign-in start to lesson greeting when marked.

@@ -115,8 +115,11 @@
         clearTimeout(uploadTimer);
         if (live()) uploadTimer = setTimeout(flush, ms || delay);
     }
+    function diagnosticToken() {
+        return typeof getSessionToken === 'function' ? getSessionToken() : read('csSessionToken');
+    }
     function tokenOwner() {
-        try { var t = read('csSessionToken'); return t && JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; }
+        try { var t = diagnosticToken(); return t && JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; }
         catch (_) { return null; }
     }
     async function request(method, body) {
@@ -126,9 +129,9 @@
             var originalOwner = owner;
             var appKey = typeof getAppKey === 'function' ? await getAppKey() : '';
             if (originalOwner !== owner || tokenOwner() !== owner) throw new Error('diagnostics account changed');
-            var query = method === 'GET' ? '?compat=1' : body?.action === 'compatibility' ? '?view=compatibility' : '';
+            var query = method === 'GET' ? '?compat=2' : body?.action === 'compatibility' ? '?view=compatibility' : '';
             var operation = nativeFetch(API_BASE_URL + '/clientDiagnostics' + query, { method: method, cache: 'no-store',
-                headers: { 'Content-Type': 'application/json', 'X-Auth-Token': read('csSessionToken') || '', 'X-App-Key': appKey },
+                headers: { 'Content-Type': 'application/json', 'X-Auth-Token': diagnosticToken() || '', 'X-App-Key': appKey },
                 body: body ? JSON.stringify(body) : undefined, signal: ctrl ? ctrl.signal : undefined });
             var r = await Promise.race([operation, new Promise(function (_, reject) {
                 timeout = setTimeout(function () { if (ctrl) ctrl.abort(); reject(new Error('diagnostic timeout')); }, 4000);
@@ -233,6 +236,7 @@
     }
     // The short compatibility survey can run even when detailed recording is off.
     var survey = null;
+    w.addEventListener('beforeinstallprompt', function () { w.compatInstallPromptSeen = true; });
     function detachSurvey() {
         survey = null;
         w.BanBanCompatibility?.stop();
@@ -244,7 +248,7 @@
         if (!plan?.trial || !(Date.parse(plan.endsAt) > Date.now())) return;
         var current = survey = { owner: owner, trial: plan.trial, endsAt: plan.endsAt };
         function active() { return current === survey && owner === current.owner && tokenOwner() === owner; }
-        import('./compatibility_probe.js?v=1').then(function (module) {
+        import('./compatibility_probe.js?v=2').then(function (module) {
             if (!active()) return;
             w.BanBanCompatibility = module.observe(current, active, function (summary) {
                 if (!active()) return;
@@ -290,7 +294,15 @@
     w.ClientDiagnostics = { attach: attach, stop: function (discard) { if (discard) detachSurvey(); stop(discard); }, record: record, checkpoint: checkpoint, flush: flush,
         enabled: live, network: function (url, status, ms, error) {
             if (String(url).indexOf('clientDiagnostics') >= 0) return;
-            try { w.BanBanCompatibility?.network(status, ms, /\/saveAnalytics(?:\?|$)/.test(String(url))); } catch (_) {}
+            try {
+                if (w.BanBanCompatibility) {
+                    var route = String(url).split(/[?#]/)[0].split('/').pop();
+                    var group = route === 'saveAnalytics' ? 'save' : route === 'login' ? 'auth' :
+                        /^(updateStudent|updateAvatar|changePassword)$/.test(route) ? 'profile' :
+                        /speech/i.test(route) ? 'speechApi' : 'otherApi';
+                    w.BanBanCompatibility.network(status, ms, group);
+                }
+            } catch (_) {}
             record('network', { path: path(url), status: status, ms: Math.round(ms), error: error ? simple(error) : '' });
         } };
     w.addEventListener('error', function (e) {

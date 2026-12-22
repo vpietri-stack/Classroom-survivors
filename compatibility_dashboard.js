@@ -28,6 +28,13 @@ const time = iso => new Date(iso).toLocaleString('en-GB', { timeZone:'Asia/Shang
 const ms = n => n == null ? 'Unknown' : n + ' ms';
 const yes = b => b == null ? 'Unknown' : b ? 'Yes' : 'No';
 const describe = s => [s.t1 ? 'T1' : '', s.system, s.osMajor, '·', s.browser, s.browserMajor].filter(Boolean).join(' ');
+const transfer = (network, cached) => network == null && cached == null ? 'Unknown' :
+    (network ?? '—') + ' / ' + (cached ?? '—') + ' KB';
+function counters(parent, title, sample, labels) {
+    const parts = Object.entries(labels).filter(([key]) => sample[key] > 0)
+        .map(([key,label]) => sample[key] + ' ' + label);
+    if (parts.length) add(parent, 'p', title + ' · ' + parts.join(' · '));
+}
 function findings(s) {
     const notes = [];
     if (s.saveFailures) notes.push(s.saveFailures + ' failed save requests');
@@ -38,7 +45,12 @@ function findings(s) {
     if (s.speechErrors) notes.push(s.speechErrors + ' speech errors');
     if (s.contextLosses) notes.push('graphics context lost');
     if (s.graphics === 'unavailable') notes.push('WebGL unavailable');
-    if (s.micPermission === 'denied') notes.push('microphone blocked');
+    if (s.micPermission === 'denied' || s.micBlocked) notes.push('microphone blocked');
+    if (s.micUnavailable) notes.push('microphone unavailable');
+    if (s.uiTimeout || s.workerTimeouts || s.speechLoadState === 'timeout') notes.push('speech timeout');
+    if (s.filteredAudio || s.filteredText) notes.push('speech filtered');
+    if (s.graderErrors || s.speechLoadState === 'failed' || s.otherSpeech) notes.push('speech issue');
+    if (s.worstFrameMs >= 250) notes.push('long frame delay');
     if (s.conflictingPlatform) notes.push('mixed platform signals');
     if (s.discarded) notes.push('tab previously discarded');
     return notes;
@@ -48,13 +60,17 @@ function device(parent, s, local) {
     if (issues.length) add(parent, 'p', issues.join(' · '), 'cp-warn');
     cards(parent, [
         ['Platform estimate', describe(s)], ['Browser window', s.width ? s.width + ' × ' + s.height + ' · ' + s.layout : 'Unknown'],
-        ['Graphics context', s.graphics], ['Launch mode', s.install], ['Microphone permission', s.micPermission],
+        ['Graphics context', s.graphics + (s.graphicsCached ? ' · remembered' : '')], ['Launch mode', s.install],
+        ['Microphone permission at check', s.micPermission],
         ['Estimated browser space left', s.freeMB == null ? 'Unknown' : s.freeMB + ' MB'],
         ['Check time on main thread', ms(s.probeMs)], ['Page opened by', s.reload]
     ]);
     add(parent, 'p', Object.entries({ Touch:s.touch, Microphone:s.microphone, WebAssembly:s.wasm,
         Worker:s.worker, Cache:s.cache, IndexedDB:s.indexedDB, 'Local storage':s.localStorage,
         'Service worker':s.serviceWorker }).map(([name, value]) => name + ' ' + yes(value).toLowerCase()).join(' · '));
+    const hints = [s.desktopHint && 'Desktop mode possible',s.webviewHint && 'Embedded browser signals',
+        s.promptSeen && 'Install prompt available',s.restored && 'Page restored',s.sameVisit === false && 'New visit since device check'].filter(Boolean);
+    if (hints.length) add(parent, 'p', hints.join(' · '));
     if (local) return;
     cards(parent, [
         ['Observation time', (s.observedSeconds ?? '—') + ' s'], ['Sign-in to lesson ready', ms(s.startupMs)],
@@ -63,9 +79,31 @@ function device(parent, s, local) {
         ['Long tasks (50 ms+)', !s.longTaskSupport ? 'Unknown' : s.longTasks ? s.longTasks + ' · max ' + ms(s.worstTaskMs) : 'None observed'],
         ['Recording started', s.micUsed ? 'Yes' : 'Not observed'], ['Speech ready', yes(s.speechReady)],
         ['Slowest of ' + (s.speechChecks || 0) + ' speech checks', ms(s.speechMs)],
-        ['Speech loading time', ms(s.speechLoadMs)], ['Speech download / reuse', s.speechNetworkKB == null ? 'Unknown' :
-            s.speechNetworkKB + ' / ' + (s.speechCachedKB ?? '—') + ' KB']
+        ['Recognizer load · ' + (s.speechLoadState || 'unknown'), ms(s.speechLoadMs)],
+        ['Recognizer download / reuse', transfer(s.speechNetworkKB, s.speechCachedKB)]
     ]);
+    if (s.probeVersion !== 2) return;
+    add(parent, 'h3', 'Startup and practice');
+    cards(parent, [
+        ['Open to login screen', ms(s.shellMs)], ['Wait before sign-in', ms(s.beforeLoginMs)],
+        ['Sign-in to response', ms(s.signInMs)], ['Response to greeting', ms(s.greetingMs)],
+        ['Visible startup after sign-in', ms(s.startupVisibleMs)], ['Hidden during sign-in', ms(s.startupHiddenMs)],
+        ['Time hidden during observation', (s.hiddenSeconds ?? '—') + ' s'],
+        ['Median frame gap', ms(s.frameMedianMs)], ['Longest frame gap', ms(s.worstFrameMs)],
+        ['Frame gaps over 50 ms', s.frameSamples ? s.frameSlow50 + ' of ' + s.frameSamples : 'No sample'],
+        ['Pronunciation grader · ' + (s.graderState || 'unknown'), ms(s.graderLoadMs)],
+        ['Grader download / reuse', transfer(s.graderNetworkKB, s.graderCachedKB)]
+    ]);
+    counters(parent, 'Failed requests by operation', s, { saveFailures:'progress',authFailures:'login',profileFailures:'profile',
+        speechApiFailures:'speech',otherApiFailures:'other' });
+    counters(parent, 'Same failures by cause', s, { transportErrors:'no response',accessErrors:'access denied',
+        throttled:'rate limited',clientErrors:'other 4xx',serverErrors:'5xx' });
+    counters(parent, 'Speech engine', s, { preparationErrors:'preparation errors',assessmentErrors:'assessment errors',
+        workerTimeouts:'timeouts',graderErrors:'grader errors',unassessed:'unassessed results' });
+    counters(parent, 'Speech activity', s, { micBlocked:'access denied',micUnavailable:'unavailable mic',
+        notReady:'not ready', busySpeech:'busy',uiTimeout:'timeouts',otherSpeech:'other errors',
+        filteredText:'unreliable transcripts',filteredAudio:'audio filtered' });
+    add(parent, 'small', 'The engine and activity can report the same problem. Frame gaps sample ordinary practice only.');
 }
 function showPreview() {
     const bar = row(preview);
@@ -76,7 +114,7 @@ function showPreview() {
         run.disabled = true;
         box.textContent = 'Checking browser support…';
         try {
-            const { inspect } = await import('./compatibility_probe.js?v=1');
+            const { inspect } = await import('./compatibility_probe.js?v=2');
             const sample = await inspect();
             box.replaceChildren();
             device(box, sample, true);
@@ -107,6 +145,28 @@ function reports(data, names) {
         ]) if (ids.length) add(panel, 'p', label + ' — ' + ids.map(id => names.get(id) || 'Unknown student').join(', '), 'cp-warn');
     }
     if (groups.length) {
+        const families = new Map();
+        for (const group of groups) {
+            const last = group.reduce((a,b) => a.updatedAt > b.updatedAt ? a : b);
+            const label = last.sample.system + ' · ' + last.sample.browser;
+            if (!families.has(label)) families.set(label, { users:new Set(), practice:new Set(), profiles:0, standalone:0, flagged:0 });
+            const entry = families.get(label);
+            entry.users.add(last.studentId);
+            entry.profiles++;
+            if (group.some(r => r.stage === 2)) entry.practice.add(last.studentId);
+            if (group.some(r => ['standalone','minimal-ui','window-controls-overlay'].includes(r.sample.install))) entry.standalone++;
+            if (flagged(group)) entry.flagged++;
+        }
+        add(panel, 'h3', 'Coverage by browser');
+        const table = add(panel, 'div', '', 'cp-coverage');
+        const line = values => {
+            const item = add(table, 'div');
+            for (const value of values) add(item, 'span', value);
+        };
+        line(['Browser','Students','Practised','Profiles','App mode','Review']);
+        for (const [label,item] of [...families].sort((a,b) => b[1].users.size - a[1].users.size))
+            line([label,item.users.size,item.practice.size,item.profiles,item.standalone,item.flagged]);
+        add(panel, 'small', 'A student can use several browsers. App mode and Review count profiles. An ordinary browser launch cannot tell us whether a shortcut exists.');
         add(panel, 'h3', 'Browser profiles');
         add(panel, 'p', 'Open a row to see individual checks. Times are in Beijing. A student may use several browsers.');
     }
@@ -225,14 +285,17 @@ if (preview) {
     showPreview();
     add(panel, 'h2', 'Example pilot · fictional data');
     add(panel, 'p', 'This example shows two practice reports, one device check and two students still to come.');
-    const mock = { width:820, height:1180, layout:'portrait', touch:true, install:'browser', graphics:'WebGL 2',
+    const mock = { probeVersion:2, width:820, height:1180, layout:'portrait', touch:true, install:'browser', graphics:'WebGL 2',
+        shellMs:790, beforeLoginMs:3200, signInMs:1100, greetingMs:150, startupVisibleMs:1250, startupHiddenMs:0, hiddenSeconds:0,
         microphone:true, micPermission:'prompt', cache:true, indexedDB:true, localStorage:true, worker:true, wasm:true,
         serviceWorker:true, reload:'navigate', freeMB:850, probeMs:9, observedSeconds:116, requests:6, saves:2, startupMs:1250 };
     const students = ['Student A','Student B','Student C','Student D','Student E'];
     const example = (i,stage,fields) => ({ studentId:students[i], browserId:'sample', stage,
         updatedAt:new Date(Date.now() - (i + 1) * 600000).toISOString(), sample:{ ...mock, ...fields } });
     reports({ phase:'pilot', pilot:students, excluded:[], reports:[
-        example(0,2,{ system:'Android',browser:'WeChat',micPermission:'granted',micUsed:true,speechChecks:2,speechMs:950,speechReady:true }),
+        example(0,2,{ system:'Android',browser:'WeChat',micPermission:'granted',micUsed:true,speechChecks:2,speechMs:950,speechReady:true,
+            speechLoadState:'ready',speechLoadMs:3100,speechNetworkKB:0,speechCachedKB:26800,graderState:'ready',graderLoadMs:1700,
+            graderNetworkKB:12300,graderCachedKB:4000,frameSamples:120,frameSlow50:1,frameMedianMs:17,worstFrameMs:67 }),
         example(1,2,{ system:'Windows',browser:'Edge',touch:false,layout:'landscape',width:1320,height:780,missingAcks:1 }),
         example(2,1,{ system:'iPadOS',browser:'Safari',graphics:'deferred',observedSeconds:4,saves:0 })
     ] }, new Map(students.map(s => [s,s])));

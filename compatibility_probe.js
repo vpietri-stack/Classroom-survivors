@@ -6,19 +6,25 @@ function safe(fn, fallback) {
 function platform() {
     const ua = navigator.userAgent || '';
     const hint = navigator.userAgentData?.platform;
-    const android = /Android/i.test(ua) || hint === 'Android';
+    const android = /Android/i.test(ua) || hint === 'Android' || /X11; Linux.*(?:MiuiBrowser|XiaoMi)/i.test(ua);
     const harmony = /HarmonyOS|OpenHarmony|ArkWeb/i.test(ua) || /Harmony/i.test(hint || '');
     const ipad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const windows = /Windows NT/i.test(ua);
     const system = harmony ? 'HarmonyOS' : android ? 'Android' : ipad ? 'iPadOS' :
         /iPhone|iPod/i.test(ua) ? 'iOS' : windows ? 'Windows' : /Macintosh/i.test(ua) ? 'macOS' : 'Other';
     const families = [
-        ['WeChat', /MicroMessenger\/(\d+)/i], ['Huawei', /(?:HuaweiBrowser|ArkWeb)\/(\d+)/i],
-        ['Xiaomi', /MiuiBrowser\/(\d+)/i], ['QQ', /(?:MQQBrowser|QQBrowser)\/(\d+)/i],
-        ['Baidu', /baiduboxapp\/(\d+)/i], ['Quark', /Quark\/(\d+)/i],
-        ['UC', /UCBrowser\/(\d+)/i], ['OPPO', /(?:HeyTapBrowser|OppoBrowser)\/(\d+)/i],
-        ['Vivo', /VivoBrowser\/(\d+)/i], ['Edge', /Edg(?:A|iOS|e)?\/(\d+)/i],
-        ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/i], ['WebView', /;\s*wv\)/i],
+        ['WeChat', /MicroMessenger(?:\/(\d+))?/i], ['QQ app', /\bQQ\/(\d+)/i],
+        ['Quark', /Quark(?:PC)?\/(\d+)/i], ['Baidu', /(?:baiduboxapp|baidubrowser|bdbrowser)[/ ](\d+)/i],
+        ['QQ', /(?:MQQBrowser|QQBrowser|QBWebView)[/ ](\d+)/i],
+        ['UC', /(?:UCBrowser|UCWEB|UBrowser)[/ ]?(\d+)/i],
+        ['Xiaomi', /(?:MiuiBrowser|XiaoMiBrowser|MiBrowser)[/ ](\d+)/i],
+        ['OPPO', /(?:HeyTapBrowser|OppoBrowser|OppoBrowserNG|OnePlusBrowser)[/ ](\d+)/i],
+        ['Vivo', /VivoBrowser[/ ](\d+)/i], ['Huawei', /HuaweiBrowser[/ ](\d+)/i],
+        ['Honor', /HonorBrowser[/ ](\d+)/i], ['Samsung', /SamsungBrowser\/(\d+)/i],
+        ['360', /(?:360SE|360EE|QHBrowser|360Browser)(?:\/(\d+))?/i],
+        ['Edge', /Edg(?:A|iOS|e)?\/(\d+)/i], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/i],
+        ['WebView', /;\s*wv\b|Android.*Version\/4\.0.*Chrome\//i],
+        ['ArkWeb', /ArkWeb\/(\d+)/i],
         ['Chromium', /(?:Chrome|CriOS)\/(\d+)/i], ['Safari', /Version\/(\d+).*Safari/i]
     ];
     const [browser, pattern] = families.find(([, re]) => re.test(ua)) || ['Other', /$^/];
@@ -26,7 +32,9 @@ function platform() {
         /i(Pad)?OS/.test(system) ? /OS (\d+)_/i : /$^/;
     return { system, browser, osMajor: Number(ua.match(version)?.[1]) || undefined,
         browserMajor: Number(ua.match(pattern)?.[1]) || undefined,
-        t1: android && /\bT1\b/i.test(ua), conflictingPlatform: (windows && (android || harmony)) || (android && ipad) };
+        t1: android && /\bT1\b/i.test(ua), conflictingPlatform: (windows && (android || harmony)) || (android && ipad),
+        desktopHint: (ipad && /Macintosh/i.test(ua)) || ((android || harmony) && /Windows NT|X11|Macintosh/i.test(ua)),
+        webviewHint: /;\s*wv\b|Android.*Version\/4\.0.*Chrome\//i.test(ua) };
 }
 function graphics() {
     const canvas = document.createElement('canvas');
@@ -46,14 +54,16 @@ async function bounded(fn) {
             new Promise(resolve => { timer = setTimeout(resolve, 900); })]);
     } catch (_) { return undefined; } finally { clearTimeout(timer); }
 }
-export async function inspect(canDraw = () => true) {
+export async function inspect(canDraw = () => true, cached) {
     const started = performance.now();
     const reload = safe(() => performance.getEntriesByType('navigation')[0]?.type);
     const result = { ...platform(), width: innerWidth, height: innerHeight,
         layout: innerWidth > innerHeight ? 'landscape' : 'portrait', touch: navigator.maxTouchPoints > 0,
-        install: navigator.standalone || safe(() => matchMedia('(display-mode: standalone)').matches) ?
-            'standalone' : 'browser',
-        graphics: canDraw() ? safe(graphics, 'deferred') : 'deferred',
+        install: navigator.standalone ? 'standalone' :
+            ['standalone','minimal-ui','fullscreen','window-controls-overlay'].find(mode =>
+                safe(() => matchMedia('(display-mode: ' + mode + ')').matches)) || 'browser',
+        graphics: cached || (canDraw() ? safe(graphics, 'deferred') : 'deferred'),
+        graphicsCached: !!cached,
         wasm: typeof WebAssembly !== 'undefined', worker: typeof Worker !== 'undefined',
         cache: safe(() => !!window.caches, false), indexedDB: safe(() => !!window.indexedDB, false),
         localStorage: safe(() => { localStorage.getItem('csCompat'); return true; }, false),
@@ -75,11 +85,15 @@ function storage(plan) {
     const key = 'csCompat_v1_' + plan.owner;
     const old = safe(() => JSON.parse(localStorage.getItem(key)));
     const id = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
-    const state = { trial: plan.trial, day: day(), browserId: old?.trial === plan.trial ? old.browserId : id(), stage: 0 };
+    const same = old?.trial === plan.trial;
+    const state = { trial: plan.trial, day: day(), browserId: same ? old.browserId : id(), stage: 0 };
+    if (same && ['WebGL 2','WebGL 1'].includes(old.graphics)) state.graphics = old.graphics;
     function read() {
         const saved = safe(() => JSON.parse(localStorage.getItem(key)));
-        if (saved?.trial === state.trial && saved.day === state.day && saved.browserId === state.browserId)
+        if (saved?.trial === state.trial && saved.day === state.day && saved.browserId === state.browserId) {
             state.stage = Math.max(state.stage, saved.stage);
+            if (['WebGL 2','WebGL 1'].includes(saved.graphics)) state.graphics = saved.graphics;
+        }
         return state.stage;
     }
     function write(stage) {
@@ -94,8 +108,10 @@ export function observe(plan, active, send, finished) {
     const { state, read, write } = storage(plan);
     if (read() >= 2) { finished(); return null; }
     let ended = false, sending = false, due = false, device, observer, retry, follow, attempts = 0;
+    const initialStage = state.stage;
+    let hiddenAt = document.hidden ? performance.now() : null, hiddenMs = 0;
     const started = performance.now(), cleanups = [];
-    const stats = { requests: 0, networkErrors: 0, saveFailures: 0, saves: 0, missingAcks: 0,
+    const stats = { probeVersion: 2, requests: 0, networkErrors: 0, saveFailures: 0, saves: 0, missingAcks: 0,
         resourceErrors: 0, scriptErrors: 0, contextLosses: 0, speechChecks: 0, speechErrors: 0, micUsed: false };
     function listen(target, name, fn) {
         target.addEventListener(name, fn, true);
@@ -118,8 +134,35 @@ export function observe(plan, active, send, finished) {
         due = true;
         upload();
     }
+    // A short sample of ordinary visible practice. Never render a test scene.
+    let frameHandle, previousFrame;
+    const intervals = [];
+    function frame(now) {
+        if (ended || document.hidden) return;
+        if (previousFrame != null && now > previousFrame) intervals.push(now - previousFrame);
+        previousFrame = now;
+        if (intervals.length < 120 && now - frameStart < 5000) frameHandle = requestAnimationFrame(frame);
+    }
+    let frameStart;
+    function sampleFrames() {
+        if (ended || document.hidden || frameStart != null || !window.requestAnimationFrame) return;
+        frameStart = performance.now();
+        frameHandle = requestAnimationFrame(frame);
+    }
+    function pauseFrames() {
+        if (frameHandle != null) window.cancelAnimationFrame?.(frameHandle);
+        previousFrame = null;
+    }
+    cleanups.push(pauseFrames);
+    function frameMetrics() {
+        if (!intervals.length) return {};
+        const sorted = intervals.slice().sort((a,b) => a-b);
+        return { frameSamples: sorted.length, frameSlow50: sorted.filter(n => n > 50).length,
+            frameMedianMs: Math.round(sorted[Math.floor(sorted.length/2)]), worstFrameMs: Math.round(sorted[sorted.length-1]) };
+    }
     function practice() {
         stats.practiceSeen = true;
+        sampleFrames();
         if (!follow) follow = setTimeout(followUp, 90000);
     }
     async function upload() {
@@ -132,11 +175,15 @@ export function observe(plan, active, send, finished) {
         attempts++;
         let accepted = false;
         try {
-            const mark = name => safe(() => performance.getEntriesByName('student-' + name).slice(-1)[0]?.startTime);
-            const duration = mark('lesson-ready') - mark('sign-in-start');
-            const sample = { ...device, ...stats, observedSeconds: Math.round((performance.now() - started) / 1000),
-                startupMs: duration >= 0 ? Math.round(duration) : undefined,
-                speechReady: safe(() => window.AdaptiveSpeech?.isReady()) };
+            const now = performance.now();
+            const sample = { ...device, ...stats, ...window.studentLoginTimings, ...frameMetrics(),
+                ...safe(() => window.AdaptiveSpeech?.loadMetrics?.(), {}),
+                speechReady: safe(() => window.AdaptiveSpeech?.isReady()),
+                graderState: safe(() => window.AdaptiveSpeech?.getGraderState?.()),
+                observedSeconds: Math.round((now - started) / 1000),
+                hiddenSeconds: Math.round((hiddenMs + (hiddenAt == null ? 0 : now - hiddenAt)) / 1000),
+                promptSeen: !!window.compatInstallPromptSeen,
+                sameVisit: stage === 2 ? initialStage === 0 : undefined };
             const result = await send({ trial: plan.trial, browserId: state.browserId, day: state.day, stage, sample });
             if (!live() || result?.accepted === false) return stop();
             if (result?.accepted === true) { write(stage); accepted = true; attempts = 0; }
@@ -152,9 +199,20 @@ export function observe(plan, active, send, finished) {
     listen(window, 'error', e => { if (e.target === window) stats.scriptErrors++; else stats.resourceErrors++; });
     listen(window, 'unhandledrejection', () => stats.scriptErrors++);
     listen(document, 'webglcontextlost', () => stats.contextLosses++);
-    listen(window, 'beforeinstallprompt', () => { stats.install = 'prompt available'; });
+    listen(window, 'pageshow', e => { if (e.persisted) stats.restored = true; });
     listen(window, 'online', upload);
-    listen(document, 'visibilitychange', () => { if (document.hidden) followUp(); else upload(); });
+    listen(document, 'visibilitychange', () => {
+        if (document.hidden) {
+            hiddenAt = performance.now();
+            pauseFrames();
+            followUp();
+        } else {
+            if (hiddenAt != null) hiddenMs += performance.now() - hiddenAt;
+            hiddenAt = null;
+            if (stats.practiceSeen) sampleFrames();
+            upload();
+        }
+    });
     listen(window, 'pagehide', followUp);
     safe(() => {
         if (!window.PerformanceObserver?.supportedEntryTypes?.includes('longtask')) return;
@@ -171,8 +229,11 @@ export function observe(plan, active, send, finished) {
         if (!live()) return;
         try {
             device = await inspect(() => !document.hidden && !deadline?.didTimeout &&
-                !!document.getElementById('step-greeting')?.getClientRects().length);
-            if (live()) upload();
+                !!document.getElementById('step-greeting')?.getClientRects().length, state.graphics);
+            if (live()) {
+                if (device.graphics.startsWith('WebGL')) state.graphics = device.graphics;
+                upload();
+            }
         } catch (_) { stop(); }
     }
     const delay = setTimeout(() => {
@@ -182,25 +243,37 @@ export function observe(plan, active, send, finished) {
         } else collect();
     }, 2500);
     cleanups.push(() => clearTimeout(delay));
+    const bump = key => { stats[key] = (stats[key] || 0) + 1; };
     return { stop, practice,
         mic() { stats.micUsed = true; practice(); },
-        network(status, ms, save) {
+        network(status, ms, group) {
             stats.requests++;
             stats.slowestRequestMs = Math.max(stats.slowestRequestMs || 0, Math.round(ms));
-            if (!status || status >= 400) { stats.networkErrors++; if (save) stats.saveFailures++; }
+            if (!status || status >= 400) {
+                stats.networkErrors++;
+                bump(group + 'Failures');
+                bump(!status ? 'transportErrors' : status === 429 ? 'throttled' :
+                    status === 401 || status === 403 ? 'accessErrors' : status >= 500 ? 'serverErrors' : 'clientErrors');
+            }
         },
         ack(complete) { stats.saves++; if (!complete) stats.missingAcks++; },
-        speech(action, failed, elapsed, total, downloaded, cached) {
-            if (failed) { stats.speechErrors++; return; }
-            if (action === 'load') {
-                stats.speechLoadMs = Math.round(elapsed);
-                stats.speechNetworkKB = Math.round(downloaded / 1024);
-                stats.speechCachedKB = Math.round(cached / 1024);
-            } else if (action === 'assess') {
-                stats.speechChecks++;
-                stats.speechMs = Math.max(stats.speechMs || 0, Math.round(total));
-                practice();
-            }
+        speechIssue(kind) { bump(kind); practice(); },
+        speechFailure(action, timeout) {
+            stats.speechErrors++;
+            bump(action === 'load' ? 'preparationErrors' : 'assessmentErrors');
+            if (timeout) bump('workerTimeouts');
+        },
+        grader(status, elapsed, downloaded, cached) {
+            stats.graderLoadMs = Math.round(elapsed);
+            if (status === 'error') bump('graderErrors');
+            if (Number.isFinite(downloaded)) stats.graderNetworkKB = Math.round(downloaded / 1024);
+            if (Number.isFinite(cached)) stats.graderCachedKB = Math.round(cached / 1024);
+        },
+        assessment(total, status) {
+            stats.speechChecks++;
+            if (status !== 'checked') bump('unassessed');
+            if (Number.isFinite(total)) stats.speechMs = Math.max(stats.speechMs || 0, Math.round(total));
+            practice();
         }
     };
 }

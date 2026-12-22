@@ -1,5 +1,10 @@
 # Teacher & Admin Dashboards
 
+Compatibility coverage groups profiles by their latest platform and browser
+family. A student using two browsers can appear in both rows. App mode counts
+profiles observed in standalone, minimal UI or window controls overlay mode.
+Open a profile for per-visit startup, speech, request and frame timing evidence.
+
 **Device compatibility** in the admin action bar opens `compatibility_dashboard.js`.
 Select five distinct students for seven days, inspect profile histories, exclude
 accounts or stop collection. Expansion to all eligible students for 14 days

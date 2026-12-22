@@ -19,25 +19,33 @@ function eligible(plan, id) {
     return plan.phase === 'all' || (plan.phase === 'pilot' && plan.pilot.includes(id));
 }
 
-function studentConfig(plan, id) {
-    return eligible(plan, id) ? { trial: plan.trial, endsAt: plan.endsAt } : null;
+function studentConfig(plan, id, version = 2) {
+    return eligible(plan, id) && version >= (plan.probeVersion || 1) ? { trial: plan.trial, endsAt: plan.endsAt } : null;
 }
 
 const options = {
     system: ['Android', 'HarmonyOS', 'iPadOS', 'iOS', 'Windows', 'macOS', 'Other'],
-    browser: ['WeChat', 'Huawei', 'Xiaomi', 'QQ', 'Baidu', 'Quark', 'UC', 'OPPO', 'Vivo', 'Edge', 'Firefox', 'Safari', 'Chromium', 'WebView', 'Other'],
+    browser: ['WeChat', 'Huawei', 'Xiaomi', 'QQ', 'QQ app', 'Baidu', 'Quark', 'UC', 'OPPO', 'Vivo', 'Honor', 'Samsung', '360', 'ArkWeb', 'Edge', 'Firefox', 'Safari', 'Chromium', 'WebView', 'Other'],
     layout: ['portrait', 'landscape'],
-    install: ['standalone', 'prompt available', 'browser'],
+    install: ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay', 'prompt available', 'browser'],
     graphics: ['WebGL 2', 'WebGL 1', 'unavailable', 'deferred'],
     micPermission: ['granted', 'prompt', 'denied', 'unknown'],
     reload: ['reload', 'navigate', 'back_forward', 'other']
 };
 const flags = ['touch', 'conflictingPlatform', 'wasm', 'worker', 'cache', 'indexedDB', 'localStorage',
-    'serviceWorker', 'microphone', 'micUsed', 'speechReady', 'longTaskSupport', 'discarded', 't1', 'practiceSeen'];
+    'serviceWorker', 'microphone', 'micUsed', 'speechReady', 'longTaskSupport', 'discarded', 't1', 'practiceSeen',
+    'sameVisit','promptSeen','restored','desktopHint','webviewHint','graphicsCached'];
 const measures = ['width','height','freeMB','startupMs','slowestRequestMs','requests','networkErrors',
     'resourceErrors','saveFailures','missingAcks','saves','longTasks','worstTaskMs','contextLosses',
     'speechMs','speechChecks','speechLoadMs','speechNetworkKB','speechCachedKB','probeMs','scriptErrors',
-    'speechErrors','observedSeconds','osMajor','browserMajor'];
+    'speechErrors','observedSeconds','osMajor','browserMajor','probeVersion',
+    'shellMs','beforeLoginMs','signInMs','greetingMs','startupHiddenMs','startupVisibleMs','hiddenSeconds',
+    'frameSamples','frameSlow50','frameMedianMs','worstFrameMs',
+    'authFailures','profileFailures','speechApiFailures','otherApiFailures',
+    'transportErrors','throttled','accessErrors','serverErrors','clientErrors',
+    'graderLoadMs','graderNetworkKB','graderCachedKB','graderErrors','preparationErrors','assessmentErrors',
+    'workerTimeouts','micBlocked','micUnavailable','uiTimeout','notReady','busySpeech','otherSpeech',
+    'filteredText','filteredAudio','unassessed'];
 
 function sanitize(input) {
     if (!input || typeof input !== 'object') return null;
@@ -49,6 +57,9 @@ function sanitize(input) {
     for (const key of flags) {
         if (typeof input[key] === 'boolean') result[key] = input[key];
     }
+    if (['unobserved','already ready','loading','ready','timeout','failed'].includes(input.speechLoadState))
+        result.speechLoadState = input.speechLoadState;
+    if (['idle','loading','preparing','ready','error'].includes(input.graderState)) result.graderState = input.graderState;
     for (const key of measures) {
         if (Number.isSafeInteger(input[key]) && input[key] >= 0) result[key] = Math.min(input[key], 10000000);
     }
@@ -70,7 +81,7 @@ async function submit(container, plan, studentId, body) {
     if (day !== body.day || typeof body.browserId !== 'string' || !/^[a-f0-9]{24}$/.test(body.browserId)
         || ![1, 2].includes(body.stage)) return bad();
     const sample = sanitize(body.sample);
-    if (!sample || (body.stage === 2 && !sample.practiceSeen)) return bad();
+    if (!sample || (body.stage === 2 && !sample.practiceSeen) || (plan.probeVersion === 2 && sample.probeVersion !== 2)) return bad();
     // Immutable slots bound writes even if a client keeps clearing its local storage.
     // A follow-up must match the profile in that day's first report.
     for (let slot = 0; slot < 6; slot++) {
@@ -94,6 +105,24 @@ async function submit(container, plan, studentId, body) {
         return reply(200, { accepted: true });
     }
     return reply(200, { accepted: false });
+}
+
+// Shared by the authenticated admin action and the private deployment operator.
+async function expandReviewedPilot(container, revision) {
+    const plan = await policy(container);
+    if (!plan || plan._etag !== revision || plan.phase !== 'pilot' || plan.stopped ||
+        plan.pilot.length !== 5 || new Set(plan.pilot).size !== 5) return conflict();
+    const received = new Set((await reports(container, plan.trial)).filter(r =>
+        r.stage === 2 && r.sample?.practiceSeen === true).map(r => r.studentId));
+    if (!plan.pilot.every(id => received.has(id) && !plan.excluded.includes(id)))
+        return reply(409, { error: 'Five participating students must each have a follow-up.' });
+    const now = Date.now();
+    const next = { ...plan, phase: 'all', trial: randomUUID(), probeVersion: 2,
+        startedAt: new Date(now).toISOString(), endsAt: new Date(now + 14 * DAY).toISOString() };
+    try {
+        await container.item('rollout', partition).replace(next, { accessCondition: { type: 'IfMatch', condition: revision } });
+    } catch (error) { if (error.code === 412) return conflict(); throw error; }
+    return reply(200, { saved: true });
 }
 
 async function handle(container, request, token) {
@@ -121,12 +150,9 @@ async function handle(container, request, token) {
         if (active || !Array.isArray(body.ids) || body.ids.length !== 5 || new Set(body.ids).size !== 5 ||
             !body.ids.every(id => validId(id) && !excluded.includes(id))) return bad();
         next = { id: 'rollout', studentId: partition, type: 'compatibility_rollout', trial: randomUUID(),
-            phase: 'pilot', pilot: body.ids, excluded, endsAt: new Date(now + 7 * DAY).toISOString(), ttl: -1 };
+            phase: 'pilot', pilot: body.ids, excluded, probeVersion: 2, endsAt: new Date(now + 7 * DAY).toISOString(), ttl: -1 };
     } else if (body.action === 'expand' && plan?.phase === 'pilot' && !plan.stopped && body.reviewed === true) {
-        const received = new Set((await reports(container, plan.trial)).filter(r => r.stage === 2).map(r => r.studentId));
-        if (!plan.pilot.every(id => received.has(id) && !excluded.includes(id)))
-            return reply(409, { error: 'Five participating students must each have a follow-up.' });
-        next = { ...plan, phase: 'all', endsAt: new Date(now + 14 * DAY).toISOString() };
+        return expandReviewedPilot(container, body.revision);
     } else if (body.action === 'stop' && plan) {
         next = { ...plan, stopped: true };
     } else if (body.action === 'exclude' && plan && validId(body.id)) {
@@ -139,4 +165,4 @@ async function handle(container, request, token) {
     return reply(200, { saved: true });
 }
 
-module.exports = { policy, studentConfig, handle };
+module.exports = { policy, studentConfig, handle, expandReviewedPilot };

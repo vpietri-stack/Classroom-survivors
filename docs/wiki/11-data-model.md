@@ -185,6 +185,10 @@ existing environment-specific student record, with no migration.
 
 ## Practice lifecycle and diagnostic chunks (2026-10-30)
 
+Version 2 stores the required probe version, a fresh trial ID and a UTC
+start and expiry for the wider rollout. Existing pilot reports retain their
+own expiry and are excluded from the new trial's totals.
+
 The diagnostics container also holds a non-expiring `compatibility_rollout`
 configuration per environment with the selected IDs, exclusions and deadline.
 `compatibility_summary` records use the student's partition, a 14-day TTL

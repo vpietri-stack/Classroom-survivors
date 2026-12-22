@@ -1,5 +1,12 @@
 ## Student startup
 
+Compatibility v2 retains the latest recognizer load time and transfer counts in
+memory for the current login so a late observer can include them. A recognizer
+already ready from a different login returns no previous timing. Grader loading
+is measured separately. Worker errors, timeouts, microphone access, recognition
+filters and UI issues are separate counters that can overlap. The survey never
+requests an assessment, opens the microphone or receives audio or transcripts.
+
 During an eligible compatibility survey the adaptive worker bridge shares only
 the action, failure flag, elapsed time and byte counts from ordinary work with
 the survey observer. The existing recording-start signal indicates microphone

@@ -29,3 +29,7 @@ body.compat-demo { margin:0; background:#101521; color:#f1f5fc; font:16px/1.55 s
 .compat details[open] { padding-bottom:12px; }
 .compat .cp-history { padding:4px 0; font-size:.84rem; }
 @media(max-width:640px){ .compat summary { grid-template-columns:1fr; gap:3px; } }
+.compat .cp-coverage { overflow:auto; margin:8px 0; font-variant-numeric:tabular-nums; }
+.compat .cp-coverage > div { min-width:590px; display:grid; grid-template-columns:2.2fr repeat(5,1fr); gap:8px; padding:9px 10px; border-bottom:1px solid #344157; }
+.compat .cp-coverage > div:first-child { font-weight:600; background:#101725; color:#b7c4d8; }
+.compat .cp-coverage span:not(:first-child) { text-align:right; }

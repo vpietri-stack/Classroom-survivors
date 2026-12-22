@@ -109,8 +109,9 @@ function makeHandler(getContainer = getDiagnosticsContainer) {
             const personal = await config(c,studentId,cost), global = await config(c,'_global',cost);
             const policy = effectiveConfig(personal,global);
             if (request.method === 'GET') {
-                if (request.query.get('compat') === '1' && token.role === 'student' && token.sub === studentId) {
-                    try { policy.compatibility = compatibility.studentConfig(await compatibility.policy(c), studentId); }
+                const probe = request.query.get('compat');
+                if (['1','2'].includes(probe) && token.role === 'student' && token.sub === studentId) {
+                    try { policy.compatibility = compatibility.studentConfig(await compatibility.policy(c), studentId, Number(probe)); }
                     catch (_) { policy.compatibility = null; }
                 }
                 if (request.query.get('view') !== 'events') return { status: 200, headers, jsonBody: policy };

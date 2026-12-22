@@ -14,7 +14,7 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-17b';
+const APP_VERSION = '2026-12-22a';
 window.BanBanFeedback?.version(APP_VERSION);
 
 // --- SESSION TOKEN (c) design) ---
@@ -53,16 +53,17 @@ async function apiFetch(url, options = {}, diagnosticMeta) {
     }
     // NOTE: we no longer append ?creatorId — the server scopes by the token.
     const diagnosticStart = Date.now();
+    const diagnosticOwner = authActiveUser;
     const feedback = window.BanBanFeedback;
     const diagnosticRequest = feedback?.begin(url, diagnosticMeta);
     try {
         const response = await fetch(url, options);
         feedback?.finish(diagnosticRequest, response);
-        if (window.ClientDiagnostics) ClientDiagnostics.network(url, response.status, Date.now() - diagnosticStart);
+        if (window.ClientDiagnostics && authActiveUser === diagnosticOwner) ClientDiagnostics.network(url, response.status, Date.now() - diagnosticStart);
         return response;
     } catch (error) {
         feedback?.finish(diagnosticRequest, null, error);
-        if (window.ClientDiagnostics) ClientDiagnostics.network(url, 0, Date.now() - diagnosticStart, error);
+        if (window.ClientDiagnostics && authActiveUser === diagnosticOwner) ClientDiagnostics.network(url, 0, Date.now() - diagnosticStart, error);
         throw error;
     }
 }
@@ -1253,7 +1254,44 @@ function showStudentBootStatus(message, retry = false) {
     window.BanBanFeedback?.issue('lesson', retry);
 }
 
+// Keep only the current login's timing. No account data or diagnostic request here.
+let loginClock;
+function noteLoginVisibility() {
+    if (!loginClock || loginClock.ready != null) return;
+    const now = performance.now();
+    if (loginClock.hiddenAt != null) loginClock.hidden += now - loginClock.hiddenAt;
+    loginClock.hiddenAt = document.hidden ? now : null;
+}
+function noteLoginStage(stage) {
+    const now = performance.now();
+    if (stage === 'sign-in-start') {
+        loginClock = { start: now, hidden: 0, hiddenAt: document.hidden ? now : null };
+        window.studentLoginTimings = null;
+        document.addEventListener('visibilitychange', noteLoginVisibility);
+    } else if (stage === 'sign-in-response' && loginClock) {
+        loginClock.response = now;
+    } else if (stage === 'lesson-ready') {
+        document.removeEventListener('visibilitychange', noteLoginVisibility);
+        const clock = loginClock;
+        window.studentLoginTimings = null;
+        if (!clock || clock.ready != null) return;
+        noteLoginVisibility();
+        clock.ready = now;
+        const shell = performance.getEntriesByName('student-shell-ready')[0]?.startTime;
+        const hasResponse = clock.response >= clock.start && clock.response <= now;
+        window.studentLoginTimings = {
+            shellMs: Number.isFinite(shell) ? Math.round(shell) : undefined,
+            beforeLoginMs: shell <= clock.start ? Math.round(clock.start - shell) : undefined,
+            startupMs: Math.round(now - clock.start),
+            signInMs: hasResponse ? Math.round(clock.response - clock.start) : undefined,
+            greetingMs: hasResponse ? Math.round(now - clock.response) : undefined,
+            startupHiddenMs: Math.round(Math.min(clock.hidden, now - clock.start)),
+            startupVisibleMs: Math.max(0, Math.round(now - clock.start - clock.hidden))
+        };
+    }
+}
 function markStudentStartup(stage) {
+    try { if (window.studentBoot) noteLoginStage(stage); } catch (_) {}
     window.BanBanFeedback?.mark(stage);
     if (window.studentBoot && window.performance && performance.mark) {
         performance.mark('student-' + stage);
@@ -2280,6 +2318,8 @@ function goBackToProfiles() {
     document.getElementById('step-greeting').classList.add('hidden');
     if (window.PracticeTelemetry) PracticeTelemetry.detach('logout');
     if (window.ClientDiagnostics) ClientDiagnostics.stop(false);
+    window.studentLoginTimings = null;
+    loginClock = null;
     authActiveUser = null;
     window.SpeechStatus?.beginSession?.();
     resetSaveRecovery();

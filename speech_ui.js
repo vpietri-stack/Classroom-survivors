@@ -891,6 +891,12 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       bypassReason = permission ? 'microphone_blocked'
         : err?.code === 'SPEECH_ASSESSMENT_TIMEOUT' ? 'speech_timeout'
         : err?.code === 'SPEECH_NOT_READY' ? 'speech_not_ready' : 'speech_error';
+      try {
+        global.BanBanCompatibility?.speechIssue(permission ? 'micBlocked' :
+          ['SPEECH_TIMEOUT','SPEECH_ASSESSMENT_TIMEOUT'].includes(err?.code) ? 'uiTimeout' :
+          err?.code === 'SPEECH_NOT_READY' ? 'notReady' : err?.code === 'SPEECH_BUSY' ? 'busySpeech' :
+          err?.name === 'NotFoundError' || err?.name === 'NotReadableError' ? 'micUnavailable' : 'otherSpeech');
+      } catch (_) {}
       if (permission) microphoneOpened = false;
       offer(permission ? '麦克风打不开。点继续，接下来会跳过朗读。可在首页的🐞里重新开启。' :
         err?.code === 'SPEECH_NOT_READY' ? '语音识别暂未就绪，可以继续练习。' :
@@ -963,6 +969,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
         showHints(meta);
         if (isHallucination(text)) {
           outcome = 'unassessed'; transcript.hidden = true; capture(text, meta, null, 'hallucination');
+          try { global.BanBanCompatibility?.speechIssue('filteredText'); } catch (_) {}
           logSpeechEvent('gated', mode, { target: target, level: level, reason: 'hallucination', flow: 'optional_practice_v1', ua: UA }, recordings);
           if (hintedWords || opts.requireAllHeard) { gradedTries++; outcome = 'target_heard'; }
           offer(readingMessage()); return;
@@ -990,6 +997,7 @@ body .draggable.correct.speech-reading-tile.grade-red,body .draggable.speech-rea
       },
       onGated: function (reason, meta) {
         if (!alive()) return; outcome = 'unassessed'; transcript.hidden = true; capture('', meta, null, reason);
+        try { global.BanBanCompatibility?.speechIssue('filteredAudio'); } catch (_) {}
         if (opts.requireAllHeard) errors++;
         logSpeechEvent('gated', mode, { target: target, level: level, reason: reason, flow: 'optional_practice_v1', audioMs: meta && meta.audioMs, durMs: meta && meta.durMs, ua: UA }, recordings || 1);
         offer(readingMessage());

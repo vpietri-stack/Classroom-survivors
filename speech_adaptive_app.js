@@ -9,6 +9,22 @@
   let recognizerState = 'idle', recognizerPct = 0;
   let mediaHolds = 0;
   const listeners = new Set();
+  // Preparation often finishes before the compatibility module imports.
+  // Keep a numeric snapshot for this login only, independent of recognition results.
+  let loadSnapshot, loadLogin, loadOwner, graderObserver;
+  function rememberLoad(p, outcome, result) {
+    if (p.action !== 'load' || p.login !== w.studentLoginTimings || p.owner !== w.authActiveUser?.id) return;
+    loadLogin = p.login;
+    loadOwner = p.owner;
+    loadSnapshot = { speechLoadState: outcome, speechLoadMs: Math.round(performance.now() - p.issued) };
+    if (Number.isFinite(result?.networkBytes)) loadSnapshot.speechNetworkKB = Math.round(result.networkBytes / 1024);
+    if (Number.isFinite(result?.reusedBytes)) loadSnapshot.speechCachedKB = Math.round(result.reusedBytes / 1024);
+  }
+  function loadMetrics() {
+    if (pending?.action === 'load') return { speechLoadState: 'loading' };
+    if (loadSnapshot && loadLogin === w.studentLoginTimings && loadOwner === w.authActiveUser?.id) return { ...loadSnapshot };
+    return { speechLoadState: ready ? 'already ready' : 'unobserved' };
+  }
 
   function isBusy() { return assessing || assessmentRequest !== null; }
   function error(message, code) { const e = new Error(message); e.code = code; return e; }
@@ -60,6 +76,14 @@
     }, Math.max(0, p.remaining));
   }
   function reset(reason) {
+    graderObserver = null;
+    if (pending && reason) {
+      try {
+        rememberLoad(pending, reason.code === 'SPEECH_TIMEOUT' ? 'timeout' : 'failed');
+        if (pending.compat && pending.compat === w.BanBanCompatibility)
+          pending.compat.speechFailure(pending.action, reason.code === 'SPEECH_TIMEOUT');
+      } catch (_) {}
+    }
     recognizerState = reason ? 'error' : 'idle'; recognizerPct = 0;
     worker?.terminate(); worker = null; graderState = 'idle'; graderPct = 0; setReady(false);
     const p = pending; pending = null;
@@ -83,11 +107,20 @@
   }
   function startWorker() {
     if (worker) return;
-    const instance = new Worker('speech_adaptive_worker.js?v=19&background=1' + (preferLocal ? '&local=1' : ''), { type: 'module' });
+    const instance = new Worker('speech_adaptive_worker.js?v=20&background=1' + (preferLocal ? '&local=1' : ''), { type: 'module' });
     worker = instance;
     if (mediaHolds) instance.postMessage({ action: 'media-priority', held: true });
     instance.onmessage = e => {
       if (worker === instance && e.data && e.data.id === undefined) {
+        if (e.data.graderState === 'loading' && e.data.graderPct === 0 && !graderObserver)
+          graderObserver = { listener: w.BanBanCompatibility, started: performance.now() };
+        if (e.data.graderState === 'ready' || e.data.graderState === 'error') {
+          const g = graderObserver;
+          graderObserver = null;
+          if (g?.listener && g.listener === w.BanBanCompatibility) {
+            try { g.listener.grader(e.data.graderState, performance.now() - g.started, e.data.networkBytes, e.data.reusedBytes); } catch (_) {}
+          }
+        }
         if (['loading','preparing','ready','error'].includes(e.data.graderState)) graderState = e.data.graderState;
         if (Number.isFinite(e.data.graderPct)) graderPct = e.data.graderPct;
         if (e.data.log) w.__speechLog?.(e.data.log);
@@ -102,9 +135,13 @@
       if (r.zipaAssessError) w.__speechLog?.('ZIPA assess error: ' + r.zipaAssessError);
       if (r.error && recover(r.error)) return;
       clearTimeout(p.timer); pending = null;
-      if (p.compat && p.compat === w.BanBanCompatibility) {
-        try { p.compat.speech(p.action, !!r.error, performance.now() - p.issued, r.totalMs, r.networkBytes, r.reusedBytes); } catch (_) {}
-      }
+      try {
+        rememberLoad(p, r.error ? 'failed' : 'ready', r);
+        if (p.compat && p.compat === w.BanBanCompatibility) {
+          if (r.error) p.compat.speechFailure(p.action, false);
+          else if (p.action === 'assess') p.compat.assessment(r.totalMs, r.status);
+        }
+      } catch (_) {}
       if (r.error) p.reject(error(r.error, 'SPEECH_PREPARATION'));
       else p.resolve(r);
     };
@@ -119,7 +156,10 @@
     return new Promise((resolve, reject) => {
       try {
         startWorker(); pending = { id: ++sequence, action, data, resolve, reject, remaining: ms, startedAt: null, backgroundRecovery: document.hidden };
-        if (w.BanBanCompatibility) { pending.compat = w.BanBanCompatibility; pending.issued = performance.now(); }
+        pending.compat = w.BanBanCompatibility;
+        pending.issued = performance.now();
+        pending.login = w.studentLoginTimings;
+        pending.owner = w.authActiveUser?.id;
         arm(); worker.postMessage({ id: pending.id, action, ...data });
       } catch (e) { if (pending) reset(e); else reject(e); }
     });
@@ -197,7 +237,7 @@
     w.addEventListener('pagehide', e => { if (e.persisted) pause(); else reset(); });
     w.addEventListener('pageshow', e => { if (e.persisted && !document.hidden) resume(); });
   }
-  w.AdaptiveSpeech = { enabled, load, transcribe, isBusy, holdForMedia, isReady: () => ready, getGraderState: () => graderState,
+  w.AdaptiveSpeech = { enabled, load, transcribe, isBusy, holdForMedia, loadMetrics, isReady: () => ready, getGraderState: () => graderState,
     preparation: () => ({ recognizerState, recognizerPct, graderState, graderPct }),
     resetLoad: () => { if (!isBusy() && !loading) reset(); } };
 

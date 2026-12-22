@@ -117,7 +117,7 @@ function ensureZipa(){
    try{
     zipaModel=await runtime.AutoModel.from_pretrained('zipa-w8',{device:'wasm',dtype:'fp32'});
     zipaError='';
-    postMessage({graderState:'ready',graderPct:100,log:'Sound grader ready (stars & 3-color active)'});
+    postMessage({graderState:'ready',graderPct:100,networkBytes:zipaNetworkBytes,reusedBytes:zipaReusedBytes,log:'Sound grader ready (stars & 3-color active)'});
     return zipaModel;
    }finally{
     zipaBytesRef=null;

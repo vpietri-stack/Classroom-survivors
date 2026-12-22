@@ -10,7 +10,7 @@
                 window.__csDiagEarly.push(String(e.message).slice(0, 300) + ' ' + String(e.filename || '').split('?')[0] + ':' + e.lineno);
         });
     </script>
-    <script async src="client_diagnostics.js?v=2026-12-14b"></script>
+    <script async src="client_diagnostics.js?v=2026-12-22a"></script>
     <!--
       Anti-cache hints. WeChat's iOS in-app WebView (WKWebView) aggressively
       caches index.html/JS and ignores the server's Cache-Control, which can
@@ -503,7 +503,7 @@
         studentBoot.armDeadline();
     </script>
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
-    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-17b"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-22a"></script>
     <script>
         if (!studentBoot.shellFailed && typeof startStudentShell === 'function') startStudentShell();
     </script>
@@ -1195,8 +1195,8 @@
     <script defer fetchpriority="low" data-student-runtime src="speech_scorer.js?v=4"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_recorder.js?v=2026-11-02c"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_engine.js?v=2026-11-27a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=2026-12-17a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="speech_ui.js?v=2026-12-17a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=2026-12-22a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_ui.js?v=2026-12-22a"></script>
     <!-- TEMPORARY (research, 2026-10-11 → 2026-10-26): stores the WAV the
          recogniser received for CONSENTED students only, so candidate ASR
          models can be evaluated against real classroom voices. Inert unless the

@@ -1,12 +1,15 @@
 # Backend API: Azure Functions
 
-The existing authenticated `clientDiagnostics?compat=1` GET adds only the
+The existing authenticated `clientDiagnostics?compat=2` GET adds only the
 requesting student's own rollout eligibility. `?view=compatibility` delegates
 to `shared/compatibility.js`. Admin GET returns the current rollout and reports.
 Admin POST uses the current revision for pilot, exclude, stop and reviewed
 expansion actions. Student POST accepts a bounded summary for the signed
 account only, rechecks the rollout and returns an explicit accepted flag.
-This policy remains independent of the detailed recorder.
+This policy remains independent of the detailed recorder. Version 1 clients
+stay ineligible for a version 2 rollout. Expansion checks five practice
+follow-ups and the reviewed revision, carries exclusions forward and creates a
+fresh trial ID. The private operator and admin action share this transition.
 
 Production note catalog (5 November 2026) adds `pu1-u5-p59`, `pu3-u3-p35` and
 `pu3-u8-p97` at version 1. All use the existing five-word/five-exercise completion

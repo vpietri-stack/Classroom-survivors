@@ -1,4 +1,5 @@
 'use strict';
+const {openPendingPreview}=require('./scripts/quiet-preview-test.cjs');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright-core');
 const pu1=false;
@@ -48,7 +49,7 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   ok(!await page.locator('#preview-notes-overlay').count(),'other placement has no automatic Parks notes');
   ok(await page.locator('#preview-notes-button').isVisible(),'unrelated students can still browse the notes library');
   await fixture(page,'race');
-  await page.locator('#preview-notes-overlay iframe').waitFor();
+  await openPendingPreview(page);
   const reader=page.frameLocator('#preview-notes-overlay iframe');
   await reader.locator('.card').first().waitFor();
   ok(await reader.locator('.card').count()===14,'assigned student sees 14 vocabulary cards');

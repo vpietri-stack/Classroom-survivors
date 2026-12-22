@@ -203,3 +203,8 @@ The header Refresh Data action refreshes the compact roster and selected calenda
 ## Diagnostic lifecycle and trial measurements (2026-10-30)
 
 The student Diagnostics tab summarizes permanent practice starts/completions/explicit exits/inferred page returns from loaded analytics. Missing ends are not labelled confirmed crashes. It pages detailed chunks, retains legacy history, filters errors/speech/lifecycle/performance, and renders student-controlled evidence with textContent. Heartbeat RU, throttling, diagnostic storage-write duration and timer delay are partial samples, not a bill or proof of diagnostic-caused slowdown.
+
+
+## Local candidate: assigned previews editor (2026-12-22)
+
+Student Settings contains a distinct preview-assignment editor, independent of regular content Save. Filter available catalog notes by book/unit, select multiple and save (optimistic expectedPreviewAssignments check). The existing bulk-content modal has a separate additive preview action, preserving individual assignments and study placement. Group summaries project previewAssignments only; completion history is read from student detail.

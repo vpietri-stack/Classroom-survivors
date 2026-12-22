@@ -14,7 +14,7 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-22b';
+const APP_VERSION = '2026-12-22c';
 window.BanBanFeedback?.version(APP_VERSION);
 
 // --- SESSION TOKEN (c) design) ---
@@ -175,7 +175,8 @@ function finalizeSession(sessionResults, shouldIncrementSession = true, studyRun
     if (typeof persistPendingSR === 'function') persistPendingSR(); // survive app-kill between here and successful flush
 
     // Check if we need to auto-advance the page
-    if (shouldIncrementSession || authActiveUser.book !== 'Phonics1') checkAndAdvancePageIfAllOnCooldown();
+    const detachedPreview = typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && STUDY_STATE.previewNote && window.PreviewNotesState?.atPage(authActiveUser)?.id !== STUDY_STATE.previewNote.id;
+    if (!detachedPreview && (shouldIncrementSession || authActiveUser.book !== 'Phonics1')) checkAndAdvancePageIfAllOnCooldown();
 }
 
 function startExerciseTracking() {
@@ -292,6 +293,14 @@ function queuePictureBookAccessEvent(id) {
     scheduleAnalyticsFlush();
 }
 
+
+function queuePreviewReadEvent(note) {
+    if (!authActiveUser || isTestMode || !note?.listenOnly || !window.PreviewNotesState?.assigned(authActiveUser).some(n=>n.id===note.id)) return null;
+    const event = {type:'preview-note-read',data:{previewNote:{id:note.id,version:note.version,book:note.book,unit:note.unit,page:note.page}},timestamp:new Date().toISOString(),
+        eventId:'pn_'+Date.now()+'_'+Math.random().toString(36).slice(2,10),ownerId:authActiveUser.id,ps:csPageSessionId};
+    analyticsQueue.push(event);persistAnalyticsQueue();(authActiveUser.analytics ||= []).push(event);
+    saveActiveUserToCache();scheduleAnalyticsFlush();return event;
+}
 // --- DEVICE TELEMETRY (2026-07-29, one-month OS census) --------------------
 // Logs one `type:'device'` event per student per device per calendar day at
 // login, so we can count which OS the class actually plays on (APK/EXE
@@ -1765,6 +1774,7 @@ async function loginWithProfile(user, clickedBtn) {
                     analytics: data.analytics || [],
                     teacher: data.teacher || null,
                     vsPromoSeen: !!data.vsPromoSeen,
+                    previewAssignments: data.previewAssignments || [],
                     previewNotes: data.previewNotes || {}
                 };
                 window.authLoading = false;
@@ -1788,7 +1798,8 @@ async function loginWithProfile(user, clickedBtn) {
                 analytics: data.analytics || [],
                 teacher: data.teacher || null,
                 vsPromoSeen: !!data.vsPromoSeen,
-                previewNotes: data.previewNotes || {}
+                previewAssignments: data.previewAssignments || [],
+                    previewNotes: data.previewNotes || {}
             };
             
             window.authLoading = false;
@@ -1971,7 +1982,8 @@ async function handleLoginSubmit() {
             analytics: data.analytics || [],
             teacher: data.teacher || null,
             vsPromoSeen: !!data.vsPromoSeen,
-            previewNotes: data.previewNotes || {}
+            previewAssignments: data.previewAssignments || [],
+                    previewNotes: data.previewNotes || {}
         };
         
         restoreLoginUI();
@@ -2503,6 +2515,13 @@ function checkAndAdvancePageIfAllOnCooldown() {
         
         const vocabPool = buildItemPool(candidatePages, 'vocab').flatPool;
         const sentencesPool = buildItemPool(candidatePages, 'sentences').flatPool;
+        // One sentence cooldown category: scrambles, Missing Word, Find & Fix
+        // and individual Sentence Match pairs (stored in their own SR bucket).
+        // The authored typed boards keep their existing SR keys (including srPage).
+        const sentenceKeys = new Set([
+            ...sentencesPool.map(e => e.key),
+            ...(window.NonSpellingContent?.typedSentenceKeys?.(candidatePages) || [])
+        ]);
         const pairsPool = book === 'Act3' ? [] : buildItemPool(candidatePages, 'sentencePairs').flatPool;
 
         let vocabAllCooldown = false;
@@ -2514,28 +2533,16 @@ function checkAndAdvancePageIfAllOnCooldown() {
             });
         }
         
-        let sentencesAllCooldown = false;
-        if (sentencesPool.length > 0) {
-            const sentencesSR = authActiveUser.srState.sentences || {};
-            sentencesAllCooldown = sentencesPool.every(e => {
-                const priority = getSRPriority(e.key, sentencesSR, currentSession, null, null);
-                return priority.group === 4;
-            });
-        }
-        
-        let pairsAllCooldown = false;
-        if (pairsPool.length > 0) {
-            const pairsSR = authActiveUser.srState.sentencePairs || {};
-            pairsAllCooldown = pairsPool.every(e => {
-                const priority = getSRPriority(e.key, pairsSR, currentSession, null, null);
-                return priority.group === 4;
-            });
-        }
+        const sentencesSR = authActiveUser.srState.sentences || {};
+        const pairsSR = authActiveUser.srState.sentencePairs || {};
+        const hasSentenceContent = sentenceKeys.size > 0 || pairsPool.length > 0;
+        const sentencesAllCooldown = hasSentenceContent
+            && [...sentenceKeys].every(key => getSRPriority(key, sentencesSR, currentSession, null, null).group === 4)
+            && pairsPool.every(e => getSRPriority(e.key, pairsSR, currentSession, null, null).group === 4);
         
         const phonicsShort = book === 'Phonics1' && vocabPool.filter(entry => getSRPriority(entry.key, authActiveUser.srState.vocab || {}, currentSession).group !== 4).length < 4;
         if (phonicsShort || (vocabPool.length > 0 && vocabAllCooldown) ||
-            (sentencesPool.length > 0 && sentencesAllCooldown) || 
-            (pairsPool.length > 0 && pairsAllCooldown)) {
+            sentencesAllCooldown) {
             
             if (activePageIndex + 1 < sortedPages.length) {
                 const nextPage = sortedPages[activePageIndex + 1];

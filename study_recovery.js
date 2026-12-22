@@ -4,7 +4,7 @@
     const core = w.StudyResumeCore;
     let owner = '', active = false, restoring = false, offer = null, snapshot = null, version = 0;
     let action = null, supersedes = null, busy = false, blocked = false, generation = 0, timer = null;
-    let afterOffer = null;
+    let afterOffer = null, lookup = null;
     let known = [], lastSaved = 0, dialog = null, menuContent = null, observed = false, choice = 0, handshake = false, brandNew = false, finalAt = 0, finalState = '';
     const writer = uid(), scope = location.pathname.replace(/index\.html$/i, '').replace(/\/+$/, '').replace(/[^a-z0-9]/gi, '_');
     function uid() { return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,10); }
@@ -208,7 +208,7 @@
         document.addEventListener('visibilitychange',()=>{capture();if(document.visibilityState==='hidden'){finalSave();flush();}});
         w.addEventListener('pagehide',()=>{capture();finalSave();flush();});w.addEventListener('online',()=>schedule(0));
     }
-    async function onLogin(normal) {
+    async function loadOffer(normal) {
         const u=user();
         if(!enabled()||!u||['teacher','BM','admin'].includes(u.role)){normal();return;}
         if(owner===u.id&&active)return;
@@ -237,8 +237,38 @@
         }catch(_){/* server downtime must not prevent login or local continuation */}
         if(ticket!==generation||!own()||active)return;
         offer=candidate;observe();menu();
-        if(offer)prompt(normal);else normal(false);
+        normal(false);
     }
+
+    function onLogin(...args) {
+        const p = loadOffer(...args); lookup = p;
+        p.finally(() => { if (lookup === p) lookup = null; }); return p;
+    }
+    // Recovery is a choice at the point the child asks to START NEW, never at login.
+    async function requestNew(start, anchor) {
+        const student = user(), token = generation;
+        if (lookup) { try { await lookup; } catch (_) {} }
+        if (user() !== student || token !== generation) return false;
+        if (!own() || !offer || active) return start();
+        w.GameRecovery?.dismissChoice?.();
+        closePrompt(); afterOffer = null;
+        const origin = anchor || document.getElementById('home-study-start');
+        if (!origin || !origin.isConnected) return false;
+        const panel = document.createElement('section'); dialog = panel;
+        panel.id = 'study-resume-dialog'; panel.className = 'quiet-recovery-inline';
+        panel.setAttribute('role','region'); panel.setAttribute('aria-labelledby','study-resume-question');
+        const question = document.createElement('p');
+        question.id = 'study-resume-question';
+        question.textContent = '\u4f60\u8fd8\u6709\u4e00\u6b21\u5b66\u4e60\u6ca1\u6709\u5b8c\u6210\u3002\u8981\u7ee7\u7eed\u4e0a\u6b21\u7684\u5b66\u4e60\uff0c\u8fd8\u662f\u5f00\u59cb\u65b0\u7684\u4e00\u6b21\uff1f';
+        const button = (id,label,cls,run) => { const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.className=cls;b.onclick=run;return b; };
+        const yes=button('study-resume-yes','\u7ee7\u7eed\u4e0a\u6b21\u5b66\u4e60','game-btn bg-green-600',()=>{w.PreviewNotes?.close();resume();});
+        const fresh=button('study-resume-new','\u5f00\u59cb\u65b0\u7684\u5b66\u4e60','game-btn bg-blue-600',()=>{choice++;closePrompt();start();});
+        const cancel=button('study-resume-no','\u53d6\u6d88','quiet-recovery-cancel',()=>{w.BanBanFeedback?.practice?.entry('study', 'cancelled');choice++;closePrompt();origin.focus?.();});
+        panel.append(question,yes,fresh,cancel); origin.insertAdjacentElement('afterend',panel); yes.focus();
+        panel.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();cancel.click();}};
+        return false;
+    }
+    function dismissChoice() { if (dialog) { choice++;closePrompt();afterOffer=null; } }
     function detach() {
         if(active)capture();active=false;generation++;choice++;closePrompt();clearTimeout(timer);timer=null;
         if(w.StudyRuntime&&typeof STUDY_STATE!=='undefined'&&STUDY_STATE.active)StudyRuntime.suspend();
@@ -252,6 +282,6 @@
             return stored?.status === 'active' && !!(stored.snapshot?.state?.phonics || stored.snapshot?.state?.pictureBook);
         } catch (_) { return false; }
     }
-    w.StudyRecovery={onLogin,begin,capture,pause,complete,decorate,resume,detach,restoreMenuContent,hasPendingFor,
+    w.StudyRecovery={onLogin,requestNew,dismissChoice,begin,capture,pause,complete,decorate,resume,detach,restoreMenuContent,hasPendingFor,
         runId:()=>snapshot&&snapshot.runId||null,active:()=>active,flush,enabled};
 })(window);

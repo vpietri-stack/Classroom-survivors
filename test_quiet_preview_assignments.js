@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),core=require('./api/src/functions/shared/previewNotesCore');
+const a={book:'PU3',unit:'9',page:'107',previewAssignments:['pu3-u9-p111','pu3-u9-p111','pu3-u9-p108','bad']};
+const b={book:'PU3',unit:'9',page:'107',previewAssignments:[]};
+assert.deepEqual(core.assigned(a).map(x=>x.id),['pu3-u9-p107','pu3-u9-p111']);
+assert.deepEqual(core.assigned(b).map(x=>x.id),['pu3-u9-p107']);
+const marker={id:'pu3-u9-p111',book:'PU3',unit:'9',page:'111',version:1,wordCount:5,exerciseCount:5};
+const event={type:'session',sessionType:'study',timestamp:'2026-12-22T07:00:00Z',data:{previewNote:marker}};
+core.apply(a,[event,event]);assert.equal(a.page,'107');assert.equal(Object.keys(a.previewNotes).length,1);assert.ok(a.previewNotes[marker.id]);
+a.previewAssignments=[];assert.ok(a.previewNotes[marker.id]);assert.deepEqual(core.assigned(a).map(x=>x.id),['pu3-u9-p107']);
+assert.deepEqual(core.normalizeAssignments(['bad','pu3-u9-p108']),[]);
+assert.equal(core.fromEvents([{...event,data:{previewNote:{...marker,wordCount:4}}}])['pu3-u9-p111'],undefined);
+a.page='111'; assert.deepEqual(core.assigned(a).map(n=>n.id),['pu3-u9-p111']); assert.ok(a.previewNotes['pu3-u9-p111'],'early completion remains when regular placement reaches this page');
+assert.equal(core.assigned(a).filter(n=>!a.previewNotes[n.id]).length,0);
+console.log('Preview queue: stable ID validation, automatic current page, independent completion and history passed.');

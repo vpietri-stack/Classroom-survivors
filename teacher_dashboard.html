@@ -301,6 +301,7 @@
                     <span id="settingsSaveStatus" class="save-status"></span>
                 </div>
             </div>
+            <div class="admin-panel" id="settingsPreviewAssignments"></div>
             <div class="admin-panel">
                 <h3 class="panel-title"><i class="fas fa-map-marker-alt"></i> Student Locations</h3>
                 <p id="geoCoverage" style="font-size:13px;color:#666;margin:4px 0 10px;"></p>
@@ -555,6 +556,7 @@
                     <div class="form-field"><label>Page</label><select id="bulkPage" class="form-input"></select></div>
                 </div>
                 <div id="bulkContentPreview" class="bulk-preview"></div>
+                <div id="bulkPreviewAssignments" style="margin-top:18px"></div>
                 <div id="bulkContentError" class="modal-error hidden"></div>
             </div>
             <div class="modal-footer">
@@ -593,11 +595,11 @@
          revalidation here, so a stale buster means a stale APP_VERSION and the
          version watchdog raises a FALSE red banner on the teacher's page. Keep this
          ?v= equal to version.json; the sibling busters above/below are cache-only. -->
-    <script src="frontend_auth.js?v=2026-12-22b"></script>
+    <script src="frontend_auth.js?v=2026-12-22c"></script>
     <script>var TEACHING_CONTENT = {}; var AVAILABLE_CONTENT = {};</script>
     <script src="phonics_content.js?v=2026-11-19a"></script>
     <script src="content_phonics1.js?v=2026-11-19a"></script>
-    <script src="content_pu1.js?v=2026-12-22b"></script>
+    <script src="content_pu1.js?v=2026-12-22c"></script>
     <script src="content_pu2.js?v=2026-12-16b"></script>
     <script src="content_pu3.js?v=2026-12-14c"></script>
     <script src="content_think0.js?v=2026-12-14c"></script>
@@ -605,7 +607,7 @@
     <script src="content_think2.js?v=2026-08-01a"></script>
     <script src="content_test.js?v=2026-08-01a"></script>
     <script src="content_act3.js?v=act3-u3-p19-3"></script>
-    <script src="non_spelling_content.js?v=2026-12-22b"></script>
+    <script src="non_spelling_content.js?v=2026-12-22c"></script>
     <script src="teacher_dashboard.js?v=2026-12-06c"></script>
     <script src="diagnostics_dashboard.js?v=2026-11-01a"></script>
     <script type="module" src="compatibility_dashboard.js?v=2026-12-22a"></script>
@@ -613,7 +615,8 @@
     <script src="geo_export.js?v=2026-09-26a"></script>
     <script src="lib/leaflet/leaflet.js?v=2026-09-28a"></script>
     <script src="geo_map.js?v=2026-09-29a"></script>
-    <script src="admin_dashboard.js?v=think1-unit10-study"></script>
+    <script src="api/src/functions/shared/previewNotesCore.js?v=2026-12-22c"></script>
+    <script src="admin_dashboard.js?v=2026-12-22c"></script>
     <script src="api/src/functions/shared/classCalendarCore.js?v=2026-10-27a"></script>
     <script src="class_calendar.js?v=2026-10-27a"></script>
     <script src="api/src/functions/shared/targetReportsCore.js?v=2026-11-30b"></script>

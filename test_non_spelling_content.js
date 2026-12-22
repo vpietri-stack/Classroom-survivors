@@ -638,7 +638,7 @@ console.log('Mixed non-spelling selection: 400 varied rounds, cooldown, proximit
 }
 
 const unit8Pu1Typed = new Map();
-for (const [page, missing, fixes] of [[95,8,10], [97,10,14], [98,9,11], [100,1,0]]) {
+for (const [page, missing, fixes] of [[95,8,10], [97,10,14], [98,9,11], [100,6,8]]) {
     const items = content.buildPool('PU1', 8, page, {pageOnly:true}).entries.map(e=>e.item);
     const typed = items.filter(e=>e.id && ['missing-word','find-fix'].includes(e.type));
     assert.equal(typed.filter(e=>e.type==='missing-word').length, missing);
@@ -662,17 +662,36 @@ for (const [page, missing, fixes] of [[95,8,10], [97,10,14], [98,9,11], [100,1,0
         }
     }
 }
-assert.equal(unit8Pu1Typed.size,63);
+assert.equal(unit8Pu1Typed.size,76);
 const pu1Unit8 = vm.runInContext('TEACHING_CONTENT.PU1[8]', sandbox);
 assert.deepEqual(Array.from(vm.runInContext('AVAILABLE_CONTENT.PU1[8]', sandbox)), [95, 97, 98, 100]);
 assert.deepEqual([pu1Unit8[98].vocab.length, pu1Unit8[98].sentences.length, pu1Unit8[98].sentencePairs.length], [16, 9, 10]);
 assert.equal(pu1Unit8[99], undefined);
-assert.deepEqual([pu1Unit8[100].vocab.length, pu1Unit8[100].sentences.length, pu1Unit8[100].sentencePairs.length], [0, 0, 1]);
-const p100Match = content.buildPool('PU1', 8, 100, { pageOnly: true }).entries.find(e => e.item.type === 'sentence-match');
-assert.equal(p100Match.item.page, '100');
-assert.equal(p100Match.item.pairs.length, 1);
-assert.equal(p100Match.item.pairs[0].a, "This house doesn’t touch another house.");
-assert.equal(p100Match.item.pairs[0].b, "A detached house.");
+assert.deepEqual([pu1Unit8[100].vocab.length, pu1Unit8[100].sentences.length, pu1Unit8[100].sentencePairs.length], [10, 10, 7]);
+const p100Matches = content.buildPool('PU1', 8, 100, { pageOnly: true }).entries.filter(e => e.item.type === 'sentence-match');
+assert.ok(p100Matches.every(board => board.item.page === '100' && board.item.pairs.length === 3));
+assert.equal(new Set(p100Matches.flatMap(board => board.item.pairs.map(sandbox.itemKey))).size, 7);
+assert.ok(p100Matches.some(board => board.item.pairs.some(pair => pair.b === 'A detached house.')));
+const p100Scope = require('./api/src/functions/shared/previewNotesCore').find('pu1-u8-p100').scopedStudy;
+assert.deepEqual(Object.keys(p100Scope.words).sort(), Array.from(pu1Unit8[100].vocab).sort());
+assert.deepEqual(p100Scope.scrambles.slice().sort(), Array.from(pu1Unit8[100].sentences).sort());
+assert.deepEqual(p100Scope.pairs.map(sandbox.itemKey).sort(), Array.from(pu1Unit8[100].sentencePairs, sandbox.itemKey).sort());
+assert.deepEqual(p100Scope.typedIds.slice().sort(), Array.from(unit8Pu1Typed.values()).filter(i=>i.page==='100').map(i=>i.id).sort());
+for(let i=0;i<100;i++){
+    const items = content.selectPage('PU1','8','100',5,{
+        acceptItem: item => p100Scope.typedIds.includes(item.id) || (item.type === 'sentence-scramble' && p100Scope.scrambles.includes(item.sentence)),
+        acceptPair: pair => p100Scope.pairs.some(p=>sandbox.itemKey(p)===sandbox.itemKey(pair))
+    });
+    assert.equal(items.length,5);
+    assert.ok(items.every(item=>item.page==='100'));
+    assert.ok(items.filter(item=>item.pairs).every(item=>item.pairs.length===3));
+}
+for (const word of pu1Unit8[100].vocab) {
+    assert.ok(vm.runInContext('LOCAL_TRANSLATIONS['+JSON.stringify(word)+']',sandbox));
+    const img = fs.statSync('images/vocab/'+word.replace(/ /g,'-')+'.png');
+    assert.ok(img.size>0&&img.size<100000);
+}
+for (const line of pu1Unit8[100].sentences) assert.ok(vm.runInContext('LOCAL_TRANSLATIONS['+JSON.stringify(line)+']',sandbox));
 assert.ok(!content.buildPool('PU1', 8, 98).entries.some(e => e.item.pairs?.some(p => p.b === "A detached house.")));
 const pu1p100 = pu1Unit8[100].nonSpellingExercises;
 pu1p100.push({ type: 'sentence-match', pairs: [{ a: 'Where is the lamp?', b: 'On the desk.' }] });
@@ -686,7 +705,7 @@ assert.equal(filteredPreviewItems.find(item => item.type === 'sentence-match').p
 assert.equal(filteredPreviewItems.find(item => item.type === 'missing-word').id, 'M28');
 pu1p100.pop();
 for (const item of unit8Pu1Typed.values()) {
-    if (item.page === '98' || item.page === '100') {
+    if (item.page === '98' || item.id === 'M28') {
         assert.equal(item.key, ['non-spelling', item.type, 'pu1', '8', '99', item.id.toLowerCase()].join(':'));
     }
 }
@@ -708,4 +727,4 @@ assert.equal(unit8Pu1Typed.get('M20').sentences[0],'I use a ___ to call my Grand
 assert.equal(unit8Pu1Typed.has('F25'),false);
 assert.equal(unit8Pu1Typed.get('F26').sentence,'I use the rug to call my Grandpa.');
 assert.ok(content.buildPool('PU1',8,95).entries.every(e=>e.item.unit!=='8'||Number(e.item.page)<=95),'later Unit 8 content must not leak into p.95');
-console.log('PU1 Unit 8 approved exercise checks passed (63).');
+console.log('PU1 Unit 8 approved exercise checks passed (76 typed boards, p100 complete).');

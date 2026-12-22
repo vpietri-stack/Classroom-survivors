@@ -503,7 +503,7 @@
         studentBoot.armDeadline();
     </script>
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
-    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-22b"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-22c"></script>
     <script>
         if (!studentBoot.shellFailed && typeof startStudentShell === 'function') startStudentShell();
     </script>
@@ -513,7 +513,7 @@
     <link fetchpriority="low" href="fonts/fonts.css?v=1" rel="stylesheet">
     <!-- Self-hosted Font Awesome (was cdnjs.cloudflare.com) -->
     <link fetchpriority="low" rel="stylesheet" href="lib/fontawesome/css/all.min.css?v=1">
-    <link fetchpriority="low" data-student-runtime rel="stylesheet" href="style.css?v=2026-12-02a">
+    <link fetchpriority="low" data-student-runtime rel="stylesheet" href="style.css?v=2026-12-22c">
     <link fetchpriority="low" rel="stylesheet" href="non_spelling_exercises.css?v=2026-10-15a">
 
     <main id="studentRuntimeContent" hidden>
@@ -613,10 +613,10 @@
                 </h2>
                 <div id="greeting-target-banner" class="hidden w-full text-center py-2 px-4 bg-indigo-900/50 border border-indigo-400/50 rounded-lg text-indigo-200 font-bold tracking-wide mt-2"></div>
                 <div class="flex flex-col gap-4 w-full mt-4">
-                    <button class="game-btn text-2xl bg-blue-600 hover:bg-blue-500 w-full"
-                        onclick="initStudyMode()">我想直接练习</button>
-                    <button class="game-btn text-2xl bg-orange-600 hover:bg-orange-500 w-full"
-                        onclick="showGameSelection()">我想边学边玩</button>
+                    <button id="home-study-start" class="game-btn text-2xl bg-blue-600 hover:bg-blue-500 w-full"
+                        onclick="window.StudyRecovery ? StudyRecovery.requestNew(()=>initStudyMode(),this) : initStudyMode()">我想直接练习</button>
+                    <button id="home-game-start" class="game-btn text-2xl bg-orange-600 hover:bg-orange-500 w-full"
+                        onclick="window.GameRecovery ? GameRecovery.requestNew(()=>showGameSelection(),this) : showGameSelection()">我想边学边玩</button>
                     <button id="preview-notes-button" class="game-btn text-xl bg-teal-700 hover:bg-teal-600 w-full hidden"
                         onclick="PreviewNotes.openLibrary()">预习笔记</button>
                     <button id="picture-books-button" class="game-btn text-xl bg-teal-700 hover:bg-teal-600 w-full hidden"
@@ -1162,18 +1162,18 @@
         </div>
     </div>
 
-    <script defer fetchpriority="low" data-student-runtime src="translations.js?v=think1-unit10-study"></script>
+    <script defer fetchpriority="low" data-student-runtime src="translations.js?v=2026-12-22c"></script>
     <script defer fetchpriority="low" data-student-runtime src="sr_engine.js?v=2026-11-11a"></script>
     <script defer fetchpriority="low" data-student-runtime src="practice_telemetry.js?v=2026-12-17a"></script>
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/studyResumeCore.js?v=2026-11-01c"></script>
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/gameResumeCore.js?v=2026-11-01f"></script>
-    <script defer fetchpriority="low" data-student-runtime src="game_recovery.js?v=2026-12-17a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="study_recovery.js?v=2026-12-17a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game_recovery.js?v=2026-12-22c"></script>
+    <script defer fetchpriority="low" data-student-runtime src="study_recovery.js?v=2026-12-22c"></script>
     <link rel="stylesheet" href="study_recovery.css?v=2026-11-01c">
     <script defer fetchpriority="low" data-student-runtime src="teaching_content.js?v=2026-12-22b"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_content.js?v=2026-11-19a"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_phonics1.js?v=2026-11-19a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_pu1.js?v=2026-12-22b"></script>
+    <script defer fetchpriority="low" data-student-runtime src="content_pu1.js?v=2026-12-22c"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_pu2.js?v=2026-12-16b"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_pu3.js?v=2026-12-14c"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_think0.js?v=2026-12-14c"></script>
@@ -1181,10 +1181,10 @@
     <script defer fetchpriority="low" data-student-runtime src="content_think2.js?v=2026-07-25a"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_test.js?v=2026-07-25a"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_act3.js?v=act3-u3-p19-3"></script>
-    <script defer fetchpriority="low" data-student-runtime src="non_spelling_content.js?v=2026-12-22b"></script>
+    <script defer fetchpriority="low" data-student-runtime src="non_spelling_content.js?v=2026-12-22c"></script>
     <script defer fetchpriority="low" data-student-runtime src="non_spelling_widget.js?v=2026-12-22b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/previewNotesCore.js?v=2026-12-22b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="preview_notes.js?v=2026-12-22b"></script>
+    <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/previewNotesCore.js?v=2026-12-22c"></script>
+    <script defer fetchpriority="low" data-student-runtime src="preview_notes.js?v=2026-12-22c"></script>
     <link rel="stylesheet" href="preview_notes.css?v=2026-12-07-nav1">
     <script defer fetchpriority="low" data-student-runtime src="class_config.js?v=2026-12-22b"></script>
     <script defer fetchpriority="low" data-student-runtime src="boot.js?v=startup-1"></script>

@@ -331,7 +331,27 @@
         });
         scroll.append(grid); overlay.append(scroll);
     }
-    function complete(student, id) { return !!progress(student)[id]; }
+
+    function complete(student,id) { return !!progress(student)[id]; }
+    function assignedNotes(student) { return core.assigned(student); }
+    function isAssigned(student,id) { return assignedNotes(student).some(note=>note.id===id); }
+    function refreshAssignedButton() {
+        const student=user(),button=document.getElementById('preview-notes-button');if(!button)return;
+        const n=enabled()&&isStudent(student)&&!isTestMode?assignedNotes(student).filter(note=>!complete(student,note.id)).length:0;
+        button.classList.toggle('preview-due',n>0);button.replaceChildren(document.createTextNode('\u9884\u4e60\u7b14\u8bb0'));
+        if(n)button.append(el('span','preview-due-badge',n+' \u7bc7\u5f85\u9884\u4e60'));
+    }
+    function pageHasPractice(note) {
+        return !!note?.scopedStudy || (!!TEACHING_CONTENT[note?.book]?.[note?.unit]?.[note?.page]?.vocab?.length
+            && !!NonSpellingContent.selectPage(note.book,note.unit,note.page,1).length);
+    }
+    function markRead(note) {
+        const event=typeof queuePreviewReadEvent==='function'&&queuePreviewReadEvent(note),student=user();if(!student||!event)return;
+        student.previewNotes=core.merge(progress(student),core.fromEvents([event]));
+        try{localStorage.setItem(key(student),JSON.stringify(student.previewNotes));}catch(_){}
+        if(typeof saveActiveUserToCache==='function')saveActiveUserToCache();
+        refreshAssignedButton();openLibrary();
+    }
     function blocksAdvance(student, page) {
         if (!enabled() || typeof isTestMode !== 'undefined' && isTestMode || !isStudent(student)) return false;
         const note = core.atPage(page);
@@ -377,17 +397,17 @@
     function allowsRegularStudy(note, student) {
         if (note?.startRegularStudy !== true) return false;
         if (note.regularStudyAssignedOnly !== true) return true;
-        return core.atPage(student)?.id === note.id
-            && typeof selectedClassContent !== 'undefined' && core.atPage(selectedClassContent)?.id === note.id;
+        return isAssigned(student,note.id);
     }
     function openNote(id, review, returnView) {
         const student = user(), note = core.find(id);
         if (!enabled() || !isStudent(student) || !note) return;
-        if (!review && (note.libraryOnly || !core.atPage(student) || core.atPage(student).id !== id)) return;
+        if (!review && (note.libraryOnly || !isAssigned(student,id))) return;
         if (note.listenOnly) review = true;
         const actions = returnView
             ? [{ label: returnView.pictureBooks ? '← 故事书' : '← 返回目录', className: 'preview-notes-back-btn', onClick: () => returnView.pictureBooks ? openPictureBooks({ forceList: true }) : openLibrary(returnView) }]
             : [];
+        if(note.listenOnly&&isAssigned(student,id)&&!complete(student,id)&&(!note.startRegularStudy||!pageHasPractice(note))) actions.unshift({label:'\u5b8c\u6210\u9884\u4e60',className:'preview-notes-back-btn',onClick:()=>markRead(note)});
         const overlay = shell(note.title + ' · 预习笔记', actions);
         if (note.book === 'Phonics1' && note.page !== '4') window.PhonicsContent?.warm(PhonicsContent.page(note.page).letter).catch(() => {});
         const request = 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2);
@@ -397,7 +417,7 @@
         const url = new URL(note.reader, location.href);
         url.searchParams.set('embed', '1'); url.searchParams.set('mode', review ? 'review' : 'intro'); url.searchParams.set('request', request);
         if (allowsRegularStudy(note, student)) url.searchParams.set('study', 'regular');
-        if (note.replayAssignedStudy === true && core.atPage(student)?.id === note.id) url.searchParams.set('study', 'assignment');
+        if (note.replayAssignedStudy === true && isAssigned(student,note.id)) url.searchParams.set('study', 'assignment');
         url.searchParams.set('v', note.startRegularStudy === true ? 'regular-study-1' : '2026-11-05m');
         frame.addEventListener('load', () => {
             releaseMedia?.();
@@ -469,6 +489,13 @@
         const overlay = shell(headerTitle, [], nav);
         const scroll = el('div', 'preview-notes-scroll');
         const list = el('div', 'preview-notes-library');
+        const required=assignedNotes(student);
+        if(required.length && (!options || options.view==='unit'&&options.book===assignment?.book&&String(options.unit)===String(assignment?.unit))){
+            const section=el('section','preview-assigned-list');
+            section.append(el('h3','','\u672c\u6b21\u9884\u4e60 '+required.filter(n=>done[n.id]).length+'/'+required.length+' \u5df2\u5b8c\u6210'));
+            for(const note of required){const button=el('button','preview-notes-card preview-assigned-note-card');button.type='button';button.dataset.assignedNoteId=note.id;button.append(el('span','preview-notes-note-title',note.title),el('span','preview-notes-badge '+(done[note.id]?'badge-done':'badge-current'),done[note.id]?'\u2713 \u5df2\u5b8c\u6210':'\u5f85\u9884\u4e60'));button.onclick=()=>openNote(note.id,!!done[note.id],{view,book,unit});section.append(button);}
+            list.append(section);
+        }
 
         if (!tree.books.length) {
             list.append(el('p', 'preview-notes-empty', '暂时还没有可查看的预习笔记。'));
@@ -547,7 +574,7 @@
             selectedUnit.notes.forEach(note => {
                 const isDone = !!done[note.id];
                 const isCurrentPage = !!(current && current.id === note.id);
-                const canStartStudy = isCurrentPage && !isDone;
+                const canStartStudy = isAssigned(student,note.id) && !isDone;
                 const thumbs = noteThumbs(note);
                 const button = el('button', 'preview-notes-card preview-notes-note-card'
                     + (isCurrentPage ? ' is-current' : '')
@@ -606,7 +633,7 @@
         onMainMenu();
     }
     function onMainMenu() {
-        refreshPictureBooksButton();
+        refreshPictureBooksButton(); refreshAssignedButton();
         if (!loginReady || !pendingLogin || user() !== pendingLogin) return;
         if (document.getElementById('startScreen')?.classList.contains('hidden')
             || document.getElementById('step-greeting')?.classList.contains('hidden')
@@ -627,12 +654,14 @@
                 return;
             }
         }
-        if (note && !complete(student, note.id)) openNote(note.id, false);
+        // Quiet reminder only: do not open a preview automatically.
+        refreshAssignedButton();
     }
     function onLogin({ defer = false } = {}) {
         close(); const student = user(), button = document.getElementById('preview-notes-button');
         const active = enabled() && isStudent(student) && !(typeof isTestMode !== 'undefined' && isTestMode);
         if (button) button.classList.toggle('hidden', !active);
+        refreshAssignedButton();
         refreshPictureBooksButton();
         pendingLogin = active ? student : null; loginReady = !defer;
         if (!active) return;
@@ -645,8 +674,7 @@
     }
     function prepareStudy(id) {
         const student = user(), note = core.find(id);
-        if (!enabled() || !isStudent(student) || !note || note.libraryOnly || (note.listenOnly && !note.scopedStudy) || !core.atPage(student) || core.atPage(student).id !== id) return null;
-        if (!selectedClassContent || !core.atPage(selectedClassContent) || core.atPage(selectedClassContent).id !== id) return null;
+        if (!enabled() || !isStudent(student) || !note || note.libraryOnly || (note.listenOnly && !note.startRegularStudy && !note.scopedStudy) || !isAssigned(student,id)) return null;
         const context = { id: note.id, owner: student.id, book: note.book, unit: note.unit, page: note.page, version: note.version };
         if (note.scopedStudy) {
             const scope = note.scopedStudy;
@@ -654,15 +682,19 @@
             const pairScopeKey = pair => itemKey(pair).replace(/\u2019/g, "'");
             const allowedPairs = new Set(scope.pairs.map(pairScopeKey));
             const exercises = NonSpellingContent.selectPage(note.book, note.unit, note.page, 5, {
-                acceptItem: item => scope.typedIds.includes(item.id),
+                acceptItem: item => scope.typedIds.includes(item.id)
+                    || (item.type === 'sentence-scramble' && (scope.scrambles || []).some(sentence => itemKey(sentence) === itemKey(item.sentence))),
                 acceptPair: pair => allowedPairs.has(pairScopeKey(pair))
             });
             if (!words.length || !exercises.length) return null;
             return { words, exercises, context: { ...context, scoped: true } };
         }
         if (note.book === 'Act3') {
-            const words = getStudyContentSR(note.book, note.unit, note.page, 'vocab', 5);
-            const sentences = getStudyContentSR(note.book, note.unit, note.page, 'sentences', 5);
+            const page=TEACHING_CONTENT[note.book]?.[note.unit]?.[note.page];
+            const current=core.atPage(student)?.id===id;
+            // Preserve the existing current-page Act3 selection; detached assigned previews stay page-only.
+            const words=current?getStudyContentSR(note.book,note.unit,note.page,'vocab',5):shuffleArray(Array.from(new Set(page?.vocab||[]))).slice(0,5);
+            const sentences=current?getStudyContentSR(note.book,note.unit,note.page,'sentences',5):shuffleArray(Array.from(new Set(page?.sentences||[]))).slice(0,5);
             if (!window.Act3Study || words.length === 0 || sentences.length === 0) {
                 showStudyNotice('这一页的学习内容暂时没有准备好，请稍后再试。');
                 return null;
@@ -676,7 +708,7 @@
         const content = TEACHING_CONTENT[note.book]?.[note.unit]?.[note.page];
         const words = shuffleArray(Array.from(new Set(content?.vocab || []))).slice(0, 5);
         const exercises = NonSpellingContent.selectPage(note.book, note.unit, note.page, 5);
-        if (words.length !== 5 || exercises.length !== 5) { showStudyNotice('这一页的学习内容暂时没有准备好，请稍后再试。'); return null; }
+        if ((!note.listenOnly && (words.length !== 5 || exercises.length !== 5)) || !words.length || !exercises.length) { showStudyNotice('这一页的学习内容暂时没有准备好，请稍后再试。'); return null; }
         return { words, exercises, context };
     }
     function scopedStudyWord(text) {
@@ -698,9 +730,9 @@
         }
         if (context?.book === 'Act3') {
             if (!student || context.owner !== student.id || !state.active || state.act3?.stage !== 'E'
-                || state.words.length !== 5 || state.sentences.length !== 5 || state.currentSentenceIndex !== 5) return null;
+                || !state.words.length || !state.sentences.length || state.currentSentenceIndex !== state.sentences.length) return null;
             const { owner, ...marker } = context;
-            return { ...marker, wordCount: 5, exerciseCount: 5 };
+            return { ...marker, wordCount: state.words.length, exerciseCount: state.sentences.length };
         }
         const article = window.ArticleStudy?.get(context?.id);
         if (article) {
@@ -709,10 +741,11 @@
             const { owner, ...marker } = context;
             return { ...marker, wordCount: article.words.length, exerciseCount: article.exerciseCount };
         }
-        if (!context || context.scoped || !student || context.owner !== student.id || !state.active || state.words.length !== 5
-            || !state.nonSpellingExercises || state.nonSpellingExercises.length !== 5 || state.currentNonSpellingIndex !== 5) return null;
+        const note=core.find(context?.id);
+        if (!context || !student || context.owner !== student.id || !state.active || !state.words.length || !state.nonSpellingExercises?.length || state.currentNonSpellingIndex !== state.nonSpellingExercises.length) return null;
+        if(!note?.listenOnly && (state.words.length !== 5 || state.nonSpellingExercises.length !== 5))return null;
         const { owner, ...marker } = context;
-        return { ...marker, wordCount: 5, exerciseCount: 5 };
+        return { ...marker, wordCount: state.words.length, exerciseCount: state.nonSpellingExercises.length };
     }
     function markComplete(marker) {
         const student = user(); if (!student || !marker) return;
@@ -722,7 +755,22 @@
         if (button) button.classList.remove('hidden');
         try { localStorage.setItem(key(student), JSON.stringify(student.previewNotes)); } catch (_) {}
         if (typeof saveActiveUserToCache === 'function') saveActiveUserToCache();
-        if (typeof checkAndAdvancePageIfAllOnCooldown === 'function') checkAndAdvancePageIfAllOnCooldown();
+        refreshAssignedButton();
+        if(core.atPage(student)?.id===marker.id && typeof checkAndAdvancePageIfAllOnCooldown==='function')checkAndAdvancePageIfAllOnCooldown();
+    }
+
+    function startAssignedStudy(current,note,regular=false){
+        const student=user();if(!current||!note||current.owner!==student?.id)return;
+        const start=()=>{
+            if(opening!==current||user()?.id!==current.owner)return false;
+            const scoped=isAssigned(student,note.id)&&(!regular||pageHasPractice(note));
+            const backup=typeof selectedClassContent!=='undefined'?selectedClassContent:null;
+            if(scoped)selectedClassContent={...(backup||{}),book:note.book,unit:note.unit,page:note.page};
+            const ok=initStudyMode(scoped?{previewNoteId:note.id}:{});
+            if(ok){close();return true;}if(scoped)selectedClassContent=backup;
+            current.frame.contentWindow?.postMessage({action:'note-study-error',request:current.request},location.origin);return false;
+        };
+        if(window.StudyRecovery)StudyRecovery.requestNew(start,viewer?.querySelector('header'));else start();
     }
     window.addEventListener('message', event => {
         const current = opening, student = user();
@@ -731,14 +779,11 @@
         if (event.data.action === 'close-note') close();
         if (event.data.action === 'start-regular-study' && allowsRegularStudy(core.find(current.id), student)) {
             const note = core.find(current.id);
-            // Only explicitly scoped previews bypass the normal mixed-page SR picker.
-            if (initStudyMode(note.scopedStudy ? { previewNoteId: note.id } : {})) close();
-            else current.frame.contentWindow.postMessage({ action: 'note-study-error', request: current.request }, location.origin);
+            startAssignedStudy(current,note,true);
         }
-        const canReplay = core.find(current.id)?.replayAssignedStudy === true && core.atPage(student)?.id === current.id;
+        const canReplay = core.find(current.id)?.replayAssignedStudy === true && isAssigned(student,current.id);
         if (event.data.action === 'start-note-study' && (!current.review || canReplay)) {
-            if (initStudyMode({ previewNoteId: current.id })) close();
-            else current.frame.contentWindow.postMessage({ action: 'note-study-error', request: current.request }, location.origin);
+            startAssignedStudy(current,core.find(current.id));
         }
     });
     window.PreviewNotes = { isReader: frame => !!opening && opening.frame.contentWindow === frame && user()?.id === opening.owner, onLogin, continueLogin, onMainMenu, close, openLibrary, openPictureBooks, openNote, blocksAdvance, prepareStudy, scopedStudyWord, completeStudy, markComplete, enabled, remapPlacement, bookLabel, unitMeta, buildCatalogTree };

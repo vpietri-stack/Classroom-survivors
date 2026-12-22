@@ -117,6 +117,27 @@ const THINK0_UNIT5_TRANSLATIONS = {
 };
 
 const LOCAL_TRANSLATIONS = {
+    // Power Up 1 Unit 8 pp.100-101: homes and places to live.
+    "hut": "小屋",
+    "ranch": "牧场",
+    "houseboat": "船屋",
+    "treehouse": "树屋",
+    "live in": "住在",
+    "at night": "夜里",
+    "the same": "一样的",
+    "different": "不同的",
+    "village": "村庄",
+    "flats": "公寓（复数）",
+    "David lives in a houseboat.": "大卫住在一座船屋里。",
+    "He lives with his mum, dad and sister.": "他和爸爸、妈妈以及妹妹一起住。",
+    "His house has got two bedrooms.": "他的家有两间卧室。",
+    "It hasn't got a garden.": "它没有花园。",
+    "We can play board games at his house.": "我们可以在他家玩桌游。",
+    "We can't play football there.": "我们不能在那里踢足球。",
+    "At night, he can hear the ducks.": "夜里，他能听到鸭子的叫声。",
+    "I live in a flat with my family.": "我和家人住在一套公寓里。",
+    "My house has got a kitchen and a living room.": "我的家有一个厨房和一个客厅。",
+    "I like my house because I can hear the birds.": "我喜欢我的家，因为我能听到鸟叫。",
     "pedestrian crossing": "人行横道",
     "road sign": "道路标志",
     "street lamp": "路灯",

@@ -1,4 +1,5 @@
 'use strict';
+const {openPendingPreview}=require('./scripts/quiet-preview-test.cjs');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright-core');
 const pu1=false;
@@ -48,7 +49,7 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   ok(!await page.locator('#preview-notes-overlay').count(),'other placement has no automatic Parks notes');
   ok(await page.locator('#preview-notes-button').isVisible(),'unrelated students can still browse the notes library');
   await fixture(page,'circus');
-  await page.locator('#preview-notes-overlay iframe').waitFor();
+  await openPendingPreview(page);
   const reader=page.frameLocator('#preview-notes-overlay iframe');
   await reader.locator('.card').first().waitFor();
   ok(await reader.locator('.card').count()===27,'assigned student sees 27 vocabulary cards');
@@ -99,7 +100,7 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   await page.waitForTimeout(500);
   ok(!await page.locator('#preview-notes-overlay').count(),'completed assignment no longer opens automatically');
   await page.locator('#preview-notes-button').click();
-  await page.locator('.preview-notes-library button').filter({hasText:'The Circus Child'}).click();
+  await page.locator('.preview-notes-library button[data-note-id="pu3-u1-p14"]').click();
   await page.frameLocator('#preview-notes-overlay iframe').getByRole('button',{name:'返回主界面',exact:true}).waitFor();
   ok(true,'completed preview is available in the notes library');
   ok(!errors.length,'no browser errors: '+errors.join('; '));

@@ -4,7 +4,7 @@ const calendar = require('./classCalendarCore');
 const reports = require('./targetReportsCore');
 const snapshots = new WeakMap();
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const fields = 'c.id, c.login, c.fullName, c.avatar, c.role, c.teacher, c.classTime, c.classGroups, c.book, c.unit, c.page, c.needsPasswordChange, c.targets, c.attendance, c.geo';
+const fields = 'c.id, c.login, c.fullName, c.avatar, c.role, c.teacher, c.classTime, c.classGroups, c.book, c.unit, c.page, c.needsPasswordChange, c.targets, c.attendance, c.geo, c.previewAssignments';
 function compactStudent(student, now = Date.now()) {
     const {analytics, targets, ...metadata} = student;
     const days = new Map(), seen = new Set();

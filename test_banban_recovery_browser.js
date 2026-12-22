@@ -341,7 +341,7 @@ test('two students can each use password sign-in on one page without sharing a p
         await password.fill('fixture');
         await page.locator('#loginOverlay').getByRole('button',{name:'登录',exact:true}).click();
         await page.getByText('Hello, '+id+'!').waitFor();
-        await page.locator('#preview-notes-overlay .preview-notes-close-btn').click();
+        assert.equal(await page.locator('#preview-notes-overlay').count(),0,'sign-in leaves the home screen unobstructed');
     }
     const back=page.locator('#step-greeting').getByRole('button',{name:/返回/});
     await signIn('pear');
@@ -384,7 +384,7 @@ test('an unreadable profile list leaves password sign-in and pending work usable
     await page.locator('#loginOverlay').getByRole('button',{name:'登录',exact:true}).click();
     await page.getByText('Hello, pear!').waitFor();
     await page.waitForFunction(()=>sessionSaveConfirmed('se_pending'));
-    await page.locator('#preview-notes-overlay .preview-notes-close-btn').click();
+    assert.equal(await page.locator('#preview-notes-overlay').count(),0,'sign-in leaves the home screen unobstructed');
     await page.locator('#step-greeting').getByRole('button',{name:/返回/}).click();
     await page.locator('#loginOverlay').waitFor();
     assert.equal(await page.locator('#login-username').isEnabled(),true);
@@ -408,7 +408,7 @@ test('students can sign in, complete Study and return to login when the browser 
     await page.locator('#login-password').fill('fixture');
     await page.locator('#loginOverlay').getByRole('button',{name:'登录',exact:true}).click();
     await page.getByText('Hello, pear!').waitFor();
-    await page.locator('#preview-notes-overlay .preview-notes-close-btn').click();
+    assert.equal(await page.locator('#preview-notes-overlay').count(),0,'sign-in leaves the home screen unobstructed');
     await page.locator('#themeToggleBtn').click();
     assert.equal(await page.evaluate(()=>document.body.classList.contains('kid-friendly')),true);
     await page.getByRole('button',{name:'我想直接练习'}).click();

@@ -1679,3 +1679,15 @@ body.kid-friendly .translation-hint {
     0%, 100% { box-shadow: 0 0 10px 2px rgba(255, 213, 79, 0.55); }
     50% { box-shadow: 0 0 26px 8px rgba(255, 213, 79, 0.95); }
 }
+
+/* Non-modal home choices; existing wizard styling and controls stay intact. */
+.quiet-recovery-inline {width:100%;display:flex;flex-direction:column;gap:8px;background:#1e293b;border:1px solid #64748b;border-radius:12px;padding:12px;color:#f1f5f9;box-sizing:border-box;flex-shrink:0;}
+.quiet-recovery-inline p {margin:0;font-size:1rem;line-height:1.5;text-align:center;}
+.quiet-recovery-inline .game-btn {padding:9px 12px;min-height:40px;font-size:1rem;}
+.quiet-recovery-cancel {background:transparent;border:0;padding:6px;color:inherit;cursor:pointer;text-align:center;}
+body.kid-friendly .quiet-recovery-inline {background:#fff8eb;color:#5d3f30;border-color:#efc987;}
+#preview-notes-button.preview-due {outline:2px solid #facc15;outline-offset:3px;gap:8px;flex-wrap:wrap;}
+.preview-due-badge {display:inline-block;background:#ffe5a0;color:#613a00;border-radius:999px;padding:3px 9px;font-size:.8rem;font-weight:700;white-space:nowrap;line-height:1.5;}
+.preview-assigned-list {margin:0 0 16px;border:1px solid #eab308;border-radius:12px;padding:12px;}
+.preview-assigned-list .preview-notes-card {margin:5px 0;}
+#preview-notes-overlay > .quiet-recovery-inline {margin:8px auto;max-width:600px;}

@@ -4,7 +4,7 @@
     const core = w.GameResumeCore;
     let owner = '', active = false, restoring = false, offer = null, snapshot = null, version = 0;
     let action = null, supersedes = null, busy = false, blocked = false, generation = 0, timer = null;
-    let afterOffer = null;
+    let afterOffer = null, lookup = null;
     let known = [], lastSaved = 0, dialog = null, menuContent = null, observed = false, choice = 0, handshake = false, brandNew = false, finalAt = 0, finalState = '';
     const writer = uid(), scope = location.pathname.replace(/index\.html$/i, '').replace(/\/+$/, '').replace(/[^a-z0-9]/gi, '_');
     function uid() { return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,10); }
@@ -203,7 +203,7 @@
         document.addEventListener('visibilitychange',()=>{capture();if(document.visibilityState==='hidden'){finalSave();flush();}});
         w.addEventListener('pagehide',()=>{capture();finalSave();flush();});w.addEventListener('online',()=>schedule(0));
     }
-    async function onLogin(normal,loadOnly=false) {
+    async function loadOffer(normal,loadOnly=false) {
         const u=user();
         if(!enabled()||!u||['teacher','BM','admin'].includes(u.role)){normal();return;}
         if(owner===u.id&&active)return;
@@ -237,13 +237,46 @@
         }catch(_){/* server downtime must not prevent login or local continuation */}
         if(ticket!==generation||!own()||active)return;
         offer=candidate;observe();menu();
-        if(loadOnly){normal();return;}if(offer)prompt(normal);else normal(false);
+        normal(false);
     }
+
+    function onLogin(...args) {
+        const p = loadOffer(...args); lookup = p;
+        p.finally(() => { if (lookup === p) lookup = null; }); return p;
+    }
+    // Recovery is a choice at the point the child asks to START NEW, never at login.
+    async function requestNew(start, anchor) {
+        const student = user(), token = generation;
+        if (lookup) { try { await lookup; } catch (_) {} }
+        if (user() !== student || token !== generation) return false;
+        if (!own() || !offer || active) return start();
+        w.StudyRecovery?.dismissChoice?.();
+        closePrompt(); afterOffer = null;
+        const origin = anchor || document.getElementById('home-game-start');
+        if (!origin || !origin.isConnected) return false;
+        const panel = document.createElement('section'); dialog = panel;
+        panel.id = 'game-resume-dialog'; panel.className = 'quiet-recovery-inline';
+        panel.setAttribute('role','region'); panel.setAttribute('aria-labelledby','game-resume-question');
+        const question = document.createElement('p');
+        question.id = 'game-resume-question';
+        question.textContent = '\u4f60\u8fd8\u6709\u4e00\u6b21\u6e38\u620f\u6ca1\u6709\u5b8c\u6210\u3002\u8981\u7ee7\u7eed\u4e0a\u6b21\u7684\u6e38\u620f\uff0c\u8fd8\u662f\u5f00\u59cb\u65b0\u7684\u4e00\u6b21\uff1f';
+        const button = (id,label,cls,run) => { const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.className=cls;b.onclick=run;return b; };
+        const yes=button('game-resume-yes','\u7ee7\u7eed\u4e0a\u6b21\u6e38\u620f','game-btn bg-green-600',()=>{w.PreviewNotes?.close();resume();});
+        const fresh=button('game-resume-new','\u5f00\u59cb\u65b0\u7684\u6e38\u620f','game-btn bg-orange-600',()=>{choice++;closePrompt();start();});
+        const cancel=button('game-resume-no','\u53d6\u6d88','quiet-recovery-cancel',()=>{w.BanBanFeedback?.practice?.entry('game', 'cancelled');choice++;closePrompt();origin.focus?.();});
+        panel.append(question,yes,fresh,cancel); origin.insertAdjacentElement('afterend',panel); yes.focus();
+        panel.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();cancel.click();}};
+        return false;
+    }
+    function dismissChoice() { if (dialog) { choice++;closePrompt();afterOffer=null; } }
     function detach() {
         if(active)capture();active=false;generation++;choice++;closePrompt();clearTimeout(timer);timer=null;
         if(w.GameRuntime&&GameRuntime.isActive())GameRuntime.suspend();
+        // A completed or exited game may leave an old exercise overlay visible.
+        // Do not let that orphaned UI intercept the next account's home buttons.
+        for (const id of ['gameIntroOverlay','vsCharSelect','levelUpMenu','feedbackOverlay','gameOverScreen','vsVictoryMenu','gameSelectionOverlay','gomokuModeSelectionOverlay','gomokuDifficultySelectionOverlay','gomokuScreen','gomokuGameOverScreen','unoScreen','unoESLOverlay','unoColorPicker','unoTensionOverlay','unoGameOverScreen','tdGameOverScreen','spellingGame','wordRecGame','grammarGame','sentenceMatchGame']) document.getElementById(id)?.classList.add('hidden');
         afterOffer=null;owner='';offer=null;snapshot=null;action=null;menu();
     }
-    w.GameRecovery={onLogin,begin,capture,pause,complete,decorate,resume,detach,restoreMenuContent,
-        runId:()=>snapshot&&snapshot.runId||null,active:()=>active,flush,enabled,showOfferOr:normal=>{if(active||document.getElementById('study-resume-dialog')||w.StudyRecovery&&StudyRecovery.active())return;if(offer)prompt(normal);else normal(false);}};
+    w.GameRecovery={onLogin,requestNew,dismissChoice,begin,capture,pause,complete,decorate,resume,detach,restoreMenuContent,
+        runId:()=>snapshot&&snapshot.runId||null,active:()=>active,flush,enabled,showOfferOr:normal=>{if(!active)normal(false);}};
 })(window);

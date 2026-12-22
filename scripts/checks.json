@@ -53,6 +53,7 @@
     "test_geo_export.js",
     "test_geo_map.js",
     "test_dashboard_security.js",
+    "test_preview_assignment_dashboard.js",
     "test_dashboard_efficiency.js",
     "test_class_calendar.js",
     "test_target_reports.js",
@@ -67,6 +68,9 @@
     "test_client_diagnostics_browser.js",
     "test_preview_notes_state.js",
     "test_preview_notes_api.js",
+    "test_preview_assignment_api.js",
+    "test_quiet_preview_assignments.js",
+    "test_combined_sentence_cooldown.js",
     "test_preview_notes_browser.js",
     "test_preview_notes_nav_browser.js",
     "test_resume_notes_browser.js",
@@ -86,7 +90,6 @@
     "test_pu1_u5_p59_notes.js",
     "test_pu1_u5_p59_preview_browser.js",
     "test_pu3_u3_p35_notes.js",
-
     "test_pu3_u4_p48_notes.js",
     "test_pu3_u5_p57_notes.js",
     "test_pu3_u5_p59_notes.js",
@@ -133,7 +136,8 @@
         "test_non_spelling_integration_browser.js",
         "test_vocab_normalization.js",
         "test_pu3_unit3_distribution.js",
-        "test_pu3_unit6_reassignment.js"
+        "test_pu3_unit6_reassignment.js",
+        "test_combined_sentence_cooldown.js"
       ]
     },
     "handwriting": {
@@ -182,7 +186,8 @@
         "test_dashboard_efficiency.js",
         "test_class_calendar.js",
         "test_target_reports.js",
-        "test_target_reports_browser.js"
+        "test_target_reports_browser.js",
+        "test_preview_assignment_dashboard.js"
       ]
     },
     "notes": {
@@ -204,13 +209,12 @@
         "test_think_parks_audio.js",
         "test_notes_speech_browser.js",
         "scripts/check-notes-images.cjs",
-    "test_banban_bug_reports.js",
-    "test_banban_report_followup_browser.js",
-    "test_banban_diagnostic_evidence_browser.js",
-    "test_banban_practice_report_browser.js",
-    "test_banban_preview_controls.js",
+        "test_banban_bug_reports.js",
+        "test_banban_report_followup_browser.js",
+        "test_banban_diagnostic_evidence_browser.js",
+        "test_banban_practice_report_browser.js",
+        "test_banban_preview_controls.js",
         "test_pu3_u3_p35_notes.js",
-
         "test_pu3_u4_p48_notes.js",
         "test_pu3_u5_p57_notes.js",
         "test_pu3_u5_p59_notes.js",
@@ -237,7 +241,8 @@
         "test_pu3_u6_p71_browser.js",
         "test_pu3_u6_p72_notes.js",
         "test_pu3_u6_p72_browser.js",
-        "test_friendly_farm_notes_browser.js"
+        "test_friendly_farm_notes_browser.js",
+        "test_quiet_preview_assignments.js"
       ]
     },
     "api": {
@@ -263,7 +268,8 @@
         "test_target_reports.js",
         "test_client_diagnostics.js",
         "test_preview_notes_state.js",
-        "test_preview_notes_api.js"
+        "test_preview_notes_api.js",
+        "test_preview_assignment_api.js"
       ]
     },
     "tower": {

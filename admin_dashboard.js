@@ -185,6 +185,7 @@ function populateSettingsTab() {
     document.getElementById('settingsPassword').value = currentStudent.password || '';
     document.getElementById('settingsPwIcon').className = 'fas fa-eye';
     document.getElementById('settingsNeedsPwChange').checked = !!currentStudent.needsPasswordChange;
+    mountPreviewAssignments('settingsPreviewAssignments',currentStudent,false);
 }
 
 function renderSettingsClassGroups() {
@@ -630,6 +631,7 @@ function openBulkContentModal() {
     populateUnitSelect('bulkUnit', '', '');
     populatePageSelect('bulkPage', '', '', '');
     previewBulkStudents('bulkContentClass', 'bulkContentPreview');
+    mountPreviewAssignments('bulkPreviewAssignments',null,true);
 }
 
 async function submitBulkContent() {
@@ -1055,3 +1057,57 @@ function renderBmActivityLog(logs) {
     }).join('');
 }
 
+
+/* Separate preview assignments, never coupled to the regular book/unit/page save. */
+function mountPreviewAssignments(elementId,student,bulk=false) {
+    const host=document.getElementById(elementId),core=window.PreviewNotesState;
+    if(!host||!core)return;
+    const notes=core.catalog.filter(core.assignable),old=core.normalizeAssignments(student?.previewAssignments),chosen=new Set(old);
+    const node=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
+    const title=node('h3',bulk?'Add previews to class':'Assigned previews');title.className='panel-title';
+    const help=node('p',bulk?'Add the selected previews without replacing individual assignments or changing study pages.':'Choose preview notes separately from the current study page. Current-page previews are included automatically.');help.className='group-help';
+    const book=node('select'),unit=node('select');book.className=unit.className='form-input';book.setAttribute('aria-label','Preview book');unit.setAttribute('aria-label','Preview unit');
+    const books=[...new Set(notes.map(n=>n.book))];for(const b of books)book.add(new Option(b==='Think0'?'Think Starter':b,b));
+    if(books.includes(student?.book))book.value=student.book;else if(books.includes(document.getElementById('bulkBook')?.value))book.value=document.getElementById('bulkBook').value;
+    const controls=node('div');controls.style.cssText='display:flex;gap:8px;margin:10px 0;flex-wrap:wrap';controls.append(book,unit);
+    const list=node('div');list.style.cssText='max-height:270px;overflow:auto;padding:8px;border:1px solid #cbd5e1;border-radius:8px';
+    const selected=node('div');selected.style.cssText='margin:10px 0;display:flex;gap:6px;flex-wrap:wrap';
+    function renderSelected(){
+        selected.replaceChildren(node('strong',chosen.size+' manually selected'));
+        for(const id of chosen){const n=core.find(id),b=node('button',n.book+' U'+n.unit+' P'+n.page+' \u00d7');b.type='button';b.className='dash-action-btn';b.onclick=()=>{chosen.delete(id);draw()};selected.append(b)}
+    }
+    function draw(){
+        list.replaceChildren();
+        const done=core.normalize(student?.previewNotes);
+        for(const n of notes.filter(n=>n.book===book.value&&n.unit===unit.value)){
+            const label=node('label');label.style.cssText='display:flex;gap:8px;align-items:center;padding:7px;cursor:pointer;';
+            const cb=node('input');cb.type='checkbox';cb.checked=chosen.has(n.id);cb.dataset.previewId=n.id;cb.onchange=()=>{if(cb.checked)chosen.add(n.id);else chosen.delete(n.id);renderSelected()};label.append(cb,node('span',n.title+(done[n.id]?' \u2713 Completed':'')));list.append(label);
+        }renderSelected();
+    }
+    function units(preferred){unit.replaceChildren();for(const u of [...new Set(notes.filter(n=>n.book===book.value).map(n=>n.unit))].sort((a,b)=>+a-+b))unit.add(new Option('Unit '+u,u));if([...unit.options].some(o=>o.value===String(preferred)))unit.value=String(preferred);draw();}
+    book.onchange=()=>units();unit.onchange=draw;units(student?.unit||document.getElementById('bulkUnit')?.value);
+    const action=node('button',bulk?'Add previews to this class':'Save preview assignments');action.type='button';action.className='dash-action-btn primary';const status=node('p');status.setAttribute('role','status');
+    action.onclick=async()=>{
+        if(chosen.size>20){status.textContent='Select at most 20 previews.';return}
+        const classTime=bulk?document.getElementById('bulkContentClass')?.value||'':'';
+        const teacher=bulk?document.getElementById('filterTeacher')?.value||'':'';
+        if(bulk&&!classTime){status.textContent='Choose a class first.';return}
+        if(bulk&&!chosen.size){status.textContent='Choose at least one preview.';return}
+        const targets=bulk?allStudents.filter(x=>ClassCalendarCore.belongsTo(x,teacher,classTime)&&!['BM','admin','teacher'].includes(x.role)):[student];
+        if(!targets.length){status.textContent='No students in this class.';return}
+        if(bulk&&!teacher){
+            const teachers=new Set(targets.flatMap(x=>ClassCalendarCore.memberships(x).filter(g=>g.classTime===classTime).map(g=>g.teacher)));
+            if(teachers.size>1){status.textContent='Choose a teacher first: multiple teachers have this class time.';return}
+        }
+        const updates=targets.map(x=>{const before=core.normalizeAssignments(x.previewAssignments);return {x,before,values:bulk?[...new Set([...before,...chosen])]:[...chosen]}});
+        const tooMany=updates.find(update=>update.values.length>20);
+        if(tooMany){status.textContent='Maximum 20 previews for '+tooMany.x.fullName+'. No assignments changed.';return}
+        action.disabled=true;let success=0;
+        try{for(const {x,before,values} of updates){
+          const r=await apiFetch(API_BASE+'/updateStudent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({studentId:x.id,fields:{previewAssignments:values},expectedPreviewAssignments:before})});if(!r.ok)throw Error(await r.text());
+          x.previewAssignments=values;success++}
+          status.textContent='Saved for '+success+' student'+(success===1?'':'s')+'. Regular study page unchanged.';
+        }catch(e){status.textContent='Saved '+success+' before error: '+e.message}finally{action.disabled=false}
+    };
+    host.replaceChildren(title,help,controls,list,selected,action,status);
+}

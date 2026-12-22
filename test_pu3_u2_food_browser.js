@@ -1,4 +1,5 @@
 'use strict';
+const {openPendingPreview}=require('./scripts/quiet-preview-test.cjs');
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright-core'),{createServer}=require('./scripts/serve-pu3-food-local.cjs');
 const qa=path.join(os.tmpdir(),'pu3-food-preview-qa'); fs.mkdirSync(qa,{recursive:true});
@@ -24,6 +25,7 @@ function ok(value,label){assert.ok(value,label);checks++;console.log('PASS: '+la
   });
   const page=await context.newPage();page.setDefaultTimeout(14000); const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url+'/pu3-food-test',{waitUntil:'domcontentloaded'});
+  await openPendingPreview(page);
   const fsel='#preview-notes-overlay iframe';
   const frame=page.frameLocator(fsel);
   await frame.locator('.card').first().waitFor();

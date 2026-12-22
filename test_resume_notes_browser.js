@@ -1,4 +1,5 @@
 'use strict';
+const {openPendingPreview,openRecoveryChoice}=require('./scripts/quiet-preview-test.cjs');
 const assert = require('node:assert/strict');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('playwright-core');
@@ -74,66 +75,53 @@ const server = http.createServer((req, res) => {
         await page.evaluate(() => { exitGomokuGame(); goBackFromGameSelection(); });
         const history = { 'pu1-u7-p85': { version: 1, completedAt: '2026-11-03T01:00:00Z' } };
         async function notesOpen(label) {
-            await page.locator('#preview-notes-overlay').waitFor();
+            await openPendingPreview(page,'pu1-u5-p59');
             ok((await page.locator('#preview-notes-overlay iframe').getAttribute('src')).includes('pu1_u5_p59'), label);
+            await page.evaluate(()=>PreviewNotes.close());
         }
-        async function ordered(label) {
-            ok(await page.evaluate(() => {
-                const buttons = [...document.querySelector('#preview-notes-button').parentElement.children];
-                return buttons.map(b => b.id || b.getAttribute('onclick')).join('|') === 'initStudyMode()|showGameSelection()|preview-notes-button|picture-books-button|game-resume-button|study-resume-button';
-            }), label);
+        async function quiet(label) {
+            ok(await page.locator('#preview-notes-overlay').count()===0 && await page.locator('#study-resume-dialog').count()===0 && await page.locator('#game-resume-dialog').count()===0,label);
         }
-        await login({ study, notes: history });
-        await page.locator('#study-resume-dialog').waitFor();
-        ok(await page.locator('#preview-notes-overlay').count() === 0 && await page.locator('#preview-notes-button').isVisible(), 'Study prompt has priority while eligible notes button is visible');
-        await ordered('menu places notes directly below play, above both resume buttons');
-        await page.locator('#study-resume-no').click(); await notesOpen('declining Study immediately opens assigned notes');
-        await page.evaluate(() => PreviewNotes.close());
-        ok(await page.locator('#study-resume-button').isVisible(), 'declining preserves Study resume button');
-        await page.locator('#study-resume-button').click(); await page.waitForFunction(() => StudyRecovery.active());
-        ok(await page.evaluate(() => STUDY_STATE.round === 'A' && selectedClassContent.page === '11'), 'declined Study snapshot remains resumable on its original page');
-        await page.evaluate(() => exitStudyMode());
-        ok(await page.locator('#preview-notes-overlay').count() === 0, 'automatic notes open only once per login');
-
-        await login({ game, notes: history }); await page.locator('#game-resume-dialog').waitFor();
-        ok(await page.locator('#preview-notes-button').isVisible() && await page.locator('#preview-notes-overlay').count() === 0, 'Game prompt also preserves eligible notes button');
-        await page.locator('#game-resume-no').click(); await notesOpen('declining Game immediately opens assigned notes');
-        await page.evaluate(() => PreviewNotes.close());
-        ok(await page.locator('#game-resume-button').isVisible(), 'declining preserves Game resume button');
-
-        await login({ study, game, notes: history }); await page.locator('#study-resume-dialog').waitFor();
-        await page.locator('#study-resume-no').click(); await page.locator('#game-resume-dialog').waitFor();
-        ok(await page.locator('#preview-notes-overlay').count() === 0, 'both saves: Game prompt follows declined Study before notes');
-        await page.locator('#game-resume-no').click(); await notesOpen('both saves: notes open after both declines');
-        await page.evaluate(() => PreviewNotes.close());
-        ok(await page.locator('#study-resume-button').isVisible() && await page.locator('#game-resume-button').isVisible() && await page.locator('#preview-notes-button').isVisible(), 'notes and both resume buttons coexist');
-        await page.screenshot({ path: path.join(qa, 'all-menu-buttons.png') });
-
-        await login({ study, game, notes: history }); await page.locator('#study-resume-dialog').waitFor();
-        await page.locator('#study-resume-yes').click(); await page.waitForFunction(() => StudyRecovery.active());
-        ok(await page.locator('#preview-notes-overlay').count() === 0 && await page.locator('#game-resume-dialog').count() === 0, 'accepting Study defers notes and remaining prompt during resumed work');
-        await page.evaluate(() => exitStudyMode()); await notesOpen('accepted Study opens assigned notes on main-menu return');
-        ok(await page.evaluate(() => selectedClassContent.page === '59'), 'notes use assigned page after restored session placement is released');
-
-        await login({ study, game, notes: history }); await page.locator('#study-resume-dialog').waitFor();
-        await page.locator('#study-resume-no').click(); await page.locator('#game-resume-dialog').waitFor();
-        await page.locator('#game-resume-yes').click(); await page.waitForFunction(() => GameRecovery.active());
-        ok(await page.locator('#preview-notes-overlay').count() === 0, 'accepting Game defers notes during play');
-        await page.evaluate(() => exitGomokuGame());
-        ok(await page.locator('#preview-notes-overlay').count() === 0, 'Game selection screen is not the main menu');
-        await page.evaluate(() => goBackFromGameSelection()); await notesOpen('accepted Game opens notes on main-menu return');
-
-        await login({ notes: { 'pu1-u5-p59': { version: 1, completedAt: '2026-11-05T01:00:00Z' } } });
-        ok(await page.locator('#preview-notes-overlay').count() === 0 && await page.locator('#preview-notes-button').isVisible(), 'completed assigned notes retain library without automatic popup');
-        await login(); await notesOpen('no saved sessions retain normal automatic notes');
-        await page.evaluate(() => PreviewNotes.close());
-        ok(await page.locator('#preview-notes-button').isVisible(), 'all students retain access to the notes library even before completing any note');
-
-        await login({ study, game, notes: history, delayGame: true }); await page.locator('#study-resume-dialog').waitFor();
+        await login({study,notes:history});
+        await page.locator('#study-resume-button').waitFor();
+        await quiet('Study checkpoint and pending preview are quiet at login');
+        await openRecoveryChoice(page,'study');
         await page.locator('#study-resume-no').click();
-        ok(await page.locator('#preview-notes-overlay').count() === 0, 'declined Study waits for outstanding Game lookup');
-        await page.evaluate(() => __releaseGame()); await page.locator('#game-resume-dialog').waitFor();
-        await page.locator('#game-resume-no').click(); await notesOpen('delayed Game lookup retains prompt ordering');
+        await quiet('cancelling Study does not open a preview');
+        await notesOpen('the child explicitly opens the assigned preview');
+        await page.locator('#study-resume-button').click();await page.waitForFunction(()=>StudyRecovery.active());
+        ok(await page.evaluate(()=>STUDY_STATE.round==='A'&&selectedClassContent.page==='11'),'continued Study retains its original placement');
+        await page.evaluate(()=>exitStudyMode());
+        await quiet('returning home never forces a preview');
+
+        await login({game,notes:history});await page.locator('#game-resume-button').waitFor();
+        await quiet('Game checkpoint and pending preview are quiet at login');
+        await openRecoveryChoice(page,'game');await page.locator('#game-resume-no').click();
+        await notesOpen('Game cancellation leaves assigned notes accessible');
+        ok(await page.locator('#game-resume-button').isVisible(),'Game save remains available');
+
+        await login({study,game,notes:history});await page.locator('#study-resume-button').waitFor();await page.locator('#game-resume-button').waitFor();
+        await quiet('both recovery buttons and preview coexist without popups');
+        await page.screenshot({path:path.join(qa,'all-menu-buttons.png')});
+        await openRecoveryChoice(page,'study');await page.locator('#study-resume-yes').click();await page.waitForFunction(()=>StudyRecovery.active());
+        await quiet('resuming Study does not force Game or notes');
+        await page.evaluate(()=>exitStudyMode());
+        await notesOpen('preview remains accessible after Study');
+        ok(await page.evaluate(()=>selectedClassContent.page==='59'),'original assigned placement is restored on return');
+
+        await login({study,game,notes:history});
+        await openRecoveryChoice(page,'game');await page.locator('#game-resume-yes').click();await page.waitForFunction(()=>GameRecovery.active());
+        await quiet('resuming Game does not force notes');
+        await page.evaluate(()=>{exitGomokuGame();goBackFromGameSelection();});
+        await notesOpen('preview remains accessible after Game');
+        await login({notes:{'pu1-u5-p59':{version:1,completedAt:'2026-11-05T01:00:00Z'}}});
+        await quiet('completed notes do not reopen');
+        ok(await page.locator('#preview-notes-button').isVisible()&&await page.locator('#preview-notes-button .preview-due-badge').count()===0,'completed preview retains the library and clears the badge');
+        await login({study,game,notes:history,delayGame:true});await page.locator('#study-resume-button').waitFor();
+        await quiet('pending network recovery does not obstruct login');
+        await page.evaluate(()=>__releaseGame());await page.locator('#game-resume-button').waitFor();
+        await quiet('delayed Game lookup reveals only its Continue button');
+        await notesOpen('notes remain accessible after delayed lookup');
         ok(errors.length === 0, 'no browser runtime errors: ' + errors.join(', '));
         console.log(count + ' resume/notes browser checks passed; screenshots: ' + qa);
         await context.close();

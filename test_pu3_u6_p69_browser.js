@@ -1,4 +1,5 @@
 'use strict';
+const {openPendingPreview}=require('./scripts/quiet-preview-test.cjs');
 const {chromium}=require('playwright-core'),a=require('node:assert/strict');
 const d=require('./pu3_u6_p69_notes_data');
 const {createServer}=require('./scripts/serve-pu3-u6-local.cjs');
@@ -15,6 +16,7 @@ const server=createServer();
  const emb=await c.newPage(),errors=[];
  emb.on('pageerror',e=>errors.push(e.message));
  await emb.goto(home+'/pu3-u6-test?page=69',{waitUntil:'domcontentloaded'});
+ await openPendingPreview(emb);
  const frame=emb.frameLocator('#preview-notes-overlay iframe');
  await frame.locator('.hotspot').first().waitFor({timeout:18000});
  a.equal(await frame.locator('.note-page').count(),4);

@@ -474,6 +474,10 @@ Success doubles SR intervals, so a long-term successful student eventually has E
 
 `checkAndAdvancePageIfAllOnCooldown` (frontend_auth.js ~1722) moves a fully-cooled student up one page — but the decision used to evaporate when `updateStudent` failed, then re-decide "stay" at an incremented sessionCount. The pending page now persists in `csPendingPageAdvance`, re-applies at login BEFORE the normal check (`reapplyPendingPageAdvance`), and clears only on server confirm.
 
+### Combined sentence cooldown for page advancement
+
+A nonempty cumulative sentence category is exhausted only when every eligible sentence scramble, Missing Word board, Find & Fix board and individual Sentence Match pair is in SR cooldown. Typed boards use their existing canonical SR keys, including legacy srPage mappings; pair records keep their own SR bucket and matching boards keep their same-page rule. Vocabulary exhaustion remains an independent advancement trigger. Future-page items are excluded until placement reaches them; standalone article-only material is not in these ordinary pools.
+
 ### CHECK comparison: `normMatchText` (2026-09-08)
 
 Tile text is interpolated into HTML with surrounding whitespace, so strict equality could fail a visually-correct placement forever. Both `checkRoundF` (study) and `checkSentenceMatch` (game) compare via `normMatchText()` (`sr_engine.js`: collapse whitespace runs incl. NBSP → trim → lowercase). Display-text only — `itemKey` stays the storage key. Pinned by Rule6.
@@ -811,3 +815,10 @@ Page 69 is an assignable listen-only vocabulary preview, with three illustrated 
 Unit 6 regular Study is assigned under p. 69 vehicles and places, p. 71 there-forms and homophones, p. 72 zoo animals and Let’s (pp. 72–73), and p. 74 habitats (pp. 74–75). P. 70 remains a library-only story preview. P. 78 retains the poem-related bank, and p. 81 keeps cumulative review. Two p. 81 exercises are also available earlier: the tiger colour match on p. 72 and the jungle scramble on p. 74. All moved typed boards keep their original review keys.
 
 For illustrated previews in every course, use the approved PU3 Unit 9 pp. 109 and 111 references for the recurring Tom and Mia designs, not just the visual style. Carry the same stable face shapes, features and hairstyles across lessons, and keep the recurring parents consistent. Vary eyes, eyebrows, mouth and gaze to fit what each character is doing; avoid copying a fixed grin across scenes.
+
+
+## Local candidate: independent preview assignments (2026-12-22)
+
+The existing preview library adds a current assignment section and a pending-count badge on the unchanged home button. Manual stable IDs are independent of regular placement. An assigned preview launches its own existing reader and page-specific Study; the selected runtime content is temporary and restored from the student placement on completion/exit. Finishing a detached preview records its own completion marker and SR outcomes, not the other preview or a forced regular placement advance. Article sessions keep their established isolated study data. Current Act3 retains its existing selector; detached Act3 uses page-only entries and its actual counts. Phonics special progression remains current-page-only in this candidate. Listen-only readers with no direct practice may be explicitly marked read without session credit; those with direct scoped practice complete after that practice.
+
+Review fixture: serve-quiet-review.cjs serves the genuine app with fictional in-memory profiles, loopback-only, with network connections restricted to the local origin. The available PU3 U9 p107 and p111 real previews demonstrate the feature; p110 has no authored preview. The existing real UI, not a simulated screen, is used. Candidate is not deployed. Legacy browser tests expecting automatic dialogs need migration before release.

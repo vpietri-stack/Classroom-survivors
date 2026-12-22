@@ -3,6 +3,7 @@ const { validateApiKey } = require('./shared/validateApiKey');
 const { getContainer } = require('./shared/db');
 const auth = require('./shared/auth');
 const calendar = require('./shared/classCalendarCore');
+const previewNotes = require('./shared/previewNotesCore');
 
 const PRIV_ROLES = ['teacher', 'BM', 'admin'];
 // Self-service placement (2026-09-16, "Val PC 403"): the client auto-advance
@@ -42,8 +43,12 @@ app.http('updateStudent', {
             const allowedFields = [
                 'book', 'unit', 'page', 'classTime', 'password',
                 'needsPasswordChange', 'fullName', 'login', 'targets', 'teacher',
-                'vsPromoSeen', 'classGroups'
+                'vsPromoSeen', 'classGroups', 'previewAssignments'
             ];
+            if (fields.previewAssignments !== undefined) {
+                if (!Array.isArray(fields.previewAssignments) || fields.previewAssignments.length > 20 || fields.previewAssignments.some(id => !previewNotes.assignable(previewNotes.find(id)))) return {status:400,body:'Choose valid preview notes (maximum 20).'};
+                fields.previewAssignments = previewNotes.normalizeAssignments(fields.previewAssignments);
+            }
             if (fields.classGroups !== undefined) {
                 if (!Array.isArray(fields.classGroups) || fields.classGroups.length > 20 || fields.classGroups.some(g => !g || typeof g.teacher !== 'string' || typeof g.classTime !== 'string' || g.teacher.trim().length > 120 || !calendar.parseClassTime(g.classTime))) {
                     return { status: 400, body: 'Choose valid additional class groups (maximum 20).' };
@@ -67,6 +72,7 @@ app.http('updateStudent', {
                 const atDestination = user.book === 'Phonics1' && String(user.unit) === '2' && String(user.page) === '5';
                 if (!atSource && !atDestination) return { status: 409, jsonBody: { reason: 'assignment_changed', student: auth.publicUser(user) } };
             }
+            if (body.expectedPreviewAssignments !== undefined && JSON.stringify(previewNotes.normalizeAssignments(body.expectedPreviewAssignments)) !== JSON.stringify(previewNotes.normalizeAssignments(user.previewAssignments))) return {status:409,body:'Preview assignments changed. Refresh and retry.'};
             if (body.expectedTargets !== undefined && JSON.stringify(body.expectedTargets) !== JSON.stringify(user.targets || [])) {
                 return { status: 409, body: 'Targets changed. Refresh the dashboard and retry.' };
             }
@@ -111,7 +117,7 @@ app.http('updateStudent', {
                     : {op:'set', path:'/manualPracticeCredits', value:[creditEntry]});
             for (let i = 0; i < operations.length; i += 10) {
                 const result = await getContainer().item(user.id, user.studentId === undefined ? undefined : user.studentId).patch(operations.slice(i, i + 10),
-                    body.pictureBookAdvance || changes.targets || changes.classGroups || changes.teacher || changes.classTime ? {accessCondition:{type:'IfMatch',condition:user._etag}} : undefined);
+                    body.pictureBookAdvance || changes.targets || changes.classGroups || changes.teacher || changes.classTime || changes.previewAssignments ? {accessCondition:{type:'IfMatch',condition:user._etag}} : undefined);
                 if (result.resource) user._etag = result.resource._etag;
             }
 

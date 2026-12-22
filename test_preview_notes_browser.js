@@ -1,4 +1,5 @@
 'use strict';
+const {openPendingPreview}=require('./scripts/quiet-preview-test.cjs');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright-core');
 const pu1=process.argv.includes('--pu1');
@@ -97,6 +98,7 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
    await page.setViewportSize({width:390,height:844});
    await fixture(page,'notes-legacy',{book:'PU2',unit:'2',page:25});
    ok(await page.evaluate(()=>authActiveUser.page==='24'&&selectedClassContent.page==='24'),'legacy page 25 resolves to page 24 before loading student content');
+   await openPendingPreview(page,lesson.id);
    const frame=page.locator('#preview-notes-overlay iframe');
    await frame.waitFor();
    ok((await frame.getAttribute('src')).includes('pu2_u2_p24_notes.html'),'old assignment opens the page 24 preview reader');
@@ -112,8 +114,8 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
    return;
   }
   await fixture(page);
-  await page.locator('#preview-notes-overlay iframe').waitFor();
-  ok(true,'manual preview-page assignment automatically opens notes after real finishLogin');
+  await openPendingPreview(page,lesson.id);
+  ok(true,'pending preview opens only after student selects its card');
   ok((await page.locator('#preview-notes-overlay iframe').getAttribute('allow')).includes('microphone'),'notes readers allow optional microphone use');
   ok(await page.locator('#preview-notes-button').isVisible(),'all students can access the preview notes library even before completing any note');
   const reader=page.frameLocator('#preview-notes-overlay iframe');
@@ -126,10 +128,10 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   ok(await page.evaluate(()=>STUDY_STATE.words.length===5&&new Set(STUDY_STATE.words).size===5&&STUDY_STATE.words.every(w=>TEACHING_CONTENT[testNote.book][testNote.unit][testNote.page].vocab.includes(w))),'five random vocabulary items come from assigned page vocabulary array');
   ok(await page.evaluate(()=>STUDY_STATE.nonSpellingExercises.length===5&&STUDY_STATE.nonSpellingExercises.every(e=>e.book===testNote.book&&e.unit===testNote.unit&&e.page===testNote.page)),'five non-spelling boards are strictly page-scoped');
   await page.evaluate(()=>exitStudyMode());await fixture(page);
-  ok(await page.locator('#preview-notes-overlay').isVisible(),'abandoned session does not complete preview');
-  await page.evaluate(()=>PreviewNotes.close());
+  ok(await page.locator('#preview-notes-button .preview-due-badge').isVisible() && await page.locator('#preview-notes-overlay').count()===0,'abandoned session leaves preview pending without a popup');
   await page.evaluate(()=>{localStorage.setItem('csPendingPageAdvance',JSON.stringify({book:testNote.book,unit:testNote.unit,page:testNote.previous}));finishLogin();});
-  ok(await page.locator('#preview-notes-overlay').isVisible()&&await page.evaluate(()=>authActiveUser.page===testNote.page),'stale pending placement cannot bypass newly assigned notes');
+  ok(await page.locator('#preview-notes-button .preview-due-badge').isVisible()&&await page.evaluate(()=>authActiveUser.page===testNote.page),'stale pending placement cannot bypass newly assigned notes');
+  await openPendingPreview(page,lesson.id);
   await page.evaluate(()=>localStorage.removeItem('csPendingPageAdvance'));
   await page.frameLocator('#preview-notes-overlay iframe').locator('#reader-study-start').click();
   await page.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.round==='A');
@@ -228,7 +230,7 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   await page.frameLocator('#preview-notes-overlay iframe').getByRole('button', { name: '返回主界面', exact: true }).waitFor();
   ok(true, 'uncompleted notes in other units open in read-only review mode');
   await page.evaluate(()=>PreviewNotes.close());
-  await fixture(page,'notes-b');ok(await page.locator('#preview-notes-overlay').isVisible(),'another student does not inherit completion');
+  await fixture(page,'notes-b');ok(await page.locator('#preview-notes-button .preview-due-badge').isVisible() && await page.locator('#preview-notes-overlay').count()===0,'another student does not inherit completion');
   await page.evaluate(()=>PreviewNotes.close());
   await fixture(page,'notes-no-unit',{book:'Think2',unit:'1',page:'19'},{});
   await page.locator('#preview-notes-button').click();
@@ -246,9 +248,10 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
    for(const type of ['vocab','sentences','sentencePairs'])for(const e of buildItemPool(sorted.slice(0,end+1),type).flatPool)authActiveUser.srState[type][e.key]={lastResult:'success',dueAfterSession:current+999,interval:999};
    finishLogin();
   });
-  const advancement = await page.waitForFunction(note=>String(authActiveUser?.page)===String(note.page)&&!!document.querySelector('#preview-notes-overlay iframe'),lesson,{timeout:8000}).then(()=>true,()=>false);
+  const advancement = await page.waitForFunction(note=>String(authActiveUser?.page)===String(note.page)&&!!document.querySelector('#preview-notes-button .preview-due-badge')&&!document.querySelector('#preview-notes-overlay'),lesson,{timeout:8000}).then(()=>true,()=>false);
   const advancementState = await page.evaluate(()=>({page:authActiveUser?.page,overlay:!!document.querySelector('#preview-notes-overlay iframe')}));
-  ok(advancement,'automatic SR advancement stops at the registered page and opens its preview: '+JSON.stringify(advancementState));
+  ok(advancement,'automatic SR advancement reaches the registered page and shows a quiet pending badge: '+JSON.stringify(advancementState));
+  await openPendingPreview(page,lesson.id);
   await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(qa,'automatic-intro-phone.png')});
   ok(errors.length===0,'no browser runtime errors: '+errors.join(','));
   console.log(count+' preview-note integration checks passed; '+qa);

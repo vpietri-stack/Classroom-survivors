@@ -87,7 +87,7 @@ console.log('PASS: non-spelling selection starts safely on all ' + checked + ' l
                     selectedClassContent = {book,unit,page:number};
                     document.getElementById('startScreen').classList.remove('hidden');
                 }, {book,unit,number});
-                await page.locator('#startScreen button[onclick="initStudyMode()"]').click({force:true});
+                await page.locator('#home-study-start').click({force:true});
                 assert.ok(await page.evaluate(() => STUDY_STATE.active && STUDY_STATE.round === 'A' && STUDY_STATE.words.length === 5 && STUDY_STATE.nonSpellingExercises.length === 5), 'Study button starts '+book+' U'+unit+' p'+number+' at '+width+'px');
                 assert.ok(await page.locator('#studyModeOverlay').isVisible());
                 await page.evaluate(() => startRoundE());

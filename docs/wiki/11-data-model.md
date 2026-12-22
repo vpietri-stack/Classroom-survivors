@@ -201,3 +201,8 @@ Permanent practice analytics use phase, runId, mode, game, stage/checkpoint meta
 The separate client_diagnostics container now stores immutable client_diagnostics_chunk uploads and atomic client_diagnostics_usage daily quota reservations with 14-day TTL. Chunk IDs hash browser plus event IDs. Existing daily documents remain readable. A non-expiring _global/config policy has scope: all_students, enabled, paused and a hard endsAt; per-account opt-outs win. No container/throughput provisioning is part of this rollout.
 
 The shared preview-note catalog includes `pu3-u1-p14`, version 1, with wordCount 27 and exerciseCount 4; frontend and API must ship the same catalog.
+
+
+## Local candidate: multiple preview assignments (2026-12-22)
+
+Optional previewAssignments is a bounded list of up to 20 validated registered catalog IDs in the student profile, written via privileged updateStudent independently of book/unit/page and returned on normal login. Existing previewNotes map remains the completion history. Effective assignments union current preview and explicit IDs, deduplicated. Changes do not delete completion history. Listen-only read acknowledgments use a bounded preview-note-read event without adding a Study session; ordinary completed previews use their existing session marker.

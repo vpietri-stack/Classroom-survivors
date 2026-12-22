@@ -22,7 +22,21 @@ test('a controlling worker retries only transient code failures before dependent
         if (url === '/missing.js') return res.writeHead(404).end();
         return res.writeHead(503).end();
     });
-    await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+    // Windows may assign an ephemeral port Chromium intentionally blocks (e.g. 1723).
+    // Bind this isolated loopback fixture to an unblocked high port instead.
+    for (let attempt=0;;attempt++) {
+        const port=49152+Math.floor(Math.random()*16384);
+        try {
+            await new Promise((resolve,reject)=>{
+                const failed=error=>reject(error);
+                server.once('error',failed);
+                server.listen(port,'127.0.0.1',()=>{server.off('error',failed);resolve();});
+            });
+            break;
+        } catch(error) {
+            if(attempt>=19||!['EADDRINUSE','EACCES'].includes(error.code))throw error;
+        }
+    }
     t.after(() => { server.closeAllConnections(); server.close(); });
     const browser = await chromium.launch({executablePath: process.env.BANBAN_CHROMIUM || 'C:/Program Files/Google/Chrome/Application/chrome.exe'});
     t.after(() => browser.close());

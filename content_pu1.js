@@ -1730,10 +1730,29 @@ TEACHING_CONTENT["PU1"] = {
             ]
         },
         "100": {
-            vocab: [],
-            sentences: [],
+            vocab: [
+                "hut", "ranch", "houseboat", "treehouse", "live in", "at night", "the same", "different", "village", "flats"
+            ],
+            sentences: [
+                "David lives in a houseboat.",
+                "He lives with his mum, dad and sister.",
+                "His house has got two bedrooms.",
+                "It hasn't got a garden.",
+                "We can play board games at his house.",
+                "We can't play football there.",
+                "At night, he can hear the ducks.",
+                "I live in a flat with my family.",
+                "My house has got a kitchen and a living room.",
+                "I like my house because I can hear the birds."
+            ],
             sentencePairs: [
-                { a: "This house doesn’t touch another house.", b: "A detached house." }
+                {"a":"Which home is up in a tree?","b":"A treehouse."},
+                {"a":"Which home is very small and has just one room?","b":"A hut."},
+                {"a":"Which place is a big farm with horses?","b":"A ranch."},
+                {"a":"Which home is on water and can move?","b":"A houseboat."},
+                {"a":"Which home is over the water but can't move?","b":"A stilt-house."},
+                {"a":"Which place is smaller than a town and has only a few shops?","b":"A village."},
+                {"a":"This house doesn’t touch another house.","b":"A detached house."}
             ]
         }
     },

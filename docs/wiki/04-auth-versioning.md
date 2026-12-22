@@ -330,3 +330,8 @@ The optional account-enabled remote recorder attaches after student login, stops
 ## Preview-note login gate (27 October 2026)
 
 The preview and production PreviewNotes module receives the server previewNotes map at login. Before applying pending local page advancement and at each automatic SR step, an unfinished registered note blocks advancement. After placement/content loads, finishLogin opens its four-page reader. Completion requires its following regular Study session; an interrupted session opens the reader again at next login. Completion is per student and can also be restored on a fresh device from the server.
+
+
+## Local candidate: quiet login and contextual recovery (2026-12-22)
+
+This candidate supersedes the historical automatic-prompt behavior above. Existing Study/Game recovery lookups fetch saved checkpoints without opening a dialog on login. Existing Continue buttons remain. The two existing new-session home buttons invoke requestNew and reveal an inline choice only when a matching saved checkpoint is available. Starting a game picker does not discard a checkpoint until a new game actually begins. Cancel leaves the old save. PreviewNotes refreshes the existing badge at login and on return to the home menu; no automatic reader overlay.

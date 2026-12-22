@@ -70,7 +70,7 @@ const server=createServer();
    await main.waitForFunction(()=>window.PreviewNotes&&typeof authActiveUser!=='undefined'&&authActiveUser?.page==='66');
    await main.evaluate(()=>PreviewNotes.close());
    await seed(main,page);
-   await main.locator('#startScreen button[onclick="initStudyMode()"]').first().evaluate(button=>button.click());
+   await main.locator('#home-study-start').first().evaluate(button=>button.click());
    await main.waitForFunction(()=>STUDY_STATE.active&&window.__regularCalls.length===1);
    await frame.locator('#reader-study-start').tap();
    await s.locator('#preview-notes-overlay iframe').waitFor({state:'detached'});

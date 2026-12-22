@@ -1,3 +1,4 @@
+const {openRecoveryChoice}=require('./scripts/quiet-preview-test.cjs');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright-core');
 const root=__dirname,qa=path.join(os.tmpdir(),'classroom-study-resume');fs.mkdirSync(qa,{recursive:true});
@@ -20,7 +21,7 @@ async function login(page,id='student_resume_a'){
  await page.waitForTimeout(180);
 }
 async function saved(page){return page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('csStudyResume_v1_')&&k.endsWith('_'+authActiveUser.id));return k?JSON.parse(localStorage.getItem(k)):null;});}
-async function crash(context,page){const crashed=page.waitForEvent('crash');const session=await context.newCDPSession(page);session.send('Page.crash').catch(()=>{});await crashed;await page.close().catch(()=>{});const next=await open(context);await login(next);await next.locator('#study-resume-dialog').waitFor();return next;}
+async function crash(context,page){const crashed=page.waitForEvent('crash');const session=await context.newCDPSession(page);session.send('Page.crash').catch(()=>{});await crashed;await page.close().catch(()=>{});const next=await open(context);await login(next);await openRecoveryChoice(next,'study');return next;}
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port;const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
  try{const context=await browser.newContext({viewport:{width:1024,height:900}});await routes(context);let page=await open(context);await login(page);
  await page.evaluate(()=>initStudyMode());await page.waitForFunction(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('csStudyResume_v1_'));return k&&JSON.parse(localStorage.getItem(k)).snapshot.state.round==='A';});
@@ -34,7 +35,7 @@ async function crash(context,page){const crashed=page.waitForEvent('crash');cons
  await page.locator('#scramble-bank button').filter({hasText:/^w$/}).click();await page.locator('#scramble-bank button').filter({hasText:/^a$/}).click();
  await page.waitForFunction(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('csStudyResume_v1_'));return k&&JSON.parse(localStorage.getItem(k)).snapshot.ui.cSlots.filter(x=>x.text).map(x=>x.text).join('')==='wa';});
  const before=await saved(page);ok(before.snapshot.state.round==='C','Study starts a durable versioned checkpoint');const run=before.runId;
- page=await crash(context,page);await page.screenshot({path:path.join(qa,'resume-prompt-desktop.png')});ok((await page.locator('#study-resume-dialog').textContent()).includes('看起来你上次的学习还没有完成'),'real renderer crash is followed by the Chinese login prompt');
+ page=await crash(context,page);await page.screenshot({path:path.join(qa,'resume-prompt-desktop.png')});ok(await page.locator('#study-resume-new').isVisible(),'intentional new-session click offers the three contextual choices');
  delayGET=350;await page.locator('#study-resume-yes').click();await page.locator('#study-resume-no').click();await page.waitForTimeout(450);delayGET=0;
  ok(await page.evaluate(()=>BanBanFeedback.snapshot().practice.entry.result==='cancelled'),'an abandoned Continue never reports a successful restore');
  ok(!await page.evaluate(()=>StudyRecovery.active()),'No cancels a pending Yes request without opening the session afterwards');
@@ -98,7 +99,7 @@ async function crash(context,page){const crashed=page.waitForEvent('crash');cons
  for(let i=0;i<60&&(!remote||remote.state.currentNonSpellingIndex!==0||!remote.ui.typed||JSON.stringify(remote.ui.typed.input)!==JSON.stringify(typedBefore.snapshot.ui.typed.input));i++){await page.waitForTimeout(100);await page.evaluate(()=>StudyRecovery.flush());}
  ok(remote&&remote.ui.typed&&JSON.stringify(remote.ui.typed.input)===JSON.stringify(typedBefore.snapshot.ui.typed.input),'small remote checkpoint receives the partial mixed exercise');
  await page.evaluate(()=>StudyRecovery.pause());await page.close();const fresh=await browser.newContext({viewport:{width:390,height:844}});await routes(fresh);page=await open(fresh);
- ok(await page.evaluate(()=>!Object.keys(localStorage).some(k=>k.startsWith('csStudyResume_v1_'))),'second browser starts with no local checkpoint');await login(page);await page.locator('#study-resume-dialog').waitFor();await page.screenshot({path:path.join(qa,'resume-prompt-phone.png')});await page.locator('#study-resume-yes').click();await page.waitForFunction(()=>StudyRecovery.active());
+ ok(await page.evaluate(()=>!Object.keys(localStorage).some(k=>k.startsWith('csStudyResume_v1_'))),'second browser starts with no local checkpoint');await login(page);await openRecoveryChoice(page,'study');await page.screenshot({path:path.join(qa,'resume-prompt-phone.png')});await page.locator('#study-resume-yes').click();await page.waitForFunction(()=>StudyRecovery.active());
  ok(JSON.stringify(await page.evaluate(()=>NonSpellingWidget.getState().input))===JSON.stringify(typedBefore.snapshot.ui.typed.input),'another browser restores the same partial word input');
  ok(await page.evaluate(()=>selectedClassContent.book==='PU3'&&selectedClassContent.page==='111'&&authActiveUser.book==='PU1'),'original Study content is restored without changing the current assignment');
  ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Chinese recovery and restored exercise fit a phone screen');
@@ -106,7 +107,7 @@ async function crash(context,page){const crashed=page.waitForEvent('crash');cons
  // Account switches cannot offer another learner's work.
  const oldTyped=await saved(page);await login(page,'student_resume_b');
  ok(await page.locator('#study-resume-dialog').count()===0&&await page.locator('#study-resume-button').isHidden(),'another student sees neither the prompt nor the saved session');
- await login(page);await page.locator('#study-resume-dialog').waitFor();await page.locator('#study-resume-no').click();
+ await login(page);await openRecoveryChoice(page,'study');await page.locator('#study-resume-no').click();
  await page.evaluate(()=>queueSessionEvent('uno',{durationMs:10}));
  ok(await page.locator('#study-resume-button').isVisible(),'a game completion leaves the Study continuation available');
  // Starting a different Study and finishing it clears the old offer.

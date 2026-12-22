@@ -216,8 +216,28 @@
                     'the same': ['一样的', 'p3-r4-word'],
                     different: ['不一样的', 'p3-r5-word']
                 },
-                typedIds: ['M28'],
-                pairs: [{ a: "This house doesn't touch another house.", b: 'A detached house.' }]
+                typedIds: ["M28","M29","M30","M31","M32","M33","F37","F38","F39","F40","F41","F42","F43","F44"],
+                scrambles: [
+                    "David lives in a houseboat.",
+                    "He lives with his mum, dad and sister.",
+                    "His house has got two bedrooms.",
+                    "It hasn't got a garden.",
+                    "We can play board games at his house.",
+                    "We can't play football there.",
+                    "At night, he can hear the ducks.",
+                    "I live in a flat with my family.",
+                    "My house has got a kitchen and a living room.",
+                    "I like my house because I can hear the birds."
+                ],
+                pairs: [
+                    {"a":"Which home is up in a tree?","b":"A treehouse."},
+                    {"a":"Which home is very small and has just one room?","b":"A hut."},
+                    {"a":"Which place is a big farm with horses?","b":"A ranch."},
+                    {"a":"Which home is on water and can move?","b":"A houseboat."},
+                    {"a":"Which home is over the water but can't move?","b":"A stilt-house."},
+                    {"a":"Which place is smaller than a town and has only a few shops?","b":"A village."},
+                    {"a":"This house doesn’t touch another house.","b":"A detached house."}
+                ]
             },
             title: 'Power Up 1 · Unit 8 · 第100–101页 · Homes and places to live（不同的住处）',
             reader: 'pu1_u8_p100_notes.html',
@@ -340,6 +360,20 @@
         title: 'Power Up 3 · Unit 9 · 第108页 · Diversicus（马戏团故事）', reader: 'friendly_farm_notes.html?id=pu3-u9-p108' }];
     const find = id => catalog.find(note => note.id === id);
     const atPage = page => page && catalog.find(note => !note.libraryOnly && note.book === page.book && note.unit === String(page.unit) && note.page === String(page.page));
+
+    // Manual assignments are stable catalog IDs, independent of regular placement.
+    // Phonics picture-book progression remains on its existing current-page route.
+    const assignable = note => !!note && !note.libraryOnly && note.book !== 'Phonics1';
+    function normalizeAssignments(value) {
+        if (!Array.isArray(value)) return [];
+        return Array.from(new Set(value.filter(id => typeof id === 'string' && assignable(find(id))))).slice(0,20);
+    }
+    function assigned(student) {
+        const ids = normalizeAssignments(student && student.previewAssignments);
+        const current = atPage(student);
+        if (current) { const index=ids.indexOf(current.id); if(index>=0)ids.splice(index,1); ids.unshift(current.id); }
+        return ids.map(find).filter(Boolean);
+    }
     function normalize(value) {
         const result = {};
         for (const note of catalog) {
@@ -354,9 +388,10 @@
         const result = {};
         for (const event of Array.isArray(events) ? events : []) {
             const marker = event && event.data && event.data.previewNote, note = marker && find(marker.id);
-            if (!note || note.libraryOnly || note.listenOnly || event.type !== 'session' || event.sessionType !== 'study' || marker.version !== note.version
+            if (note && note.listenOnly && !note.libraryOnly && event.type === 'preview-note-read' && marker.version === note.version && marker.book === note.book && String(marker.unit) === note.unit && String(marker.page) === note.page && Number.isFinite(Date.parse(event.timestamp))) { const completedAt=new Date(event.timestamp).toISOString(); if(!result[note.id]||completedAt<result[note.id].completedAt)result[note.id]={version:note.version,completedAt}; continue; }
+            if (!note || note.libraryOnly || event.type !== 'session' || event.sessionType !== 'study' || marker.version !== note.version
                 || marker.book !== note.book || String(marker.unit) !== note.unit || String(marker.page) !== note.page
-                || marker.wordCount !== (note.wordCount || 5) || marker.exerciseCount !== (note.exerciseCount || 5) || !Number.isFinite(Date.parse(event.timestamp))) continue;
+                || (note.listenOnly ? (!note.startRegularStudy || !Number.isInteger(marker.wordCount) || marker.wordCount < 1 || marker.wordCount > 5 || !Number.isInteger(marker.exerciseCount) || marker.exerciseCount < 1 || marker.exerciseCount > 5) : (note.book==='Act3' ? (!Number.isInteger(marker.wordCount)||marker.wordCount<1||marker.wordCount>5||!Number.isInteger(marker.exerciseCount)||marker.exerciseCount<1||marker.exerciseCount>5) : (marker.wordCount !== (note.wordCount || 5) || marker.exerciseCount !== (note.exerciseCount || 5)))) || !Number.isFinite(Date.parse(event.timestamp))) continue;
             const completedAt = new Date(event.timestamp).toISOString();
             if (!result[note.id] || completedAt < result[note.id].completedAt) result[note.id] = { version: note.version, completedAt };
         }
@@ -399,7 +434,7 @@
         if (Object.keys(pictureBooks).length) user.pictureBooks = pictureBooks;
         return progress;
     }
-    const api = { catalog, find, atPage, normalize, fromEvents, merge, apply, mergePictureBooks, pictureBooksFromEvents };
+    const api = { catalog, find, atPage, assignable, normalizeAssignments, assigned, normalize, fromEvents, merge, apply, mergePictureBooks, pictureBooksFromEvents };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.PreviewNotesState = api;
 })(typeof window !== 'undefined' ? window : globalThis);

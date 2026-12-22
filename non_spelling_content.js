@@ -2477,9 +2477,23 @@
         },
         100: {
             missing: [
-                {"id":"M28","srPage":"99","sentences":["A ___ is a house on the water.","A ___ is a house in a tree."],"answers":["houseboat","treehouse"],"prefixes":["houseb","treeh"]},
+                {"id":"M28","srPage":"99","sentences":["This home is on water. It can move. It's a ___.","This home is up in a tree. It's a ___."],"answers":["houseboat","treehouse"],"prefixes":["houseb","treeh"]},
+                {"id":"M29","sentences":["My window is blue. Your window is blue too. The colours are ___ ___.","My door is red. Your door is green. The colours are ___."],"answers":["the","same","different"],"prefixes":["t","s","d"]},
+                {"id":"M30","sentences":["I can see the moon ___ night.","I sleep in my bedroom at ___."],"answers":["at","night"]},
+                {"id":"M31","sentences":["My home ___ got two bedrooms.","It ___ got a garden. There's no garden at my home."],"answers":["has","hasn't"]},
+                {"id":"M32","sentences":["We ___ play board games inside.","We ___ play football inside. Mum says no."],"answers":["can","can't"]},
+                {"id":"M33","sentences":["I live ___ a houseboat.","I live ___ my mum and dad."],"answers":["in","with"]},
             ],
-            fix: [],
+            fix: [
+                {"id":"F37","sentence":"David lives with a houseboat.","wrongWord":"with","answer":"in"},
+                {"id":"F38","sentence":"He lives in his mum, dad and sister.","wrongWord":"in","answer":"with"},
+                {"id":"F39","sentence":"His house have got two bedrooms.","wrongWord":"have","answer":"has"},
+                {"id":"F40","sentence":"David can plays board games at home.","wrongWord":"plays","answer":"play"},
+                {"id":"F41","sentence":"I can hear the ducks in night.","wrongWord":"in","answer":"at"},
+                {"id":"F42","sentence":"I like my home but I can hear birds there.","wrongWord":"but","answer":"because"},
+                {"id":"F43","sentence":"A treehouse is a house in a boat.","wrongWord":"boat","answer":"tree"},
+                {"id":"F44","sentence":"You can take a treehouse with you because it has wheels.","wrongWord":"treehouse","answer":"caravan"},
+            ],
         },
     };
 
@@ -2783,6 +2797,23 @@
         return ['non-spelling', item.type, page.book, page.unit, item.srPage || page.page, item.id].join(':').toLowerCase();
     }
 
+    // Advancement uses exactly the same persistent identity as normal Study/Game.
+    // Return only registered Missing Word and Find & Fix boards on eligible pages;
+    // scramble keys and individual sentence-match pairs are collected separately.
+    function typedSentenceKeys(pages) {
+        normalize();
+        const keys = new Set();
+        for (const p of pages) {
+            const content = TEACHING_CONTENT[p.book]?.[p.unit]?.[p.page];
+            for (const item of content?.nonSpellingExercises || []) {
+                if (item.type === 'missing-word' || item.type === 'find-fix') {
+                    keys.add(typedKey(item, p));
+                }
+            }
+        }
+        return [...keys];
+    }
+
     function buildPool(book, unit, page, options = {}) {
         normalize();
         const pages = getSortedPagesForBook(book);
@@ -2816,15 +2847,21 @@
                 } else if (item.type === 'missing-word' || item.type === 'find-fix') {
                     add(item, p, typedKey(item, p), 'sentences');
                 } else if (item.type === 'sentence-match') {
-                    const pairs = (item.pairs || []).filter(pair => {
+                    const onPage = new Set();
+                    const authored = (item.pairs || []).filter(pair => {
                         const key = itemKey(pair);
-                        if (!pair.a || !pair.b || seenPairs.has(key) || (options.acceptPair && !options.acceptPair(pair))) return false;
-                        seenPairs.add(key);
+                        if (!pair.a || !pair.b || onPage.has(key) || (options.acceptPair && !options.acceptPair(pair))) return false;
+                        onPage.add(key);
                         return true;
-                    }).map(pair => ({ pair, priority: priority(itemKey(pair), 'sentencePairs'), tie: Math.random() }));
+                    }).map(pair => ({ pair, key: itemKey(pair), priority: priority(itemKey(pair), 'sentencePairs'), tie: Math.random() }));
+                    // Own shared identities on the newest eligible page, but allow
+                    // same-page authored duplicates as fillers for a short board.
+                    const pairs = authored.filter(entry => !seenPairs.has(entry.key));
+                    pairs.forEach(entry => seenPairs.add(entry.key));
+                    if (!pairs.length) continue;
                     const eligible = pairs.filter(p => p.priority.group !== 4).sort((a, b) => a.priority.group - b.priority.group || b.tie - a.tie);
                     const cooldown = pairs.filter(p => p.priority.group === 4).sort((a, b) => a.priority.dueAfterSession - b.priority.dueAfterSession);
-                    const size = Math.min(3, pairs.length);
+                    const size = Math.min(3, authored.length);
                     if (!size) continue;
                     const addBoard = selected => {
                         const boardPairs = selected.map(p => p.pair);
@@ -2840,10 +2877,27 @@
                     // Such a board may win on SR, but cannot be pulled just for variety.
                     const remaining = [...eligible, ...cooldown];
                     while (remaining.length >= size) addBoard(remaining.splice(0, size));
+                    if (remaining.length) {
+                        // Never borrow from another page. Top up an unserved pair
+                        // with distinct same-page partners, even if already in
+                        // cooldown or assigned to another candidate board.
+                        const included = new Set(remaining.map(e => e.key));
+                        const fillers = authored.filter(e => !included.has(e.key)).sort((a,b) =>
+                            Number(b.priority.group === 4) - Number(a.priority.group === 4) ||
+                            a.priority.group - b.priority.group || b.tie - a.tie);
+                        addBoard([...remaining, ...fillers.slice(0, size - remaining.length)]);
+                    }
                 }
             }
         }
         return { entries, activeIndex };
+    }
+
+    function compatibleBoard(candidate, picked) {
+        if (picked.some(e => e.item.type === candidate.item.type && e.key === candidate.key)) return false;
+        if (candidate.item.type !== 'sentence-match') return true;
+        const usedPairs = new Set(picked.flatMap(e => e.item.pairs || []).map(itemKey));
+        return candidate.item.pairs.every(pair => !usedPairs.has(itemKey(pair)));
     }
 
     function select(book, unit, page, count = 5, options = {}) {
@@ -2853,7 +2907,14 @@
         const cooldown = entries.filter(e => e.priority.group === 4)
             .sort((a, b) => a.priority.dueAfterSession - b.priority.dueAfterSession || b.score - a.score);
         if (options.avoidKey && eligible.some(e => e.key !== options.avoidKey)) eligible = eligible.filter(e => e.key !== options.avoidKey);
-        const picked = pickWithNewQuota(eligible, count);
+        const picked = [];
+        for (const candidate of pickWithNewQuota(eligible, count)) {
+            if (compatibleBoard(candidate, picked)) picked.push(candidate);
+        }
+        for (const candidate of eligible) {
+            if (picked.length >= count) break;
+            if (compatibleBoard(candidate, picked)) picked.push(candidate);
+        }
         if (count > 1) {
             const varietyPool = eligible.filter(e => e.varietyEligible);
             const targetTypes = Math.min(3, new Set(varietyPool.map(e => e.item.type)).size, count);
@@ -2862,22 +2923,26 @@
                 if (picked.some(e => e.item.type === candidate.item.type)) continue;
                 let replaceIndex = -1;
                 for (let i = picked.length - 1; i >= 0; i--) {
-                    if (picked.filter(p => p.item.type === picked[i].item.type).length > 1) { replaceIndex = i; break; }
+                    if (picked.filter(p => p.item.type === picked[i].item.type).length > 1
+                        && compatibleBoard(candidate, picked.filter((_,index) => index !== i))) { replaceIndex = i; break; }
                 }
                 if (replaceIndex >= 0) picked.splice(replaceIndex, 1, candidate);
             }
         }
-        const used = new Set(picked.map(e => e.item.type + ':' + e.key));
         for (const entry of cooldown) {
             if (picked.length >= count) break;
-            const identity = entry.item.type + ':' + entry.key;
-            if (!used.has(identity)) { picked.push(entry); used.add(identity); }
+            if (compatibleBoard(entry, picked)) picked.push(entry);
         }
         return shuffleArray(picked).map(e => e.item);
     }
     function selectPage(book, unit, page, count = 5, filters = {}) {
-        return shuffleArray(buildPool(book, unit, page, { ...filters, pageOnly: true }).entries.slice()).slice(0, count).map(e => e.item);
+        const picked = [];
+        for (const candidate of shuffleArray(buildPool(book, unit, page, { ...filters, pageOnly: true }).entries.slice())) {
+            if (picked.length >= count) break;
+            if (compatibleBoard(candidate, picked)) picked.push(candidate);
+        }
+        return picked.map(e => e.item);
     }
-    window.NonSpellingContent = { catalog, normalize, buildPool, select, selectPage, typedKey };
+    window.NonSpellingContent = { catalog, normalize, buildPool, select, selectPage, typedKey, typedSentenceKeys };
     normalize();
 })();

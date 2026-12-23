@@ -116,6 +116,11 @@ window.registerScannedArticleStudy = function (lesson, options) {
                 paint();
             });
             if (line) slot.tabIndex = -1;
+            // Cropped/reflowed article scans can have larger print than full-page scans.
+            // Opt in per lesson so existing preview boards preserve their exact styling.
+            if (Number.isFinite(options.gapFontScale) && options.gapFontScale > 0)
+                slot.style.fontSize = options.gapFontScale + "cqw";
+
             Object.assign(slot.style, {
                 left: 100 * x / width + "%",
                 top: 100 * y / height + "%",
@@ -145,6 +150,21 @@ window.registerScannedArticleStudy = function (lesson, options) {
                 slot.disabled = !!parks.verdict;
                 slot.classList.toggle("parks-right", parks.verdict?.[i] === true);
                 slot.classList.toggle("parks-wrong", parks.verdict?.[i] === false);
+                if (Number.isFinite(options.gapFontScale) && options.gapFontScale > 0) {
+                    // Refit each filled fragment independently so narrow masks (e.g.
+                    // roots/stem) do not ellipsize the correct answer on phones.
+                    slot.style.fontSize = options.gapFontScale + "cqw";
+                    slot.style.fontWeight = "500";
+                    if (answer && answer.toLowerCase() === answers[i].toLowerCase()) {
+                        for (let tries=0; tries<4 && slot.scrollWidth>slot.clientWidth+1; tries++) {
+                            const px=parseFloat(getComputedStyle(slot).fontSize);
+                            const fitted=Math.max(7, Math.min(px-0.35,px*(slot.clientWidth-1)/slot.scrollWidth));
+                            if(fitted>=px)break;
+                            slot.style.fontSize=fitted+"px";
+                        }
+                    }
+                }
+
             }));
             tiles.forEach((tile, i) => { tile.hidden = parks.slots.includes(parks.dock[i]); });
             check.disabled = !!parks.verdict || parks.slots.includes(null);

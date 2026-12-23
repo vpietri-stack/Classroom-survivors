@@ -1,0 +1,628 @@
+[
+  {
+    "file": "vocab-01.mp3",
+    "text": "roots",
+    "source": "Youdao UK (type 1)",
+    "sha256": "6dd2c24c7e9555367ba99a2af3db0715c7ace696678571a663ebcaeed9261742"
+  },
+  {
+    "file": "vocab-02.mp3",
+    "text": "stem",
+    "source": "Youdao UK (type 1)",
+    "sha256": "64cd3607df44c6bf56de05a5c47f6de72a767c126ae48564d0c5d1002fd9fa24"
+  },
+  {
+    "file": "vocab-03.mp3",
+    "text": "leaf, leaves",
+    "source": "Sound of Text en-GB",
+    "sha256": "a52fdc7680bda04acf8eb3773256264ba61442c10825e3bd8024412ba741e72f"
+  },
+  {
+    "file": "vocab-04.mp3",
+    "text": "flower",
+    "source": "Youdao UK (type 1)",
+    "sha256": "259d6fd4185c170c0266c56a0aa3f478319af0307704501f3fe6de0bcae36527"
+  },
+  {
+    "file": "vocab-05.mp3",
+    "text": "fruit",
+    "source": "Youdao UK (type 1)",
+    "sha256": "48de23384c2fc017c96be6fb056b90d50b35080f0b5d69393a3f44f9236ee6c5"
+  },
+  {
+    "file": "vocab-06.mp3",
+    "text": "seed",
+    "source": "Youdao UK (type 1)",
+    "sha256": "3a56de7ddb1cd0a19e4d5c490fdd2b55d3d1369142a71bb1399188c5e4a0d0d7"
+  },
+  {
+    "file": "vocab-07.mp3",
+    "text": "living things",
+    "source": "Youdao UK (type 1)",
+    "sha256": "05af8e3e9c88ff11f9cd1a614756cf1c51c8f10cc2c6b095f15ba070415a71d8"
+  },
+  {
+    "file": "vocab-08.mp3",
+    "text": "grow",
+    "source": "Youdao UK (type 1)",
+    "sha256": "7172a453ad6cb397ac9bba036a9107aca0baae278e38923bfc7803f78d5943d6"
+  },
+  {
+    "file": "vocab-09.mp3",
+    "text": "almost everywhere",
+    "source": "Youdao UK (type 1)",
+    "sha256": "fc14c586233f5cbc07b2e09426cb28eeb370fd9d4841124b7592a96312ddd3d4"
+  },
+  {
+    "file": "vocab-10.mp3",
+    "text": "the bottom of the sea",
+    "source": "Sound of Text en-GB",
+    "sha256": "cbd377bf92b85efd7ca6d86eee577158fbc07149701b9bf4801dc30523daa35e"
+  },
+  {
+    "file": "vocab-11.mp3",
+    "text": "sunlight",
+    "source": "Youdao UK (type 1)",
+    "sha256": "d8de92f97f7e80c0740844c3758de712fd6089744c05cb176aa5a0aa97119cea"
+  },
+  {
+    "file": "vocab-12.mp3",
+    "text": "air",
+    "source": "Youdao UK (type 1)",
+    "sha256": "a4ad812b8432d74a27eeb2535f093b0ebbde7c65afd554377fcabeb90b20b99a"
+  },
+  {
+    "file": "vocab-13.mp3",
+    "text": "survive",
+    "source": "Youdao UK (type 1)",
+    "sha256": "332058da354cec5b250e3548f1bd67bbfcf58ad8f716a3d81729e7d3aa27fb59"
+  },
+  {
+    "file": "vocab-14.mp3",
+    "text": "ground",
+    "source": "Youdao UK (type 1)",
+    "sha256": "92fe24f1cadeed59378f7bde3d4c117853dbb068c6d31a96f79f579469782e35"
+  },
+  {
+    "file": "vocab-15.mp3",
+    "text": "soil",
+    "source": "Youdao UK (type 1)",
+    "sha256": "eaf77dcb99757c93abba496691a414b90dfc8b2146d13cd2365191161952c4f5"
+  },
+  {
+    "file": "vocab-16.mp3",
+    "text": "take up",
+    "source": "Youdao UK (type 1)",
+    "sha256": "d080605f499d78cc686746c49ae548b129b582dd0536d3d5b4d09ea3621d7eab"
+  },
+  {
+    "file": "vocab-17.mp3",
+    "text": "take in",
+    "source": "Youdao UK (type 1)",
+    "sha256": "1f08642424f3eeb960fac32a59b124482fae4bb8adc99473ae7fe6c5c0f07a0f"
+  },
+  {
+    "file": "vocab-18.mp3",
+    "text": "make their own food",
+    "source": "Youdao UK (type 1)",
+    "sha256": "03308eb7bbddd44eda4d6ecd344525c66b81f4ae9fe9369e7f21052237c930ad"
+  },
+  {
+    "file": "vocab-19.mp3",
+    "text": "minerals",
+    "source": "Youdao UK (type 1)",
+    "sha256": "3e21434e24c4c1001394ed7dcc4dc0a7df51b158d435ab78c78bdf9400270791"
+  },
+  {
+    "file": "vocab-20.mp3",
+    "text": "carry",
+    "source": "Youdao UK (type 1)",
+    "sha256": "22edd6bc0b44ad582c4af495572301eab5a53e480edc1563ded7ddccb489f676"
+  },
+  {
+    "file": "vocab-21.mp3",
+    "text": "protect",
+    "source": "Youdao UK (type 1)",
+    "sha256": "416b0274adbe3cf4b20de54d913b72cd27417f7b42cb404c16df199795cedb53"
+  },
+  {
+    "file": "vocab-22.mp3",
+    "text": "carnivorous plant",
+    "source": "Sound of Text en-GB",
+    "sha256": "1b0d12d46da0445fa62d954d7de600a5017c4af46521535a66c1f0e55bde4494"
+  },
+  {
+    "file": "vocab-23.mp3",
+    "text": "nutrients",
+    "source": "Youdao UK (type 1)",
+    "sha256": "8341e653a8cd8b0b6959032844e1e7ea79aabd231d428eb5fc5fd2fcb8ff6bc1"
+  },
+  {
+    "file": "vocab-24.mp3",
+    "text": "extra",
+    "source": "Youdao UK (type 1)",
+    "sha256": "f964d23b0f0d0a23a6b926c89c7be9eb3de88a109ad83b6b55cbddd7efb1a3da"
+  },
+  {
+    "file": "vocab-25.mp3",
+    "text": "Venus flytrap",
+    "source": "Youdao UK (type 1)",
+    "sha256": "758d3f188921eea207a67d0d4d15c3d9da64607bc2f581901c8ef87c9769bf5a"
+  },
+  {
+    "file": "vocab-26.mp3",
+    "text": "sundew plant",
+    "source": "Youdao UK (type 1)",
+    "sha256": "3a1a0661150fb0e6d0a36a58c169cb82ed70233f495f40a985b28c379faef102"
+  },
+  {
+    "file": "vocab-27.mp3",
+    "text": "grow naturally",
+    "source": "Sound of Text en-GB",
+    "sha256": "d1e88ed97427900d0b2ffbb701477be159876d093f0c5600afe37ffac33e59e8"
+  },
+  {
+    "file": "vocab-28.mp3",
+    "text": "house plant",
+    "source": "Youdao UK (type 1)",
+    "sha256": "42a04317ea946959ff89e17a3e99e3a74c0676e18a3fb9efbeddf421dfb20484"
+  },
+  {
+    "file": "vocab-29.mp3",
+    "text": "insect",
+    "source": "Youdao UK (type 1)",
+    "sha256": "b6c4883616c1a0c6793a3023761f812352e9b5dcd7541b635f56131c21e3bbd1"
+  },
+  {
+    "file": "vocab-30.mp3",
+    "text": "fly, flies",
+    "source": "Sound of Text en-GB",
+    "sha256": "df901645a236845c14eb67e9110f6a09616a92d4e2f083b2be7b02bfcbe512ee"
+  },
+  {
+    "file": "vocab-31.mp3",
+    "text": "rainforest",
+    "source": "Youdao UK (type 1)",
+    "sha256": "109d5238cfe69f34646ae3b5dffd992b816df14123e141ddb7bd1fd0fa4b9ac8"
+  },
+  {
+    "file": "vocab-32.mp3",
+    "text": "underwater",
+    "source": "Youdao UK (type 1)",
+    "sha256": "7f6c0dc17d7c1bd18894b0e50d34f0d9b876e7b789b1d9a06e21622b3aea23bf"
+  },
+  {
+    "file": "vocab-33.mp3",
+    "text": "tiny hairs",
+    "source": "Sound of Text en-GB",
+    "sha256": "232ff36dca7fa3db928557023cf18b4d0f1542ac286d6f7c6f83775301072736"
+  },
+  {
+    "file": "vocab-34.mp3",
+    "text": "sticky hairs",
+    "source": "Sound of Text en-GB",
+    "sha256": "3f82c613f69e0dc78a4d132cf21f34ddceab2f3143218376d5b0eacb655c7fab"
+  },
+  {
+    "file": "vocab-35.mp3",
+    "text": "touch",
+    "source": "Youdao UK (type 1)",
+    "sha256": "48eda6ebc53a8d4287365f9f9a53004636ac36f41f3265d38cdc4565c318f2e0"
+  },
+  {
+    "file": "vocab-36.mp3",
+    "text": "land on",
+    "source": "Youdao UK (type 1)",
+    "sha256": "563de8148a76bfd2da5db90e64136cbb0ce402789f41a5330c4b95f857c5cc73"
+  },
+  {
+    "file": "vocab-37.mp3",
+    "text": "trap",
+    "source": "Youdao UK (type 1)",
+    "sha256": "777675e21c67d52dcc0ec16268a71287545ed70030dcf751c98843a3af660d73"
+  },
+  {
+    "file": "title50.mp3",
+    "text": "From the roots to the flower",
+    "source": "OpenRouter Fish Audio Free (saved teacher voice; checked first utterance only)",
+    "sha256": "4848e9870c15cfc5d4879ebdad8f54679bfdc880aac93cdde4e0d466cd4ee6e3",
+    "start": 0,
+    "end": 2.3899999999999997,
+    "generation_id": "gen-tts-1797995524-AM5h0qE30f9zAXAbeG6F",
+    "model": "fish-audio/s2.1-pro-free:free"
+  },
+  {
+    "file": "p50-s1.mp3",
+    "text": "Plants are living things and grow almost everywhere – from the bottom of the sea to the highest mountain.",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 9.9,
+    "end": 18.38,
+    "sha256": "495364e1516ce5b51d36de61248b9c9d9608994222b45665f0e8e75bbe5694d4"
+  },
+  {
+    "file": "p50-s1-chunk-1.mp3",
+    "text": "Plants are living things and grow almost everywhere",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 9.9,
+    "end": 14.38,
+    "sha256": "e8bee1757336f093be72ae65d6c126f992a1a82b57f118ac4b6827f662751baf"
+  },
+  {
+    "file": "p50-s1-chunk-2.mp3",
+    "text": "from the bottom of the sea to the highest mountain.",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 14.38,
+    "end": 18.38,
+    "sha256": "b58f99cf1c04fc4bc1aaa3ebb057ed7fd7a54d41530c1157cafb892b5ff46964"
+  },
+  {
+    "file": "p50-s2.mp3",
+    "text": "What plants grow near you?",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 19.28,
+    "end": 21.54,
+    "sha256": "f30aec6d42bb337f6b37960802f95a992c7837be417abdc68be2ce62638c9c3e"
+  },
+  {
+    "file": "p50-s3.mp3",
+    "text": "Most plants make food using sunlight.",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 22.82,
+    "end": 25.82,
+    "sha256": "4efd726e0b87b55298dbe5624842003766072cb67069a0aa8a94672a57fafa2e"
+  },
+  {
+    "file": "p50-s4.mp3",
+    "text": "They also need water to survive, just like us!",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 25.82,
+    "end": 30.72,
+    "sha256": "a264e3a9fa5db93198494997947c3d34a55977f057b05e15e5b222cadb023a7f"
+  },
+  {
+    "file": "p50-s4-chunk-1.mp3",
+    "text": "They also need water to survive",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 25.82,
+    "end": 29.14,
+    "sha256": "069d53a2c716bc3a9b14b37ca19480fcb742ff4f60c351dc0088e2e68bf69098"
+  },
+  {
+    "file": "p50-s4-chunk-2.mp3",
+    "text": "just like us!",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 29.5,
+    "end": 30.72,
+    "sha256": "a82b01c6f36e41c8cf652b0cff3a947611d1c5ff943295bea66ddce59ce5653b"
+  },
+  {
+    "file": "p50-s5.mp3",
+    "text": "Plants usually have three parts to them: roots, a stem and leaves.",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 31.64,
+    "end": 37.78,
+    "sha256": "05630e7f98364f5923a316841fcad9a544312779770c72c613c73ec4941cb17d"
+  },
+  {
+    "file": "p50-s5-chunk-1.mp3",
+    "text": "Plants usually have three parts to them:",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 31.64,
+    "end": 34.34,
+    "sha256": "555c370663f369ac9a175f64bd60be6f0646624d148d20fe1f24560cd26f8269"
+  },
+  {
+    "file": "p50-s5-chunk-2.mp3",
+    "text": "roots, a stem and leaves.",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 34.54,
+    "end": 37.78,
+    "sha256": "3c2ab3d7cf42d13810c9c9f29430a7de262667f74ef074563aef7fc3a09f6154"
+  },
+  {
+    "file": "p50-s6.mp3",
+    "text": "The roots take up water from the ground and the leaves take in sunlight and air around them for food.",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 38.6,
+    "end": 46.74,
+    "sha256": "ed6df8373aac4bd30c31b04db82f3a8e0de4d7d701a04c6bba5303e6a6782f67"
+  },
+  {
+    "file": "p50-s6-chunk-1.mp3",
+    "text": "The roots take up water from the ground",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 38.6,
+    "end": 41.18,
+    "sha256": "08a461b969c84a0242d006e4307a9ef02b4a4a3f707ca52fdb85dfc28996bec6"
+  },
+  {
+    "file": "p50-s6-chunk-2.mp3",
+    "text": "and the leaves take in sunlight and air around them for food.",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 41.18,
+    "end": 46.74,
+    "sha256": "ef7f390593443c5452e68d27339ec88744545cf4492e944f3cd89c125952c142"
+  },
+  {
+    "file": "p50-s7.mp3",
+    "text": "Some plants also have flowers or fruit.",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 47.44,
+    "end": 50.92,
+    "sha256": "eca962227eaae7e84980c3f477f305376ae525327a586da9b0e27a523af4df2e"
+  },
+  {
+    "file": "p51-title.mp3",
+    "text": "Carnivorous plants",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 10.96,
+    "end": 12.5,
+    "sha256": "fed22f3d860838cbc3c9f731f1706af2c90e16c306398c2ed1f4c53809f899b1"
+  },
+  {
+    "file": "p51-s1.mp3",
+    "text": "Like most other plants, carnivorous plants need sun, air and water to make their own food.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 12.5,
+    "end": 21.34,
+    "sha256": "55ca6716b949fbb8b1400eaf50a58cab947633f8ed6ab5b9b1eaecd7114b95d7"
+  },
+  {
+    "file": "p51-s1-chunk-1.mp3",
+    "text": "Like most other plants",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 12.5,
+    "end": 15.76,
+    "sha256": "c34a859e3ed1742a86f35c1f41f1b0bc6b97fb7d5df574d19a5a82b2ed0d659e"
+  },
+  {
+    "file": "p51-s1-chunk-2.mp3",
+    "text": "carnivorous plants need sun, air and water",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 15.9,
+    "end": 19.68,
+    "sha256": "202432ccfc072b03c7bd129aee254b05c6c726108b5d19373a8dbf934528eff1"
+  },
+  {
+    "file": "p51-s1-chunk-3.mp3",
+    "text": "to make their own food.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 19.68,
+    "end": 21.34,
+    "sha256": "f9e8249bb3f5b52ca080622277821c7fea4c5d8fb6520295295d3f8803c190ea"
+  },
+  {
+    "file": "p51-s2.mp3",
+    "text": "But they also get extra nutrients by eating small animals!",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 21.68,
+    "end": 27.4,
+    "sha256": "342b1172a38ea2a306935af0a1988b02be28fc65edc65d73a3a391385d71eb08"
+  },
+  {
+    "file": "p51-s2-chunk-1.mp3",
+    "text": "But they also get extra nutrients",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 21.68,
+    "end": 24.84,
+    "sha256": "5a6d61f741ba3e0c63e6570892558542b2fcf35c284e0b50bd6b8233d54fc5c6"
+  },
+  {
+    "file": "p51-s2-chunk-2.mp3",
+    "text": "by eating small animals!",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 24.84,
+    "end": 27.4,
+    "sha256": "962246b061def4e1c24d19c997f8b4519b36cebf46f30aa755d86d14ad5babac"
+  },
+  {
+    "file": "p51-s3.mp3",
+    "text": "Here are two examples:",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 27.4,
+    "end": 29.52,
+    "sha256": "85ed43791dfb106f06c8af9a9b134a388c21223bd1c141d37960c04217aadd10"
+  },
+  {
+    "file": "venus-title.mp3",
+    "text": "The Venus flytrap",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 30.78,
+    "end": 32.24,
+    "sha256": "eb0c941ccc134d3d9bda65542c4c86924d6084947929e335275906f96b9723b9"
+  },
+  {
+    "file": "venus-s1.mp3",
+    "text": "Venus flytraps grow naturally in the USA but are used as house plants all over the world.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 33.26,
+    "end": 41.1,
+    "sha256": "5d52ac0b5b8d2e15c613f15f3b254f1cbd3107fb660bf2360f89212b4eebbb60"
+  },
+  {
+    "file": "venus-s1-chunk-1.mp3",
+    "text": "Venus flytraps grow naturally in the USA",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 33.26,
+    "end": 36.98,
+    "sha256": "42d83c8da5f22587188bedcdf375aa8fb437f5029ee2809c3a4d21a326b1cd8b"
+  },
+  {
+    "file": "venus-s1-chunk-2.mp3",
+    "text": "but are used as house plants all over the world.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 36.98,
+    "end": 41.1,
+    "sha256": "c858b9e607a042290883d726b558ddc2d87d41f7a006d87fbebae3af2d631706"
+  },
+  {
+    "file": "venus-s2.mp3",
+    "text": "They use their leaves to catch insects, like flies.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 41.8,
+    "end": 45.74,
+    "sha256": "db6a2a02d36451a6339a004267a9c34d9bb0b6c8e0005b91daad661610860da3"
+  },
+  {
+    "file": "venus-s3.mp3",
+    "text": "The leaves close when an insect touches the tiny hairs that grow on them.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 46.7,
+    "end": 51.58,
+    "sha256": "3750d6293a4c3217f3b58210146c11d9e472d4dbe58d476a1b43641508afa062"
+  },
+  {
+    "file": "venus-s3-chunk-1.mp3",
+    "text": "The leaves close",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 46.7,
+    "end": 47.76,
+    "sha256": "a180c1808d1d6d5daeede5b41ee7466bddb1deb27b97d721e1c3563f939b776c"
+  },
+  {
+    "file": "venus-s3-chunk-2.mp3",
+    "text": "when an insect touches the tiny hairs",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 47.76,
+    "end": 50.62,
+    "sha256": "be27ef1e24f751cd9ac4542d2b749e0ae1704d1f5563ae1f9c3308153754b0f2"
+  },
+  {
+    "file": "venus-s3-chunk-3.mp3",
+    "text": "that grow on them.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 50.62,
+    "end": 51.58,
+    "sha256": "04a203456a766b307b28435c6e395e02cdbd8d5f90c0bf86272bc14452cb3a83"
+  },
+  {
+    "file": "venus-s4.mp3",
+    "text": "The plant can then slowly eat the insect.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 52.08,
+    "end": 55.9,
+    "sha256": "a258b2e270786533a2ae884ea399bd4e0896c1d00e35cdc6e92e93ae7eb9a3b2"
+  },
+  {
+    "file": "sundew-title.mp3",
+    "text": "The Sundew plant",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 56.84,
+    "end": 58.84,
+    "sha256": "e9323be7e0d81e54cf35d76941f79f014798a3021a9cf9bb411dc817a397f5be"
+  },
+  {
+    "file": "sundew-s1.mp3",
+    "text": "Sundew plants are found in the Indian rainforests.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 59.88,
+    "end": 63.9,
+    "sha256": "cbd7ab05162af0f9da6afebe875a85ed40e35012a72917a664f069f36bf6be40"
+  },
+  {
+    "file": "sundew-s2.mp3",
+    "text": "They can grow in soil that is underwater.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 64.74,
+    "end": 67.44,
+    "sha256": "f3d9c9c4b84d752c20e0cd24a55be8ce48429772982953cd5ec404c52f9fb35e"
+  },
+  {
+    "file": "sundew-s3.mp3",
+    "text": "Their leaves have sticky hairs and when an insect lands on the leaves, the sticky hairs trap them.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 68.42,
+    "end": 75.94,
+    "sha256": "d2190854409b5c15e2ff92fd1514e70ced49aad58bbcf1fcd81fc93ec63767f9"
+  },
+  {
+    "file": "sundew-s3-chunk-1.mp3",
+    "text": "Their leaves have sticky hairs",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 68.42,
+    "end": 70.72,
+    "sha256": "239a51519e480c52db732be7d797c9b313d941b898dee1b07cb6c2cfee78a1db"
+  },
+  {
+    "file": "sundew-s3-chunk-2.mp3",
+    "text": "and when an insect lands on the leaves",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 70.72,
+    "end": 73.56,
+    "sha256": "01ee87afce68fdcb812f90e1d35e195657b810bd3893e860729b8a23e08f31f7"
+  },
+  {
+    "file": "sundew-s3-chunk-3.mp3",
+    "text": "the sticky hairs trap them.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 73.9,
+    "end": 75.94,
+    "sha256": "175fd1863f726e29b6c44c047b95b2f2a1665e38274d91b67a3830fb87467f4a"
+  },
+  {
+    "file": "sundew-s4.mp3",
+    "text": "Large sundew plants can trap and eat spiders.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 76.76,
+    "end": 80.7,
+    "sha256": "dd620b066280b979663afe3c22ea648c08103b09c033ce7d9bb96cd38e4f0087"
+  },
+  {
+    "file": "core-title.mp3",
+    "text": "Parts of a plant",
+    "source": "OpenRouter Fish Audio Free (saved teacher voice, trimmed and verified)",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797995860-N1smpJd4eFCvvPhZEXKK",
+    "start": 0,
+    "end": 1.5,
+    "sha256": "7fee97191b645b7856c56a2893cc3007a702cdc6de379337373ef70c69d9107b"
+  },
+  {
+    "file": "study-roots-intro.mp3",
+    "text": "Plants are living things and grow almost everywhere – from the bottom of the sea to the highest mountain. What plants grow near you?",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 10.0,
+    "end": 21.55,
+    "sha256": "18d805beef7f4c6288a7d50564d7af79ef12b35c8f567ecbd1588375c98eda0c"
+  },
+  {
+    "file": "study-roots-food.mp3",
+    "text": "Most plants make food using sunlight. They also need water to survive, just like us!",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 22.8,
+    "end": 30.73,
+    "sha256": "82a17cc3ea4c55813f2c757ef43ea152b7caa3c03dca05beb778ee594d1c3f1b"
+  },
+  {
+    "file": "study-roots-parts.mp3",
+    "text": "Plants usually have three parts to them: roots, a stem and leaves. The roots take up water from the ground and the leaves take in sunlight and air around them for food. Some plants also have flowers or fruit.",
+    "source": "PU3 T4 PB P50 EX2.mp3",
+    "start": 31.62,
+    "end": 51.04,
+    "sha256": "d2389e8ed948b943965093f8cfc19e87a60d09dd108efaa7a8d6258a8203fad2"
+  },
+  {
+    "file": "study-carnivorous-intro.mp3",
+    "text": "Carnivorous plants Like most other plants, carnivorous plants need sun, air and water to make their own food. But they also get extra nutrients by eating small animals! Here are two examples:",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 10.9,
+    "end": 29.52,
+    "sha256": "1626774b50e9bb525582c049857f6f0cf204b0e5cd9824401c0b4065bf618317"
+  },
+  {
+    "file": "study-venus.mp3",
+    "text": "The Venus flytrap Venus flytraps grow naturally in the USA but are used as house plants all over the world. They use their leaves to catch insects, like flies. The leaves close when an insect touches the tiny hairs that grow on them. The plant can then slowly eat the insect.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 30.77,
+    "end": 55.9,
+    "sha256": "cc7d71a227289f00a2fec96997a825fd7d2e76b08770ed9e2318249bada087c5"
+  },
+  {
+    "file": "study-sundew.mp3",
+    "text": "The Sundew plant Sundew plants are found in the Indian rainforests. They can grow in soil that is underwater. Their leaves have sticky hairs and when an insect lands on the leaves, the sticky hairs trap them. Large sundew plants can trap and eat spiders.",
+    "source": "PU3 T4 PB P51 EX5.mp3",
+    "start": 56.8,
+    "end": 80.7,
+    "sha256": "01ce990f5dfe04ecd0793d025023d1dd93abfe7d24efdaeeff3f74dabd6a808d"
+  }
+]

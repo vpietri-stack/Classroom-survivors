@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Up 3 · Unit 4 · Plants</title>
+<link rel="stylesheet" href="interactive_notes_poc.css?v=2026-11-03a">
+<link rel="stylesheet" href="pu3_u2_food.css?v=3">
+<link rel="stylesheet" href="pu3_u4_p50_plants.css?v=1">
+<script defer src="pu3_u4_p50_plants_lesson.js?v=2"></script>
+<script defer src="pu3_u4_p50_plants_reader.js?v=2"></script>
+<script defer src="notes_speech.js?v=2026-12-17a"></script>
+<body>
+<header class="toolbar">
+ <div class="toolbar-title"><span>Power Up 3 · Unit 4 · pp. 50–51</span><b>Plants · 植物</b></div>
+ <nav aria-label="预习目录"><a href="#coreWords">1. 核心词汇</a><a href="#words">2. 阅读词汇</a><a href="#article">3. 课文点读</a></nav>
+ <p>点击图片中的单词或课文中的句子，听发音并查看中文释义。</p>
+</header>
+<main>
+ <section id="coreWords"><h2>1. Parts of a plant · 核心词汇</h2><div id="corePoster"></div></section>
+ <section id="words"><h2>2. 阅读词汇</h2><h3>p. 50 · How plants grow</h3><div id="cards50" class="cards"></div><h3>p. 51 · Carnivorous plants</h3><div id="cards51" class="cards"></div></section>
+ <section id="article"><h2>3. 课文点读</h2><div id="parts"></div></section>
+ <div class="reader-study-action"><button type="button" id="reader-study-start">返回预习笔记</button></div>
+</main>
+<aside id="food-player" class="player food-player" aria-label="阅读和听力面板" hidden>
+ <div class="food-selection"><p id="nowPlaying" lang="en"></p><button type="button" id="closePlayer" aria-label="关闭阅读面板">×</button></div>
+ <p id="food-translation"></p>
+ <div id="foodTerms" class="food-playback"></div>
+ <div id="foodChunks" class="food-playback" role="group" aria-label="分段听"></div>
+ <div class="food-playback">
+   <label>语速 <select id="speed"><option value="0.75">慢速</option><option value="1" selected>正常</option><option value="1.15">较快</option></select></label>
+   <button type="button" id="replay">再听整句</button><button type="button" id="stop">停止</button>
+   <small id="playerStatus" role="status"></small>
+ </div>
+</aside>
+</body>
+</html>

@@ -1,3 +1,7 @@
+## PU1 Unit 6 p.71 grammar preview
+
+Five tap-to-listen bilingual posters cover there is/are, some/any, singular and plural questions with short answers, and there/they're/their. The existing page 71 curriculum is unchanged. Start Study selects only page 71's assigned items and records completion against this preview, not the student's regular placement. Use the local synthetic student fixture on port 7623 for review.
+
 ## Act3 vocabulary and sentence audio
 
 Act3 Units 1–2 use book-specific Chinese glosses and illustrations where defined.
@@ -821,4 +825,15 @@ For illustrated previews in every course, use the approved PU3 Unit 9 pp. 109 an
 
 The existing preview library adds a current assignment section and a pending-count badge on the unchanged home button. Manual stable IDs are independent of regular placement. An assigned preview launches its own existing reader and page-specific Study; the selected runtime content is temporary and restored from the student placement on completion/exit. Finishing a detached preview records its own completion marker and SR outcomes, not the other preview or a forced regular placement advance. Article sessions keep their established isolated study data. Current Act3 retains its existing selector; detached Act3 uses page-only entries and its actual counts. Phonics special progression remains current-page-only in this candidate. Listen-only readers with no direct practice may be explicitly marked read without session credit; those with direct scoped practice complete after that practice.
 
-Review fixture: serve-quiet-review.cjs serves the genuine app with fictional in-memory profiles, loopback-only, with network connections restricted to the local origin. The available PU3 U9 p107 and p111 real previews demonstrate the feature; p110 has no authored preview. The existing real UI, not a simulated screen, is used. Candidate is not deployed. Legacy browser tests expecting automatic dialogs need migration before release.
+Review fixture: serve-quiet-review.cjs serves the genuine app with fictional in-memory profiles, loopback-only, with network connections restricted to the local origin. The available PU3 U9 p107 and p111 real previews demonstrate the feature; p110 now has its own authored preview (see below). The existing real UI, not a simulated screen, is used. Candidate is not deployed. Legacy browser tests expecting automatic dialogs need migration before release.
+
+### PU3 Unit 9 p.110: On Holiday
+
+The vocabulary preview reuses the three approved October v3 posters. The catalog entry is assignable separately from placement; Start Study draws five words and five sentence-based exercises from the existing p.110 bank only. The three additional existing study words (beach, sunglasses, over) remain in the assigned bank. No study records or content IDs were changed.
+
+### PU2 Unit 9 p.107: Feelings and opinions
+
+Approved four bilingual posters are a further visual quality benchmark alongside PU3 U9 pp.109 and 111. In paired adjective illustrations, teal cause and orange feeling cards share a scene, with an arrow, expressive consistent character identities, and separate audio for each form and example. Preview is assignable; its Start Study selects the existing p.107 bank only. The five adjective pairs and circus/acrobat/net/day trip extras are preview-only for now; the existing 11 vocabulary, 8 scrambles, 11 pairs, 6 missing-word boards and 8 find/fix items are unchanged.
+
+## PU3 Unit 4 pp. 50–51 Plants
+A separately authored large bilingual tomato-plant diagram introduces six core plant parts; 31 contextual article vocabulary cards follow, arranged by Pupil’s Book page. Design quality benchmark: approved botanical artwork Dec 23, 2026, featuring clear botanical forms, warm textured gouache, and accurate labels. Reader uses cropped Pupil’s Book text with per-sentence original audio (tracks 2.13/2.14), phrase playback and contextual Chinese. The first article title is not narrated on its track and uses the verified teacher-voice heading. The page-50 preview is assignable; the Start Study button opens isolated ArticleStudy with 37 recognition items and six scan-based gap-fill sections (25 answers) with original section audio. A student assigned this preview while on an earlier regular Study page completes only this preview; the placement and existing normal SR records remain unchanged. Page 50 has an empty regular item bank, and page 51 is the second half of the preview.

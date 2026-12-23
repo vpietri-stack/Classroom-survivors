@@ -1,0 +1,287 @@
+[
+  {
+    "source": "Sound of Text en-GB",
+    "id": "title",
+    "text": "On holiday",
+    "seconds": 1.44,
+    "sha256": "cdff6ca620bb943c488759c5f24ce94632f71f8f946b2af3058d41d371cee395"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-tour",
+    "text": "tour",
+    "seconds": 1.442,
+    "sha256": "f4c26eb0116343c99f7e0deac4335d52b80aeb1f27ec1b6a701da5df1ba5e3fa"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989591-KxiqG5BRuwKvQUSuEIOI",
+    "id": "sentence-tour",
+    "text": "We are on a tour of the city.",
+    "seconds": 2.351,
+    "sha256": "e6a4558da88fdf5a3c96a8cdb16cd40d3a4c300e520221e3af2f5f2756e65e14"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-tent",
+    "text": "tent",
+    "seconds": 1.37,
+    "sha256": "9c07f803d4cd9cf32bf097af618dd86dd68eb84ad15633697ae5666a7db70924"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989593-MjLtvfaD9WGW3fSRIRYP",
+    "id": "sentence-tent",
+    "text": "We're sleeping in a tent.",
+    "seconds": 2.299,
+    "sha256": "f0a235d5ddfe19e4c0a18722d3064b386d1770d1cbc5028e8f91921cddcc6eff"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-pyjamas",
+    "text": "pyjamas",
+    "seconds": 1.562,
+    "sha256": "2af01a19135852c4e529cd87521143ae5eda8c0459942b0a0f86492c228f1207"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989604-p6BXy5OeAwnzozqYkqgd",
+    "id": "sentence-pyjamas",
+    "text": "I'm wearing my blue pyjamas.",
+    "seconds": 1.959,
+    "sha256": "4c1595805b55c0e909504c92b7af11357fcc72c1ff77f1f55bfcfb283e3f82e8"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-trainers",
+    "text": "trainers",
+    "seconds": 1.704,
+    "sha256": "c23de58c416c65b42005f88716bc6228b5de506d4b2e7fcd6322cbcaf42f72bf"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989604-7vSUIEwL4JXcfw4ZwVUW",
+    "id": "sentence-trainers",
+    "text": "I'm running in my trainers.",
+    "seconds": 1.933,
+    "sha256": "c9e5c963417aa8dca3acfc4e9cc2206f7dd8e2c1fd5c51091e1fcaaf13cdef3a"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-suitcase",
+    "text": "suitcase",
+    "seconds": 1.562,
+    "sha256": "41686d38009951691fc1dbe9aafc19ac0a4eb892f03afa5fb54e8f0b977cd720"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989605-Moy9gySLXH5rxUPpjwQa",
+    "id": "sentence-suitcase",
+    "text": "My clothes are in the suitcase.",
+    "seconds": 2.351,
+    "sha256": "b579f406cc3a8c7160d7cc7aef927896c32d1901d4e68897e2e9dbe578b708d5"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "reused": "pu3_u6_p72_assets/audio/rucksack.mp3",
+    "id": "word-rucksack",
+    "text": "rucksack",
+    "seconds": 1.586,
+    "sha256": "09b8eea02557f5265114aa54c32341c6daca3edd442db13d14ecc658f7934946"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989607-l8hMKf3UgtATv0r7DeFx",
+    "id": "sentence-rucksack",
+    "text": "I'm putting a book in my rucksack.",
+    "seconds": 2.011,
+    "sha256": "9ff941fba92a49c6a28cdda8d8b3fd39fc1aa9034fdaca9023625e7a1f6d34c3"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-sandcastle",
+    "text": "sandcastle",
+    "seconds": 1.874,
+    "sha256": "815c034d201670a4b98c6a551d93faa769c3e53a05fad1eab7e123fbee34395c"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989607-kiJZDIZZNuzdUlQ2UnG1",
+    "id": "sentence-sandcastle",
+    "text": "I'm making a sandcastle with Dad.",
+    "seconds": 2.194,
+    "sha256": "01df0112a96e20071703e31aed830a412a2f4bb45bf73be9045b8c983c6859e7"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-postcard",
+    "text": "postcard",
+    "seconds": 1.514,
+    "sha256": "993264f3c5978c3bbaf9c8d34d4812b187a34ccca180d979a62a1ff2957cab57"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989608-dfS2CqBhsXywr1XW39Eg",
+    "id": "sentence-postcard",
+    "text": "I'm writing a postcard to Grandma.",
+    "seconds": 2.534,
+    "sha256": "1ed6a34ebc34dd99c853491a3dba10c646cc72a83764d94981182367f5ceaca1"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-view",
+    "text": "view",
+    "seconds": 1.322,
+    "sha256": "03d34292bbe4d2bd259dcd3874936fb1c777ea428b24e7fd67858c89f95f0e3f"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989609-1ABTGdk1NUqnEi4BZxYt",
+    "id": "sentence-view",
+    "text": "The view from the window is beautiful.",
+    "seconds": 2.429,
+    "sha256": "4414be612a4d88ae7f0389baf0c43a59f272949628043f9b5cc5c47510aea3da"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-stamp",
+    "text": "stamp",
+    "seconds": 1.586,
+    "sha256": "dd44b4171d64ee4b9cb4c4bdf461f4a6f3ae3e66402801e2b057c5476e4fd7dc"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989610-Wg8dWrAOx7N2VcKZwVMP",
+    "id": "sentence-stamp",
+    "text": "I'm putting a flower stamp on my postcard.",
+    "seconds": 4.232,
+    "sha256": "ad835e091522c4c8c028c3ed9f4a59c944b7c24d9afef655ea24f88cc590002e"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-pack",
+    "text": "pack",
+    "seconds": 1.322,
+    "sha256": "ffaeb8310e00bf5fb135ea4f5d4b62a0b129dfbbe44f78690bf805165c7f6e7e"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989736-KWw8gheEcc5ocsTcQMDF",
+    "id": "sentence-pack",
+    "text": "I'm packing my suitcase for a trip.",
+    "seconds": 2.194,
+    "sha256": "e6db313f054465aa7aa6f92f4979c204c0c3e0512745ec1e9c29d8833848aef6"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-forget",
+    "text": "forget",
+    "seconds": 1.37,
+    "sha256": "5ceb1742e53d4389a0f8422ccc64f6277251c614791400e8d9813c3227c8d6ff"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989611-SZtqgUXtVNZYd7WRHvkj",
+    "id": "sentence-forget",
+    "text": "I sometimes forget my hat.",
+    "seconds": 2.142,
+    "sha256": "fb4aa5d2eb51134c253fc093565a22a64dda5d8e70504b86bed910c784f6c428"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-remember",
+    "text": "remember",
+    "seconds": 1.451,
+    "sha256": "a7aabf975ef252585bf44b19a6e1ce03a1ac934130210015898193ea9156ab38"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989612-KhGaESFwGPWhMcwJ85eq",
+    "id": "sentence-remember",
+    "text": "I always remember to take my hat.",
+    "seconds": 2.194,
+    "sha256": "a7e0ff2d18fc36cf5ab90b59d7365b665a1f94cbc8645c59c41f9d1dfe9062a4"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "word-holiday",
+    "text": "holiday",
+    "seconds": 1.379,
+    "sha256": "987b5a29b7e95d93b59080980cc114962f7841021c2eb06e3ceb3280d9098063"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989613-5XpQYp5KaasWfOOpqE6g",
+    "id": "sentence-holiday",
+    "text": "We're going on holiday today.",
+    "seconds": 2.351,
+    "sha256": "cbeda0a46c1b9e1679f10bc963dc1c94c16b696fadaa02aa281300054301a6ab"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "phrase-go-on-holiday",
+    "text": "go on holiday",
+    "seconds": 1.175,
+    "sha256": "13f0ec2d2b41bf104db5e0e1df930ccc33b87696146c496246cd28cd0b27f7b0"
+  },
+  {
+    "source": "Youdao British English (type 1)",
+    "id": "phrase-be-on-holiday",
+    "text": "be on holiday",
+    "seconds": 1.872,
+    "sha256": "9e173e8768a6deab28438f840c2b5d57052cd2701b05bc38aeea939d57342c30"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1797989614-sVssqowC1RUcLWvVpAZp",
+    "id": "sentence-holiday-2",
+    "text": "We are on holiday by the sea.",
+    "seconds": 2.247,
+    "sha256": "36040c11f0694a2caa22b7f227b9333ad0cf992f989212e9bd4b697bdd4906e2"
+  }
+]

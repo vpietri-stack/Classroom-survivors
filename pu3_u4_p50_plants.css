@@ -1,0 +1,28 @@
+
+#corePoster{max-width:660px;margin-inline:auto}
+#corePoster .food-scan{overflow:hidden;border-radius:.75rem}
+#corePoster .food-hotspot.active{outline:3px solid #986708;background:#fff09d55}
+#words h3,.plant-page-heading{font-size:clamp(1rem,2.7vw,1.3rem);margin:.8rem 0 .4rem;color:#204d35}
+#words .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.55rem}
+#words .card{padding:.45rem}
+#words .card img{aspect-ratio:1.85;object-fit:contain;margin-bottom:.3rem;background:#fff9e9}
+#words .card span{text-align:center;overflow-wrap:anywhere}
+#words .card .food-en{font-size:clamp(.92rem,2.1vw,1rem);line-height:1.2}
+#words .card span:last-child{font-size:.86rem}
+#parts{max-width:740px}
+#parts .food-scan{overflow:hidden}
+#parts [data-section=roots-title]{max-width:620px}
+#parts [data-section=roots-intro],#parts [data-section=roots-food],#parts [data-section=roots-parts]{max-width:640px}
+#parts [data-section=venus],#parts [data-section=sundew]{max-width:650px}
+.plant-source-photo{display:block;max-width:min(100%,280px);width:100%;height:auto;border-radius:.55rem;margin-inline:auto}
+#parts .plant-page-heading{margin-top:1.2rem}
+@media(max-width:520px){#words .cards{grid-template-columns:repeat(2,minmax(0,1fr))} #words .card{min-height:0} #parts{gap:.35rem}.plant-source-photo{max-width:min(100%,188px)}}
+
+.plant-intro-mobile{display:none}
+@media(max-width:600px){
+ #parts [data-section=carnivorous-intro]>img,#parts [data-section=carnivorous-intro]>.food-hotspot{display:none}
+ .plant-intro-mobile{display:block;padding:.65rem;background:linear-gradient(110deg,#dbe3b8,#f8d885);color:#293b27}
+ .plant-intro-line{font:1.01rem/1.42 system-ui,sans-serif;border:0;background:transparent;padding:.18rem .22rem;margin:0;text-align:left;display:block;width:100%;color:inherit;border-radius:.2rem;cursor:pointer}
+ .plant-intro-title{font-weight:800;font-size:1.28rem;color:#b62424}
+ .plant-intro-line:is(.active,.reading-now,:hover,:focus-visible){outline:1px solid #95650b;background:#ffe29688}
+}

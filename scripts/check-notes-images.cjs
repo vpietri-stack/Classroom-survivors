@@ -64,6 +64,44 @@ function checkNotesImages() {
             checkArticleWebPs(note, context.window.KangarooStoryLesson, path.join(root, 'pu2_u5_p64_assets'));
             continue;
         }
+        if (note.id === 'pu3-u4-p50-plants') {
+            const context = {}; context.window = context;
+            vm.runInNewContext(fs.readFileSync(path.join(root, 'pu3_u4_p50_plants_lesson.js'), 'utf8'), context, { timeout: 1000 });
+            const lesson = context.PU3PlantLesson, assets = lesson.assets;
+            assert.equal(lesson.words.length, 37); assert.equal(lesson.core.sentences.length, 7);
+            const images = new Set(lesson.words.map(word => word.image));
+            images.add(assets + 'forest-photo.webp');
+            for (const section of [lesson.core, ...lesson.sections]) {
+                const file = assets + section.image; images.add(file);
+                const [w,h] = webpDimensions(fs.readFileSync(path.join(root,file)));
+                const [dw,dh] = section.dimensions;
+                assert.ok(w>=dw && h>=dh && Math.abs((w/h)/(dw/dh)-1)<0.015, file);
+                for (const cue of section.sentences) {
+                    assert.ok(cue.hotspots.length && cue.hotspots.every(([x,y,rw,rh]) => x>=0&&y>=0&&rw>0&&rh>0&&x+rw<=dw&&y+rh<=dh), cue.id);
+                }
+            }
+            assert.equal(lesson.studySections.length, 6);
+            for(const section of lesson.studySections) {
+                const file=assets+section.image; images.add(file);
+                const [w,h]=webpDimensions(fs.readFileSync(path.join(root,file)));
+                const [dw,dh]=section.dimensions;
+                assert.ok(Math.abs((w/h)/(dw/dh)-1)<0.015,file);
+                assert.equal(section.gaps.length,section.answers.length);
+                for(const group of section.gaps) assert.ok(group.length&&group.every(([x,y,rw,rh])=>x>=0&&y>=0&&rw>0&&rh>0&&x+rw<=dw&&y+rh<=dh),section.key);
+            }
+            let total = 0;
+            for (const file of images) {
+                const bytes = fs.readFileSync(path.join(root,file));webpDimensions(bytes);
+                assert.ok(bytes.length <= (file.includes('/vocab-') ? 100_000 : PAGE_LIMIT), file);
+                total += bytes.length;
+            }
+            assert.ok(total<=LESSON_LIMIT, note.id + ': lesson image budget');
+            for(const thumb of note.thumbs || []) {
+                const bytes=fs.readFileSync(path.join(root,thumb.src));webpDimensions(bytes);assert.ok(bytes.length<=PAGE_LIMIT,thumb.src);
+            }
+            console.log(note.id + ': ' + images.size + ' WebP images, ' + total + ' bytes');
+            continue;
+        }
         if (note.id === 'pu3-u2-p24-food') {
             const entries = JSON.parse(fs.readFileSync(path.join(root, 'pu3_u2_food.images.json'), 'utf8'));
             let total = 0;

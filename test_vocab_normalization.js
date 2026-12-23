@@ -31,8 +31,8 @@ includes('PU3', '3', '40', ['big - the biggest', 'beautiful - more beautiful tha
 includes('PU3', '4', '48', ['well - better than', 'badly - worse than', 'quickly - more quickly than']);
 const pu3Unit4PastPairs = ['sail - sailed', 'throw - threw', 'catch - caught', 'fish - fished', 'climb - climbed', 'bounce - bounced', 'hop - hopped', 'skip - skipped', 'kick - kicked', 'fly - flew'];
 includes('PU3', '4', '48', pu3Unit4PastPairs);
-assert.deepEqual(Array.from(sandbox.AVAILABLE_CONTENT.PU3['4']), [45, 47, 48, 54]);
-for (const [page, vocabCount, sentenceCount, pairCount] of [['45',9,0,0],['47',10,10,5],['48',18,11,5],['54',2,4,0]]) {
+assert.deepEqual(Array.from(sandbox.AVAILABLE_CONTENT.PU3['4']), [45, 47, 48, 50, 54]);
+for (const [page, vocabCount, sentenceCount, pairCount] of [['45',9,0,0],['47',10,10,5],['48',18,11,5],['50',0,0,0],['54',2,4,0]]) {
     const data = sandbox.TEACHING_CONTENT.PU3['4'][page];
     assert.deepEqual([data.vocab.length,data.sentences.length,data.sentencePairs.length], [vocabCount,sentenceCount,pairCount]);
     for (const value of [...data.vocab, ...data.sentences]) assert.match(translations[value] || '', /\p{Script=Han}/u, value);

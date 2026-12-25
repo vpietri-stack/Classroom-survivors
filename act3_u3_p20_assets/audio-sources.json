@@ -1,0 +1,265 @@
+{
+  "dialogue-one-sandbox": {
+    "expected": "There is one sandbox.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170353-S6GSfPWCKlObII05NWmg"
+  },
+  "study-my-one-jungle-gym": {
+    "expected": "My playground has one jungle gym.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170331-xBtKX41D3h34t4EG87B5"
+  },
+  "there-are": {
+    "expected": "there are",
+    "source": "Youdao British English (type 1)"
+  },
+  "dialogue-how-many-slides": {
+    "expected": "How many slides are there?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170348-DfzdI8FPiVsSLJor0Vw0"
+  },
+  "dialogue-my-two-slides": {
+    "expected": "My playground has two slides.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170355-wCpwHcZaS6z45toeAnQs"
+  },
+  "has": {
+    "expected": "has",
+    "source": "Youdao British English (type 1)"
+  },
+  "how-many": {
+    "expected": "how many",
+    "source": "Youdao British English (type 1)"
+  },
+  "study-one-sandbox": {
+    "expected": "There is one sandbox.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170326-dShFdL1247UDnrcF2yzy"
+  },
+  "swings": {
+    "expected": "swings",
+    "source": "Youdao British English (type 1)"
+  },
+  "dialogue-three-seesaws": {
+    "expected": "There are three seesaws.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170352-x211Re62XjaI0Ecgjpk8"
+  },
+  "study-my-two-slides": {
+    "expected": "My playground has two slides.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170311-x0OyYESIwMw72qTxTGxI"
+  },
+  "study-how-many-slides": {
+    "expected": "How many slides are there?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170311-htlbpT5DFwBZi41lHZ2i"
+  },
+  "rule-4": {
+    "expected": "My playground has one thing or more than one thing.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170351-aMdkv3A5ATwIbETHEbFP"
+  },
+  "study-how-many-seesaws": {
+    "expected": "How many seesaws are there?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170317-CIhcL8yUPQofJ2yVeLjg"
+  },
+  "title-4": {
+    "expected": "My playground has…",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170353-o0YOxQoW5l0bF3sUW3Wi"
+  },
+  "dialogue-how-many-sandboxes": {
+    "expected": "How many sandboxes are there?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170353-8Zp525jAas6wukWjQFnH"
+  },
+  "study-one-jungle-gym": {
+    "expected": "There is one jungle gym.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170329-0GIh9fQaUNsSZ5DyRCwj"
+  },
+  "dialogue-two-slides": {
+    "expected": "There are two slides.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170349-99LK06tApHDl8xG5GqoB"
+  },
+  "study-two-slides": {
+    "expected": "There are two slides.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170310-kUkdTq1vq7sfEhNIAiLP"
+  },
+  "dialogue-how-many-swings": {
+    "expected": "How many swings are there?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170354-hHcbbjq53DtbfiqHrBHD"
+  },
+  "study-two-swings": {
+    "expected": "There are two swings.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170318-TOHE2sfxH1hf1Yzjffdz"
+  },
+  "seesaws": {
+    "expected": "seesaws",
+    "source": "Youdao British English (type 1)"
+  },
+  "title-1": {
+    "expected": "There is. There are.",
+    "source": "Reused exact approved teacher title from PU1 Unit 6 p.71",
+    "file": "pu1_u6_p71_assets/audio/title-1.mp3"
+  },
+  "slides": {
+    "expected": "slides",
+    "source": "Youdao British English (type 1)"
+  },
+  "there-is": {
+    "expected": "there is",
+    "source": "Youdao British English (type 1)"
+  },
+  "dialogue-my-one-sandbox": {
+    "expected": "My playground has one sandbox.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170355-rewI5AOGU0pWGvAkT91F"
+  },
+  "study-three-seesaws": {
+    "expected": "There are three seesaws.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170320-1oKaMJuHmhNNxUonCAHH"
+  },
+  "dialogue-two-swings": {
+    "expected": "There are two swings.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170355-TU99zxOxVYWVm85Wf494"
+  },
+  "study-my-one-sandbox": {
+    "expected": "My playground has one sandbox.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170325-K3uD86M4jIqnvNmtjAu3"
+  },
+  "sandbox": {
+    "expected": "sandbox",
+    "source": "Youdao British English (type 1)"
+  },
+  "dialogue-my-one-jungle-gym": {
+    "expected": "My playground has one jungle gym.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170356-j8g260tbHcLM6bMasfOV"
+  },
+  "jungle-gym": {
+    "expected": "jungle gym",
+    "source": "Youdao British English (type 1)"
+  },
+  "rule-2": {
+    "expected": "How many are there?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170342-1hMzFAaMMlnUla6IEphS",
+    "edit": "Removed unwanted trailing speech after verified complete sentence.",
+    "trimSeconds": 1.72
+  },
+  "dialogue-how-many-seesaws": {
+    "expected": "How many seesaws are there?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170351-fSY0NbbfWYl2pNX8Jkn5"
+  },
+  "study-how-many-swings": {
+    "expected": "How many swings are there?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170317-ew6YJ4XCpjEni2P7QWMz",
+    "edit": "Removed unwanted trailing speech after verified complete sentence.",
+    "trimSeconds": 2.58
+  },
+  "study-how-many-sandboxes": {
+    "expected": "How many sandboxes are there?",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798170324-n9gYhRwXY5feqd0JEd8W",
+    "edit": "Removed unwanted trailing speech after verified complete sentence.",
+    "trimSeconds": 2.76
+  },
+  "rule-1-v2": {
+    "expected": "Use “there is” for one thing. Use “there are” for more than one.",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798171008-pWjw55OT4s8sHE8t76wi"
+  },
+  "tom-my-playground-has": {
+    "expected": "My playground has…",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798171004-74BdOPzeuiYzeBrGGp29"
+  },
+  "rule-3-v2": {
+    "expected": "How many are there? Use “there is” for one thing. Use “there are” for more than one.",
+    "source": "Concatenated the verified existing question and the newly checked teacher explanation",
+    "parts": [
+      "rule-2.mp3",
+      "rule-1-v2.mp3"
+    ]
+  }
+}

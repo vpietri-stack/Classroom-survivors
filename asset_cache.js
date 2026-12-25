@@ -64,6 +64,7 @@
     { prefix: 'images/vocab/', token: 'vocab-v1' },
     { prefix: 'media/act3/', token: 'act3-v1' },
     { prefix: 'act3_u2_p14_assets/', token: 'act3-u2-p14-v1' },
+    { prefix: 'act3_u3_p20_assets/', token: 'act3-u3-p20-preview-1' },
     { prefix: 'act3_u3_p19_assets/', token: 'act3-u3-p19-preview-1' },
     { prefix: 'act3_u3_p18_assets/', token: 'act3-u3-p18-pu-style' },
     { prefix: 'act3_u2_p13_assets/', token: 'act3-u2-p13-v1' },

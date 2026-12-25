@@ -691,7 +691,7 @@
         }
         if (note.book === 'Act3') {
             const page=TEACHING_CONTENT[note.book]?.[note.unit]?.[note.page];
-            const current=core.atPage(student)?.id===id;
+            const current=note.strictPageStudy!==true && core.atPage(student)?.id===id;
             // Preserve the existing current-page Act3 selection; detached assigned previews stay page-only.
             const words=current?getStudyContentSR(note.book,note.unit,note.page,'vocab',5):shuffleArray(Array.from(new Set(page?.vocab||[]))).slice(0,5);
             const sentences=current?getStudyContentSR(note.book,note.unit,note.page,'sentences',5):shuffleArray(Array.from(new Set(page?.sentences||[]))).slice(0,5);

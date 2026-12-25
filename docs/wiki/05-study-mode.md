@@ -2,6 +2,16 @@
 
 Five tap-to-listen bilingual posters cover there is/are, some/any, singular and plural questions with short answers, and there/they're/their. The existing page 71 curriculum is unchanged. Start Study selects only page 71's assigned items and records completion against this preview, not the student's regular placement. Use the local synthetic student fixture on port 7623 for review.
 
+## Act3 Unit 3 page 20 counting preview
+
+Page 20 introduces five illustrated vocabulary items and twelve translated
+counting sentence scrambles with the existing teacher recording path. The four
+posters use the ordinary tap-to-listen reader and distinct dialogue voices.
+The catalog entry explicitly selects five words and five sentences from page 20
+for both current-page and detached assigned preview Study; normal Study retains
+its existing spaced-review selection. Run node scripts/serve-act3-u3-p20-local.cjs
+for a loopback-only fixture with synthetic data.
+
 ## Act3 vocabulary and sentence audio
 
 Act3 Units 1–2 use book-specific Chinese glosses and illustrations where defined.

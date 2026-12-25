@@ -176,6 +176,23 @@ TEACHING_CONTENT["Act3"] = {
                 "I'm playing in the tube.",
                 "We're playing in the tube."
             ]
+        },
+        "20": {
+            vocab: ["sandbox","how many","there is","there are","has"],
+            sentences: [
+                "How many slides are there?",
+                "There are two slides.",
+                "My playground has two slides.",
+                "How many swings are there?",
+                "There are two swings.",
+                "How many seesaws are there?",
+                "There are three seesaws.",
+                "How many sandboxes are there?",
+                "There is one sandbox.",
+                "My playground has one sandbox.",
+                "There is one jungle gym.",
+                "My playground has one jungle gym."
+            ]
         }
     }
 };
@@ -183,7 +200,7 @@ TEACHING_CONTENT["Act3"] = {
 AVAILABLE_CONTENT["Act3"] = {
     "1": ["3", "4", "5", "6"],
     "2": ["11", "12", "13", "14"],
-    "3": ["18", "19"]
+    "3": ["18", "19", "20"]
 };
 
 const ACT3_ILLUSTRATED_WORDS = new Set([
@@ -194,7 +211,8 @@ const ACT3_ILLUSTRATED_WORDS = new Set([
     "glue stick", "no", "isn't", "color", "hello", "boys", "girls", "and", "meet", "thank you", "show",
     "playground", "swing", "slide", "seesaw", "jungle gym", "doing",
     "i'm", "i am", "we're", "we are", "playing", "on",
-    "having fun", "monkey bars", "merry-go-round", "tube", "in"
+    "having fun", "monkey bars", "merry-go-round", "tube", "in",
+    "sandbox", "how many", "there is", "there are", "has"
 ]);
 // Keep each revised image on its own cache version.
 const ACT3_ILLUSTRATION_VERSIONS = {
@@ -273,7 +291,26 @@ const ACT3_TRANSLATIONS = {
     "I'm playing on the tube.": "我在管道上面玩。",
     "We're playing on the tube.": "我们在管道上面玩。",
     "I'm playing in the tube.": "我在管道里面玩。",
-    "We're playing in the tube.": "我们在管道里面玩。"
+    "We're playing in the tube.": "我们在管道里面玩。",
+
+    // Unit 3, page 20 — counting playground equipment
+    "sandbox": "沙坑",
+    "how many": "多少（询问数量）",
+    "there is": "有（一个）",
+    "there are": "有（两个或更多）",
+    "has": "有（某人或某个地方拥有）",
+    "How many slides are there?": "有几个滑梯？",
+    "There are two slides.": "有两个滑梯。",
+    "My playground has two slides.": "我的游乐场有两个滑梯。",
+    "How many swings are there?": "有几个秋千？",
+    "There are two swings.": "有两个秋千。",
+    "How many seesaws are there?": "有几个跷跷板？",
+    "There are three seesaws.": "有三个跷跷板。",
+    "How many sandboxes are there?": "有几个沙坑？",
+    "There is one sandbox.": "有一个沙坑。",
+    "My playground has one sandbox.": "我的游乐场有一个沙坑。",
+    "There is one jungle gym.": "有一个攀爬架。",
+    "My playground has one jungle gym.": "我的游乐场有一个攀爬架。"
 };
 
 // Exact 0-based character indices of target letters for Act3 Rounds B (handwriting)
@@ -412,7 +449,14 @@ const ACT3_GAP_INDICES = {
     "monkey bars": [0, 3, 7],
     "merry-go-round": [0, 3, 6, 9],
     "tube": [0, 1],
-    "in": [0, 1]
+    "in": [0, 1],
+
+    // Page 20 (Unit 3, counting playground equipment)
+    "sandbox": [0, 4],
+    "how many": [0, 4, 6],
+    "there is": [0, 6],
+    "there are": [0, 6],
+    "has": [0, 1]
 };
 
 /**

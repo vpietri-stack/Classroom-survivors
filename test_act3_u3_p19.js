@@ -74,7 +74,7 @@ const server = http.createServer((req, res) => {
                 priorAudio: getAct3SentenceAudioPath("I'm playing on the swing.")
             };
         }, { vocab, sentences });
-        assert.deepEqual(result.available, ['18','19']);
+        assert.deepEqual(result.available, ['18','19','20']);
         assert.deepEqual(result.assigned.vocab, vocab);
         assert.deepEqual(result.assigned.sentences, sentences);
         assert.deepEqual(result.assigned.nonSpellingExercises, sentences.map(sentence => ({ type:'sentence-scramble', sentence })));
@@ -151,7 +151,7 @@ const server = http.createServer((req, res) => {
         const teacher = await context.newPage();
         await teacher.goto(origin + '/Classroom-survivors-preview/teacher_dashboard.html');
         await teacher.waitForFunction(() => Array.isArray(AVAILABLE_CONTENT?.Act3?.['3']));
-        assert.deepEqual(await teacher.evaluate(() => AVAILABLE_CONTENT.Act3['3']), ['18','19']);
+        assert.deepEqual(await teacher.evaluate(() => AVAILABLE_CONTENT.Act3['3']), ['18','19','20']);
         console.log('PASS browser: p19 is assignable, regular Study fills five slots, four vocab images decode, recognition offers three choices, and all eight translated scrambles render with Listen.');
     } finally {
         if (browser) await browser.close();

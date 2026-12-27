@@ -210,7 +210,7 @@ function _ensureIosKeepAlive() {
 // iOS also suspends AudioContexts when the tab/app backgrounds — resume on return
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        if (audioCtx && audioCtx.state === 'suspended') resumeSfx();
         if (window.BGM && typeof BGM.resumeCtx === 'function') BGM.resumeCtx();
     }
 });
@@ -222,7 +222,7 @@ document.addEventListener('visibilitychange', () => {
 // SFX audible but MUSIC never plays on iPad WeChat (fine in Safari + Android).
 // Cheap permanent capture listeners: on every tap, wake anything not running.
 function _unlockAllAudio() {
-    if (audioCtx && audioCtx.state !== 'running') { try { audioCtx.resume(); } catch (e) { } }
+    if (audioCtx && audioCtx.state !== 'running') resumeSfx();
     if (window.BGM && typeof BGM.resumeCtx === 'function') BGM.resumeCtx();
     _ensureIosKeepAlive();
 }
@@ -237,9 +237,18 @@ if (typeof WeixinJSBridge !== 'undefined' && WeixinJSBridge.invoke) {
     }, false);
 }
 
+function resumeSfx() {
+    try { audioCtx.resume()?.catch(() => {}); } catch (_) { /* Retry on the next gesture. */ }
+}
 function initAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!audioCtx) {
+        // A browser may lack Web Audio or refuse a new context. Prompts use
+        // HTML audio and practice must still work without sound effects.
+        const AudioEngine = window.AudioContext || window.webkitAudioContext;
+        if (!AudioEngine) return;
+        try { audioCtx = new AudioEngine(); } catch (_) { return; }
+    }
+    if (audioCtx.state === 'suspended') resumeSfx();
     sfxDest();          // ensure the SFX master gain exists (applies saved mute)
     syncSfxMuteIcon();
     _ensureIosKeepAlive(); // initAudio is always called from a user gesture

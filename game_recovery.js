@@ -53,6 +53,7 @@
                 if(action!=='complete') {
                     if(brandNew&&r.data.completed){remember(r.data.completed.runId);snapshot.knownCompletions=known.slice();}
                     if(!core.pending(snapshot,r.data.completed)||r.data.closedRunId===snapshot.runId) {
+                        w.PracticeSaveStatus?.end('game');
                         active=false;offer=null;action=null;GameRuntime.suspend();
                         document.getElementById('startScreen').classList.remove('hidden');restoreMenuContent();menu();return;
                     }
@@ -76,6 +77,7 @@
                 if(snapshot.runId!==sent.runId)return;
                 if(active&&w.GameRuntime)GameRuntime.suspend();active=false;offer=null;action=null;
                 document.getElementById('startScreen').classList.remove('hidden');restoreMenuContent();
+                w.PracticeSaveStatus?.end('game');
                 write({status:'completed',runId:sent.runId,known});menu();return;
             }
             if(!r.ok||r.data.enabled===false)throw Error('Backup unavailable');
@@ -84,6 +86,22 @@
             const saved=read();if(saved&&saved.runId===sent.runId){saved.version=version;saved.known=known.slice();if(saved.snapshot)saved.snapshot.knownCompletions=known.slice();write(saved);}
         }catch(_){if(ticket===generation)schedule(30000);}
         finally{busy=false;if(own()&&action&&!blocked&&!timer)schedule(active?undefined:0);}
+    }
+    function storeCheckpoint() {
+        const stored = write({status:'active',runId:snapshot.runId,snapshot,version,known});
+        w.PracticeSaveStatus?.checkpoint('game',snapshot,stored,retryCheckpoint);
+    }
+    function retryCheckpoint(run) {
+        if (!own() || snapshot?.runId !== run || !active && !offer) return;
+        // A paused page can outlive a later save by the same account.
+        // Retry is not permission to replace that tab's work or a completion.
+        const saved = read();
+        if (saved?.runId === run && (saved.status === 'completed' || saved.snapshot?.seq > snapshot.seq)) return;
+        if (saved?.runId && saved.runId !== run && saved.runId !== supersedes &&
+            (!saved.snapshot?.createdAt || saved.snapshot.createdAt >= snapshot.createdAt)) return;
+        if (active) capture();
+        else storeCheckpoint();
+        if (action && !blocked) schedule(0);
     }
     function capture() {
         if (!own() || !active || restoring || !w.GameRuntime || !GameRuntime.isActive()) return;
@@ -94,7 +112,7 @@
             const previousPosition = snapshot.state && snapshot.state.turn;
             const position = next.state.turn;
             snapshot = next; offer = next;
-            write({ status:'active', runId:next.runId, snapshot:next, version, known });
+            storeCheckpoint();
             if (!action) action = 'checkpoint';
             // Frequent input saves are local; remote writes are coalesced, at most once/5s.
             if (!busy && !timer) schedule(position !== previousPosition ? 200 : Math.max(200, 5000 - (Date.now() - lastSaved)));
@@ -103,6 +121,7 @@
     }
     function begin() {
         if (!own()) return;
+        w.PracticeSaveStatus?.end('game');
         choice++;closePrompt();handshake=true;brandNew=true;
         supersedes = offer && offer.runId || null;
         const runId = w.PracticeTelemetry && PracticeTelemetry.current() || 'game_' + uid();
@@ -124,6 +143,7 @@
     }
     function complete(event) {
         if (!own() || !snapshot || event.sessionType !== snapshot.game || !active) return;
+        w.PracticeSaveStatus?.end('game');
         remember(snapshot.runId); active = false; offer = null; action = 'complete';
         write({ status:'completed', runId:snapshot.runId, known:known.slice(), version });
         closePrompt(); restoreMenuContent(); menu(); schedule(0);
@@ -196,7 +216,7 @@
     }
     function observe() {
         if(observed)return;observed=true;
-        const defer=()=>{if(active)Promise.resolve().then(capture);};
+        const defer=e=>{if(active && !e?.target?.closest?.('[data-practice-save]'))Promise.resolve().then(capture);};
         ['click','keydown','input','pointerup','pointercancel'].forEach(name=>document.addEventListener(name,defer,true));
         ['spellingGame','wordRecGame','grammarGame','sentenceMatchGame','studyModeOverlay'].forEach(id=>{const area=document.getElementById(id);if(area)new MutationObserver(defer).observe(area,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','disabled','hidden']});});
         setInterval(()=>{if(active&&document.visibilityState!=='hidden')capture();},5000);
@@ -271,6 +291,7 @@
     function dismissChoice() { if (dialog) { choice++;closePrompt();afterOffer=null; } }
     function detach() {
         if(active)capture();active=false;generation++;choice++;closePrompt();clearTimeout(timer);timer=null;
+        w.PracticeSaveStatus?.end('game');
         if(w.GameRuntime&&GameRuntime.isActive())GameRuntime.suspend();
         // A completed or exited game may leave an old exercise overlay visible.
         // Do not let that orphaned UI intercept the next account's home buttons.

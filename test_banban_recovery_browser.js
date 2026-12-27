@@ -217,12 +217,14 @@ test('Study warns when neither a receipt nor a persistent copy exists, then reco
         STUDY_STATE.startTime=Date.now()-300000;
         await finishStudySession();
     },profile('pear'));
-    await page.getByText(/请先不要关闭/).waitFor();
+    const study = page.locator('#studyModeOverlay');
+    await study.getByText(/请先不要关闭/).waitFor();
+    assert.equal(await page.locator('[data-practice-save="home"]').isVisible(),false);
     assert.doesNotMatch(await page.locator('#studyModeOverlay').innerText(),/发图片/);
     assert.equal(await page.locator('#bb-study-report').isVisible(),false);
     assert.equal(await page.evaluate(()=>BanBanFeedback.snapshot().practice.completion),'queued');
     online=true;
-    await page.getByRole('button',{name:'重试保存'}).click();
+    await study.getByRole('button',{name:'重试保存'}).click();
     await page.getByText('本次学习记录已保存').waitFor();
     assert.match(await page.locator('#studyModeOverlay').innerText(),/发图片/);
     assert.equal(ids.size,1);

@@ -274,6 +274,7 @@ function queueSessionEvent(sessionType, data) {
     window.BanBanFeedback?.practice?.completion(event);
     if (window.StudyRecovery) StudyRecovery.complete(event);
     if (window.GameRecovery) GameRecovery.complete(event);
+    window.PracticeSaveStatus?.refresh(event);
     if (window.PracticeTelemetry) PracticeTelemetry.complete(sessionType);
     csPageHeartbeat({ sess: sessionType });
     if (authActiveUser) {
@@ -755,6 +756,7 @@ function confirmStudyReceipts(events) {
     try { updateConfirmedSessionUI(); } catch (error) { console.warn('Could not refresh save status', error); }
 }
 function updateConfirmedSessionUI() {
+    window.PracticeSaveStatus?.refresh();
     const targetText = getActiveTargetText();
     if (targetText) {
         for (const id of ['greeting-target-banner', 'study-target-text', 'gomoku-target-banner', 'uno-target-banner', 'vs-target-banner']) {
@@ -789,6 +791,7 @@ function clearSaveRetries() {
 }
 
 function resetSaveRecovery() {
+    window.PracticeSaveStatus?.reset();
     window.BanBanFeedback?.practice?.reset();
     clearSaveRetries();
     saveInFlight = null;
@@ -2135,6 +2138,7 @@ function finishLogin() {
     reloadAnalyticsQueueForActiveUser();
     window.BanBanFeedback?.practice?.reset(analyticsQueue);
     loadPersistedSR();
+    window.PracticeSaveStatus?.refresh();
     window.PreviewNotes?.remapPlacement(authActiveUser);
 
     // FIX #2: arm the pagehide/visibilitychange flush now that a student is

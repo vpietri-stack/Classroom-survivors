@@ -1481,10 +1481,14 @@ async function finishStudySession() {
         : `<p class="study-text-xl text-yellow-400 mb-8 font-bold">记得发图片在群里给Val看看！</p>`;
 
     const confirmed = typeof sessionSaveConfirmed === 'function' && sessionSaveConfirmed(completionId);
-    const localCopy = !confirmed && completionId && typeof loadPersistedAnalyticsQueue === 'function' &&
-        loadPersistedAnalyticsQueue().some(e => e?.type === 'session' && e.eventId === completionId);
-    const saveMessage = confirmed ? '本次学习记录已保存' : localCopy ? '练习已完成，学习记录还未确认保存。' :
-        '练习已完成，但记录暂时只能保留在这个页面。请先不要关闭，连接网络后重试保存。';
+    const waitingMessage = () => {
+        const localCopy = window.PracticeSaveStatus ? PracticeSaveStatus.localCopy(completionId) :
+            typeof loadPersistedAnalyticsQueue === 'function' &&
+            loadPersistedAnalyticsQueue().some(e => e?.type === 'session' && e.eventId === completionId);
+        return localCopy ? '练习已完成，学习记录还未确认保存。已保存在这台设备上。' :
+            '练习已完成，但记录暂时只能保留在这个页面。请先不要关闭，连接网络后重试保存。';
+    };
+    const saveMessage = confirmed ? '本次学习记录已保存' : waitingMessage();
     const progressHtml = completionId
         ? `<div data-study-save="${confirmed ? 'confirmed' : 'pending'}" class="mb-4"><p id="study-save-state" data-event-id="${completionId}" role="status">${saveMessage}</p>
             <button type="button" class="bb-feedback-action" data-retry-save ${confirmed ? 'hidden' : ''}>重试保存</button>
@@ -1511,8 +1515,13 @@ async function finishStudySession() {
         retry.disabled = true;
         retry.textContent = '正在保存…';
         try {
-            if (_offlineFallback) await retryOfflineLogin();
+            if (window.PracticeSaveStatus) await PracticeSaveStatus.retrySession(completionId);
+            else if (_offlineFallback) await retryOfflineLogin();
             else await flushAnalytics({ foreground: true });
+            if (completedUser === authActiveUser && !sessionSaveConfirmed(completionId) && retry.isConnected) {
+                const indicator = container.querySelector('#study-save-state');
+                if (indicator?.dataset.eventId === completionId) indicator.textContent = waitingMessage();
+            }
         } finally {
             retry.disabled = false;
             retry.textContent = '重试保存';

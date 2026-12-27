@@ -45,6 +45,13 @@ queries and progression through Study and Game. It uses synthetic permissions
 and a controlled worker. On Windows Playwright WebKit the denial test provides
 the missing AudioContext capability flag without allowing real capture.
 
+`test_practice_save_status_browser.js` runs with diagnostics off on a synthetic
+same-origin API. It covers full and denied storage, a missing or competing
+answer delta, a newer local run, keyboard and touch retry, profile isolation,
+a short landscape screen and unavailable audio effects. Repeat it with
+`BANBAN_WEBKIT=1`. Test touch scrolling, speaker output and app switching on
+real devices before release.
+
 ## Student startup coverage
 
 `test_banban_startup_recovery_browser.js` blocks groups of prerequisites,

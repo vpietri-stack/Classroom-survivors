@@ -4,3 +4,47 @@
 .study-resume-card>div{display:flex;flex-direction:column;gap:14px}.study-resume-card button{width:100%;font-size:19px;white-space:normal;padding:14px 16px;border-radius:12px;font-weight:700;min-height:52px}
 body.kid-friendly .study-resume-card{background:#fffaf1;color:#5d3f30;border:3px solid #efc987;box-shadow:0 14px 0 #b8864d55,0 24px 70px #0004}
 @media(max-width:360px){.study-resume-card{padding:22px 18px}.study-resume-card h2{font-size:23px}.study-resume-card p,.study-resume-card button{font-size:17px}}
+
+/* Progress belongs to the active account, independently of feedback opt-in. */
+[data-practice-save] {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:min(100%,32rem); margin:6px auto; padding:7px 10px; flex-shrink:0;
+    border:1px solid #f6b947; border-radius:12px; box-sizing:border-box;
+    color:#482804; background:#fff2d0; font:600 1rem/1.4 system-ui,"Microsoft YaHei",sans-serif;
+    overflow-wrap:anywhere; text-align:left; pointer-events:auto;
+}
+[data-practice-save] span { min-width:0 }
+[data-practice-save] button, [data-study-save] [data-retry-save] {
+    min-height:44px; min-width:44px; padding:8px 12px; border-radius:9px;
+    font:inherit; color:#fff; background:#62400a; border:1px solid #523606;
+    cursor:pointer; flex-shrink:0; white-space:normal; text-decoration:none;
+}
+[data-practice-save] button:focus, [data-study-save] [data-retry-save]:focus {
+    outline:3px solid #1685d1; outline-offset:2px;
+}
+[data-practice-save][data-state="confirmed"] { color:#143d2e; background:#e2f7ed; border-color:#62a88d }
+[data-practice-save][data-state="local"] { color:#142f4c; background:#e5f1ff; border-color:#87b9dc }
+[data-practice-save] button[hidden], [data-study-save] button[hidden] { display:none !important }
+@media(max-width:360px) { [data-practice-save] { flex-wrap:wrap; font-size:.9375rem } }
+
+/* A vertically centred overflow can put Retry or Exit above scrollTop zero.
+   Old WebViews use flex-start. Modern engines keep the short card centred. */
+.overlay.has-practice-save {
+    justify-content:flex-start;
+    justify-content:safe center;
+    overflow-y:auto;
+    touch-action:pan-y;
+}
+#studyModeOverlay.has-practice-save { justify-content:flex-start }
+.overlay.has-practice-save > div { min-width:0; flex-shrink:0 }
+#gomokuScreen.has-practice-save > div { max-width:100% }
+#gomokuScreen.has-practice-save #gomoku-piece-stash { touch-action:none }
+@media(max-width:480px) {
+    .overlay.has-practice-save:not(#studyModeOverlay) { padding:10px; overflow-wrap:anywhere }
+    #gomokuScreen.has-practice-save > div:not([data-practice-save]),
+    #gomokuGameOverScreen.has-practice-save > div, #unoGameOverScreen.has-practice-save > div,
+    #gameOverScreen.has-practice-save > div, .has-practice-save #step-greeting { padding:12px }
+    .has-practice-save:not(#studyModeOverlay) .justify-between { flex-wrap:wrap; gap:4px }
+    .has-practice-save:not(#studyModeOverlay) .space-y-3 { padding:8px }
+    .has-practice-save:not(#studyModeOverlay) .game-btn { white-space:normal; max-width:100% }
+}

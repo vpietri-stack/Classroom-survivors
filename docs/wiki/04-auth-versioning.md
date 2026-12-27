@@ -202,6 +202,22 @@ retries even if later results raise `srSeq`. Acknowledging one snapshot leaves
 newer work pending. On login or reconnect, apply only newer pending changes
 over the server profile. See [Telemetry](14-telemetry.md#sr-delta-sync-why-the-completion-packet-is-a-few-kb).
 
+### Save notices during practice
+
+The student shell loads `practice_save_status.js` independently of optional
+diagnostics. A failed Study, UNO or Gomoku checkpoint adds a Chinese warning
+with Retry inside the activity and on Home. The active retry captures current
+work. A paused retry checks for a newer local run first. Success here means
+the device accepted a checkpoint, with no promise about server credit or future
+browser eviction. Effects can be unavailable and practice must still advance.
+
+Completion uses the existing event ID and the active account. Pending game
+results and Home use the same session receipt as Study. A saved session with
+a missing or mismatched pending answer delta still gets the keep-open warning.
+Retry reuses the event, retries local storage and foreground delivery, and
+leaves the warning in place if saving fails. Reset clears the previous
+profile's notices. Only acknowledged sessions count toward the target.
+
 ## 4. 2026-08 session-refresh saga (root cause → fix history)
 
 Student referenced in repo docs by a database handle (real name withheld here) — iPad, iOS 26,

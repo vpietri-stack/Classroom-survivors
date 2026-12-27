@@ -116,9 +116,11 @@ function resetInMemorySessionState() {
     try {
         srPendingState = null;
         srIncrementSession = false;
+        if (typeof srIncrementSeq !== 'undefined') srIncrementSeq = 0;
         srPendingSeq = 0;
         srPendingDelta = null;
         srPendingIsDelta = false;
+        srPendingNeedsRebase = false;
         confirmedSrSeq = 0;
         analyticsQueue = [];
         if (typeof analyticsFlushTimer !== 'undefined' && analyticsFlushTimer) {
@@ -171,7 +173,18 @@ function migrateScopedKey(base) {
             localStorage.removeItem(base);
         }
         return scoped;
-    } catch { return base; }
+    } catch { return scopedKey(base); }
+}
+
+// The state write and its sequence are one storage operation. Keep the
+// companion keys for old tabs, but a quota error between writes must not
+// make the current update disappear or let an old reply erase it.
+var srPendingNeedsRebase = false;
+function storedPendingSrSeq(stateKey, seqKey) {
+    const raw = localStorage.getItem(stateKey);
+    const state = raw && JSON.parse(raw);
+    if (state?.__srDelta && Number.isSafeInteger(state.seq) && state.seq > 0) return state.seq;
+    return Number(localStorage.getItem(seqKey)) || 0;
 }
 
 function persistPendingSR() {
@@ -179,9 +192,19 @@ function persistPendingSR() {
         const K = migrateScopedKey(PERSISTED_SR_KEY);
         const KI = migrateScopedKey(PERSISTED_SR_INCR_KEY);
         const KS = migrateScopedKey(PERSISTED_SR_SEQ_KEY);
-        if (Number(localStorage.getItem(KS)) > (srPendingSeq || confirmedSrSeq || 0)) return;
+        if (storedPendingSrSeq(K, KS) > (srPendingSeq || confirmedSrSeq || 0)) return false;
         if (srPendingState) {
-            localStorage.setItem(K, JSON.stringify(srPendingState));
+            // Keep the wire delta on disk, too. A reload must not turn it
+            // into a full replacement of a newer server profile.
+            // A still-cached login script has no separate increment ID.
+            const increment = typeof srIncrementSeq !== 'undefined' && srIncrementSeq || srPendingSeq;
+            const value = srPendingIsDelta && srPendingDelta
+                ? { __srDelta: true, seq: srPendingSeq, delta: srPendingDelta,
+                    needsRebase: srPendingNeedsRebase || undefined,
+                    sessionCount: authActiveUser?.sessionCount,
+                    incrementSeq: srIncrementSession ? increment : 0 }
+                : srPendingState;
+            localStorage.setItem(K, JSON.stringify(value));
         } else {
             localStorage.removeItem(K);
         }
@@ -206,32 +229,75 @@ function persistConfirmedSrSeq() {
     } catch { /* non-fatal */ }
 }
 
+// Reconcile with the profile returned by login (including offline recovery).
+// A server watermark at or beyond the local update wins.
+function rebasePendingSR(localSessionCount, verifiedProfile = true) {
+    if (!authActiveUser) return;
+    const serverSeq = Number(authActiveUser.srSeq) || 0;
+    confirmedSrSeq = Math.max(confirmedSrSeq || 0, serverSeq);
+    if (!srPendingState) return;
+    if (srPendingSeq && srPendingSeq <= confirmedSrSeq) {
+        clearPersistedSR(srPendingSeq);
+        srPendingState = srPendingDelta = null;
+        srPendingNeedsRebase = srPendingIsDelta = srIncrementSession = false;
+        if (typeof srIncrementSeq !== 'undefined') srIncrementSeq = 0;
+        srPendingSeq = 0;
+        return;
+    }
+    // Older clients persisted a full snapshot even when the wire update
+    // touched one key. A missing key there must not erase a server result.
+    if ((!srPendingIsDelta || srPendingNeedsRebase) && srPendingSeq && typeof mergeSRDelta === 'function') {
+        const snapshot = srPendingDelta || srPendingState;
+        if (!verifiedProfile) {
+            srPendingNeedsRebase = true;
+            // Let the student see pending practice offline. A cached profile
+            // cannot tell us which entries the server already has.
+            authActiveUser.srState = mergeSRDelta(authActiveUser.srState, snapshot);
+            if (Number.isSafeInteger(localSessionCount)) {
+                authActiveUser.sessionCount = Math.max(authActiveUser.sessionCount || 0, localSessionCount);
+            }
+            return;
+        }
+        const delta = {};
+        for (const type of ['vocab', 'sentences', 'sentencePairs']) {
+            const stored = authActiveUser.srState?.[type] || {};
+            delta[type] = Object.fromEntries(Object.entries(snapshot[type] || {})
+                .filter(([key, value]) => JSON.stringify(stored[key]) !== JSON.stringify(value)));
+        }
+        srPendingDelta = delta;
+        srPendingIsDelta = true;
+        srPendingNeedsRebase = false;
+    }
+    if (srPendingIsDelta && srPendingDelta && typeof mergeSRDelta === 'function') {
+        srPendingState = mergeSRDelta(authActiveUser.srState, srPendingDelta);
+        authActiveUser.srState = srPendingState;
+        if (Number.isSafeInteger(localSessionCount)) {
+            authActiveUser.sessionCount = Math.max(authActiveUser.sessionCount || 0, localSessionCount);
+        }
+    }
+}
+
 function loadPersistedSR() {
+    // Even a denied storage read cannot invalidate a verified server sequence.
+    confirmedSrSeq = Number(authActiveUser?.srSeq) || 0;
     try {
         const raw = localStorage.getItem(migrateScopedKey(PERSISTED_SR_KEY));
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            // Delta envelope (2026-09-16 quota guard): merge onto the cached
-            // full profile state if present, else hold the delta alone — the
-            // flush ships srPendingDelta either way.
-            if (parsed && parsed.__srDelta && parsed.delta) {
-                srPendingDelta = parsed.delta;
-                srPendingIsDelta = true;
-                try {
-                    const saved = JSON.parse(localStorage.getItem('savedUsers') || '[]');
-                    const me = saved.find(u => authActiveUser && u.id === authActiveUser.id);
-                    const base = (me && me.srState) || ((typeof authActiveUser !== 'undefined' && authActiveUser && authActiveUser.srState) || {});
-                    srPendingState = (typeof mergeSRDelta === 'function') ? mergeSRDelta(base, parsed.delta) : parsed.delta;
-                } catch { srPendingState = parsed.delta; }
-            } else {
-                srPendingState = parsed;
-            }
+        const parsed = raw ? JSON.parse(raw) : null;
+        const isDelta = !!(parsed?.__srDelta && parsed.delta);
+        srPendingDelta = isDelta ? parsed.delta : null;
+        srPendingIsDelta = isDelta;
+        srPendingState = isDelta ? parsed.delta : parsed;
+        srPendingNeedsRebase = isDelta && !!parsed.needsRebase;
+        const complete = isDelta && Number.isSafeInteger(parsed.seq) && parsed.seq > 0;
+        srPendingSeq = complete ? parsed.seq : parseInt(localStorage.getItem(migrateScopedKey(PERSISTED_SR_SEQ_KEY)), 10) || 0;
+        srIncrementSession = complete ? parsed.incrementSeq > 0 :
+            localStorage.getItem(migrateScopedKey(PERSISTED_SR_INCR_KEY)) === '1';
+        if (typeof srIncrementSeq !== 'undefined') {
+            srIncrementSeq = srIncrementSession ? (parsed?.incrementSeq || srPendingSeq) : 0;
         }
-        if (localStorage.getItem(migrateScopedKey(PERSISTED_SR_INCR_KEY)) === '1') srIncrementSession = true;
-        const seq = parseInt(localStorage.getItem(migrateScopedKey(PERSISTED_SR_SEQ_KEY)) || '0', 10);
-        if (seq) srPendingSeq = seq;
-        const conf = parseInt(localStorage.getItem(migrateScopedKey(CONFIRMED_SR_SEQ_KEY)) || '0', 10);
-        if (conf) confirmedSrSeq = conf;
+        confirmedSrSeq = Math.max(confirmedSrSeq, parseInt(localStorage.getItem(migrateScopedKey(CONFIRMED_SR_SEQ_KEY)), 10) || 0);
+        rebasePendingSR(isDelta ? parsed.sessionCount : undefined,
+            typeof _offlineFallback === 'undefined' || !_offlineFallback);
     } catch { /* non-fatal */ }
 }
 
@@ -239,7 +305,7 @@ function clearPersistedSR(acknowledgedSeq) {
     try {
         // A successful older save may arrive after another tab has already
         // persisted its next practice update. Only clear the one we sent.
-        if (acknowledgedSeq && Number(localStorage.getItem(scopedKey(PERSISTED_SR_SEQ_KEY))) > acknowledgedSeq) return;
+        if (acknowledgedSeq && storedPendingSrSeq(scopedKey(PERSISTED_SR_KEY), scopedKey(PERSISTED_SR_SEQ_KEY)) > acknowledgedSeq) return;
         localStorage.removeItem(scopedKey(PERSISTED_SR_KEY));
         localStorage.removeItem(scopedKey(PERSISTED_SR_INCR_KEY));
         localStorage.removeItem(scopedKey(PERSISTED_SR_SEQ_KEY));

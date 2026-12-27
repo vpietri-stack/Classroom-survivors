@@ -9,7 +9,13 @@ const container = {
     read: async () => ({ resource:structuredClone(stored) }),
     replace: async (value, options) => {
       writes++;
-      if (race) { race=false;stored._etag='2';stored.otherField='preserved';throw Object.assign(new Error('etag race'),{code:412}); }
+      if (race) {
+        if (race === 'same') stored = structuredClone(value); // another request already wrote this packet
+        race = false;
+        stored._etag = String(Number(stored._etag) + 1);
+        stored.otherField = 'preserved';
+        throw Object.assign(new Error('etag race'), {code:412});
+      }
       assert.equal(options.accessCondition.condition,stored._etag);
       stored=structuredClone(value); stored._etag=String(Number(stored._etag)+1); return { requestCharge:1 };
     }
@@ -79,5 +85,14 @@ async function save(events,extra={}) {
   const circusCount=stored.sessionCount;
   await save([circusEvent],{srState:{vocab:{}},srSeq:6,srDelta:true,incrementSession:true});
   ok(stored.sessionCount===circusCount,'Circus Child retry does not double-credit Study');
+  const before = stored.sessionCount;
+  race = 'same';
+  response = await save([{...event, eventId:'same-packet'}], {
+    srState:{vocab:{bridge:{lastResult:'failure'}}}, srDelta:true, srSeq:7, srIncrementSeq:7, incrementSession:true
+  });
+  ok(response.status===200 && response.jsonBody.duplicateEventIds.includes('same-packet') &&
+      stored.sessionCount===before+1 && response.jsonBody.sessionCount===stored.sessionCount,
+      'the concurrent winner is counted once');
+  ok(response.jsonBody.srApplied===false, 'ETag retry must report the committed attempt, not the rejected write');
   console.log(checks+' preview-note API checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

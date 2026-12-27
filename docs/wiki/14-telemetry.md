@@ -121,12 +121,12 @@ Every rule here exists because an *unbounded* queue turns a save failure into a 
 
 The fix ships a delta, not the state:
 
-- `extractSRDelta(fullState, currentSession)` (sr_engine.js) keeps only entries with `lastSession === currentSession` — exactly the items touched this session.
-- `finalizeSession` sets `srPendingDelta` + `srPendingIsDelta = true`. The **in-memory and persisted full state stay complete** (the next session in this page-load and the SR selector both need it); only the **wire payload** shrinks.
+- `extractSRDelta(fullState, currentSession, prior)` keeps only updated records on that counter. Several sessions may share one counter. Omit the prior state only for legacy callers.
+- `finalizeSession` combines the newly touched keys with any pending delta. The selector keeps its full in-memory state. The pending record on disk stores the compact delta and its counter metadata.
 - `flushAnalytics` sends `body.srState = srWire` plus `body.srDelta = true`. **Absent flag = legacy full replace**, so an old client against a new server still works — the change is additive on both ends.
 - Server-side, `saveAnalytics` merges the delta onto the stored doc by key-overwrite across `vocab`/`sentences`/`sentencePairs` (inlining the same semantics as client `mergeSRDelta`, since that helper lives client-side).
-- On a failed/restore path the delta is restored alongside `srPendingState` (`srPendingDelta = srWire; srPendingIsDelta = srIsDelta`) so a retry ships the same delta rather than falling back to the oversized full state.
-- Quota guard: when localStorage is near-full, the persisted pending-SR entry is stored as a **delta envelope** (`{__srDelta: true, delta}`); `loadPersistedSR` merges it onto the cached full profile state if available, else holds the delta alone.
+- The client retains the delta until its sequence is acknowledged. A reload rebases remaining changes on the returned profile. A later packet carrying an earlier daily increment retains the original `srIncrementSeq`.
+- Persist the delta and its sequence and increment metadata in a single write. Older tabs can read the companion keys. If the state itself cannot be written, keep the current tab open until an upload succeeds.
 
 ## Crash/kill forensics (client side)
 

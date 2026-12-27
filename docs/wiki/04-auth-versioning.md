@@ -186,19 +186,21 @@ The Study card's retry resends existing event IDs without finalizing again.
 
 **Ack discipline (2026-09-03a, "Doris silent-200")** — `flushAnalytics` drains the
 persisted queue only when the response's `addedEventIds` ∪ `duplicateEventIds` accounts for
-**every** shipped `eventId`. A silent or partial 200 keeps the queue and restores
-`srPendingState` (plus `srPendingDelta`/`srPendingIsDelta`, so the retry ships the same *delta*
-rather than falling back to the oversized full state) so the next login beacon re-ships (server
-de-dup keeps it idempotent). The contract is encoded in `test_session_flush_deadline.js` (688
-lines): its `fetchStub` echoes the ack contract, and blocks assert full-ack drains / silent-200
+**every** shipped `eventId`. Modern replies must also echo the sent SR sequence.
+An event-only legacy receipt omits both SR fields and cannot advance the
+watermark. A silent, mismatched or partial 200 leaves the events and pending SR
+delta available for retry. Later practice can add to the delta while a save is in flight.
+The contract is encoded in `test_session_flush_deadline.js` and
+`test_banban_pending_progress_browser.js`. These cover full-ack drains / silent-200
 keeps the queue / partial-ack keeps the queue / restart diagnostics carry the device signature
 (`csPageHeartbeat` → `pageState.dev`, e.g. `iPhone|tp5|wx`).
 
-SR state rides the same flush: `finalizeSession()` (:106) computes the new `srState`, persists it
-(`persistPendingSR`, `csPendingSRState_<id>`/`csPendingSRIncrement_<id>`), and the flush body
-carries `srState` + `srSeq` + `srDelta:true` + optional `incrementSession` (once-per-day advance,
-`hasAdvancedSRSessionToday`). The full state stays in memory/localStorage; only the wire payload is
-a delta — see [Telemetry](14-telemetry.md#sr-delta-sync-why-the-completion-packet-is-a-few-kb).
+The selector uses the full in-memory SR state. A save carries the unacknowledged
+changes as `srState` with `srDelta: true` and a monotonic `srSeq`. When a daily
+advance is pending, `srIncrementSeq` identifies the original increment across
+retries even if later results raise `srSeq`. Acknowledging one snapshot leaves
+newer work pending. On login or reconnect, apply only newer pending changes
+over the server profile. See [Telemetry](14-telemetry.md#sr-delta-sync-why-the-completion-packet-is-a-few-kb).
 
 ## 4. 2026-08 session-refresh saga (root cause → fix history)
 

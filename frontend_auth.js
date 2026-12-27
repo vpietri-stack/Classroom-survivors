@@ -75,6 +75,7 @@ var isTestMode = false;
 // --- SR STATE (set on login, finalised at session end) ---
 var srPendingState = null;       // computed new srState waiting for the next flush
 var srIncrementSession = false;  // whether this flush should increment sessionCount
+var srIncrementSeq = 0;         // first update that requested the pending daily increment
 var srPendingSeq = 0;            // monotonic seq tagging the pending SR update (2026-09-10)
 var confirmedSrSeq = 0;          // highest server-confirmed srSeq (persisted)
 var srPendingDelta = null;       // wire payload: session delta (2026-09-16); null = fall back to full state
@@ -150,9 +151,11 @@ function finalizeSession(sessionResults, shouldIncrementSession = true, studyRun
 
     // Eagerly update in-memory user so the next session in the same page-load gets fresh data
     authActiveUser.srState = newSRState;
+    const nextSeq = Math.max(Date.now(), srPendingSeq + 1, confirmedSrSeq + 1);
     if (shouldIncrementSession && !hasAdvancedSRSessionToday()) {
         authActiveUser.sessionCount = currentSession + 1;
         srIncrementSession = true;
+        srIncrementSeq = nextSeq;
         markSRSessionAdvancedToday();
     }
 
@@ -161,17 +164,20 @@ function finalizeSession(sessionResults, shouldIncrementSession = true, studyRun
     // this session touched (lastSession === currentSession), not the full
     // state. A 65KB full-state packet exceeds Chromium's ~64KB keepalive cap
     // and EVERY flush fails. The server merges the delta onto stored state.
-    // The in-memory + persisted full state stays complete (next session in
-    // this page-load and the selector need it); only the WIRE payload is a
-    // delta, flagged so the server knows to merge, not replace.
+    // Keep unacknowledged results across sessions, including a save still
+    // in flight. Newer outcomes win only for keys actually touched again.
+    const pending = srPendingSeq > confirmedSrSeq && srPendingState
+        ? (srPendingIsDelta && srPendingDelta) || srPendingState : null;
+    if (srIncrementSession && !srIncrementSeq) srIncrementSeq = srPendingSeq || nextSeq;
     srPendingState = newSRState;
     srPendingIsDelta = true;
     try {
         const delta = (typeof extractSRDelta === 'function')
-            ? extractSRDelta(newSRState, currentSession) : newSRState;
-        srPendingDelta = delta;
+            ? extractSRDelta(newSRState, currentSession, currentSRState) : newSRState;
+        srPendingDelta = pending && typeof mergeSRDelta === 'function'
+            ? mergeSRDelta(pending, delta) : delta;
     } catch { srPendingDelta = newSRState; }
-    srPendingSeq = Date.now(); // monotonic tag: server applies each seq at most once (2026-09-10)
+    srPendingSeq = nextSeq;
     if (typeof persistPendingSR === 'function') persistPendingSR(); // survive app-kill between here and successful flush
 
     // Check if we need to auto-advance the page
@@ -653,7 +659,10 @@ async function flushAnalyticsViaBeacon() {
         body.srState = srPendingIsDelta && srPendingDelta ? srPendingDelta : srPayload;
         body.srSeq = srPendingSeq;
         if (srPendingIsDelta && srPendingDelta) body.srDelta = true;
-        if (incrementSession) body.incrementSession = true;
+        if (incrementSession) {
+            body.incrementSession = true;
+            body.srIncrementSeq = srIncrementSeq || body.srSeq;
+        }
     }
 
     const token = getSessionToken();
@@ -855,19 +864,25 @@ async function sendAnalyticsBatch(opts) {
     const batch = analyticsQueue.slice(0, MAX_BATCH);
     const events = [...batch];
 
-    // Capture and clear pending SR update
+    // Snapshot without consuming. A second session may finish during this request.
     const srPayload = srPendingState;
     const incrementSession = srIncrementSession;
     const srSeqAtSend = srPendingSeq;
     // Wire payload: the session delta when available (few KB), else the full
-    // state (legacy path). The full state stays in srPayload for restore.
+    // state (legacy path). A retry keeps the same increment identity.
     const srWire = (srPendingIsDelta && srPendingDelta) ? srPendingDelta : srPayload;
     const srIsDelta = !!(srPendingIsDelta && srPendingDelta);
-    srPendingState = null;
-    srIncrementSession = false;
-    srPendingSeq = 0;
-    srPendingDelta = null;
-    srPendingIsDelta = false;
+    function discardSentSR() {
+        if (srPendingSeq !== srSeqAtSend) return;
+        srPendingState = null;
+        srIncrementSession = false;
+        srIncrementSeq = 0;
+        srPendingSeq = 0;
+        srPendingDelta = null;
+        srPendingIsDelta = false;
+        if (srSeqAtSend && typeof clearPersistedSR === 'function') clearPersistedSR(srSeqAtSend);
+        else if (typeof persistPendingSR === 'function') persistPendingSR();
+    }
 
     // SR rides ONLY when newer than server-confirmed (2026-09-10, Doris
     // stuck-flag fix): an obsolete pending update is dropped locally instead
@@ -876,14 +891,17 @@ async function sendAnalyticsBatch(opts) {
     // sending increment without its state is what double-counted across
     // beacon+fetch duplicates.
     const sendSr = !!(srPayload && srSeqAtSend && srSeqAtSend > (confirmedSrSeq || 0));
-    if (!sendSr && (srPayload || incrementSession)) persistPendingSR();
+    if (!sendSr && (srPayload || incrementSession)) discardSentSR();
 
     const body = { studentId: authActiveUser.id, events };
     if (sendSr) {
         body.srState = srWire;
         body.srSeq = srSeqAtSend;
         if (srIsDelta) body.srDelta = true; // server merges; absent = legacy full replace
-        if (incrementSession) body.incrementSession = true;
+        if (incrementSession) {
+            body.incrementSession = true;
+            body.srIncrementSeq = srIncrementSeq || body.srSeq;
+        }
     }
 
     let batchId, reachedHttp = false, shrunkWithoutSr = false, requestTimer;
@@ -953,10 +971,6 @@ async function sendAnalyticsBatch(opts) {
                 if (authActiveUser !== ownerAtSend) return;
                 if (controller?.signal.aborted) throw new Error('Save timed out during sign-in recovery');
                 if (relogged) {
-                    // Restore pending SR state for the retry, then re-flush.
-                    if (srPayload && !srPendingState) { srPendingState = srPayload; srPendingSeq = srSeqAtSend; srPendingDelta = srWire; srPendingIsDelta = srIsDelta; }
-                    if (incrementSession) srIncrementSession = true;
-                    if (typeof persistPendingSR === 'function') persistPendingSR();
                     return await sendAnalyticsBatch({ ...opts, _retried: true });
                 }
             }
@@ -985,16 +999,17 @@ async function sendAnalyticsBatch(opts) {
             ...(Array.isArray(resBody?.addedEventIds) ? resBody.addedEventIds : []),
             ...(Array.isArray(resBody?.duplicateEventIds) ? resBody.duplicateEventIds : [])
         ]);
-        const accounted = events.every(e => !e.eventId || acked.has(e.eventId));
+        // The API echoes the sent sequence, including for duplicates. A reply
+        // for a different update cannot advance this owner's watermark.
+        // Older event-only receipts omitted both SR fields.
+        const srSent = sendSr && !shrunkWithoutSr;
+        const legacyReceipt = resBody && resBody.srApplied === undefined && resBody.srSeq === undefined;
+        const matchingReceipt = srSent && resBody?.srSeq === srSeqAtSend;
+        const accounted = (!srSent || matchingReceipt || legacyReceipt) &&
+            events.every(e => !e.eventId || acked.has(e.eventId));
         window.BanBanFeedback?.mark(accounted ? 'save-ack-complete' : 'save-ack-incomplete');
         window.BanBanFeedback?.issue('save', !accounted);
         if (window.ClientDiagnostics) ClientDiagnostics.record('network', 'progress-ack: ' + acked.size + '/' + events.length + ', complete=' + accounted);
-        // Confirm-then-clear (2026-09-10, Doris stuck-flag fix): on a fully
-        // acked flush the persisted SR flag clears and the confirmed watermark
-        // advances past any seq the server reports. A stale resend can never
-        // loop forever because the server only ever applies newer seqs
-        // (shouldApplySr) and the client drops anything at/below confirmed.
-        const srvSeq = (resBody && typeof resBody.srSeq === 'number') ? resBody.srSeq : null;
         if (typeof noteFlushNetworkSuccess === 'function') noteFlushNetworkSuccess();
         if (accounted) {
             clearSaveRetries();
@@ -1010,28 +1025,23 @@ async function sendAnalyticsBatch(opts) {
             if (analyticsQueue.length) scheduleAnalyticsFlush();
             // Confirmed (applied, obsolete, or legacy response): clear the
             // persisted flag and advance the confirmed watermark.
-            if (shrunkWithoutSr) {
-                if (!srPendingState) {
-                    srPendingState = srPayload; srPendingSeq = srSeqAtSend;
-                    srPendingDelta = srWire; srPendingIsDelta = srIsDelta;
+            if (srSent) {
+                // Older snapshots lack the count. A duplicate acknowledgement
+                // after a lost reply also carries the server's absolute count.
+                if (incrementSession && srPendingSeq === srSeqAtSend && matchingReceipt &&
+                    Number.isSafeInteger(resBody.sessionCount)) {
+                    ownerAtSend.sessionCount = Math.max(ownerAtSend.sessionCount || 0, resBody.sessionCount);
                 }
-                if (incrementSession) srIncrementSession = true;
-                persistPendingSR();
-            } else if (sendSr && !srPendingState && typeof clearPersistedSR === 'function') {
-                clearPersistedSR(srSeqAtSend);
+                discardSentSR();
             }
-            if (srvSeq !== null && srvSeq > (confirmedSrSeq || 0)) {
-                confirmedSrSeq = srvSeq;
+            if (matchingReceipt && srSeqAtSend > (confirmedSrSeq || 0)) {
+                confirmedSrSeq = srSeqAtSend;
                 if (typeof persistConfirmedSrSeq === 'function') persistConfirmedSrSeq();
             }
         } else {
             // Delivered-but-unacked: leave everything queued; the next login
             // beacon / debounce re-ships it and the server de-dups by eventId.
-            // SR pending state was consumed at the top of this function —
-            // restore it so the SR update rides the re-send too.
             console.warn('saveAnalytics 200 without full event ack — keeping queue for re-send');
-            if (srPayload && !srPendingState) { srPendingState = srPayload; srPendingSeq = srSeqAtSend; srPendingDelta = srWire; srPendingIsDelta = srIsDelta; }
-            if (incrementSession) srIncrementSession = true;
             const persisted = persistAnalyticsQueue();
             scheduleCompletionRetry(ownerAtSend);
             feedback?.evidence?.('save-result', {
@@ -1042,7 +1052,7 @@ async function sendAnalyticsBatch(opts) {
     } catch (e) {
         if (authActiveUser !== ownerAtSend) return;
         // Network threw (blocked/offline/timeout) — track the streak for the
-        // save-blocked banner, then re-queue + restore SR as before.
+        // save-blocked banner, then keep the batch and SR for retry.
         if (!reachedHttp) {
             preferForegroundSave = true;
             noteFlushNetworkFailure();
@@ -1053,8 +1063,6 @@ async function sendAnalyticsBatch(opts) {
         console.warn('Failed to flush analytics:', e);
         // The batch was only sliced, never removed. Copying it back here
         // duplicated every retry and could evict unrelated unsent work.
-        if (srPayload && !srPendingState) { srPendingState = srPayload; srPendingSeq = srSeqAtSend; srPendingDelta = srWire; srPendingIsDelta = srIsDelta; }
-        if (incrementSession) srIncrementSession = true;
         const persisted = persistAnalyticsQueue();
         window.BanBanFeedback?.evidence?.('save-result', {
             batch: batchId, result: 'retry-pending', queued: analyticsQueue.length, persisted
@@ -1206,7 +1214,7 @@ function csLastBreathBeacon(cause) {
         }
     } catch { sent = false; }
     if (!sent && typeof fetch === 'function') {
-        try { fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }); }
+        try { fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {}); }
         catch { /* truly offline at death — nothing more we can do */ }
     }
 }
@@ -1758,29 +1766,6 @@ async function loginWithProfile(user, clickedBtn) {
         if (response.ok) {
             const data = await readStudentLoginResponse(response);
             setSessionToken(data.token); // (c) persist session token
-            if (data.needsPasswordChange) {
-                // Edge case: admin reset password while user was logged out
-                authActiveUser = {
-                    id: data.id,
-                    login: user.login,
-                    name: data.fullName,
-                    avatar: data.avatar,
-                    role: data.role,
-                    classTime: data.classTime,
-                    book: data.book,
-                    unit: data.unit,
-                    page: data.page,
-                    password: user.password,
-                    analytics: data.analytics || [],
-                    teacher: data.teacher || null,
-                    vsPromoSeen: !!data.vsPromoSeen,
-                    previewAssignments: data.previewAssignments || [],
-                    previewNotes: data.previewNotes || {}
-                };
-                window.authLoading = false;
-                showChangePasswordScreen(data.fullName);
-                return;
-            }
             authActiveUser = {
                 id: data.id,
                 login: user.login,
@@ -1793,16 +1778,21 @@ async function loginWithProfile(user, clickedBtn) {
                 page: data.page,
                 password: user.password,
                 srState: data.srState || { vocab: {}, sentences: {}, sentencePairs: {} },
+                srSeq: data.srSeq || 0,
                 sessionCount: data.sessionCount || 0,
                 targets: data.targets || [],
                 analytics: data.analytics || [],
                 teacher: data.teacher || null,
                 vsPromoSeen: !!data.vsPromoSeen,
                 previewAssignments: data.previewAssignments || [],
-                    previewNotes: data.previewNotes || {}
+                previewNotes: data.previewNotes || {}
             };
-            
             window.authLoading = false;
+            if (data.needsPasswordChange) {
+                // Keep the same verified progress during an administrator reset.
+                showChangePasswordScreen(data.fullName);
+                return;
+            }
             saveUserToLocalAndStart(authActiveUser);
             return;
         }
@@ -1861,8 +1851,11 @@ async function retryOfflineLogin() {
             if (owner !== authActiveUser || owner.id !== data.id || !_offlineFallback) return;
             setSessionToken(data.token);
             // Merge fresh DB data into the active user
-            authActiveUser.srState = data.srState || authActiveUser.srState;
+            const localSessionCount = authActiveUser.sessionCount;
+            authActiveUser.srState = data.srState || { vocab: {}, sentences: {}, sentencePairs: {} };
             authActiveUser.sessionCount = data.sessionCount ?? authActiveUser.sessionCount;
+            authActiveUser.srSeq = data.srSeq || 0;
+            if (typeof rebasePendingSR === 'function') rebasePendingSR(localSessionCount);
             authActiveUser.targets = data.targets || authActiveUser.targets;
             authActiveUser.analytics = data.analytics || authActiveUser.analytics;
             _offlineFallback = false;
@@ -1977,6 +1970,7 @@ async function handleLoginSubmit() {
             page: data.page,
             password: passVal,
             srState: data.srState || { vocab: {}, sentences: {}, sentencePairs: {} },
+            srSeq: data.srSeq || 0,
             sessionCount: data.sessionCount || 0,
             targets: data.targets || [],
             analytics: data.analytics || [],
@@ -2581,9 +2575,10 @@ function checkAndAdvancePageIfAllOnCooldown() {
         // re-decided "stay". Persist the pending page alongside the SR state
         // so it survives app-kill AND re-applies on next login until the
         // server confirms it.
+        const advanceKey = 'csPendingPageAdvance_' + authActiveUser.id;
         const receipt = JSON.stringify({ book, unit, page, studentId: authActiveUser.id, from });
         try {
-            localStorage.setItem('csPendingPageAdvance', receipt);
+            localStorage.setItem(advanceKey, receipt);
         } catch { /* non-fatal */ }
 
         // Fire-and-forget update to backend
@@ -2597,7 +2592,7 @@ function checkAndAdvancePageIfAllOnCooldown() {
         }).then(res => {
             if (res && res.ok) {
                 try {
-                    if (localStorage.getItem('csPendingPageAdvance') === receipt) localStorage.removeItem('csPendingPageAdvance');
+                    if (localStorage.getItem(advanceKey) === receipt) localStorage.removeItem(advanceKey);
                 } catch { /* non-fatal */ }
             } else {
                 console.warn('auto page-advance not confirmed — will retry on next login');
@@ -2619,9 +2614,15 @@ function checkAndAdvancePageIfAllOnCooldown() {
  */
 function reapplyPendingPageAdvance() {
     try {
-        const raw = localStorage.getItem('csPendingPageAdvance');
-        if (!raw || !authActiveUser) return false;
+        if (!authActiveUser) return false;
+        const legacyKey = 'csPendingPageAdvance';
+        const scoped = legacyKey + '_' + authActiveUser.id;
+        const advanceKey = localStorage.getItem(scoped) ? scoped : legacyKey;
+        const raw = localStorage.getItem(advanceKey);
+        if (!raw) return false;
         const pending = JSON.parse(raw);
+        // A pre-upgrade receipt for a sibling must survive this login.
+        if (pending?.studentId && pending.studentId !== authActiveUser.id) return false;
         window.PreviewNotes?.remapPlacement(pending);
         if (!pending || !pending.book) return false;
         const samePage = (a, b) => a.book === b.book && String(a.unit) === String(b.unit) && String(a.page) === String(b.page);
@@ -2629,9 +2630,8 @@ function reapplyPendingPageAdvance() {
         const currentIndex = pages.findIndex(page => samePage(page, authActiveUser));
         const targetIndex = pages.findIndex(page => samePage(page, pending));
         const sameAssignment = !pending.from || samePage(pending.from, authActiveUser);
-        if ((pending.studentId && pending.studentId !== authActiveUser.id) ||
-            !sameAssignment || currentIndex < 0 || targetIndex <= currentIndex) {
-            localStorage.removeItem('csPendingPageAdvance');
+        if (!sameAssignment || currentIndex < 0 || targetIndex <= currentIndex) {
+            localStorage.removeItem(advanceKey);
             return false;
         }
         authActiveUser.book = pending.book;
@@ -2648,7 +2648,7 @@ function reapplyPendingPageAdvance() {
         }).then(res => {
             if (res && res.ok) {
                 try {
-                    if (localStorage.getItem('csPendingPageAdvance') === raw) localStorage.removeItem('csPendingPageAdvance');
+                    if (localStorage.getItem(advanceKey) === raw) localStorage.removeItem(advanceKey);
                 } catch { /* non-fatal */ }
             }
         }).catch(() => {}); // stays pending; retried next login

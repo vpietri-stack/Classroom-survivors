@@ -521,8 +521,9 @@ function selectSamePageSR(pagesWithItems, count, srTypeState, currentSession, ac
  */
 /**
  * Extracts the per-session delta from a full post-update SR state.
- * updateSRStateForSession returns a FULL state (every entry copied); only
- * entries whose lastSession === currentSession were touched this session.
+ * Several runs can share a counter. updateSRStateForSession copies the
+ * buckets and creates a fresh record for each changed outcome, leaving
+ * unrelated records and previously scored attempts at the same identity.
  * Shipping just those keeps the completion packet at a few KB no matter how
  * large the student's history grows (2026-09-16, "poisoned account": a 65KB
  * full-state packet exceeds Chromium's ~64KB keepalive cap and EVERY flush
@@ -531,14 +532,15 @@ function selectSamePageSR(pagesWithItems, count, srTypeState, currentSession, ac
  *
  * @param {Object} fullState full SR state after updateSRStateForSession
  * @param {number} currentSession session index just completed
+ * @param {Object} [prior] input to updateSRStateForSession for the current run
  * @returns {Object} { vocab:{}, sentences:{}, sentencePairs:{} } with only touched entries
  */
-function extractSRDelta(fullState, currentSession) {
+function extractSRDelta(fullState, currentSession, prior) {
     const delta = { vocab: {}, sentences: {}, sentencePairs: {} };
     for (const type of ['vocab', 'sentences', 'sentencePairs']) {
         const bucket = (fullState || {})[type] || {};
         for (const key of Object.keys(bucket)) {
-            if (bucket[key] && bucket[key].lastSession === currentSession) {
+            if (bucket[key] && bucket[key].lastSession === currentSession && bucket[key] !== prior?.[type]?.[key]) {
                 delta[type][key] = bucket[key];
             }
         }

@@ -3,7 +3,7 @@ const {
     splitAnalyticsForArchive,
     maybeArchiveAnalytics,
     applyEventsWithAck,
-    shouldApplySr,
+    shouldApplySr, shouldIncrementSr,
     ARCHIVE_TRIGGER_COUNT,
     RETENTION_DAYS_MS,
     RETENTION_MAX_RECENT_EVENTS
@@ -252,6 +252,14 @@ async function main() {
     });
     test('SR seq: stale resend is ignored', () => {
         assert.strictEqual(shouldApplySr(200, 123), false);
+    });
+
+    test('SR: a newer delta can carry an already credited daily increment', () => {
+        assert.strictEqual(shouldApplySr(123, 150), true);
+        assert.strictEqual(shouldIncrementSr(123, 150, 123), false); // lost ACK
+        assert.strictEqual(shouldIncrementSr(100, 150, 123), true);  // failed upload
+        assert.strictEqual(shouldIncrementSr(123, 150, 150), true);  // next day
+        assert.strictEqual(shouldIncrementSr(123, 150), true);       // legacy client
     });
 
     // ---- SR delta merge (2026-09-16, poisoned account) ----

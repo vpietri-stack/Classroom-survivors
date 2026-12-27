@@ -76,6 +76,10 @@ function shouldApplySr(storedSeq, incomingSeq) {
     return (storedSeq || 0) < incomingSeq;
 }
 
+function shouldIncrementSr(storedSeq, incomingSeq, incrementSeq) {
+    return shouldApplySr(storedSeq, incrementSeq ?? incomingSeq);
+}
+
 /**
  * Applies incoming events to an existing analytics array with idempotent
  * de-dup (stable eventId) and returns per-event acks. Exported pure so tests
@@ -309,7 +313,7 @@ app.http('saveAnalytics', {
             const token = authGate.token;
 
             const studentId = token ? token.sub : body.studentId; // scope to self only
-            const { events, srState, incrementSession, srSeq, srDelta } = body;
+            const { events, srState, incrementSession, srSeq, srDelta, srIncrementSeq } = body;
 
             if (!events || !Array.isArray(events) || events.length === 0) {
                 return withReason({ status: 400, body: 'Missing events array.' }, 'invalid-batch', reportBatch);
@@ -385,7 +389,8 @@ app.http('saveAnalytics', {
                 // old state or double-increment the session counter. Legacy
                 // clients without srSeq keep today's apply-always behavior.
                 // (srApplied is declared outside the loop so the response can
-                // report it; only the winning attempt's value escapes.)
+                // report it. A rejected attempt may already have set it.)
+                srApplied = false;
                 if (srState && typeof srState === 'object' && shouldApplySr(user.srSeq, srSeq)) {
                     // DELTA SYNC (2026-09-16): srDelta=true means the payload
                     // holds only this session's touched entries — merge onto
@@ -405,8 +410,12 @@ app.http('saveAnalytics', {
                     } else {
                         user.srState = srState;
                     }
+                    // A later Study may carry forward a daily increment whose
+                    // acknowledgement was lost. Check its original sequence
+                    // before moving the watermark for the newer items.
+                    const incrementDue = shouldIncrementSr(user.srSeq, srSeq, srIncrementSeq);
                     if (srSeq !== undefined && srSeq !== null) user.srSeq = srSeq;
-                    if (incrementSession && recoveryCredit) { user.sessionCount = (user.sessionCount || 0) + 1; gameResume.markCredit(user,cleanEvents); }
+                    if (incrementSession && recoveryCredit && incrementDue) { user.sessionCount = (user.sessionCount || 0) + 1; gameResume.markCredit(user,cleanEvents); }
                     srApplied = true;
                 } else if (incrementSession && recoveryCredit && (srSeq === undefined || srSeq === null)) {
                     user.sessionCount = (user.sessionCount || 0) + 1;
@@ -492,7 +501,7 @@ module.exports = {
     splitAnalyticsForArchive,
     maybeArchiveAnalytics,
     applyEventsWithAck,
-    shouldApplySr,
+    shouldApplySr, shouldIncrementSr,
     extractGeoUpdates, applyGeoSamples, _consensusGeo, GEO_SAMPLE_CAP,
     ARCHIVE_TRIGGER_COUNT,
     RETENTION_DAYS_MS,

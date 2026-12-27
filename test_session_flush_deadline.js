@@ -132,6 +132,22 @@ function makeUser() {
 }
 
 (async () => {
+  // A cached auth script can predate srIncrementSeq while a refreshed
+  // persistence helper is already live. No new global exists in that tab.
+  const legacy = {
+    authActiveUser:{id:'cached'}, localStorage:localStorageStub, srPendingSeq:77,
+    srPendingState:{vocab:{bridge:{lastResult:'failure'}}},
+    srPendingIsDelta:true, srIncrementSession:true, confirmedSrSeq:0
+  };
+  legacy.srPendingDelta = legacy.srPendingState;
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'teaching_content.js'), 'utf8'), legacy);
+  legacy.persistPendingSR();
+  const copy = JSON.parse(store.csPendingSRState_cached || 'null');
+  ok('a cached login script still persists the changed word and original sequence',
+    copy?.delta.vocab.bridge.lastResult === 'failure' && copy.seq === 77 && copy.incrementSeq === 77 &&
+    store.csPendingSRSeq_cached === '77' && store.csPendingSRIncrement_cached === '1');
+  store = {}; setItemCalls = [];
+
   // ---- 1a. deadline flush delivers the session event and reports success ----
   fetchBehavior = 'ok';
   sandbox.authActiveUser = makeUser();

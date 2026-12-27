@@ -15,7 +15,10 @@ const log = (ok, name, extra = '') => {
 
 async function getAppKey() {
     try {
-        const r = await fetch('http://localhost:7074/app-config.json');
+        const host = new URL(BASE);
+        if (process.env.CS_INTEGRATION_ISOLATED === '1' && ['localhost', '127.0.0.1', '[::1]'].includes(host.hostname)
+            && process.env.APP_API_KEY) return process.env.APP_API_KEY;
+        const r = await fetch(new URL('/app-config.json', host));
         if (r.ok) { const j = await r.json(); return j.APP_API_KEY || ''; }
     } catch {}
     return '';
@@ -55,14 +58,30 @@ async function main() {
             /Authorization/i.test(allowHeaders), 'CORS preflight supports ' + origin);
     }
 
-    const unknownOrigin = await fetch(`${BASE}/login`, {
+    const preflight = await fetch(`${BASE}/login`, {
         method: 'OPTIONS',
-        headers: {
-            'Origin': 'https://banban.quest.example',
-            'Access-Control-Request-Method': 'POST'
-        }
+        headers: { 'Origin': 'https://banban.quest.example', 'Access-Control-Request-Method': 'POST' }
     });
-    log(!unknownOrigin.headers.has('Access-Control-Allow-Origin'), 'CORS rejects a similar-looking origin');
+    const origin = preflight.headers.get('Access-Control-Allow-Origin');
+    const isolatedHost = process.env.CS_INTEGRATION_ISOLATED === '1'
+        && ['localhost', '127.0.0.1', '[::1]'].includes(new URL(BASE).hostname);
+    log(origin === null || (isolatedHost && origin === '*'),
+        'Unknown origin is not reflected on preflight', 'allow-origin=' + origin);
+
+    // The Functions host supplies a shared OPTIONS default. Check the actual
+    // denied POST and its concrete response header, like test_api_cors.js.
+    const unknownOrigin = await fetch(`${BASE}/login`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-App-Key': appKey,
+            'Origin': 'https://banban.quest.example'
+        },
+        body: '{}'
+    });
+    log(unknownOrigin.status === 403 &&
+        unknownOrigin.headers.get('Access-Control-Allow-Origin') === 'https://vpietri-stack.github.io',
+        'CORS rejects a similar-looking origin on the actual login request', 'status=' + unknownOrigin.status);
 
     // 3. Client attaches Bearer (exactly like apiFetch) + does NOT add ?creatorId
     //    saveAnalytics with a body that still carries studentId (legacy field) -> server

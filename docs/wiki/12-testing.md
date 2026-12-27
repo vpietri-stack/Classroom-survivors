@@ -11,6 +11,14 @@ notes suites. Fixtures do not use real student accounts or recordings.
 
 ## Practice recovery
 
+`test_banban_pending_progress_browser.js` covers overlapping Study results,
+legacy and current pending progress through offline/online sign-in, newer
+server revisions, sibling isolation and teacher reassignment in Chromium and
+WebKit. API tests cover daily increment retries and a conflicting write that
+becomes a duplicate. `test_session_flush_deadline.js` also exercises an older
+login script with the current save helper. Use only fictional accounts and an
+isolated local API.
+
 `test_banban_practice_report_browser.js` exercises the real Study form on a
 phone-sized viewport, both keyboard handlers, report-time capture, authored
 IDs, foreground changes, opt-out and account reset. The resume browser suites

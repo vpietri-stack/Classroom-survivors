@@ -22,7 +22,7 @@
   function identity() {
     try {
       const user = typeof authActiveUser !== 'undefined' && authActiveUser;
-      const token = typeof getSessionToken === 'function' ? getSessionToken() : global.localStorage.getItem('csSessionToken');
+      const token = typeof getSessionToken === 'function' ? getSessionToken() : null;
       return user && user.id && token ? { id: user.id, token: token } : null;
     } catch (_) { return null; }
   }

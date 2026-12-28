@@ -104,12 +104,12 @@ function getStore() {
 }
 async function findReporter(id) {
     const { resources } = await getContainer().items.query({
-        query: 'SELECT TOP 1 c.id,c.role,c.fullName,c.classTime,c.classGroups FROM c WHERE c.id = @id',
+        query: 'SELECT TOP 2 c.id,c.role,c.fullName,c.classTime,c.classGroups,c.sessionRevision,c.needsPasswordChange FROM c WHERE c.id = @id AND NOT IS_DEFINED(c.type)',
         parameters: [{ name: '@id', value: id }]
-    }, { maxItemCount: 1 }).fetchAll();
-    return resources[0] || null;
+    }, { maxItemCount: 2 }).fetchAll();
+    return resources.length===1 ? resources[0] : null;
 }
-function makeHandler({ get = getStore, config = settings, now = Date.now, sessionSecret = auth.SESSION_SECRET, reporterLookup = findReporter } = {}) {
+function makeHandler({ get = getStore, config = settings, now = Date.now, sessionSecret = auth.SESSION_SECRET, reporterLookup = findReporter, identify = auth.identity } = {}) {
     return async (req, context) => {
         const cfg = config(), time = now();
         if (!cfg.enabled || !cfg.origin || !core.keyFormat.test(cfg.signKey || '')) return response(404, { error: 'Report service disabled' });
@@ -129,7 +129,7 @@ function makeHandler({ get = getStore, config = settings, now = Date.now, sessio
                     const student = auth.verifyTokenString(req.headers.get('x-auth-token'), sessionSecret());
                     if (!student?.sub || student.role !== 'student') return response(401, { error: 'Student sign-in needed for follow-up' });
                     const profile = await reporterLookup(student.sub);
-                    if (!profile || profile.id !== student.sub || (profile.role && profile.role !== 'student')) {
+                    if (!auth.matches(student,profile)) {
                         return response(401, { error: 'Student sign-in needed for follow-up' });
                     }
                     core.attachReporter(input, profile);
@@ -147,7 +147,7 @@ function makeHandler({ get = getStore, config = settings, now = Date.now, sessio
             // App-wide reports are not scoped to a learner, so BM/student tokens do not open this inbox.
             const appToken = auth.verifyTokenString(req.headers.get('x-auth-token'), sessionSecret());
             const service = !origin && !core.keyEqual(cfg.readKey, cfg.signKey) && core.keyEqual(req.headers.get('x-banban-triage-key'), cfg.readKey);
-            if (!service && !(appToken?.sub && appToken.role === 'admin')) return response(403, { error: 'Forbidden' });
+            if (!service && !(appToken?.sub && appToken.role === 'admin' && auth.matches(appToken,await identify(appToken.sub)))) return response(403, { error: 'Forbidden' });
             if (id) {
                 if (!core.receiptId.test(id)) return response(400, { error: 'Invalid receipt' });
                 const r = await get().read(id);

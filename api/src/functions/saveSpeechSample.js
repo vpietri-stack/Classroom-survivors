@@ -27,7 +27,7 @@ async function handler(request, context) {
     let outcome = { skipped: 'dropped' };
     try {
         if (!validateApiKey(request)) return { status: 403, body: 'Forbidden.' };
-        const gate = auth.requireAuth(request);
+        const gate = await auth.requireAuth(request);
         if (gate.error) return gate.error;
         const studentId = gate.token && gate.token.sub;
         if (!studentId) return auth.unauthorized();

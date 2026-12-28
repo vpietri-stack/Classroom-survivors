@@ -40,11 +40,11 @@ sequenceDiagram
     P->>A: DOMContentLoaded
     A->>A: testMode=true? (frontend_auth.js:914) → fake user, jump to greeting
     A->>S: savedUsers.length>0 → showProfileSelection() : showLoginScreen(true)
-    S->>API: loginWithProfile(user) (frontend_auth.js:1016) {id, login, password}
+    S->>API: loginWithProfile(user) asks to resume this ID with its scoped token or verify an old profile
     API-->>S: 200 {token, id, fullName, avatar, role, classTime, book, unit, page, srState, sessionCount, targets, analytics, needsPasswordChange, vsPromoSeen}
-    S->>S: 401 → stale cached password → showLoginScreen(false) with hint (1061–1071)
+    S->>S: 401 opens password sign-in for that student
     S->>S: network error → offline fallback to cached profile (_offlineFallback, 1126–1136)
-    S->>F: setSessionToken(data.token) + saveUserToLocalAndStart()
+    S->>F: acceptSession(data) then saveUserToLocalAndStart()
     F->>F: role BM/admin → redirect teacher_dashboard.html (1432)
     F->>F: bindUnloadAnalyticsFlush() + bindLastBreathBeacon() + restart telemetry
     F->>F: queueDeviceInfoEvent() + flushAnalyticsOnLogin() (immediate beacon)
@@ -59,8 +59,7 @@ Roles & screens:
 | `BM` / `admin` | `window.location.href = 'teacher_dashboard.html'` (frontend_auth.js:1432). |
 | testMode | `?testMode=true` + name/avatar/book/unit/page params → fake `authActiveUser.id='test-mode'`, no network (frontend_auth.js:914–951). |
 
-Storage keys: `savedUsers` (cached profiles, password **cached in plaintext locally by design** —
-it enables silent relogin), `activeUserId`, `csSessionToken`. UI states live in
+The profile picker reads `savedUsers` and `activeUserId`. Successful sign-in writes a profile without a token or password. An old profile may supply its old password for the first verified login. Other profiles, offline copies and unwritable storage can still contain legacy data. UI states live in
 `profileSelectionOverlay` / `loginOverlay` / `changePasswordOverlay` / `avatarSelectionOverlay`
 (index.html ~70–115).
 
@@ -79,7 +78,7 @@ served a classmate's vocab). Session-scoped state now lives under a `_<studentId
 `migrateScopedKey(base)` does a **one-time adoption**: if the scoped key is absent but the legacy
 global key exists, copy then delete the global — so pre-09-16 installs keep their pending state.
 `queueDrain` diagnostics read scoped-then-legacy. Keys that are *not* per-account: `savedUsers`,
-`activeUserId`, `csSessionToken` (deliberately device-wide), `csPageHeartbeat`/`csCleanUnload`
+`activeUserId`, `csPageHeartbeat`/`csCleanUnload`
 (page-lifecycle breadcrumbs). See [Data Model](11-data-model.md) for the full localStorage inventory.
 
 Both saved-profile and password login reach `finishLogin()` after the runtime is
@@ -112,22 +111,17 @@ rules remain in the existing counter.
 ## 2. Session token lifecycle
 
 - **Creation**: server mints an HMAC-SHA256 JWT-shaped token on `/login`
-  (`api/src/functions/shared/auth.js:41 signToken()`); payload `{sub, login, role, name, iat, exp}`;
+  (`api/src/functions/shared/auth.js`), with account ID, current role, session revision, issue and expiry times and an optional change-only purpose.
   **TTL = 30 days** (`DEFAULT_TTL = 30*24*3600`, auth.js:21). The server derives the acting
   identity from the token — it never trusts a client-sent student id for scoping
   (frontend_auth.js:18–22 comment).
-- **Storage**: `localStorage['csSessionToken']` (`SESSION_TOKEN_KEY`, frontend_auth.js:23;
-  `getSessionToken`/`setSessionToken`, :25–30). Cleared on logout via `goBackToProfiles()`
-  (`setSessionToken(null)`, frontend_auth.js:1580).
+- **Storage**. Requests use this tab’s session. A student can resume using `csStudentSession_v1:<path>:<encoded ID>` in local storage. Returning to the picker releases the active token and keeps remembered access. Treat this as a trusted-device convenience, never as a privacy barrier between people sharing an unlocked tablet. BM/admin dashboard access uses `csStaffSession_v1` in session storage. The former global token is ignored.
 - **Transport**: `apiFetch()` (frontend_auth.js:32) attaches `X-App-Key` (from
   `getAppKey()`) always, and **`X-Auth-Token`** when a token exists (:44). It deliberately does
   NOT use `Authorization`: Azure SWA's managed-functions proxy overwrites that header with its
   own host token, so `X-Auth-Token` is the only header that reaches the function intact
   (frontend_auth.js:40–44; `api/src/functions/shared/auth.js:10–12`).
-- **Validation / expiry**: server checks HMAC + `exp` (`shared/auth.js:67`); a 30-day-old token
-  returns 401. Client reaction: `flushAnalytics` on 401 → one silent re-login
-  (`trySilentRelogin()`, frontend_auth.js:707) using cached `savedUsers` credentials → retry
-  flush once; if still 401, `registerUpdateBanner('save-401')` (:504).
+- **Validation and expiry**. The server checks signature, expiry, live role, purpose and session revision. On 401, the save flow can try the same student once, then shows the sign-in action. An offline profile keeps practice local until the same account reconnects.
 - **Renewal**: every fresh login (profile tap, silent relogin, offline-retry) stores the new
   token. There is no client-side refresh timer; the watchdog + banner are the UX recovery.
 
@@ -323,8 +317,7 @@ impossible on `sendBeacon`, and SWA drops POST query params).
 - **Avatar**: `selectAvatar(emoji)` (:1356) POSTs `{id, avatar}` → sets `authActiveUser.avatar`
   → `saveUserToLocalAndStart()`. On profile-login flow, `!data.avatar` also routes to avatar
   selection (`handleLoginSubmit`, :1300).
-- **Banner relogin** (`showReloginOverlay`, :768): password-only form; on success updates
-  `savedUsers` cached password, hides banner, `_versionWatchdogSuppressed = true`, retries flush.
+- **Interrupted save**. Ordinary password sign-in stays on the current page and fixes the original student ID, even if a teacher renamed the login. On success refresh the cached username; pending work remains owned by that pupil and is retried. A forced change uses a change-only token until the replacement session arrives. The proposed teacher reset-code system is deferred; existing school password support remains unchanged.
 
 ## 8. Misc behaviors worth knowing
 

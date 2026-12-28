@@ -15,7 +15,8 @@ const db={item(id,pk){return {
  query(q,opts){const type=q.query.includes("'client_diagnostics_chunk'")?'client_diagnostics_chunk':q.query.includes("'client_diagnostics_day'")?'client_diagnostics_day':'client_diagnostics_usage';const rows=[...docs.values()].filter(d=>d.studentId===opts.partitionKey&&d.type===type).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
   return {fetchAll:async()=>({resources:rows}),fetchNext:async()=>({resources:opts.continuationToken?rows.slice(20,40):rows.slice(0,20),continuationToken:!opts.continuationToken&&rows.length>20?'next-page':undefined})};}
 }};
-let handler=makeHandler(()=>db);
+const identify=async id=>({id,role:id==='teacher_test_diag'?'BM':id==='admin_test_diag'?'admin':'student'});
+let handler=makeHandler(()=>db,identify);
 const token=(sub,role='student')=>auth.signToken({sub,role},process.env.SESSION_SECRET);
 const student=token('student_test_diag'),other=token('student_other_diag'),teacher=token('teacher_test_diag','BM'),admin=token('admin_test_diag','admin');
 async function call(method,who,body,query=''){const headers={Origin:'http://localhost:8888'};if(who)headers['X-Auth-Token']=who;if(body)headers['Content-Type']='application/json';return handler(new HttpRequest({method,url:'http://localhost/api/clientDiagnostics'+query,headers,body:body?{string:JSON.stringify(body)}:undefined}),{warn(){}});}
@@ -50,10 +51,11 @@ const payload=seq=>({browserId:'browser_test',device:{ua:'test',token:'never-sto
  const capAt=writes,capped=await call('POST',student,payload(500));check(capped.status===429&&capped.jsonBody.kind==='daily_budget'&&writes===capAt,'daily budget refuses new writes with a retry time');
  usage.batches=45;throttle=true;const throttled=await call('POST',student,payload(501));check(throttled.status===429&&throttled.jsonBody.kind==='cosmos_throttle','Cosmos throttling is distinguishable from capture budget');
  await call('POST',admin,{action:'configureGlobal',enabled:false});check(!(await call('GET',student)).jsonBody.enabled,'global stop pauses capture');
- const global=docs.get('_global/config');global.paused=false;global.enabled=true;global.endsAt=new Date(Date.now()-1000).toISOString();handler=makeHandler(()=>db);
+ const global=docs.get('_global/config');global.paused=false;global.enabled=true;global.endsAt=new Date(Date.now()-1000).toISOString();handler=makeHandler(()=>db,identify);
  check(!(await call('GET',student)).jsonBody.enabled,'expired school trial stops ingestion automatically');
  check(!effectiveConfig({enabled:true,endsAt:'2020-01-01'},null).enabled,'expired personal trial stays off');
  check(sanitizeEvent({...event(),seq:-1})===null&&sanitizeEvent({...event(),ts:'nonsense'})===null,'invalid identity/time rejected');
+ check(!redact('reset CAFE-42BA-DACE-BABE-9ACE-FACE or CAFE42BADACEBABE9ACEFACE').includes('DACE'), 'one-time codes are not diagnostic data');
  check(!redact('https://a.test/p?q=private').includes('private'),'URL queries removed');
  console.log('Remote diagnostics API: '+checks+' checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

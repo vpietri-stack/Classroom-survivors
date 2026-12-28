@@ -4,72 +4,42 @@ const { getContainer } = require('./shared/db');
 const auth = require('./shared/auth');
 const {dashboardData} = require('./shared/dashboardData');
 
+const headers = {'Cache-Control':'private, no-store'};
+const studentFilter = "(c.role = 'student' OR NOT IS_DEFINED(c.role)) AND NOT IS_DEFINED(c.type)";
+
 app.http('getStudents', {
-    methods: ['GET'],
-    authLevel: 'anonymous',
-    handler: async (request, context) => {
-        context.log('Fetching students from the database...');
-        if (!validateApiKey(request)) return { status: 403, body: 'Forbidden.' };
-
-        const token = auth.verifyToken(request, auth.SESSION_SECRET());
-
-        // Legacy (no-token) mode: the trusted teacher dashboard calls this with
-        // ?includeSecure=true to recover student passwords. Kept for backward
-        // compat until every client sends a privileged token.
-        if (!token) {
-            if (auth.enforceAuth()) return auth.unauthorized();
-            return await getAllStudents(context, request, /*allowSecure=*/ true);
-        }
-
+    methods:['GET'],authLevel:'anonymous',
+    handler:async (request,context)=>{
+        if (!validateApiKey(request)) return {status:403,body:'Forbidden.'};
+        const {token,error} = await auth.requireAuth(request);
+        if (error) return error;
         try {
             const container = getContainer();
-            if (auth.isPrivileged(token)) {
-                // Trusted teacher/BM: may request secure fields.
-                return await getAllStudents(context, request, /*allowSecure=*/ true);
+            const staff = auth.isPrivileged(token);
+            const secure = staff && request.query.get('includeSecure') === 'true';
+            const id = staff ? request.query.get('studentId') : token.sub;
+            const since = request.query.get('since');
+            if (id) {
+                const {resources} = await container.items.query({
+                    query:'SELECT * FROM c WHERE c.id = @id AND '+studentFilter,
+                    parameters:[{name:'@id',value:id}]
+                }).fetchAll();
+                if (resources.length>1) return auth.forbidden();
+                if (!staff && resources.length && !auth.matches(token,resources[0])) return auth.unauthorized();
+                if (staff && since && since === resources[0]?._etag) return {status:304,headers};
+                return {status:200,headers,jsonBody:resources.map(row=>({
+                    ...auth.publicUser(row,staff),...(staff?{detailRevision:row._etag}:{}),...(secure?{password:row.password}:{})
+                }))};
             }
-
-            // Students: only their own record, no password ever.
-            const { resources } = await container.items
-                .query({ query: 'SELECT * FROM c WHERE c.id = @id', parameters: [{ name: '@id', value: token.sub }] })
-                .fetchAll();
-            const r = resources[0] ? auth.publicUser(resources[0]) : null;
-            return { status: 200, jsonBody: r ? [r] : [] };
-        } catch (error) {
-            context.error('Database connection failed:', error);
-            return { status: 500, body: 'Error connecting to the database.' };
+            if (!staff) return auth.forbidden();
+            // The existing password lookup is available ONLY to a verified staff session
+            // explicitly requesting secure fields. Never include credentials in student views.
+            if (request.query.get('view') === 'dashboard') return await dashboardData(container,{secure,since:since||''});
+            const {resources} = await container.items.query('SELECT * FROM c WHERE '+studentFilter).fetchAll();
+            return {status:200,headers,jsonBody:resources.map(row=>({...auth.publicUser(row,true),...(secure?{password:row.password}:{})}))};
+        } catch (_) {
+            context.error('Dashboard read unavailable');
+            return {status:500,body:'Error connecting to the database.'};
         }
     }
 });
-
-// Returns all student records. When allowSecure is true AND ?includeSecure=true,
-// the stored password is included (teacher/BM recovery view). Otherwise it is
-// stripped. Cosmos metadata (_rid/_self/...) is always stripped.
-async function getAllStudents(context, request, allowSecure) {
-    try {
-        const container = getContainer();
-        if (request.query.get('studentId')) {
-            const {resources} = await container.items.query({query:"SELECT * FROM c WHERE c.id = @id AND (c.role = 'student' OR NOT IS_DEFINED(c.role)) AND NOT IS_DEFINED(c.type)",parameters:[{name:'@id',value:request.query.get('studentId')}]}).fetchAll();
-            const secure = allowSecure && request.query.get('includeSecure') === 'true';
-            if (resources[0] && request.query.get('since') && request.query.get('since') === resources[0]._etag) return {status:304,headers:{'Cache-Control':'private, no-store'}};
-            return {status:200,headers:{'Cache-Control':'private, no-store'},jsonBody:resources.map(s => ({...auth.publicUser(s),detailRevision:s._etag,...(secure ? {password:s.password} : {})}))};
-        }
-        if (request.query.get('view') === 'dashboard') return await dashboardData(container, {secure:allowSecure && request.query.get('includeSecure') === 'true',since:request.query.get('since') || ''});
-        // Exclude analytics-archive docs: they have no `role` (so the
-        // NOT IS_DEFINED(c.role) clause would otherwise pull them in as
-        // phantom students on the dashboard). Keep them out of the list;
-        // they are fetched on demand via /getStudentArchive.
-        const { resources } = await container.items
-            .query("SELECT * FROM c WHERE (c.role = 'student' OR NOT IS_DEFINED(c.role)) AND (NOT IS_DEFINED(c.type) OR c.type <> 'student_analytics_archive')")
-            .fetchAll();
-        const wantSecure = allowSecure && request.query.get('includeSecure') === 'true';
-        const sanitized = resources.map(s => {
-            const r = auth.publicUser(s);          // strips password + metadata
-            if (wantSecure) r.password = s.password; // re-include for trusted callers
-            return r;
-        });
-        return { status: 200, jsonBody: sanitized };
-    } catch (error) {
-        context.error('Database connection failed:', error);
-        return { status: 500, body: 'Error connecting to the database.' };
-    }
-}

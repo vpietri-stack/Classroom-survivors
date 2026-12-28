@@ -21,45 +21,24 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function checkTeacherAuth() {
-    const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
-    // Try to find the currently active teacher first, otherwise fallback to finding the first teacher/BM/admin in profiles
-    const activeUserId = localStorage.getItem('activeUserId') || (savedUsers[0] && savedUsers[0].id);
-    const teacher = savedUsers.find(u => u.id === activeUserId && (u.role === 'BM' || u.role === 'admin')) || savedUsers.find(u => u.role === 'BM' || u.role === 'admin');
-    if (!teacher) {
-        window.location.href = 'index.html';
+    // The dashboard must not trust a cached role or inherit another tab's student login.
+    let data;
+    try {
+        const response = await apiFetch(API_BASE+'/login',{method:'GET',cache:'no-store'});
+        if (response.status===401 || response.status===403) { logoutTeacher(); return; }
+        if (!response.ok) throw Error('Session check failed');
+        data = await response.json();
+        if (!['BM','admin'].includes(data.role) || data.needsPasswordChange) { logoutTeacher(); return; }
+    } catch (_) {
+        const status = document.getElementById('dashboardRefreshStatus');
+        status.textContent='Could not verify your staff account. Check the connection, then reload.';
         return;
     }
-
-    // Re-verify role against the server to prevent localStorage spoofing.
-    // apiFetch() auto-attaches the session token minted when this teacher logged
-    // in via the main app, so privileged calls (getStudents, manageBms) stay
-    // authorized under REQUIRE_AUTH=true. We use GET /login (refresh) which
-    // derives the role from that token — no plaintext password needed here.
-    let verifiedRole;
-    try {
-        const res = await apiFetch(`${API_BASE}/login`, { method: 'GET' });
-        if (!res.ok) throw new Error('No valid session');
-        const data = await res.json();
-
-        if (data.role !== 'BM' && data.role !== 'admin') {
-            // Token is valid but this user isn't privileged: hard-stop spoofing.
-            window.location.href = 'index.html';
-            return;
-        }
-        verifiedRole = data.role;
-        isBM = data.role === 'BM';
-        if (data.role === 'admin') window.BanBanReportInbox?.enable();
-    } catch (e) {
-        // No/invalid token, or server unreachable: degrade to the cached role so
-        // the legacy (REQUIRE_AUTH=false) dashboard keeps working unchanged.
-        // Under enforcement a missing token is simply rejected by the privileged
-        // data calls further down.
-        console.warn('Could not verify role with server, using cached data:', e);
-        isBM = teacher.role === 'BM';
-    }
-
-    document.getElementById('teacherNameDisplay').innerText = teacher.name;
-    if (typeof initAdminUI === 'function') initAdminUI(verifiedRole);
+    if (data.token) acceptSession(data);
+    isBM = data.role === 'BM';
+    if (data.role === 'admin') window.BanBanReportInbox?.enable();
+    document.getElementById('teacherNameDisplay').innerText = data.fullName || data.login || data.role;
+    if (typeof initAdminUI === 'function') initAdminUI(data.role);
     await refreshDashboardData();
 }
 
@@ -591,13 +570,12 @@ function renderStudentsTable(dateFrom, dateTo) {
     }
     noResults.classList.add('hidden');
 
-    tbody.innerHTML = filteredStudents.map(s => {
+    tbody.innerHTML = filteredStudents.map((s,index) => {
         const avgMs = avgStudyDuration(s, dateFrom, dateTo);
         const groups = dashboardGroupsForView(s);
         const infos = groups.map(g => getStudentTargetInfo(s, ClassCalendarCore.groupKey(g.teacher,g.classTime)));
-        const pwCol = (isAdmin || isBM) ? `<td><span data-visible="false" style="font-size:0.82rem;color:var(--dash-text-dim)">••••••</span><button onclick="event.stopPropagation();toggleRowPw(this,'${(s.password||'').replace(/'/g,"\\'")}')" class="row-action-btn" style="margin-left:6px"><i class="fas fa-eye"></i></button></td>` : '';
-
-        return `<tr class="clickable" onclick="openStudentDetail('${s.id}')">
+        const pwCol = (isAdmin || isBM) ? `<td><span data-visible="false" style="font-size:0.82rem;color:var(--dash-text-dim)">••••••</span><button type="button" data-row-password class="row-action-btn" style="margin-left:6px" aria-label="Show student password"><i class="fas fa-eye"></i></button></td>` : '';
+        return `<tr class="clickable" data-open-student="${index}" tabindex="0">
             <td><div class="student-name-cell"><span class="cell-avatar">${_esc(s.avatar) || '👤'}</span>${_esc(s.fullName || s.login) || 'Unknown'}</div></td>
             <td>${groups.map(g => _esc(g.teacher) || '—').join('<br>')}</td>
             <td>${groups.map(g => _esc(g.classTime) || '—').join('<br>')}</td>
@@ -608,6 +586,18 @@ function renderStudentsTable(dateFrom, dateTo) {
             ${pwCol}
         </tr>`;
     }).join('');
+    for (const row of tbody.querySelectorAll('[data-open-student]')) {
+        const id = filteredStudents[Number(row.dataset.openStudent)].id;
+        row.onclick = () => openStudentDetail(id);
+        const pw = row.querySelector('[data-row-password]');
+        if (pw) {
+            pw.onclick = e => { e.stopPropagation(); toggleRowPw(pw, filteredStudents[Number(row.dataset.openStudent)].password || ''); };
+            pw.onkeydown = e => e.stopPropagation();
+        }
+        row.onkeydown = e => {
+            if (e.key==='Enter' || e.key===' ') { e.preventDefault(); row.click(); }
+        };
+    }
 }
 
 // ----- STUDENT DETAIL -----
@@ -645,18 +635,13 @@ async function openStudentDetail(studentId) {
         ? `${currentStudent.book} U${currentStudent.unit} P${currentStudent.page}`
         : 'No content assigned';
 
-    // Fetch + merge analytics archives so the student's full history shows in
-    // the sessions/exercises views (live doc stays small; archives carry the rest).
-    await loadStudentArchives(studentId);
-
-    // Reset tabs
-    switchTab('sessions');
-
-    // Clear date filters
+    // Reset once on entry. A late archive response must not reopen Sessions
+    // over Settings, clear a new filter, or update a different student.
     document.getElementById('detailDateFrom').value = '';
     document.getElementById('detailDateTo').value = '';
-
-    applyDetailFilters();
+    switchTab('sessions');
+    const merged = await loadStudentArchives(studentId, sequence);
+    if (merged && sequence === studentDetailSequence) applyDetailFilters();
 }
 
 function backToDashboard() {
@@ -686,32 +671,30 @@ function mergeAnalytics(live, archives) {
 // the complete history (live doc only keeps the most recent events). If the
 // fetch fails (e.g. archive endpoint unreachable), we silently fall back to the
 // live data — never block the detail view on it.
-async function loadStudentArchives(studentId) {
+async function loadStudentArchives(studentId, sequence) {
     const student = currentStudent;
     if (!student || student.id !== studentId) return;
-    if (student._archivesLoaded) return;
     const badge = document.getElementById('detailArchiveBadge');
     const countEl = document.getElementById('detailArchiveCount');
-    const liveEvents = (currentStudent && Array.isArray(currentStudent.analytics)) ? currentStudent.analytics : [];
-    student._fullAnalytics = liveEvents; // default: live only
-    if (badge) badge.classList.add('hidden');
+    const liveEvents = Array.isArray(student.analytics) ? student.analytics : [];
+    function updateBadge() {
+        const count = Math.max(0, (student._fullAnalytics?.length || 0) - liveEvents.length);
+        if (countEl) countEl.textContent = count;
+        if (badge) badge.classList.toggle('hidden', count === 0);
+    }
+    if (!student._archivesLoaded) student._fullAnalytics = liveEvents;
+    updateBadge();
+    if (student._archivesLoaded) return;
 
     try {
         const res = await apiFetch(`${API_BASE}/getStudentArchive?studentId=${encodeURIComponent(studentId)}`);
         if (!res.ok) return;
         const archives = await res.json();
-        if (!Array.isArray(archives)) return;
+        if (!Array.isArray(archives) || sequence !== studentDetailSequence || currentStudent !== student) return;
+        if (archives.length) student._fullAnalytics = mergeAnalytics(liveEvents, archives);
         student._archivesLoaded = true;
-        if (archives.length === 0 || currentStudent !== student) return;
-
-        const merged = mergeAnalytics(liveEvents, archives);
-        student._fullAnalytics = merged;
-
-        const totalArchived = merged.length - liveEvents.length;
-        if (badge && countEl) {
-            countEl.textContent = totalArchived;
-            badge.classList.remove('hidden');
-        }
+        updateBadge();
+        return archives.length > 0;
     } catch (_) {
         // Keep live-only view; archives are a non-critical enhancement.
     }
@@ -1006,7 +989,8 @@ function startTestMode() {
 // ----- LOGOUT -----
 
 function logoutTeacher() {
-    localStorage.removeItem('activeUserId');
+    setSessionToken(null);
+    try { localStorage.removeItem('activeUserId'); } catch (_) {}
     // Go back to profile selection on main app
     window.location.href = 'index.html';
 }

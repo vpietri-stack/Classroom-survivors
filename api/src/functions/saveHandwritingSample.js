@@ -139,7 +139,7 @@ app.http('saveHandwritingSample', {
                 return { status: 410, jsonBody: { error: 'Handwriting sample collection has closed.' } };
             }
 
-            const authGate = auth.requireAuth(request, body.authToken);
+            const authGate = await auth.requireAuth(request, body.authToken);
             if (authGate.error) return authGate.error;
             const token = authGate.token;
 

@@ -40,8 +40,8 @@ test('mobile form reaches real report intake and private inbox with all three co
             assert.equal(await field.evaluate(el => document.activeElement === el), true);
             assert.equal(demo.requests.length, 0);
         }
-        const anonymous = await send('  \u5361\u4f4f  ');
-        assert.equal(demo.requests[0].payload.description, '\u5361\u4f4f');
+        const anonymous = await send('  CAFE-42BA-DACE-BABE-9ACE-FACE \u5361\u4f4f  ');
+        assert.equal(demo.requests[0].payload.description, '[reset code removed] \u5361\u4f4f');
         assert.equal(demo.requests[0].sentAuth, false);
         assert.equal(demo.requests[0].payload.followUp, undefined);
 

@@ -53,7 +53,7 @@ function fixture(max = 100, options = {}) {
     const cosmos = fakeCosmos(), cfg = { enabled: true, origin, signKey, readKey };
     let time = now;
     const service = { 'X-BanBan-Triage-Key': readKey };
-    const handler = makeHandler({ get: () => makeStore(cosmos, max), config: () => cfg, now: () => time, sessionSecret: () => secret, ...options });
+    const handler = makeHandler({ get: () => makeStore(cosmos, max), config: () => cfg, now: () => time, sessionSecret: () => secret, identify: async id=>({id,role:'admin'}), ...options });
     const post = (body, headers) => handler(request({ method: 'POST', body, headers }));
     const list = query => handler(request({ query, headers: service }));
     const detail = id => handler(request({ id, headers: service }));
@@ -159,7 +159,7 @@ test('anonymous intake, private admin/service reads, no write scope on reader ke
 test('receipt verifies the exact route/status; errors and contact details stay bounded', async () => {
     const f = fixture();
     const receipt = core.makeResponseReceipt('sign-in', 401, signKey, now);
-    const r = await f.post(input('parent@example.com 密码：doNotSend https://example.com/private', metadata([
+    const r = await f.post(input('parent@example.com CAFE-42BA-DACE-BABE-9ACE-FACE 密码：doNotSend https://example.com/private', metadata([
         { step: 'sign-in', atMs: 1, durationMs: 42, outcome: 'http', status: 401, serverReceipt: receipt, password: 'nope' },
         { step: 'save-progress', atMs: 9, durationMs: 3, outcome: 'http', status: 401, serverReceipt: receipt },
         { step: 'sign-in', atMs: 10, durationMs: 3, outcome: 'http', status: 200, serverReceipt: receipt },
@@ -173,7 +173,7 @@ test('receipt verifies the exact route/status; errors and contact details stay b
     assert.equal(report.diagnostics.events[2].status, 200);
     assert.equal(report.diagnostics.events[2].requestId, undefined);
     assert.equal(report.diagnostics.events[3].outcome, 'no-response');
-    assert.doesNotMatch(JSON.stringify(report), /parent@example|doNotSend|example\.com|serverReceipt|nope|password/);
+    assert.doesNotMatch(JSON.stringify(report), /parent@example|CAFE-42BA|doNotSend|example\.com|serverReceipt|nope|password/);
     assert.equal((await f.post(input('Please check the lesson', metadata(Array(33).fill({ step: 'page-start', atMs: 2 }))))).status, 400);
     assert.equal((await f.post('A'.repeat(17001))).status, 413);
 });
@@ -282,7 +282,7 @@ test('a concurrent save re-reads a legacy learner in the same partition and sign
             if (name === '@azure/functions') return {app:{http: (name, spec) => {handler = spec.handler;}}};
             if (name === './shared/validateApiKey') return {validateApiKey: () => true};
             if (name === './shared/db') return {getContainer: () => container};
-            if (name === './shared/auth') return {requireAuth: () => ({token:{sub:'fixture'}})};
+            if (name === './shared/auth') return {claims: () => ({token:{sub:'fixture'}}),matches:(token,user)=>token.sub===user.id};
             return scopedRequire(name);
         }
     });

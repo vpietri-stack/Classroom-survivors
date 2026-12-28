@@ -8,7 +8,7 @@ const store = require('./shared/speechSampleStore');
 async function handler(request, context) {
     try {
         if (!validateApiKey(request)) return { status: 403 };
-        const gate = auth.requireAuth(request);
+        const gate = await auth.requireAuth(request);
         if (gate.error) return gate.error;
         const studentId = gate.token && gate.token.sub;
         if (!studentId) return auth.unauthorized();

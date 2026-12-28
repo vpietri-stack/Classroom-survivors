@@ -289,13 +289,10 @@ app.http('saveAnalytics', {
         let progressWriteRu = null;
         let reportBatch;
         try {
-            if (!validateApiKey(request)) return withReason({ status: 403, body: 'Forbidden.' }, 'access-rejected');
 
-            // Parse first so we can read a token the unload beacon ships in the
-            // body (sendBeacon/keepalive can't set headers; SWA drops POST query
-            // params). Identity still comes from the verified token — never
-            // trusted from the body's studentId — and legacy (no-token) mode
-            // falls back to the client-supplied id.
+            // An opaque unload beacon can send the app key and session in
+            // its JSON body. Neither belongs in a URL. Verify each version of
+            // the account we read during the existing conditional write loop.
             let body;
             try { body = await request.json(); } catch {
                 return withReason({ status: 400, body: 'Invalid body.' }, 'invalid-batch');
@@ -304,7 +301,8 @@ app.http('saveAnalytics', {
                 return withReason({ status: 400, body: 'Invalid body.' }, 'invalid-batch');
             }
             if (typeof body.diagnosticBatch === 'string' && batchFormat.test(body.diagnosticBatch)) reportBatch = body.diagnosticBatch;
-            const authGate = auth.requireAuth(request, body.authToken);
+            if (!validateApiKey(request, body.appKey)) return withReason({ status: 403, body: 'Forbidden.' }, 'access-rejected');
+            const authGate = auth.claims(request, body.authToken);
             if (authGate.error) {
                 let expired = false;
                 auth.verifyTokenString(body.authToken || auth.getBearer(request), auth.SESSION_SECRET(), () => { expired = true; });
@@ -312,7 +310,8 @@ app.http('saveAnalytics', {
             }
             const token = authGate.token;
 
-            const studentId = token ? token.sub : body.studentId; // scope to self only
+            const studentId = token.sub;
+            if (Array.isArray(body.events) && body.events.some(e => e?.ownerId && e.ownerId !== studentId)) return auth.forbidden();
             const { events, srState, incrementSession, srSeq, srDelta, srIncrementSeq } = body;
 
             if (!events || !Array.isArray(events) || events.length === 0) {
@@ -348,6 +347,7 @@ app.http('saveAnalytics', {
                         .query({ query: 'SELECT * FROM c WHERE c.id = @id', parameters: [{ name: '@id', value: studentId }] })
                         .fetchAll();
                     if (items.length === 0) return withReason({ status: 404, body: 'Student not found.' }, 'account-not-found', reportBatch);
+                    if (items.length !== 1) return auth.unauthorized();
                     user = items[0];
                     selectedPartition = user.studentId;
                 } else {
@@ -360,6 +360,7 @@ app.http('saveAnalytics', {
                         throw readErr;
                     }
                 }
+                if (!auth.matches(token,user)) return withReason(auth.unauthorized(),'session-invalid',reportBatch);
                 etag = user._etag;
                 // PK-safe point-write: some legacy docs (93 in prod, incl.
                 // doris) predate the /studentId partition-key field and live

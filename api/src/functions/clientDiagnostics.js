@@ -19,6 +19,7 @@ const DAY = 86400000;
 const TYPES = new Set(('boot activity heartbeat error promise_error console_error console_warn console_log resource_error network visibility pagehide pageshow freeze resume context_lost speech app_navigation long_task client_report logout practice').split(' '));
 function redact(value, max = 1200) {
     return String(value == null ? '' : value)
+        .replace(/\b[A-F0-9]{4}(?:[\s-]?[A-F0-9]{4}){5}\b/gi, '[reset code removed]')
         .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[token]')
         .replace(/((?:password|authToken|authorization|x-auth-token|x-app-key|appKey|APP_API_KEY|token)["']?\s*[:=]\s*["']?)[^\s,"'&}]+/gi, '$1[redacted]')
         .replace(/(https?:\/\/[^\s?#)]+)[?#][^\s)]*/g, '$1')
@@ -60,7 +61,7 @@ function effectiveConfig(personal, global, now = Date.now()) {
     return { ...publicConfig(latest || personal || global, now), scope: latest && latest.scope || 'account',
         schema: 2, dailyBatchLimit: DAILY_BATCH_LIMIT };
 }
-function makeHandler(getContainer = getDiagnosticsContainer) {
+function makeHandler(getContainer = getDiagnosticsContainer, identify = auth.identity) {
     const cache = new Map();
     async function read(c, id, pk, cost) {
         try { const r = await c.item(id, pk).read(); cost.readRU += r.requestCharge || 0; return r.resource || null; }
@@ -96,8 +97,8 @@ function makeHandler(getContainer = getDiagnosticsContainer) {
     }
     return async function handler(request, context) {
         if (!validateApiKey(request)) return { status: 403, jsonBody: { error: 'Forbidden' } };
-        const token = auth.verifyToken(request, auth.SESSION_SECRET());
-        if (!token) return auth.unauthorized();
+        const {token,error} = await auth.requireAuth(request,null,identify);
+        if (error) return error;
         const privileged = auth.isPrivileged(token), studentId = request.query.get('studentId') || token.sub;
         if (!safeId(studentId)) return { status: 400, jsonBody: { error: 'Invalid student' } };
         if (studentId !== token.sub && !privileged) return auth.forbidden();

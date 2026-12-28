@@ -30,6 +30,7 @@ function makeServer() {
     const handler = makeHandler({
         get: () => reader, sessionSecret: () => secret,
         config: () => ({ enabled: true, origin, signKey: 'e'.repeat(64), readKey: 'a'.repeat(64) }),
+        identify: async id => id === 'demo-admin' ? {id,role:'admin'} : null,
         reporterLookup: async id => id === learner.id ? learner : null
     });
     const server = http.createServer(async (req, res) => {

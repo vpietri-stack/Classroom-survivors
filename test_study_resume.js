@@ -4,7 +4,8 @@ const {makeHandler}=require('./api/src/functions/studyResume');
 process.env.SESSION_SECRET='study-resume-unit-only';delete process.env.APP_API_KEY;let count=0,writes=0,etag=0;const docs=new Map(),profiles=new Map();
 const ok=(v,s)=>{assert.ok(v,s);count++;console.log('PASS '+s);};
 const store={item(id,pk){return{read:async()=>{const d=docs.get(pk);if(!d)throw{code:404};return{resource:structuredClone(d)};},replace:async(d,o)=>{const old=docs.get(pk);if(o.accessCondition.condition!==old._etag)throw{code:412};writes++;d._etag=String(++etag);docs.set(pk,structuredClone(d));return{resource:d};}}},items:{create:async d=>{if(docs.has(d.studentId))throw{code:409};d._etag=String(++etag);docs.set(d.studentId,structuredClone(d));writes++;return{resource:d};}}};
-const handler=makeHandler(()=>store,async id=>profiles.get(id)||{},()=>true),disabled=makeHandler(()=>store,async()=>({}),()=>false);
+const identify=async id=>({id,role:id==='teacher'?'admin':'student'});
+const handler=makeHandler(()=>store,async id=>profiles.get(id)||{},()=>true,identify),disabled=makeHandler(()=>store,async()=>({}),()=>false,identify);
 const token=(id,role='student')=>auth.signToken({sub:id,role},process.env.SESSION_SECRET);
 async function call(method,body,who='student_a',query='',h=handler){return h(new HttpRequest({method,url:'http://localhost/api/studyResume'+query,headers:{Origin:'http://localhost:8888',...(who?{'X-Auth-Token':token(who,who==='teacher'?'admin':'student')}:{})},body:body?{string:JSON.stringify(body)}:undefined}),{warn(){}});}
 function snap(run='run_a',writer='writer_a',seq=1,known=[]){return{schema:1,owner:'student_a',runId:run,writerId:writer,seq,createdAt:Date.now(),updatedAt:Date.now(),knownCompletions:known,state:{round:'C',words:['want'],sentences:['I want a pen.'],currentWordIndex:0},elapsedMs:20,exercise:{attempts:1,elapsedMs:20},ui:{cSlots:[],cBank:[]},srResults:[],usedPairKeys:[]};}

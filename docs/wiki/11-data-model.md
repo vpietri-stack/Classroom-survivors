@@ -49,7 +49,8 @@ Fields written by the API (addStudent.js ~40-57 + later mutations). Client-visib
   "id": "student_xxx",              // document id == studentId for new docs
   "studentId": "student_xxx",       // partition key (LEGACY DOCS LACK THIS — see gotchas)
   "login": "xxx",                   // unique login name
-  "password": "…",                  // students: PLAINTEXT (teacher recovery feature); BMs/admin: scrypt hash
+  "password": "…",                  // existing school-managed student password policy; previously hashed values remain verifiable
+  "sessionRevision": "…",           // required to match the signed session, absent on legacy accounts
   "needsPasswordChange": true,      // cleared by changePassword
   "fullName": "…",
   "role": "student",
@@ -97,8 +98,9 @@ Target-counting only ever uses `type:'session'` events in a date range; exercise
 | Key | Owner | Contents |
 |---|---|---|
 | `csAnalyticsQueue_<id>` | `teaching_content.js` (`persistedQueueKey()`) | The unsent event queue, mirrored on every enqueue/failed flush; removed when the server's ack accounts for every event. Hydrated at script load (`loadPersistedAnalyticsQueue`) — deliberately NOT reset on load. **Per-student since 2026-09-16a** (the global `csAnalyticsQueue` was how one login flushed another student's data); `loadPersistedAnalyticsQueue` still reads the legacy key when the scoped one is absent. Capped at **500** events in memory (oldest shed). |
-| `csSessionToken` | `frontend_auth.js` (`SESSION_TOKEN_KEY`, ~23) | Current session token (JWT-shaped). Device-wide by design, not scoped. |
-| `savedUsers` | `frontend_auth.js` | Array of cached user profiles (incl. plaintext password for quick re-login); `activeUserId` selects. Device-wide by design — it *is* the profile picker. |
+| `csStudentSession_v1:<path>:<encoded ID>` | `frontend_auth.js` | Remembered student access on this path. Sensitive. Server revocation applies online. |
+| `csStaffSession_v1` | `frontend_auth.js` | Staff token in tab session storage. |
+| `savedUsers` | `frontend_auth.js` | Shared picker of cached profiles. New saves omit passwords and tokens. A legacy profile may retain a password until a verified, writable refresh. |
 | `csPendingSRState_<id>` | `teaching_content.js` | Pending SR delta, sequence, local session count and original increment sequence in one write. When present, the embedded identifiers take precedence over the compatibility keys below. An offline upgrade keeps `needsRebase` across later study and restarts. Login merges newer changes onto the returned profile. Legacy snapshots overlay the cached profile offline. After verified login the client sends only differing entries as a merge, preserving remote-only keys. An acknowledged increment for that same sequence can restore the count missing from older snapshots. |
 | `csPendingPageAdvance_<id>` | `frontend_auth.js` | Failed auto-advance for this student only. Discard when the teacher has changed the assignment. The legacy shared key is read only for its recorded owner. |
 | `csPendingSRIncrement_<id>` | `teaching_content.js` | `'1'` when the pending SR update should also bump `sessionCount` |

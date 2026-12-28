@@ -2,6 +2,7 @@ const { app } = require('@azure/functions');
 const { validateApiKey } = require('./shared/validateApiKey');
 const { getContainer } = require('./shared/db');
 const auth = require('./shared/auth');
+const {replaceAccount} = require('./shared/accountWrites');
 const calendar = require('./shared/classCalendarCore');
 const previewNotes = require('./shared/previewNotesCore');
 
@@ -21,12 +22,11 @@ app.http('updateStudent', {
         try {
             if (!validateApiKey(request)) return { status: 403, body: 'Forbidden.' };
 
-            // Only teachers/BMs may edit student records. Legacy (no-token) mode
-            // permits the action (client-supplied id) until the new client ships.
+            // Staff may edit student records. Both cases require a current session.
             // EXCEPTION (2026-09-16): a login may update its OWN placement
             // (book/unit/page only) — the spaced-repetition auto-advance runs
             // on the student device and must stick server-side.
-            const authGate = auth.requireAuth(request);
+            const authGate = await auth.requireAuth(request);
             if (authGate.error) return authGate.error;
             const token = authGate.token;
             const body = await request.json();
@@ -40,6 +40,12 @@ app.http('updateStudent', {
                 Object.keys(fields).every(k => SELF_PLACEMENT_FIELDS.includes(k));
             if (token && !PRIV_ROLES.includes(token.role) && !isSelfPlacement) return auth.forbidden();
 
+            if (fields.password !== undefined && (typeof fields.password !== 'string' || !fields.password.trim() || fields.password.length > 512)) {
+                return {status:400,body:'Invalid password.'};
+            }
+            if ((fields.login !== undefined && (typeof fields.login !== 'string' || !fields.login.trim())) ||
+                (fields.needsPasswordChange !== undefined && typeof fields.needsPasswordChange !== 'boolean'))
+                return {status:400,body:'Invalid sign-in settings.'};
             const allowedFields = [
                 'book', 'unit', 'page', 'classTime', 'password',
                 'needsPasswordChange', 'fullName', 'login', 'targets', 'teacher',
@@ -62,6 +68,8 @@ app.http('updateStudent', {
             if (items.length === 0) return { status: 404, body: 'Student not found.' };
 
             const user = items[0];
+            if (items.length !== 1 || user.type || (user.role && user.role !== 'student')) return auth.forbidden();
+            if (isSelfPlacement && !auth.matches(token,user)) return auth.unauthorized();
             if (body.pictureBookAdvance !== undefined) {
                 const advance = body.pictureBookAdvance;
                 const valid = advance?.id === 'phonics1-u1-picture-book-p4'
@@ -101,24 +109,32 @@ app.http('updateStudent', {
                     if (JSON.stringify(user[key]) !== JSON.stringify(fields[key])) {
                         changes[key] = { from: user[key], to: fields[key] };
                     }
-                    // Store as-is (plaintext) so the teacher dashboard can display it.
                     user[key] = fields[key];
                 }
             }
 
-            // Patch only edited fields so a concurrent analytics/attendance save is preserved.
-            // Keep membership and target bindings in the same patch; omit unchanged form fields.
-            const patchOrder = ['teacher','classTime','classGroups','targets',...allowedFields.filter(k => !['teacher','classTime','classGroups','targets'].includes(k))];
-            const operations = patchOrder.filter(key => changes[key])
-                .map(key => ({ op: 'set', path: '/' + key, value: fields[key] }));
-            if (creditEntry) operations.splice(operations.findIndex(op => op.path === '/targets') + 1, 0,
-                Array.isArray(user.manualPracticeCredits)
-                    ? {op:'add', path:'/manualPracticeCredits/-', value:creditEntry}
-                    : {op:'set', path:'/manualPracticeCredits', value:[creditEntry]});
-            for (let i = 0; i < operations.length; i += 10) {
-                const result = await getContainer().item(user.id, user.studentId === undefined ? undefined : user.studentId).patch(operations.slice(i, i + 10),
-                    body.pictureBookAdvance || changes.targets || changes.classGroups || changes.teacher || changes.classTime || changes.previewAssignments ? {accessCondition:{type:'IfMatch',condition:user._etag}} : undefined);
-                if (result.resource) user._etag = result.resource._etag;
+            // A change and later reversal must never bring an old session
+            // back to life. Keep this edit atomic even if
+            // the complete form would exceed Cosmos's ten-operation patch limit.
+            const force = changes.needsPasswordChange;
+            if (changes.login || changes.password || (force && !!force.from !== !!force.to)) {
+                if (creditEntry) user.manualPracticeCredits = [...(user.manualPracticeCredits || []),creditEntry];
+                await replaceAccount(user,{sessionRevision:auth.revision()});
+            } else {
+                // Patch only edited fields so a concurrent analytics/attendance save is preserved.
+                // Keep membership and target bindings in the same patch; omit unchanged form fields.
+                const patchOrder = ['teacher','classTime','classGroups','targets',...allowedFields.filter(k => !['teacher','classTime','classGroups','targets'].includes(k))];
+                const operations = patchOrder.filter(key => changes[key])
+                    .map(key => ({ op: 'set', path: '/' + key, value: fields[key] }));
+                if (creditEntry) operations.splice(operations.findIndex(op => op.path === '/targets') + 1, 0,
+                    Array.isArray(user.manualPracticeCredits)
+                        ? {op:'add', path:'/manualPracticeCredits/-', value:creditEntry}
+                        : {op:'set', path:'/manualPracticeCredits', value:[creditEntry]});
+                for (let i = 0; i < operations.length; i += 10) {
+                    const result = await getContainer().item(user.id, user.studentId === undefined ? undefined : user.studentId).patch(operations.slice(i, i + 10),
+                        isSelfPlacement || body.pictureBookAdvance || changes.targets || changes.classGroups || changes.teacher || changes.classTime || changes.previewAssignments ? {accessCondition:{type:'IfMatch',condition:user._etag}} : undefined);
+                    if (result.resource) user._etag = result.resource._etag;
+                }
             }
 
             // Audit trail uses the verified token identity (ignore client creatorId).
@@ -130,7 +146,7 @@ app.http('updateStudent', {
                     timestamp: new Date().toISOString(),
                     bmId: token ? token.sub : 'legacy',
                     action: 'update_student',
-                    details: { studentId, studentName: user.fullName || user.login, changes, ...(creditEntry ? {practiceCreditRecorded:true} : {}) }
+                    details: { studentId, studentName: user.fullName || user.login, changes: Object.fromEntries(Object.entries(changes).filter(([key]) => key !== 'password')), ...(creditEntry ? {practiceCreditRecorded:true} : {}) }
                 };
                 await getContainer().items.create(activityLog).catch(err => {
                     context.error('Failed to write activity log:', err);
@@ -143,7 +159,7 @@ app.http('updateStudent', {
             };
         } catch (error) {
             if (Number(error.code || error.statusCode) === 412) return { status: 409, body: 'Student changed. Refresh the dashboard and retry.' };
-            context.error('updateStudent failed:', error);
+            context.error('Could not update student');
             return { status: 500, body: 'Server error updating student.' };
         }
     }

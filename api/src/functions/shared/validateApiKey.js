@@ -35,11 +35,11 @@ function isOwnOrigin(request) {
     return OWN_ORIGINS.some(re => re.test(originOf(request)));
 }
 
-function validateApiKey(request) {
+function validateApiKey(request, beaconKey) {
     const expectedKey = process.env.APP_API_KEY;
-    // Header (normal fetch path) or query param (sendBeacon path — sendBeacon
-    // cannot set custom headers, so the client sends the key as ?appKey=).
-    const sentKey = request.headers.get('X-App-Key')
+    // Header or unload body. Keep accepting app keys from older beacons.
+    // The per-account session itself is never read from the URL.
+    const sentKey = request.headers.get('X-App-Key') || beaconKey
         || (request.query && request.query.get ? request.query.get('appKey') : '')
         || '';
 

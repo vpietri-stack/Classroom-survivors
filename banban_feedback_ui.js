@@ -143,7 +143,7 @@
         event.preventDefault();
         if (sending || receipt) return;
         const fields = form().elements;
-        const description = fields.description.value.trim();
+        const description = fields.description.value.trim().replace(/\b[A-F0-9]{4}(?:[\s-]?[A-F0-9]{4}){5}\b/gi, '[reset code removed]');
         if (!description) {
             askForDescription(fields.description);
             return;

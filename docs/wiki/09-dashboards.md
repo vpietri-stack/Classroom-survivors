@@ -50,19 +50,18 @@ It does not query, merge, or increment learning/session analytics. See
 flowchart TD
     L["Teacher/BM logs in on index.html (main app)"] --> R["finishLogin(): role BM/admin → redirect teacher_dashboard.html (frontend_auth.js ~1432)"]
     R --> C["checkTeacherAuth (teacher_dashboard.js ~20)"]
-    C -->|"no saved teacher/BM profile"| IDX["window.location = index.html"]
+    C -->|"401 or 403"| IDX["Return to sign-in"]
     C -->|"GET /login (refresh) with session token"| V{"data.role is BM/admin?"}
     V -->|no| IDX2["hard-stop (spoof guard)"]
-    V -->|yes| OK["isBM = role==='BM'; initAdminUI(); loadAllStudents()"]
-    V -->|"network/token error"| DEG["degrade to cached role (legacy REQUIRE_AUTH-off mode keeps working)"]
+    V -->|yes| OK["Update staff session and load roster"]
+    V -->|"connection problem"| DEG["Keep roster closed and show reload guidance"]
 ```
 
-- `checkTeacherAuth()` (teacher_dashboard.js ~20) re-verifies the role **server-side** via `GET /login` (token refresh) to prevent localStorage spoofing; on failure it *degrades* to the cached role so the legacy no-token dashboard still works while `REQUIRE_AUTH` is off — under enforcement the privileged data calls themselves reject.
-- Roles: `admin` (full: admin columns, BM management) / `BM` (add students, edit settings/targets, no admin-only columns) / plain `teacher` (view only). `initAdminUI()` (admin_dashboard.js ~8) toggles `.admin-only` / `.admin-col` / `.bm-or-admin-col` / `.bm-or-admin-only` CSS classes and sets the title ("Admin Dashboard" / "BM Dashboard").
+The dashboard verifies the tab’s staff session through `GET /login` before loading the roster. A verified admin can manage BMs. Admins and BMs can add students, maintain settings and adjust targets. Plain teacher API privileges do not create dashboard access. Existing password lookup is retained for verified admin/BM staff.
 
 ## Student list (teacher_dashboard.js ~60-200)
 
-`loadAllStudents()` → `GET /getStudents?includeSecure=true` (the flag is sent for BM/admin; server re-attaches plaintext passwords only for privileged callers) → filters out non-student docs (`role !== 'BM' && role !== 'admin'`) → `populateTeacherFilter()` / `populateClassTimeFilter()` (class times re-derive from the selected teacher) → `applyFilters()` (teacher + classTime + name search) → sortable table. Detail view opens per student via `loadStudentArchives` + `switchTab`.
+`loadAllStudents()` requests `getStudents?view=dashboard`, filters student rows and refreshes the teacher, class and name filters. Individual details load on demand. The opening tab and filters reset once on entry. A late archive can refresh history for the same visit only. It must preserve an open Settings form and the chosen date range. Verified admins/BMs request `includeSecure=true` for the existing password lookup. Student and unsolicited ordinary views do not include passwords.
 
 ## Student detail tabs (teacher_dashboard.js `switchTab` ~534)
 
@@ -104,10 +103,11 @@ unknown IDs, legacy rows and HTML escaping. No student writes are allowed.
 - `loadStudentArchives(studentId)` (~508): `GET /getStudentArchive?studentId=…` → merges into `student._fullAnalytics`; shows an archive-count badge. **Fail-safe by design:** any fetch error silently keeps the live-only view; the detail view never blocks on archives.
 - `getAnalyticsInRange(student, from, to)` (~203) prefers `_fullAnalytics`, falls back to `student.analytics` — all downstream counting (sessions, durations, targets) automatically sees merged history.
 
-## Settings tab & the password-view boundary
+## Student access
 
-- `populateSettingsTab()` (admin_dashboard.js ~150): fills fullName, teacher (dropdown + custom), classTime, book/unit/page cascading selects, **`settingsLogin` (read-only + copy button via `copyLogin()` ~43)** and **`settingsPassword`** with the stored plaintext (eye-toggle `togglePwVis`).
-- `saveStudentSettings()` (~175) POSTs `updateStudent` with the whitelisted field set. **Load-bearing rule:** only include `password` when the box is non-empty (`if (newPw) fields.password = newPw`, ~196-197) — an empty box means "leave unchanged". The historical empty-save bug wiped real passwords; do not "simplify" this away. The password plaintext view is the sanctioned recovery path (no email reset exists) — one-at-a-time only, never bulk-export (see [Backend API](10-backend-api.md)).
+Settings show the login and allow copying it. Authorized staff retain the existing masked password field and can change the student's password directly; blank leaves it unchanged. Roster password reveal is bound to a row click without embedding credentials in HTML. Password values never appear in audit logs.
+
+The proposed one-time reset-code system is not included in this release. For this small school, staff continue providing existing passwords privately to verified families. Session isolation, account revision checks and safe ordinary sign-in remain in place.
 
 ## Student Locations panel & geo_export.js (2026-09-25, geo v2 2026-09-26)
 
@@ -130,7 +130,7 @@ The Settings tab's bottom `.admin-panel` ("Student Locations", `teacher_dashboar
 
 `openManageBmsModal()` → three tabs backed by `manageBms` API:
 - **List** (`loadBmsList` ~755): `GET /manageBms?action=list` → table of BM accounts.
-- **Add** (`POST action:'add'` ~820): id/login/password/fullName — server stores BM passwords as scrypt hashes (unlike students — BMs never need teacher recovery).
+- **Add**. `POST action:add` takes the BM ID, login, password and full name. Passwords are hashed. Changing the BM password also ends old sessions.
 - **Logs** (`loadBmActivityLogs` ~907): `GET /manageBms?action=logs` → the `bmActivity` audit trail written by `addStudent`/`updateStudent` (who changed what).
 
 ## API surface used by the dashboards
@@ -138,7 +138,7 @@ The Settings tab's bottom `.admin-panel` ("Student Locations", `teacher_dashboar
 | Endpoint | Used for |
 |---|---|
 | `GET /login` | Role re-verification (token refresh) in `checkTeacherAuth` |
-| `GET /getStudents?includeSecure=true` | Student list (privileged) |
+| `GET /getStudents?view=dashboard` | Student summaries for verified staff |
 | `GET /getStudentArchive?studentId=` | Archive merge |
 | `POST /updateStudent` | Settings save, target delete/offset (fields.targets) |
 | `POST /setTargets` | Bulk target creation |

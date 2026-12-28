@@ -7,10 +7,7 @@ let isAdmin = false;
 let settingsClassGroups = [];
 
 function initAdminUI(verifiedRole) {
-    const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
-    const activeUserId = localStorage.getItem('activeUserId') || (savedUsers[0] && savedUsers[0].id);
-    const user = savedUsers.find(u => u.id === activeUserId && (u.role === 'admin' || u.role === 'BM')) || savedUsers.find(u => u.role === 'admin' || u.role === 'BM');
-    const role = verifiedRole || user?.role;
+    const role = verifiedRole;
     isAdmin = role === 'admin';
     const isBM = role === 'BM';
 
@@ -239,10 +236,9 @@ async function saveStudentSettings() {
         page: document.getElementById('settingsPage').value,
         needsPasswordChange: document.getElementById('settingsNeedsPwChange').checked
     };
-    // Only send password when the teacher typed one. An empty box means
-    // "leave unchanged" — otherwise the stored password would be wiped.
+    // Keep existing password management; blank means unchanged.
     const newPw = document.getElementById('settingsPassword').value.trim();
-    if (newPw) fields.password = newPw;
+    if (newPw && newPw !== currentStudent.password) fields.password = newPw;
     try {
         const res = await apiFetch(`${API_BASE}/updateStudent`, {
             method: 'POST', headers: {'Content-Type':'application/json'},
@@ -1028,20 +1024,21 @@ function renderBmActivityLog(logs) {
 
         if (log.action === 'create_student') {
             actionLabel = '<span class="badge badge-complete">Created Student</span>';
-            detailsHtml = `Student ID: <code>${log.details.studentId}</code>, Name: <strong>${log.details.studentName}</strong>`;
+            detailsHtml = `Student ID: <code>${_esc(log.details.studentId)}</code>, Name: <strong>${_esc(log.details.studentName)}</strong>`;
         } else if (log.action === 'update_student') {
             actionLabel = '<span class="badge badge-active">Updated Student</span>';
             const changeItems = [];
             const changes = log.details.changes || {};
             for (const field of Object.keys(changes)) {
+                if (/password|recovery|credential|token/i.test(field)) continue;
                 let fromVal = changes[field].from;
                 let toVal = changes[field].to;
                 if (typeof fromVal === 'object') fromVal = JSON.stringify(fromVal);
                 if (typeof toVal === 'object') toVal = JSON.stringify(toVal);
-                changeItems.push(`<li><code>${field}</code>: <span style="text-decoration: line-through; color: var(--dash-danger);">${fromVal ?? 'none'}</span> → <span style="color: var(--dash-accent); font-weight: bold;">${toVal ?? 'none'}</span></li>`);
+                changeItems.push(`<li><code>${_esc(field)}</code>: <span style="text-decoration: line-through; color: var(--dash-danger);">${_esc(fromVal ?? 'none')}</span> → <span style="color: var(--dash-accent); font-weight: bold;">${_esc(toVal ?? 'none')}</span></li>`);
             }
             detailsHtml = `
-                <div>Student: <strong>${log.details.studentName}</strong> (<code>${log.details.studentId}</code>)</div>
+                <div>Student: <strong>${_esc(log.details.studentName)}</strong> (<code>${_esc(log.details.studentId)}</code>)</div>
                 <ul style="margin: 4px 0 0 15px; padding: 0; font-size: 0.8rem; line-height: 1.3;">
                     ${changeItems.join('')}
                 </ul>
@@ -1050,7 +1047,7 @@ function renderBmActivityLog(logs) {
 
         return `<tr>
             <td style="font-size:0.8rem; white-space: nowrap;">${ts}</td>
-            <td><code>${log.bmId}</code></td>
+            <td><code>${_esc(log.bmId)}</code></td>
             <td>${actionLabel}</td>
             <td style="font-size:0.85rem;">${detailsHtml}</td>
         </tr>`;

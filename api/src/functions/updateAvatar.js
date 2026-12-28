@@ -1,3 +1,4 @@
+const {replaceAccount,conflict,conflictReply} = require('./shared/accountWrites');
 const { app } = require('@azure/functions');
 const { validateApiKey } = require('./shared/validateApiKey');
 const { getContainer } = require('./shared/db');
@@ -26,8 +27,7 @@ app.http('updateAvatar', {
             if (!validateApiKey(request)) return { status: 403, body: 'Forbidden.' };
 
             // Identity from token; a user may only update their own avatar.
-            // Legacy (no-token) mode allows self-scope by the client id.
-            const authGate = auth.requireAuth(request);
+            const authGate = auth.claims(request);
             if (authGate.error) return authGate.error;
             const token = authGate.token;
 
@@ -44,15 +44,16 @@ app.http('updateAvatar', {
             if (items.length === 0) return { status: 404, body: 'User not found.' };
 
             const user = items[0];
-            user.avatar = avatarValue;
-            await getContainer().items.upsert(user);
+            if (items.length !== 1 || !auth.matches(token,user)) return auth.unauthorized();
+            await replaceAccount(user,{avatar:avatarValue});
 
             return {
                 status: 200,
                 jsonBody: { success: true, message: 'Avatar updated successfully.', avatar: avatarValue }
             };
         } catch (error) {
-            context.error('Avatar update failed:', error);
+            if (conflict(error)) return conflictReply();
+            context.error('Avatar update failed');
             return { status: 500, body: 'Server error while updating avatar.' };
         }
     }

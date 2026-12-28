@@ -22,13 +22,13 @@ const server = http.createServer((req, res) => {
     const browser = await chromium.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: true });
     const page = await browser.newPage(); const url = 'http://127.0.0.1:' + server.address().port;
     async function login(id = 'student_test_diag') {
-        await page.evaluate(({ id, token }) => { localStorage.setItem('csSessionToken', token); ClientDiagnostics.attach({ id }, 'test'); }, { id, token: token(id) });
+        await page.evaluate(({ id, token }) => { window.getSessionToken=()=>token; ClientDiagnostics.attach({ id }, 'test'); }, { id, token: token(id) });
         await page.waitForTimeout(120);
     }
     try {
         await page.goto(url); await login();
         check(await page.evaluate(() => ClientDiagnostics.enabled()), 'account config enables the recorder');
-        await page.evaluate(() => { ClientDiagnostics.checkpoint('handwriting-target-ready', { word: 'want', letter: 'a', round: 'D', active: true }); console.warn('password=secret', { password: 'object-secret' }); console.error(new Error('diagnostic test error')); });
+        await page.evaluate(() => { ClientDiagnostics.checkpoint('handwriting-target-ready', { word: 'want', letter: 'a', round: 'D', active: true }); console.warn('password=secret CAFE-42BA-DACE-BABE-9ACE-FACE', { password: 'object-secret' }); console.error(new Error('diagnostic test error')); });
         await page.evaluate(() => {
             dispatchEvent(new ErrorEvent('error', { message: 'runtime probe', error: new Error('runtime probe') }));
             dispatchEvent(new PromiseRejectionEvent('unhandledrejection', { reason: new Error('promise probe'), promise: Promise.resolve() }));
@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
         const events = uploads.flatMap(p => p.events);
         check(events.some(e => e.type === 'console_warn') && events.some(e => e.type === 'console_error'), 'console warnings and error stacks upload automatically');
         check(events.some(e => e.type === 'error') && events.some(e => e.type === 'promise_error'), 'runtime errors and unhandled promise rejections captured');
-        check(!JSON.stringify(uploads).includes('object-secret') && !JSON.stringify(uploads).includes('password=secret'), 'browser strips credentials and omits console objects');
+        check(!JSON.stringify(uploads).includes('object-secret') && !JSON.stringify(uploads).includes('password=secret') && !JSON.stringify(uploads).includes('CAFE-42BA'), 'browser strips credentials and omits console objects');
         check(events.some(e => e.context.word === 'want' && e.context.letter === 'a'), 'events carry current handwriting context');
         fail = true;
         await page.evaluate(() => ClientDiagnostics.record('error', 'pending-before-reload', true));
@@ -54,7 +54,7 @@ const server = http.createServer((req, res) => {
         const recovered = await browser.newPage();
         await recovered.addInitScript(({ data, tab }) => { Object.keys(data).forEach(k => localStorage.setItem(k, data[k])); Object.keys(tab).forEach(k => sessionStorage.setItem(k, tab[k])); }, saved);
         await recovered.goto(url); fail = false;
-        await recovered.evaluate(({ id, token }) => { localStorage.setItem('csSessionToken', token); ClientDiagnostics.attach({ id }, 'test'); }, { id: 'student_test_diag', token: token('student_test_diag') });
+        await recovered.evaluate(({ id, token }) => { window.getSessionToken=()=>token; ClientDiagnostics.attach({ id }, 'test'); }, { id: 'student_test_diag', token: token('student_test_diag') });
         await recovered.waitForTimeout(120); await recovered.evaluate(() => ClientDiagnostics.flush());
         check(uploads.flatMap(p => p.events).some(e => e.detail === 'pending-before-reload'), 'persisted errors survive a new document and retry');
         check(uploads.flatMap(p => p.events).filter(e => e.type === 'boot').some(e => { const p = JSON.parse(e.detail).previous; return p && !p.clean && Date.parse(p.ts) < Date.now() - 3600000; }), 'restart breadcrumb older than one hour is retained');

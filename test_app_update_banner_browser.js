@@ -51,7 +51,7 @@ const server=http.createServer((req,res)=>{
   a.equal(await p.locator('#reloginOverlay').count(),0);
   await p.evaluate(()=>{
    registerUpdateBanner('save-401');registerSaveBlockedBanner();showOfflineBanner();
-   localStorage.setItem('csSessionToken','fixture-token');
+   sessionStorage.setItem('csStaffSession_v1','fixture-token');
   });
   a.match(await banner.innerText(),/\u5237\u65b0\u9875\u9762/);
   await Promise.all([p.waitForURL(/_cb=\d+.*#top/),banner.getByRole('button').click()]);

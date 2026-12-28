@@ -14,32 +14,57 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-25a';
+const APP_VERSION = '2026-12-28a';
 window.BanBanFeedback?.version(APP_VERSION);
 
-// --- SESSION TOKEN (c) design) ---
-// The server mints a signed token on login. We store it in localStorage
-// (parity with the prior savedUsers approach) and send it as a Bearer header.
-// The server derives the acting identity from this token; it NEVER trusts a
-// client-supplied student/creator id for scoping.
-const SESSION_TOKEN_KEY = 'csSessionToken';
-
-// Keep this tab's student requests tied to its own login if another tab
-// switches profiles. The dashboard still inherits the stored token.
+// Keep student requests bound to the account selected in this tab. The
+// shared profile list holds no new passwords. A remembered student session
+// can only refresh its own ID. Staff tokens follow just the dashboard tab.
+const STAFF_SESSION = 'csStaffSession_v1';
+function studentSessionKey(id) {
+    const scope = location.pathname.replace(/index\.html$/i,'').replace(/\/+$/,'');
+    return 'csStudentSession_v1:' + scope + ':' + encodeURIComponent(id);
+}
 let tabSessionToken;
 function getSessionToken() {
     if (tabSessionToken !== undefined) return tabSessionToken;
-    try { return localStorage.getItem(SESSION_TOKEN_KEY) || null; } catch { return null; }
+    try {
+        return /\/teacher_dashboard\.html$/.test(location.pathname) ? sessionStorage.getItem(STAFF_SESSION) : null;
+    } catch (_) { return null; }
 }
 function setSessionToken(token) {
     tabSessionToken = token || null;
-    try { if (token) localStorage.setItem(SESSION_TOKEN_KEY, token); else localStorage.removeItem(SESSION_TOKEN_KEY); } catch {}
+    if (!token) {
+        try { sessionStorage.removeItem(STAFF_SESSION); } catch (_) {}
+    }
+}
+function acceptSession(data) {
+    setSessionToken(data.token);
+    if (!data.id || !data.token) return;
+    try {
+        if (data.role === 'BM' || data.role === 'admin') {
+            if (!data.needsPasswordChange) sessionStorage.setItem(STAFF_SESSION,data.token);
+        } else if (!data.needsPasswordChange && (!data.role || data.role === 'student')) {
+            localStorage.setItem(studentSessionKey(data.id),data.token);
+        }
+    } catch (_) { /* an active tab can save even when storage is full */ }
+    // Old tabs keep their own in-memory token. Never adopt a global one.
+    try { localStorage.removeItem('csSessionToken'); } catch (_) {}
+}
+function resumeProfile(user,signal,owner) {
+    let token = null;
+    try { token = localStorage.getItem(studentSessionKey(user.id)); } catch (_) {}
+    // Only an existing pre-upgrade profile may supply an old password.
+    const body = token ? {id:user.id,login:user.login,resume:true} :
+        {id:user.id,login:user.login,password:user.password};
+    return apiFetch(API_BASE+'/login',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body),signal},owner ? {owner} : undefined,token);
 }
 
-async function apiFetch(url, options = {}, diagnosticMeta) {
+async function apiFetch(url, options = {}, diagnosticMeta, profileToken) {
     const appKey = await getAppKey();
     if (diagnosticMeta?.owner && diagnosticMeta.owner !== authActiveUser) throw new Error('Account changed before request');
-    const token = getSessionToken();
+    const token = profileToken === undefined ? getSessionToken() : profileToken;
     options.headers = {
         ...options.headers,
         'X-App-Key': appKey
@@ -670,25 +695,15 @@ async function flushAnalyticsViaBeacon() {
     const appKey = await getAppKey();
     if (authActiveUser !== owner) return;
 
-    // sendBeacon (and fetch keepalive) cannot set custom headers, so the auth
-    // token + app key must travel in the request BODY, not headers. We keep the
-    // query-param copy below for backward-compat, BUT Azure SWA's
-    // managed-functions proxy does NOT populate request.query on POST — so the
-    // query fallback 401s while the body is delivered reliably (exactly like the
-    // X-Auth-Token header path). Ship the token in the body so the unload flush
-    // authenticates even when the session is enforced.
+    // Unload can send a body without custom headers, including an opaque
+    // origin. Never duplicate a token in the URL or proxy request logs.
     if (token)  body.authToken = token;
     if (appKey) body.appKey   = appKey;
 
     const payload = JSON.stringify(body);
     if (new Blob([payload]).size > 48 * 1024) return;
 
-    // (Legacy) query-param copy — ignored by SWA on POST, harmless elsewhere.
-    const qs = new URLSearchParams();
-    if (token)  qs.set('authToken', token);
-    if (appKey) qs.set('appKey', appKey);
-
-    const url = `${API_BASE}/saveAnalytics?${qs.toString()}`;
+    const url = API_BASE + '/saveAnalytics';
     let sent = false;
     try {
         if (navigator.sendBeacon) {
@@ -1231,38 +1246,25 @@ function bindLastBreathBeacon() {
     });
 }
 
-/**
- * FIX #4: attempt a silent re-login using the cached profile credentials so an
- * expired session token doesn't lose queued analytics. Returns true only when a
- * fresh token was actually obtained and stored. Never blocks the UI or shows an
- * error — on failure the caller falls back to re-queueing.
- */
+// Refresh the current account only. Expired or revoked sessions need a
+// password in this tab. Leave the pending queue available for that retry.
 async function trySilentRelogin(signal) {
     const owner = authActiveUser;
+    if (!owner) return false;
     try {
-        const savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
-        const me = savedUsers.find(u => owner && u.id === owner.id);
-        if (!me || !me.login || !me.password) return false;
-
-        const response = await apiFetch(`${API_BASE}/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ login: me.login, password: me.password }),
-            signal
-        }, { owner });
+        const me = savedProfileChoices().find(u=>u?.id === owner.id);
+        if (!me) return false;
+        const response = await resumeProfile(me,signal,owner);
         if (!response.ok) return false;
         const data = await response.json();
-        if (signal?.aborted || !data || !data.token || owner !== authActiveUser || (data.id && data.id !== owner.id)) return false;
-
-        setSessionToken(data.token);
-        // Update the in-memory user with anything the fresh login returned.
-        authActiveUser.login = me.login;
-        authActiveUser.password = me.password;
-        if (data.fullName) authActiveUser.fullName = data.fullName;
+        if (signal?.aborted || !data?.token || owner !== authActiveUser ||
+            data.id !== owner.id || data.needsPasswordChange) return false;
+        acceptSession(data);
+        delete owner.password;
+        if (data.fullName) owner.fullName = data.fullName;
+        saveActiveUserToCache();
         return true;
-    } catch {
-        return false;
-    }
+    } catch (_) { return false; }
 }
 
 function showStudentBootStatus(message, retry = false) {
@@ -1443,11 +1445,14 @@ function registerUpdateBanner(reason) {
     if (isUpdate) document.getElementById('reloginOverlay')?.remove();
 }
 
+// This form is also reachable from an interrupted save, without abandoning
+// the lesson or moving its pending queue to a different student.
 function showReloginOverlay() {
     if (document.getElementById('reloginOverlay')) return;
     const overlay = document.createElement('div');
     overlay.id = 'reloginOverlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif';
+    overlay.lang = 'zh-CN';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;overflow-y:auto;align-items:flex-start;align-items:safe center;touch-action:pan-y';
     overlay.innerHTML = `
       <div style="background:#1e293b;border-radius:16px;padding:28px 24px;max-width:340px;width:90%;text-align:center;color:#f1f5f9">
         <div style="font-size:36px;margin-bottom:12px">🔐</div>
@@ -1460,6 +1465,7 @@ function showReloginOverlay() {
       </div>`;
     document.body.appendChild(overlay);
 
+    const reloginOwner = authActiveUser;
     const input = document.getElementById('reloginPwd');
     const errDiv = document.getElementById('reloginError');
     const submitBtn = document.getElementById('reloginSubmit');
@@ -1467,24 +1473,43 @@ function showReloginOverlay() {
     setTimeout(() => input.focus(), 100);
 
     submitBtn.onclick = async () => {
+        const user = reloginOwner;
+        if (!user?.id || user !== authActiveUser) {
+            input.value = '';
+            overlay.remove();
+            return;
+        }
         const pwd = input.value.trim();
         if (!pwd) { errDiv.innerText = '请输入密码'; return; }
         submitBtn.disabled = true;
         submitBtn.innerText = '登录中...';
         errDiv.innerText = '';
         try {
-            const user = authActiveUser || {};
             const resp = await apiFetch(`${API_BASE}/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: user.id, login: user.login, password: pwd })
+                body: JSON.stringify({ id: user.id, password: pwd })
             });
             if (resp.ok) {
                 const data = await resp.json();
-                if (authActiveUser !== user || (data.id && data.id !== user.id)) return;
-                setSessionToken(data.token);
+                if (authActiveUser !== user) {
+                    input.value = '';
+                    overlay.remove();
+                    return;
+                }
+                if (data.id !== user.id || !data.token) throw Error('Sign-in could not be confirmed');
+                if (data.needsPasswordChange) {
+                    errDiv.innerText = '请先在另一台设备设置新密码，再回到这里保存。不要关闭页面。';
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = '重试保存';
+                    return;
+                }
+                acceptSession(data);
                 // A valid sign-in can still save when the profile cache is full.
-                authActiveUser.password = pwd;
+                input.value = '';
+                if (typeof data.login === 'string' && data.login) user.login = data.login;
+                if (_offlineFallback) connectedProfile(data);
+                delete authActiveUser.password;
                 saveActiveUserToCache();
                 // Hide overlay + banner, retry the flush
                 overlay.remove();
@@ -1708,6 +1733,11 @@ async function readStudentLoginResponse(response) {
 }
 
 async function loginWithProfile(user, clickedBtn) {
+    if (user?.role && user.role !== 'student') {
+        showLoginScreen(false);
+        document.getElementById('login-username').value = user.login || '';
+        return;
+    }
     // Prevent double-clicks while a login is already in progress
     if (window.authLoading) return;
     window.authLoading = true;
@@ -1746,13 +1776,8 @@ async function loginWithProfile(user, clickedBtn) {
         window.authLoading = false;
     }
 
-    // Refresh user data from API to ensure we have the latest DB fields (like book/unit/page)
     try {
-        const response = await apiFetch(`${API_BASE}/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: user.id, login: user.login, password: user.password })
-        });
+        const response = await resumeProfile(user);
         if (response.status === 401) {
             window.BanBanFeedback?.mark('sign-in-rejected');
             window.BanBanFeedback?.issue('sign-in', true);
@@ -1768,7 +1793,12 @@ async function loginWithProfile(user, clickedBtn) {
         }
         if (response.ok) {
             const data = await readStudentLoginResponse(response);
-            setSessionToken(data.token); // (c) persist session token
+            if (data.id !== user.id || !data.token || data.role && data.role !== 'student') {
+                restoreProfileUI();
+                showLoginScreen(false);
+                return;
+            }
+            acceptSession(data);
             authActiveUser = {
                 id: data.id,
                 login: user.login,
@@ -1779,7 +1809,6 @@ async function loginWithProfile(user, clickedBtn) {
                 book: data.book,
                 unit: data.unit,
                 page: data.page,
-                password: user.password,
                 srState: data.srState || { vocab: {}, sentences: {}, sentencePairs: {} },
                 srSeq: data.srSeq || 0,
                 sessionCount: data.sessionCount || 0,
@@ -1840,37 +1869,46 @@ function showOfflineBanner() {
     banner.style.display = 'block';
 }
 
+function connectedProfile(data) {
+    const localSessionCount = authActiveUser.sessionCount;
+    authActiveUser.srState = data.srState || {vocab:{},sentences:{},sentencePairs:{}};
+    authActiveUser.sessionCount = data.sessionCount ?? authActiveUser.sessionCount;
+    authActiveUser.srSeq = data.srSeq || 0;
+    if (typeof rebasePendingSR === 'function') rebasePendingSR(localSessionCount);
+    authActiveUser.targets = data.targets || authActiveUser.targets;
+    authActiveUser.analytics = data.analytics || authActiveUser.analytics;
+    _offlineFallback = false;
+    clearInterval(_offlineRetryTimer);
+    _offlineRetryTimer = null;
+    delete authActiveUser.password;
+    saveActiveUserToCache();
+    const banner = document.getElementById('appUpdateBanner');
+    if (banner && !_updateBannerReason) banner.style.display = 'none';
+}
+
 async function retryOfflineLogin() {
     if (!_offlineFallback || !authActiveUser) return;
     const owner = authActiveUser;
     try {
-        const res = await apiFetch(`${API_BASE}/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: authActiveUser.id, login: authActiveUser.login, password: authActiveUser.password })
-        });
-        if (res.ok) {
-            const data = await res.json();
-            if (owner !== authActiveUser || owner.id !== data.id || !_offlineFallback) return;
-            setSessionToken(data.token);
-            // Merge fresh DB data into the active user
-            const localSessionCount = authActiveUser.sessionCount;
-            authActiveUser.srState = data.srState || { vocab: {}, sentences: {}, sentencePairs: {} };
-            authActiveUser.sessionCount = data.sessionCount ?? authActiveUser.sessionCount;
-            authActiveUser.srSeq = data.srSeq || 0;
-            if (typeof rebasePendingSR === 'function') rebasePendingSR(localSessionCount);
-            authActiveUser.targets = data.targets || authActiveUser.targets;
-            authActiveUser.analytics = data.analytics || authActiveUser.analytics;
-            _offlineFallback = false;
+        const res = await resumeProfile(owner,undefined,owner);
+        if (owner !== authActiveUser || !_offlineFallback) return;
+        if (res.status === 401) {
             clearInterval(_offlineRetryTimer);
             _offlineRetryTimer = null;
-            const banner = document.getElementById('appUpdateBanner');
-            if (banner && !_updateBannerReason) banner.style.display = 'none';
-            console.log('Connection restored — re-logged in successfully');
-            // Flush any events that queued up while offline
-            if (analyticsQueue.length > 0) flushAnalytics();
+            registerUpdateBanner('save-401');
+            return;
         }
-    } catch { /* still offline — keep retrying */ }
+        if (!res.ok) return;
+        const data = await res.json();
+        if (owner !== authActiveUser || owner.id !== data.id || !_offlineFallback || !data.token) return;
+        if (data.needsPasswordChange) {
+            registerUpdateBanner('save-401');
+            return;
+        }
+        acceptSession(data);
+        connectedProfile(data);
+        if (analyticsQueue.length > 0) flushAnalytics();
+    } catch (_) { /* still offline */ }
 }
 
 function showLoginScreen(isFirstTime = false) {
@@ -1960,7 +1998,7 @@ async function handleLoginSubmit() {
         }
         
         const data = await readStudentLoginResponse(response);
-        setSessionToken(data.token); // (c) persist session token
+        acceptSession(data);
         authActiveUser = {
             id: data.id,
             login: loginVal,
@@ -1971,7 +2009,6 @@ async function handleLoginSubmit() {
             book: data.book,
             unit: data.unit,
             page: data.page,
-            password: passVal,
             srState: data.srState || { vocab: {}, sentences: {}, sentencePairs: {} },
             srSeq: data.srSeq || 0,
             sessionCount: data.sessionCount || 0,
@@ -2010,6 +2047,7 @@ function showChangePasswordScreen(name) {
 }
 
 async function handleChangePasswordSubmit() {
+    const owner = authActiveUser;
     const newPass = document.getElementById('new-password').value.trim();
     const errorDiv = document.getElementById('change-pw-error');
     
@@ -2032,6 +2070,11 @@ async function handleChangePasswordSubmit() {
             return;
         }
         
+        const result = await response.json();
+        if (authActiveUser !== owner) return;
+        document.getElementById('new-password').value = '';
+        if (result.token) acceptSession({...owner,token:result.token,needsPasswordChange:false});
+        delete owner.password;
         showAvatarSelectionScreen();
     } catch (e) {
         errorDiv.innerText = "连接服务器出错。";
@@ -2096,7 +2139,8 @@ function saveActiveUserToCache() {
     try {
         let savedUsers = JSON.parse(localStorage.getItem('savedUsers') || '[]');
         savedUsers = savedUsers.filter(u => u.id !== authActiveUser.id);
-        savedUsers.unshift(authActiveUser);
+        const {password,token,...profile} = authActiveUser;
+        if (!profile.role || profile.role === 'student') savedUsers.unshift(profile);
         try {
             localStorage.setItem('savedUsers', JSON.stringify(savedUsers));
         } catch {
@@ -2104,7 +2148,8 @@ function saveActiveUserToCache() {
             // most recent 500 events only.
             const original = authActiveUser.analytics;
             if (Array.isArray(original) && original.length > 500) {
-                savedUsers[0] = { ...authActiveUser, analytics:original.slice(-500) };
+                if (profile.role && profile.role !== 'student') return;
+                savedUsers[0] = { ...profile, analytics:original.slice(-500) };
                 try { localStorage.setItem('savedUsers', JSON.stringify(savedUsers)); } catch {}
             }
         }

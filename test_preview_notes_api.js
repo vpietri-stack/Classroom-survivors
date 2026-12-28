@@ -27,7 +27,7 @@ Module._load = function (name,parent,main) {
   if (parent?.filename.endsWith('saveAnalytics.js')) {
     if (name==='./shared/db') return {getContainer:()=>container};
     if (name==='./shared/validateApiKey') return {validateApiKey:()=>true};
-    if (name==='./shared/auth') return {requireAuth:()=>({token:{sub:'notes-api-fixture',role:'student'}})};
+    if (name==='./shared/auth') return {claims:()=>({token:{sub:'notes-api-fixture',role:'student'}}),matches:(token,user)=>token.sub===user.id};
   }
   return original.call(this,name,parent,main);
 };

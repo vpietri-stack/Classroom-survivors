@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25a",
-  "deployedAt": "2026-12-25",
-  "notes": "Publish 1 approved local review"
+  "version": "2026-12-28a",
+  "deployedAt": "2026-12-28",
+  "notes": "Reliability, performance, session isolation and progress safeguards; existing school password support retained."
 }

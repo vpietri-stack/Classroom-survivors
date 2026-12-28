@@ -28,6 +28,7 @@
     function live() { return enabled && config && Date.parse(config.endsAt) > Date.now(); }
     function redact(value, max) {
         return String(value == null ? '' : value)
+            .replace(/\b[A-F0-9]{4}(?:[\s-]?[A-F0-9]{4}){5}\b/gi, '[reset code removed]')
             .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[token]')
             .replace(/((?:password|authToken|authorization|x-auth-token|x-app-key|appKey|APP_API_KEY|token)["']?\s*[:=]\s*["']?)[^\s,"'&}]+/gi, '$1[redacted]')
             .replace(/(https?:\/\/[^\s?#)]+)[?#][^\s)]*/g, '$1').slice(0, max || 900);
@@ -116,7 +117,7 @@
         if (live()) uploadTimer = setTimeout(flush, ms || delay);
     }
     function diagnosticToken() {
-        return typeof getSessionToken === 'function' ? getSessionToken() : read('csSessionToken');
+        return typeof getSessionToken === 'function' ? getSessionToken() : null;
     }
     function tokenOwner() {
         try { var t = diagnosticToken(); return t && JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; }

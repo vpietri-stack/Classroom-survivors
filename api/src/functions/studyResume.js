@@ -17,12 +17,12 @@ async function student(id) {
     const { resources } = await getContainer().items.query({ query: 'SELECT TOP 1 c.studyRecoveryCompletion FROM c WHERE c.id=@id AND NOT IS_DEFINED(c.type)', parameters: [{ name: '@id', value: id }] }).fetchAll();
     return resources[0] || {};
 }
-function makeHandler(getStore = container, getStudent = student, enabled = () => process.env.STUDY_RESUME_ENABLED === 'true' && !!process.env.COSMOS_STUDY_RESUME_CONTAINER) {
+function makeHandler(getStore = container, getStudent = student, enabled = () => process.env.STUDY_RESUME_ENABLED === 'true' && !!process.env.COSMOS_STUDY_RESUME_CONTAINER, identify = auth.identity) {
     return async function (request, context) {
         const headers = { 'Cache-Control': 'no-store' };
         if (!validateApiKey(request)) return { status: 403 };
-        const token = auth.verifyToken(request, auth.SESSION_SECRET());
-        if (!token) return auth.unauthorized();
+        const {token,error} = await auth.requireAuth(request,null,identify);
+        if (error) return error;
         if (!enabled()) return { status: 200, headers, jsonBody: { enabled: false } };
         const owner = request.query.get('studentId') || token.sub;
         if (!core.ownerId(owner)) return { status: 400 };

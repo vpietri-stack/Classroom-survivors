@@ -21,7 +21,7 @@ app.http('speechSampleConsent', {
         try {
             if (!validateApiKey(request)) return { status: 403, body: 'Forbidden.' };
 
-            const authGate = auth.requireAuth(request);
+            const authGate = await auth.requireAuth(request);
             if (authGate.error) return authGate.error;
             const token = authGate.token;
 

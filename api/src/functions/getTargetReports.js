@@ -26,8 +26,9 @@ async function buildReports(container, teacher, now = Date.now()) {
 }
 async function handler(request,context) {
     if (!validateApiKey(request)) return {status:403,body:'Forbidden.'};
-    const {token}=auth.requireAuth(request);
-    if ((!token && auth.enforceAuth()) || (token && !auth.isPrivileged(token,['BM','admin']))) return auth.unauthorized();
+    const {token,error}=await auth.requireAuth(request);
+    if (error) return error;
+    if (!token || !auth.isPrivileged(token,['BM','admin'])) return auth.unauthorized();
     const teacher=(request.query.get('teacher') || '').trim();
     if (!teacher || teacher.length>120) return {status:400,jsonBody:{error:'Select a teacher.'}};
     const from=request.query.get('from'), to=request.query.get('to');

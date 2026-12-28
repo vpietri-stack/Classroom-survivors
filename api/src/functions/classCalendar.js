@@ -12,7 +12,7 @@ function publicEvent({_etag,id,groupKey,teacher,classTime,startTime,endTime,stud
 async function handler(request, context) {
     try {
         if (!validateApiKey(request)) return {status:403,body:'Forbidden.'};
-        const gate = auth.requireAuth(request);
+        const gate = await auth.requireAuth(request);
         if (gate.error) return gate.error;
         if (gate.token && !auth.isPrivileged(gate.token)) return auth.forbidden();
         const container = getContainer();

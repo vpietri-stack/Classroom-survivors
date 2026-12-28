@@ -15,7 +15,7 @@ app.http('addStudent', {
 
             // Only teachers/BMs may create students. Legacy (no-token) mode permits
             // the action (client-supplied id) until the new client ships.
-            const authGate = auth.requireAuth(request);
+            const authGate = await auth.requireAuth(request);
             if (authGate.error) return authGate.error;
             const token = authGate.token;
             if (token && !PRIV_ROLES.includes(token.role)) return auth.forbidden();
@@ -23,7 +23,7 @@ app.http('addStudent', {
             const body = await request.json();
             const { id, login, password, fullName, classTime, book, unit, page, needsPasswordChange, teacher } = body;
 
-            if (!id || !login || !password || !fullName) {
+            if (!id || !login || typeof password !== 'string' || !password.trim() || !fullName) {
                 return { status: 400, body: 'Missing required fields: id, login, password, fullName.' };
             }
 
@@ -40,7 +40,8 @@ app.http('addStudent', {
             const newStudent = {
                 id,
                 login,
-                password: password, // stored plaintext so the teacher dashboard can recover it
+                password: password, // Existing school-managed student password lookup.
+                sessionRevision: auth.revision(),
                 fullName,
                 role: 'student',
                 teacher: teacher || 'Val',
@@ -77,7 +78,7 @@ app.http('addStudent', {
                 jsonBody: { success: true, message: 'Student created.', student: auth.publicUser(newStudent) }
             };
         } catch (error) {
-            context.error('addStudent failed:', error);
+            context.error('addStudent failed');
             return { status: 500, body: 'Server error creating student.' };
         }
     }

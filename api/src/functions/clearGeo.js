@@ -26,7 +26,7 @@ app.http('clearGeo', {
             const studentId = body.studentId || request.query.get('studentId');
             if (!studentId) return { status: 400, jsonBody: { error: 'studentId required' } };
 
-            const { token, error } = auth.requireAuth(request);
+            const { token, error } = await auth.requireAuth(request);
             if (error) return error;
             const authzError = authorizeClearGeo(token);
             if (authzError) return authzError;

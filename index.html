@@ -10,7 +10,7 @@
                 window.__csDiagEarly.push(String(e.message).slice(0, 300) + ' ' + String(e.filename || '').split('?')[0] + ':' + e.lineno);
         });
     </script>
-    <script async src="client_diagnostics.js?v=2026-12-22a"></script>
+    <script async src="client_diagnostics.js?v=f3ba8cf198"></script>
     <!--
       Anti-cache hints. WeChat's iOS in-app WebView (WKWebView) aggressively
       caches index.html/JS and ignores the server's Cache-Control, which can
@@ -109,6 +109,7 @@
             justify-content: safe center;
             touch-action: pan-y;
         }
+        #loginOverlay { justify-content:flex-start; justify-content:safe center; touch-action:pan-y }
         [data-bb-issue] { color: #fef3c7; font-size: .9rem; }
 
     </style>
@@ -374,7 +375,7 @@
                         const reportData = snapshot();
                         if (!loading) loading = new Promise((resolve, reject) => {
                             const script = document.createElement('script');
-                            script.src = 'banban_feedback_ui.js?v=2026-12-17a';
+                            script.src = 'banban_feedback_ui.js?v=80d969997b';
                             const timer = setTimeout(() => { script.remove(); reject(); }, 8000);
                             script.onload = () => {
                                 clearTimeout(timer);
@@ -503,7 +504,7 @@
         studentBoot.armDeadline();
     </script>
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
-    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-25a"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-28a"></script>
     <script>
         if (!studentBoot.shellFailed && typeof startStudentShell === 'function') startStudentShell();
     </script>
@@ -1203,7 +1204,7 @@
          models can be evaluated against real classroom voices. Inert unless the
          server confirms consent for this student and the window is open; goes
          permanently inert on 2026-10-26. Remove with speech_sample_capture.js. -->
-    <script defer fetchpriority="low" data-student-runtime src="speech_sample_capture.js?v=4"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_sample_capture.js?v=14ca497569"></script>
     <!-- TEMPORARY (debugging phase): on-screen speech-load diagnostics + defines
          window.__speechLog. Must load BEFORE speech_preload.js so the log hook
          exists when the model load starts. Remove once loading is reliable. -->

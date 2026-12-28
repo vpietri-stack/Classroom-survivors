@@ -49,7 +49,7 @@ function signToken(payload, secret, ttlSeconds = DEFAULT_TTL) {
 }
 
 function verifyTokenString(token, secret, onExpired) {
-    if (!token || !secret) return null;
+    if (typeof token !== 'string' || !token || !secret) return null;
     const parts = token.split('.');
     if (parts.length !== 3) return null;
     const [h, p, s] = parts;
@@ -66,11 +66,11 @@ function verifyTokenString(token, secret, onExpired) {
         return null;
     }
     if (!Number.isFinite(payload?.exp)) return null;
-    if (payload.exp < Math.floor(Date.now() / 1000)) {
+    if (payload.exp <= Math.floor(Date.now() / 1000)) {
         if (typeof onExpired === 'function') onExpired();
         return null;
     }
-    return payload; // { sub, login, role, name, iat, exp }
+    return payload; // Legacy fields are ignored. Validate the current account separately.
 }
 
 function getBearer(request) {
@@ -87,13 +87,6 @@ function getBearer(request) {
         const m = auth.match(/^Bearer\s+(.+)$/i);
         if (m) return m[1];
     }
-    // Fallback for sendBeacon / fetch(keepalive) paths that cannot set custom
-    // headers (sendBeacon only sends Content-Type). The client ships the token
-    // in the `authToken` query param for these unload-time flushes.
-    try {
-        const q = request.query && request.query.get ? request.query.get('authToken') : null;
-        if (q) return q;
-    } catch { /* noop */ }
     return null;
 }
 
@@ -103,15 +96,6 @@ function verifyToken(request, secret) {
 
 const SESSION_SECRET = () => process.env.SESSION_SECRET || '';
 
-// Auth enforcement is feature-flagged so the API can be deployed BEFORE the new
-// client without breaking the current live client (which sends no token and
-// scopes itself via a client-supplied id). Flip REQUIRE_AUTH=true once the new
-// client is live everywhere. While false: a missing/invalid token yields `null`
-// (callers fall back to the client id) instead of 401.
-function enforceAuth() {
-    return process.env.REQUIRE_AUTH === 'true';
-}
-
 // The password-less `login?testMode=true` teacher/BM bypass is gated behind an
 // explicit env flag so it stays OFF in production. When the flag is not 'true',
 // the bypass is skipped and the request falls through to normal login.
@@ -120,17 +104,52 @@ function testModeEnabled() {
     return process.env.TEST_MODE === 'true';
 }
 
-// Unified gate. Returns the verified token on success.
-//  - enforceAuth() ON : returns { token } or { error: <401 response> }.
-//  - enforceAuth() OFF: returns { token: <verified|null> } (legacy compat).
-// `overrideToken` lets a caller supply the token directly (e.g. when it was
-// shipped inside a JSON body because sendBeacon/keepalive cannot set headers).
-function requireAuth(request, overrideToken) {
-    const raw = overrideToken || getBearer(request);
-    const token = verifyTokenString(raw, SESSION_SECRET());
-    if (token) return { token };
-    if (enforceAuth()) return { error: unauthorized() };
-    return { token: null };
+// Only a verified document can bind a signature to a current role. Older
+// tokens without a revision remain usable only while that account is unchanged.
+const roles = new Set(['student','teacher','BM','admin']);
+function validAccount(user) {
+    return !!(user && !user.type && typeof user.id === 'string' && user.id &&
+        roles.has(user.role === undefined ? 'student' : user.role));
+}
+function revision() {
+    return crypto.randomBytes(16).toString('hex');
+}
+function sessionFor(user) {
+    if (!validAccount(user) || !SESSION_SECRET()) throw Error('Sign-in unavailable');
+    return signToken({sub:user.id, role:user.role || 'student',
+        rev:user.sessionRevision || '', ...(user.needsPasswordChange ? {purpose:'change'} : {})}, SESSION_SECRET());
+}
+function matches(token, user, changing = false) {
+    if (!validAccount(user) || !token || token.sub !== user.id || token.role !== (user.role || 'student')) return false;
+    if ((token.rev || '') !== (user.sessionRevision || '')) return false;
+    if (user.needsPasswordChange || token.purpose) return changing && !!user.needsPasswordChange && token.purpose === 'change';
+    return true;
+}
+function claims(request, overrideToken) {
+    const header = request.headers?.get?.('X-Auth-Token');
+    if (overrideToken && header && overrideToken !== header) return {error:unauthorized()};
+    const token = verifyTokenString(overrideToken || getBearer(request), SESSION_SECRET());
+    return token && typeof token.sub === 'string' && token.sub && roles.has(token.role)
+        ? {token} : {error:unauthorized()};
+}
+async function identity(sub) {
+    const {getContainer} = require('./db');
+    // Missing, explicit null and populated studentId partitions all exist.
+    const {resources} = await getContainer().items.query({
+        query:'SELECT TOP 2 c.id, c.role, c.sessionRevision, c.needsPasswordChange FROM c WHERE c.id = @id AND NOT IS_DEFINED(c.type)',
+        parameters:[{name:'@id',value:sub}]
+    }).fetchAll();
+    return resources.length === 1 ? resources[0] : null;
+}
+async function requireAuth(request, overrideToken, lookup = identity) {
+    const gate = claims(request, overrideToken);
+    if (gate.error) return gate;
+    try {
+        return matches(gate.token, await lookup(gate.token.sub)) ? gate : {error:unauthorized()};
+    } catch (_) {
+        // A transient identity-store failure must not revoke a family's local session.
+        return {error:{status:503,jsonBody:{error:'Try again'}}};
+    }
 }
 
 function unauthorized() {
@@ -154,8 +173,8 @@ function isPrivileged(token, roles = ['teacher', 'BM', 'admin']) {
 }
 
 // ---------------------------------------------------------------------------
-// Password hashing (SHA-256 via scrypt, per-user salt). Legacy plaintext
-// passwords are still verified and flagged for transparent upgrade.
+// Password hashing (scrypt, per-user salt). Legacy plaintext
+// passwords are still verified; preserve the existing student support policy.
 // ---------------------------------------------------------------------------
 function hashPassword(password) {
     const salt = crypto.randomBytes(16).toString('hex');
@@ -164,38 +183,40 @@ function hashPassword(password) {
 }
 
 function verifyPassword(password, stored) {
-    if (!stored) return false;
+    if (typeof stored !== 'string' || !stored || typeof password !== 'string' || !password) return false;
     if (stored.startsWith('scrypt$')) {
         const [, salt, hash] = stored.split('$');
+        if (!salt || !hash || hash.length !== 64) return false;
         const calc = crypto.scryptSync(String(password), salt, 32).toString('hex');
         const a = Buffer.from(hash);
         const b = Buffer.from(calc);
         return a.length === b.length && crypto.timingSafeEqual(a, b);
     }
-    // Legacy plaintext (pre-migration). Valid, but caller should upgrade.
+    // Existing school-managed student credentials use the readable password policy.
     return String(password) === stored;
 }
 
-function needsHashUpgrade(stored) {
-    return !!stored && !stored.startsWith('scrypt$');
-}
-
-// A student's stored password needs recovery to plaintext when it's currently
-// a hash (old scheme) or missing. If already plaintext, leave it. Used at login
-// to transparently restore dashboard visibility for students who logged in
-// before plaintext storage was re-enabled.
 function needsPlaintextRecovery(stored) {
-    return !stored || stored.startsWith('scrypt$');
+    return typeof stored === 'string' && stored.startsWith('scrypt$');
 }
 
-// Remove credential/PII fields before returning a user object to the client.
-// Also drops Cosmos metadata (_rid/_self/_etag/_attachments/_ts) which must
-// never leak to the browser.
-function publicUser(user) {
+// Public account fields are a positive list. A new private field must never
+// appear in a login, staff response, settings result or archive by accident.
+const visible = [
+    'id','login','fullName','avatar','role','teacher','classTime','classGroups','book','unit','page',
+    'needsPasswordChange','targets','attendance','previewAssignments','previewNotes','vsPromoSeen',
+    'srState','srSeq','sessionCount','analytics','studyRecoveryCompletion','gameRecoveryCompletion',
+    'manualPracticeCredits'
+];
+function publicUser(user, staff = false) {
     if (!user) return user;
-    const { password, _rid, _self, _etag, _attachments, _ts, ...rest } = user;
-    if (rest.srState) rest.srState = pruneRetiredVocab(rest.srState);
-    return rest;
+    const result = {};
+    for (const key of visible) {
+        if (Object.prototype.hasOwnProperty.call(user,key)) result[key] = user[key];
+    }
+    if (staff === true && user.geo) result.geo = user.geo;
+    if (result.srState) result.srState = pruneRetiredVocab(result.srState);
+    return result;
 }
 
 module.exports = {
@@ -209,11 +230,10 @@ module.exports = {
     forbidden,
     requireSelfOrRole,
     isPrivileged,
-    enforceAuth,
+    validAccount, revision, sessionFor, matches, claims, identity,
     requireAuth,
     hashPassword,
     verifyPassword,
-    needsHashUpgrade,
     needsPlaintextRecovery,
     publicUser,
     DEFAULT_TTL,

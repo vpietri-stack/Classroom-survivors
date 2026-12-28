@@ -10,7 +10,7 @@ app.http('manageBms', {
     handler: async (request, context) => {
         try {
             if (!validateApiKey(request)) return { status: 403, body: 'Forbidden.' };
-            const authGate = auth.requireAuth(request);
+            const authGate = await auth.requireAuth(request);
             if (authGate.error) return authGate.error;
             const token = authGate.token;
             if (!token) return auth.unauthorized();
@@ -32,7 +32,7 @@ app.http('manageBms', {
                     const { resources: logs } = await container.items
                         .query("SELECT * FROM c WHERE c.role = 'bmActivity' ORDER BY c.timestamp DESC")
                         .fetchAll();
-                    return { status: 200, jsonBody: logs };
+                    return { status: 200, jsonBody: logs.map(safeActivity) };
                 } else {
                     return { status: 400, body: 'Invalid action.' };
                 }
@@ -66,6 +66,7 @@ app.http('manageBms', {
                         studentId: id,
                         login,
                         password: auth.hashPassword(password),
+                        sessionRevision:auth.revision(),
                         fullName,
                         role: 'BM'
                     };
@@ -90,9 +91,11 @@ app.http('manageBms', {
                         return { status: 404, body: 'BM not found.' };
                     }
 
+                    if (items.length !== 1) return {status:409,body:'Ambiguous account.'};
                     const bm = items[0];
                     await container.item(bm.id, bm.studentId).patch(
-                        [{ op: 'set', path: '/password', value: auth.hashPassword(password) }],
+                        [{op:'set',path:'/password',value:auth.hashPassword(password)},
+                         {op:'set',path:'/sessionRevision',value:auth.revision()}],
                         { accessCondition: { type: 'IfMatch', condition: bm._etag } }
                     );
                     return { status: 200, jsonBody: { success: true } };
@@ -114,6 +117,7 @@ app.http('manageBms', {
                         return { status: 404, body: 'BM not found.' };
                     }
 
+                    if (items.length !== 1) return {status:409,body:'Ambiguous account.'};
                     const bm = items[0];
                     await container.item(bm.id, bm.studentId).delete({
                         accessCondition: { type: 'IfMatch', condition: bm._etag }
@@ -130,8 +134,20 @@ app.http('manageBms', {
             if (status === 409) return { status, body: 'BM ID or login already exists.' };
             if (status === 412) return { status: 409, body: 'The BM account changed. Refresh the list and try again.' };
             if (status === 404) return { status, body: 'BM not found.' };
-            context.error("manageBms failed:", error);
+            context.error("manageBms failed");
             return { status: 500, body: "Server error managing BMs." };
         }
     }
 });
+
+// Historical settings logs can contain both the prior and replacement password.
+function safeActivity(row) {
+    const {id,timestamp,bmId,action} = row;
+    const {studentId,studentName,changes,practiceCreditRecorded} = row.details || {};
+    const safe = {};
+    for (const key of ['book','unit','page','classTime','needsPasswordChange','fullName','login','targets',
+        'teacher','vsPromoSeen','classGroups','previewAssignments']) {
+        if (changes && Object.prototype.hasOwnProperty.call(changes,key)) safe[key] = changes[key];
+    }
+    return {id,timestamp,bmId,action,details:{studentId,studentName,practiceCreditRecorded,...(changes?{changes:safe}:{})}};
+}

@@ -38,7 +38,12 @@ const target={id:'t',startTime:'2026-10-18T10:00:00.000Z',endTime:'2026-10-25T08
  assert.deepEqual(removed.jsonBody.removed,['s40']);assert.equal(removed.jsonBody.students.length,0);
  assert((await dashboardData(container,{secure:true,since:'unknown-instance'})).jsonBody.full);
  const publicView=await dashboardData(container,{since:full.jsonBody.revision});
- assert(!JSON.stringify(publicView).includes('PRIVATE'));assert(publicView.jsonBody.full);
+ assert(!JSON.stringify(publicView).includes('PRIVATE'));
+ assert(JSON.stringify(full.jsonBody).includes('PRIVATE'));
+ assert(queries.some(q=>q.includes('c.password')));
+ assert.equal(publicView.jsonBody.full,true);
+ assert.equal(publicView.jsonBody.students.length,40);
+ assert.equal(publicView.jsonBody.removed.length,0);
  queries=[];
  const reports=await buildReports(container,'Teacher A',now);
  assert.equal(queries.length,3); // one roster projection + two batches, instead of 41 requests
@@ -52,7 +57,7 @@ const target={id:'t',startTime:'2026-10-18T10:00:00.000Z',endTime:'2026-10-25T08
 
  // New summary/detail parameters cannot widen the existing student-role boundary.
  let handler,privileged=false;
- const auth={verifyToken:()=>({sub:'s0',role:privileged?'admin':'student'}),SESSION_SECRET:()=>'',isPrivileged:()=>privileged,publicUser:s=>{const {password,...safe}=s;return safe;},enforceAuth:()=>true};
+ const auth={requireAuth:()=>({token:{sub:'s0',role:privileged?'admin':'student'}}),matches:(t,u)=>t.sub===u.id,isPrivileged:()=>privileged,publicUser:s=>{const {password,...safe}=s;return safe;},enforceAuth:()=>true};
  const rawContainer={items:{query:spec=>({fetchAll:async()=>({resources:docs.filter(s=>s.id===spec.parameters[0].value)})})}};
  const sandbox={require:name=>name==='@azure/functions'?{app:{http:(_name,o)=>{handler=o.handler;}}}:name==='./shared/validateApiKey'?{validateApiKey:()=>true}:name==='./shared/db'?{getContainer:()=>rawContainer}:name==='./shared/auth'?auth:{dashboardData},console};
  vm.runInNewContext(fs.readFileSync('api/src/functions/getStudents.js','utf8'),sandbox);

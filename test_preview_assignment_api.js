@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),Module=require('node:module');
+const {matches,unauthorized}=require('./api/src/functions/shared/auth');
 let handler,token={sub:'admin_fixture',role:'admin'},race=false,patchCount=0;
 let row={id:'student_fixture',studentId:'student_fixture',role:'student',book:'PU3',unit:'9',page:'107',previewAssignments:[],previewNotes:{'pu3-u9-p111':{version:1,completedAt:'2026-12-20T06:00:00Z'}},srState:{vocab:{bored:{interval:2}}},_etag:'1'};
 const container={items:{query:()=>({fetchAll:async()=>({resources:[structuredClone(row)]})}),create:async()=>({})},item:(id,pk)=>({patch:async(ops,opts)=>{
@@ -14,7 +15,7 @@ const old=Module._load;Module._load=function(name,parent,main){
  if(parent?.filename.endsWith('updateStudent.js')){
   if(name==='./shared/db')return {getContainer:()=>container};
   if(name==='./shared/validateApiKey')return {validateApiKey:()=>true};
-  if(name==='./shared/auth')return {requireAuth:()=>({token}),forbidden:()=>({status:403}),publicUser:u=>u};
+  if(name==='./shared/auth')return {matches,unauthorized,requireAuth:()=>({token}),forbidden:()=>({status:403}),publicUser:u=>u};
  }
  return old.call(this,name,parent,main);
 };
@@ -30,5 +31,9 @@ const assign=(ids,expected=[])=>handler({json:async()=>({studentId:row.id,fields
  race=true;assert.equal((await assign([],row.previewAssignments)).status,409);assert.equal(row.previewAssignments.length,2);
  assert.equal((await assign([],row.previewAssignments)).status,200);assert.deepEqual(row.previewAssignments,[]);assert.ok(row.previewNotes['pu3-u9-p111']);
  token={sub:row.id,role:'student'};assert.equal((await handler({json:async()=>({studentId:row.id,fields:{book:'PU3',unit:'9',page:'111'}})},{error:console.error})).status,200);assert.equal(row.page,'111');assert.ok(row.previewNotes['pu3-u9-p111']);assert.deepEqual(row.previewAssignments,[]);
+ row.sessionRevision='changed';
+ const stalePlacement={json:async()=>({studentId:row.id,fields:{book:'PU1',unit:'1',page:'1'}})};
+ assert.equal((await handler(stalePlacement,{error:console.error})).status,401);
+ assert.equal(row.page,'111');
  console.log('Actual updateStudent handler: authorization, bounded list, optimistic concurrency, placement and completion independence passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

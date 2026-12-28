@@ -10,8 +10,6 @@ const auth = require('./shared/auth');
 // live doc stays small.
 //
 // Auth: privileged caller (teacher/BM/admin) OR the student themselves.
-// Mirrors getStudents.js legacy fallback (no-token mode is allowed when
-// REQUIRE_AUTH is off, so the trusted teacher dashboard keeps working).
 app.http('getStudentArchive', {
     methods: ['GET'],
     authLevel: 'anonymous',
@@ -23,13 +21,9 @@ app.http('getStudentArchive', {
         const studentId = request.query.get('studentId');
         if (!studentId) return { status: 400, jsonBody: { error: 'studentId required' } };
 
-        const { token } = auth.requireAuth(request);
-        if (!token) {
-            if (auth.enforceAuth()) return auth.unauthorized();
-            // legacy no-token mode: trusted teacher dashboard view
-        } else if (!auth.isPrivileged(token) && token.sub !== studentId) {
-            return auth.unauthorized();
-        }
+        const { token,error } = await auth.requireAuth(request);
+        if (error) return error;
+        if (!auth.isPrivileged(token) && token.sub !== studentId) return auth.unauthorized();
 
         try {
             const container = getContainer();

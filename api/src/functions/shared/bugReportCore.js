@@ -54,7 +54,8 @@ function readResponseReceipt(value, event, secret, now) {
     return reason ? { ...base, reason } : null;
 }
 function description(value) {
-    return value.trim().replace(/https?:\/\/[^\s]+/gi, '[link removed]')
+    return value.trim().replace(/\b[A-F0-9]{4}(?:[\s-]?[A-F0-9]{4}){5}\b/gi, '[reset code removed]')
+        .replace(/https?:\/\/[^\s]+/gi, '[link removed]')
         .replace(/\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/gi, '[email removed]')
         .replace(/\+?\d(?:[\s().-]*\d){7,}\b/g, '[number removed]')
         .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/g, '[token removed]')

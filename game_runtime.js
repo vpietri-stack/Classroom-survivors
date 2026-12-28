@@ -8,7 +8,9 @@
     const scene=()=>typeof game!=='undefined'&&game&&game.scene&&game.scene.isActive('UnoScene')?game.scene.getScene('UnoScene'):null;
     function tick(){if(w.GameRecovery&&!restoring)GameRecovery.capture();}
     function later(kind,fn,ms){clearTimeout(pendingTimer);const token=epoch;pending={kind,due:Date.now()+ms};pendingTimer=setTimeout(()=>{if(token!==epoch)return;pending=null;pendingTimer=null;fn();tick();},ms);tick();return pendingTimer;}
-    function cancelQuestion(){epoch++;clearTimeout(pendingTimer);pendingTimer=null;pending=null;clearInterval(recTimer);}
+    function cancelQuestion(){
+        if (typeof stopPromptAudio === 'function') stopPromptAudio();
+        epoch++;clearTimeout(pendingTimer);pendingTimer=null;pending=null;clearInterval(recTimer);}
     function cancel(){w.Act3Game?.close();cancelQuestion();clearInterval(minigameCountdownInterval);if (typeof unoESLTimerInterval !== 'undefined') { clearInterval(unoESLTimerInterval); unoESLTimerInterval=null; }
         all('.speech-rec-btn').forEach(b=>{if(b.disposeSpeech)b.disposeSpeech();});
         ['spellingGame','grammarGame'].forEach(id=>{const e=$(id);clearTimeout(e._spellingResetTimer);clearTimeout(e._grammarResetTimer);});
@@ -51,7 +53,9 @@
             ui:{mini:frozen?null:mini(),totalQuest:totalMinigameTimeMs,failures:Array.from(srInSessionFailures),successes:Array.from(srInSessionSuccesses),last:clone(srLastServedKey),question,act3Cycle:w.Act3Game?.getCycle()||null},
             srResults:clone(srGameResults),usedPairKeys:[],practice:w.PracticeTelemetry&&PracticeTelemetry.snapshot?PracticeTelemetry.snapshot():null};
     }
-    function readyResult(id){const map={spellingGame:['spelling-actions','spelling-result-action'],wordRecGame:['rec-options','rec-result-action'],grammarGame:['grammar-actions','grammar-result-action'],sentenceMatchGame:['sentencematch-actions','sentencematch-result-action']};const [a,r]=map[id];$(a).classList.add('hidden');$(r).classList.remove('hidden');$(r).replaceChildren();const b=document.createElement('button');b.className='game-btn bg-green-500 text-2xl py-4 px-8';b.textContent='CONTINUE!';b.onclick=()=>claimReward(true);$(r).appendChild(b);}
+    function readyResult(id){
+        if (typeof stopPromptAudio === 'function') stopPromptAudio();
+        const map={spellingGame:['spelling-actions','spelling-result-action'],wordRecGame:['rec-options','rec-result-action'],grammarGame:['grammar-actions','grammar-result-action'],sentenceMatchGame:['sentencematch-actions','sentencematch-result-action']};const [a,r]=map[id];$(a).classList.add('hidden');$(r).classList.remove('hidden');$(r).replaceChildren();const b=document.createElement('button');b.className='game-btn bg-green-500 text-2xl py-4 px-8';b.textContent='CONTINUE!';b.onclick=()=>claimReward(true);$(r).appendChild(b);}
     function restoreMini(saved){if(!saved)return;claimed=false;
         if (saved.id==='act3' && w.Act3Game) { Act3Game.restore(saved,current()); return; }
         question=saved.question||0;rewardContext=current()==='gomoku'?'gomoku':'uno';currentTTSWord=saved.tts;

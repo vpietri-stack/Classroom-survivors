@@ -5,18 +5,25 @@
     const words = new Map(lesson.words.map(word => [word[0], word]));
     const $ = id => document.getElementById(id);
 
+    let audioRequest = 0;
+    function pause() {
+        audioRequest++;
+        audio.pause();
+    }
+
     function playWord() {
+        const request = ++audioRequest;
         const word = words.get(currentTTSWord);
         if (!word) return;
         const source = lesson.wordAudio(word[0]);
         if (audio.getAttribute("src") === source) audio.currentTime = 0;
         else audio.src = source;
         const cached = window.AssetCache?.getBlobUrl(source).catch(() => null);
-        audio.play().catch(async () => {
+        audio.play()?.catch(async () => {
             const fallback = await cached;
-            if (fallback && currentTTSWord === word[0] && audio.getAttribute("src") === source) {
+            if (request === audioRequest && fallback && currentTTSWord === word[0] && audio.getAttribute("src") === source) {
                 audio.src = fallback;
-                audio.play().catch(() => {});
+                audio.play()?.catch(() => {});
             }
         });
     }
@@ -43,7 +50,7 @@
             STUDY_STATE.words = lesson.words.slice(parks.set * 5, parks.set * 5 + 5).map(word => word[0]);
             startRoundA();
         } else {
-            audio.pause();
+            pause();
             STUDY_STATE.round = "E";
             STUDY_STATE.currentSentenceIndex = 0;
             startExerciseTracking();
@@ -214,6 +221,6 @@
     }
 
     window.Story_pu3_u3_p38_storyStudy = { id: "pu3-u3-p38", context, setCount: Math.ceil(lesson.words.length / 5), exerciseCount: lesson.sections.length, words: lesson.words, recognitionComplete, playWord, showWord,
-        renderCloze, reset, next, pause: () => audio.pause() };
+        renderCloze, reset, next, pause };
     window.ArticleStudy.register("pu3-u3-p38", window.Story_pu3_u3_p38_storyStudy);
 })(window.Story_pu3_u3_p38_story);

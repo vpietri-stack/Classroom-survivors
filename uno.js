@@ -1855,6 +1855,7 @@ function exitUnoGame() {
     unoLaunchEpoch++;
     const resumable = window.GameRecovery?.active();
     if(window.GameRecovery&&!(window.GameRuntime&&GameRuntime.restoring()))GameRecovery.pause();
+    if (typeof stopGameQuestionAudio === 'function') stopGameQuestionAudio();
     window.Act3Game?.leaveRun(resumable);
     if (window.PracticeTelemetry) PracticeTelemetry.interrupt('game_exit', false);
     console.log('[DEBUG] exitUnoGame called, game:', !!game, 'isActive:', (game && game.scene) ? game.scene.isActive('UnoScene') : false);

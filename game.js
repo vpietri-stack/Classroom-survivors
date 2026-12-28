@@ -706,44 +706,94 @@ const synthSplash = () => {
     o.start(now + 0.05); o.stop(now + 0.23);
 };
 let currentTTSWord = "";
-let activeAct3Recording = null;
-let act3RecordingRequest = 0;
-const playTTS = (book = getSelectedContentBook()) => {
-    const recordingRequest = ++act3RecordingRequest;
-    if (activeAct3Recording) {
-        activeAct3Recording.pause();
-        activeAct3Recording = null;
-    }
-    if (!currentTTSWord) return;
-    const text = getVocabSurfaceWord(currentTTSWord);
-    const hasITInitialism = /\bIT\b/.test(text);
+// One prompt owns the delayed start, cache lookup, player or device voice.
+// A replay of the same word is a new request, even after a suspend/restore.
+let activePrompt = null;
+function stopPromptAudio() {
+    const old = activePrompt;
+    activePrompt = null;
+    old?.cancel?.();
+}
 
-    // Helper: try playing an Audio URL with a timeout.
-    // If audio doesn't start playing within timeoutMs, fall through to onFail.
-    // The settled flag prevents double-triggering from both timeout and error.
-    const tryAudioWithTimeout = (url, label, onFail, timeoutMs = 2000) => {
-        const release = url.startsWith('blob:') ? null : window.SpeechStatus?.holdForMedia?.(timeoutMs);
-        let settled = false;
-        const fail = (reason) => {
-            if (settled) return;
-            settled = true;
+function schedulePromptAudio(delay) {
+    stopPromptAudio();
+    const word = currentTTSWord;
+    const request = {};
+    activePrompt = request;
+    const timer = setTimeout(() => {
+        if (activePrompt === request && currentTTSWord === word) playTTS();
+    }, delay);
+    request.cancel = () => clearTimeout(timer);
+}
+
+const playTTS = (book = getSelectedContentBook()) => {
+    stopPromptAudio();
+    if (!currentTTSWord) return;
+    const word = currentTTSWord;
+    const text = getVocabSurfaceWord(word);
+    const hasITInitialism = /\bIT\b/.test(text);
+    const request = {};
+    activePrompt = request;
+    const current = () => activePrompt === request && currentTTSWord === word;
+
+    // The cache can resolve after the deadline. Hand off to the next source
+    // only once, without cancelling a newer request's timer or player.
+    function lookup(load, ms, ready, expired = () => ready(null)) {
+        if (!current()) return;
+        function cancel() { clearTimeout(timer); }
+        function finish(callback, value) {
+            if (!current() || request.cancel !== cancel) return;
+            cancel();
+            request.cancel = null;
+            callback(value);
+        }
+        const timer = setTimeout(() => finish(expired), ms);
+        request.cancel = cancel;
+        try {
+            Promise.resolve(load()).then(url => finish(ready, url), () => finish(ready, null));
+        } catch (_) { finish(ready, null); }
+    }
+
+    function tryAudioWithTimeout(url, label, onFail, timeoutMs) {
+        if (!current()) return;
+        let audio;
+        try { audio = new Audio(url); }
+        catch (_) { onFail(); return; }
+        let release = url.startsWith('blob:') ? null : window.SpeechStatus?.holdForMedia?.();
+        let started = false;
+        function releaseHold() {
             clearTimeout(timer);
+            const done = release;
+            release = null;
+            done?.();
+        }
+        function cancel() {
+            releaseHold();
             audio.pause();
+        }
+        function fail(reason) {
+            if (started || request.cancel !== cancel) return;
+            request.cancel = null;
+            cancel();
+            if (!current()) return;
             console.warn(`${label} ${reason}`);
-            release?.();
             onFail();
-        };
-        const audio = new Audio(url);
+        }
+        request.cancel = cancel;
+        const timer = setTimeout(() => fail('timeout'), timeoutMs);
         audio.addEventListener('playing', () => {
-            settled = true;
-            clearTimeout(timer);
-            release?.();
+            // Some WebViews can start an abandoned player after pause().
+            if (!current() || request.cancel !== cancel) {
+                audio.pause();
+                return;
+            }
+            started = true;
+            releaseHold();
         });
-        audio.onerror = () => fail("error");
-        audio.play().catch(e => fail("play failed: " + e));
-        const timer = setTimeout(() => fail("timeout"), timeoutMs);
-        return audio;
-    };
+        audio.onerror = () => fail('error');
+        try { audio.play()?.catch(() => fail('play failed')); }
+        catch (_) { fail('play failed'); }
+    }
 
     // Preferred order (field feedback 2026-07-28): the hand-recorded MP3s are
     // the best voice for long phrases / word pairs that Youdao mangles, but
@@ -763,74 +813,59 @@ const playTTS = (book = getSelectedContentBook()) => {
         : 'audio_mp3/' + localText.replace(/[\\/:*?"<>|]/g, '').trim() + '.mp3';
 
     const playCachedMP3 = () => {
-        if (window.AssetCache && AssetCache.getCached) {
-            AssetCache.getCached(mp3Path).then(u => {
-                if (u) tryAudioWithTimeout(u, "Cached MP3", playYoudao, 3000);
-                else playYoudao();
-            }).catch(playYoudao);
-        } else {
-            playYoudao();
-        }
+        lookup(() => window.AssetCache?.getCached?.(mp3Path), 3000, url => {
+            if (url) tryAudioWithTimeout(url, 'Cached MP3', playYoudao, 3000);
+            else playYoudao();
+        });
     };
 
     const playYoudao = () => {
         const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=1`;
-        tryAudioWithTimeout(url, "Youdao TTS", playLocalMP3, 1000);
+        tryAudioWithTimeout(url, 'Youdao TTS', playLocalMP3, 1000);
     };
 
     const playLocalMP3 = () => {
+        // Download and playback startup share the same ten-second budget.
+        const deadline = Date.now() + 10000;
         const plainUrl = mp3Path.split('/').map(encodeURIComponent).join('/');
-        if (window.AssetCache && AssetCache.getBlobUrl) {
-            // Mirror-aware download; also persists to IndexedDB so the NEXT
-            // play of this phrase hits the instant cached branch above.
-            AssetCache.getBlobUrl(mp3Path).then(u => {
-                tryAudioWithTimeout(u || plainUrl, "Local MP3", playBaidu, 10000);
-            });
-        } else {
-            tryAudioWithTimeout(plainUrl, "Local MP3", playBaidu, 10000);
-        }
+        lookup(() => window.AssetCache?.getBlobUrl?.(mp3Path), 10000, url => {
+            const remaining = deadline - Date.now();
+            if (remaining <= 0) playBaidu();
+            else tryAudioWithTimeout(url || plainUrl, 'Local MP3', playBaidu, remaining);
+        }, playBaidu);
     };
 
     const playBaidu = () => {
         const url = `https://fanyi.baidu.com/gettts?lan=uk&text=${encodeURIComponent(text)}&spd=3&source=web`;
-        tryAudioWithTimeout(url, "Baidu Fanyi TTS", playBrowserSpeech, 2000);
+        tryAudioWithTimeout(url, 'Baidu Fanyi TTS', playBrowserSpeech, 2000);
     };
 
     const playBrowserSpeech = () => {
-        console.log("Falling back to Browser Speech");
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(hasITInitialism ? text.replace(/\bIT\b/g, 'eye tea') : text);
-            u.rate = 0.9;
-            const voices = window.speechSynthesis.getVoices();
-            const v = voices.find(val => val.lang.includes('GB') || val.lang.includes('UK') || val.lang.includes('en'));
-            if (v) u.voice = v;
-            window.speechSynthesis.speak(u);
-        }
+        if (!current() || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+        const synth = window.speechSynthesis;
+        const u = new SpeechSynthesisUtterance(hasITInitialism ? text.replace(/\bIT\b/g, 'eye tea') : text);
+        u.rate = 0.9;
+        const voice = synth.getVoices().find(v => /GB|UK|en/.test(v.lang));
+        if (voice) u.voice = voice;
+        request.cancel = () => synth.cancel();
+        u.onend = u.onerror = () => { request.cancel = null; };
+        try { synth.speak(u); } catch (_) { request.cancel = null; }
     };
 
     const previewWord = window.PreviewNotes?.scopedStudyWord?.(text);
     if (previewWord) {
-        const isCurrent = () => recordingRequest === act3RecordingRequest && currentTTSWord === text
-            && !!window.PreviewNotes?.scopedStudyWord?.(text);
-        activeAct3Recording = tryAudioWithTimeout(previewWord.audio, 'Preview recording', () => {
-            if (isCurrent()) playCachedMP3();
+        tryAudioWithTimeout(previewWord.audio, 'Preview recording', () => {
+            if (window.PreviewNotes?.scopedStudyWord?.(text)) playCachedMP3();
         }, 3000);
         return;
     }
 
-    // Serve verified recordings before a dictionary can pronounce uppercase IT as "it".
-    // If the recording is unavailable, keep the letter names in device speech.
+    // Keep uppercase IT on its verified recording or device letter names.
     if (hasITInitialism) {
-        const current = () => recordingRequest === act3RecordingRequest && currentTTSWord === text;
         const localUrl = mp3Path.split('/').map(encodeURIComponent).join('/');
-        const playLetters = url => {
-            if (current()) activeAct3Recording = tryAudioWithTimeout(url || localUrl, 'I–T recording', () => {
-                if (current()) playBrowserSpeech();
-            }, 2000);
-        };
-        if (window.AssetCache?.getCached) AssetCache.getCached(mp3Path).then(playLetters, () => playLetters(null));
-        else playLetters(null);
+        lookup(() => window.AssetCache?.getCached?.(mp3Path), 3000, url => {
+            tryAudioWithTimeout(url || localUrl, 'I–T recording', playBrowserSpeech, 2000);
+        });
         return;
     }
 
@@ -843,20 +878,8 @@ const playTTS = (book = getSelectedContentBook()) => {
     }
 
     const plainUrl = act3Path.split('/').map(encodeURIComponent).join('/');
-    const cached = window.AssetCache?.getBlobUrl
-        ? AssetCache.getBlobUrl(act3Path, { race: true })
-        : Promise.resolve(null);
-    const isCurrent = () => recordingRequest === act3RecordingRequest && currentTTSWord === text;
-    const playRecording = url => {
-        if (!isCurrent()) return;
-        activeAct3Recording = tryAudioWithTimeout(url || plainUrl, "Act 3 recording", () => {
-            if (isCurrent()) playCachedMP3();
-        }, 5000);
-    };
-    const timer = setTimeout(() => playRecording(null), 2500);
-    cached.catch(() => null).then(url => {
-        clearTimeout(timer);
-        if (!activeAct3Recording) playRecording(url);
+    lookup(() => window.AssetCache?.getBlobUrl?.(act3Path, { race: true }), 2500, url => {
+        tryAudioWithTimeout(url || plainUrl, 'Act 3 recording', playCachedMP3, 5000);
     });
 };
 
@@ -945,6 +968,7 @@ function showGameSelection() {
     window.BanBanFeedback?.mark('game-picker-open');
     if (window.PhonicsStudy?.requirePreview()) return;
     window.SpeechStatus?.start?.();
+    stopPromptAudio();
     window.AssetCache?.warmGames();
     if(window.GameRecovery)GameRecovery.pause();
     if(window.GameRuntime&&GameRuntime.isActive())GameRuntime.suspend();
@@ -1227,6 +1251,7 @@ function startMinigameCountdown(scene) {
 
 function startMiniGame(type, context) {
     if(window.GameRuntime)GameRuntime.newQuestion();
+    else stopPromptAudio();
     rewardContext = context;
     isFirstAttempt = true;
     currentMinigameType = type;
@@ -1252,8 +1277,16 @@ function startMiniGame(type, context) {
     }
 }
 
+// A pending wrong-answer retry can start another prompt after the player
+// has left. Exit handlers call this after capturing any resumable question.
+function stopGameQuestionAudio() {
+    window.GameRuntime?.cancelLater?.('rec');
+    stopPromptAudio();
+}
+
 function claimReward(success) {
     if(window.GameRuntime&&!GameRuntime.claim())return;
+    stopGameQuestionAudio();
     window.Act3Game?.finish(success);
     if (window.NonSpellingFlow) NonSpellingFlow.cleanupGame();
     // Stop countdown timer
@@ -1460,7 +1493,7 @@ function startSpellingGame(recoveryWord) {
     document.getElementById('spellingGame').classList.remove('hidden');
     buildSpellingSlots();
     buildSpellingKeyboard();
-    setTimeout(playTTS, 500);
+    schedulePromptAudio(500);
 }
 
 // Render the fixed + letter slots into #spelling-input-display, then refresh the
@@ -1814,7 +1847,7 @@ function startWordRecGame(recoveryTarget) {
             isFirstAttempt = false;
         }
     }, 50);
-    setTimeout(playTTS, 500);
+    schedulePromptAudio(500);
 }
 
 function checkWordRec(selected, target, btn) {
@@ -1828,6 +1861,8 @@ function checkWordRec(selected, target, btn) {
         synthError();
         btn.classList.add('bg-red-500', 'shake');
         gameQuestionLater('rec',() => {
+            if (!btn.isConnected || document.getElementById('wordRecGame').classList.contains('hidden')
+                || document.getElementById('rec-options').classList.contains('hidden')) return;
             btn.classList.remove('bg-red-500', 'shake');
             startWordRecGame();
         }, 500);
@@ -1837,6 +1872,7 @@ function checkWordRec(selected, target, btn) {
 // --- GRAMMAR ---
 
 function startGrammarGame(selectedSentence) {
+    stopPromptAudio();
     if (selectedSentence === undefined && GRAMMAR_SENTENCES.length === 0) { handleMinigameSuccess('grammar'); return; }
     startExerciseTracking();
 
@@ -2167,6 +2203,7 @@ function checkGrammar() {
 let gameModeSelectedBTile = null;
 
 function startSentenceMatchGame(selectedPairs) {
+    stopPromptAudio();
     startExerciseTracking();
     const { book, unit, page } = selectedClassContent;
 
@@ -2266,6 +2303,11 @@ function checkSentenceMatch() {
     const gameEl = document.getElementById('sentenceMatchGame');
     const pairsData = JSON.parse(gameEl.dataset.pairs);
 
+    const answers = [];
+    slots.forEach(slot => {
+        answers[slot.dataset.targetIndex] = normMatchText(slot.querySelector('.gm-sentence-b-tile')?.innerText);
+    });
+    const targets = typeof sentenceMatchTargets === 'function' ? sentenceMatchTargets(pairsData, answers) : [];
     let allCorrect = true;
     let anyPlaced = false;
 
@@ -2274,12 +2316,12 @@ function checkSentenceMatch() {
 
         if (tile) {
             anyPlaced = true;
-            const targetIndex = parseInt(slot.dataset.targetIndex);
+            const targetIndex = targets[slot.dataset.targetIndex] ?? parseInt(slot.dataset.targetIndex);
 
             // CHECK HARDENING (2026-09-08, "Doris stuck CHECK"): same
             // whitespace-collapse as study checkRoundF — a visually-correct
             // placement must never fail on invisible characters.
-            const placedText = normMatchText(tile.innerText);
+            const placedText = answers[slot.dataset.targetIndex];
             const expectedText = normMatchText(pairsData[targetIndex].b);
 
             if (placedText === expectedText) {
@@ -2364,6 +2406,7 @@ function checkSentenceMatch() {
 
 
 function handleMinigameSuccess(gameType) {
+    stopGameQuestionAudio();
     let actionsId, resultId, itemDetails = null;
     if (gameType === 'spelling') { 
         actionsId = 'spelling-actions'; 
@@ -2531,6 +2574,7 @@ function initTheme() {
 initTheme();
 
 function goBackFromGameSelection() {
+    stopPromptAudio();
     document.getElementById('gameSelectionOverlay').classList.add('hidden');
     document.getElementById('startScreen').classList.remove('hidden');
     // Ensure step-greeting is visible and others are hidden

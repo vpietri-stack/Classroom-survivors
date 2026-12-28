@@ -788,6 +788,7 @@ async function endGomokuGame(result) {
 function exitGomokuGame() {
     const resumable = window.GameRecovery?.active();
     if(window.GameRecovery)GameRecovery.pause();
+    if (typeof stopGameQuestionAudio === 'function') stopGameQuestionAudio();
     window.Act3Game?.leaveRun(resumable);
     clearTimeout(gomokuAiTimeout);
     if (window.PracticeTelemetry) PracticeTelemetry.interrupt('game_exit', false);

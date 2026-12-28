@@ -3183,6 +3183,7 @@ class MainScene extends Phaser.Scene {
     teardownPuzzle(success) {
         const p = this.puzzle;
         this.puzzle = null;
+        if (p && typeof stopPromptAudio === 'function') stopPromptAudio();
         if (p) p.boxes.forEach(b => { try { b.destroy(); } catch (e) { } });
         if (this._puzzleDom) this._puzzleDom.style.display = 'none';
     }
@@ -4010,6 +4011,7 @@ function showPowerUpSelection(context) {
 
 // --- VS EXIT & REPLAY FUNCTIONS ---
 function exitVampireSurvivors() {
+    if (typeof stopGameQuestionAudio === 'function') stopGameQuestionAudio();
     window.Act3Game?.leaveRun(false);
     if (window.PracticeTelemetry) PracticeTelemetry.interrupt('game_exit', false);
     // Stop the VS game and return to game selection

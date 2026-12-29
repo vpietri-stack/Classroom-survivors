@@ -27,4 +27,21 @@ const s=require('./pu2_u6_p74_assets/audio-sources.json'),byId=Object.fromEntrie
 a.equal(s.length,used.size);a.ok(s.every(x=>d.clips[x.id]?.text===x.text&&x.seconds>.2));
 for(const id of ['today-weather-q','yesterday-weather-q','tuesday-q','three-ago-q','two-ago-q'])a.equal(byId[id].voice,'Tom');
 for(const id of ['today-weather-a','yesterday-weather-a','tuesday-a','three-ago-a','two-ago-a'])a.equal(byId[id].voice,'Mia');
+
+for(const id of ['hot-example','cool-example','sunny-hot','sunny-cold','rainy-hot','cloudy-cool'])a.equal(byId[id].voice,'Tom');
+for(const id of ['warm-example','cold-example'])a.equal(byId[id].voice,'Mia');
+const expectedTeacher={
+ 'weather-last-tuesday':'It was sunny and cold.',
+ 'weather-three-days-ago':'It was rainy and hot.',
+ 'weather-two-days-ago':'It was cloudy and cool.',
+ 'weather-yesterday':'It was windy and warm.',
+ 'weather-today':'It is sunny and warm.',
+ 'timeline-three-days-ago':'Three days ago','timeline-two-days-ago':'Two days ago','timeline-yesterday':'Yesterday','timeline-today':'Today',
+ 'present-note':"Use is or isn't for today or now.",
+ 'past-note':"Use was or wasn't for yesterday or in the past.",
+ 'alternate-questions':"You can also ask: How's the weather today? Or, how was the weather yesterday?"
+};
+for(const [id,text] of Object.entries(expectedTeacher)){a.equal(byId[id].voice,'saved user clone');a.equal(d.clips[id].text,text);}
+a.ok(!d.clips['ago-timeline']);a.equal(d.pages[5].hotspots.filter(h=>h.clip.startsWith('timeline-')).length,4);
+for(const row of s)if(row.sha256)a.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(d.assetBase+'audio/'+row.id+'.mp3')).digest('hex'),row.sha256);
 console.log('PU2 P74: six posters, '+used.size+' contextual clips, accurate geometry, distinct dialogue voices, image budgets and assigned study scope verified.');

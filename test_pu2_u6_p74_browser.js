@@ -53,6 +53,8 @@ const server=createServer();
  const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));
  await p.goto(home+'/pu2_u6_p74_notes.html');
  a.equal(await p.locator('.hotspot').count(),d.pages.reduce((n,p)=>n+p.hotspots.length,0));
+ a.equal(await p.locator('#page-6 .weather-timeline-labels g').count(),4);
+ a.deepEqual(await p.locator('#page-6 .weather-timeline-labels g text:first-of-type').allTextContents(),['Three days ago','Two days ago','Yesterday','Today']);
  for(const [i,s] of d.pages.entries()){
    const im=p.locator('#page-'+(i+1)+' img');await im.scrollIntoViewIfNeeded();
    await p.waitForFunction(([i,w,h])=>{const im=document.querySelector('#page-'+i+' img');return im?.naturalWidth===w&&im?.naturalHeight===h;},[i+1,s.width,s.height]);
@@ -70,7 +72,7 @@ const server=createServer();
    await p.waitForFunction(n=>window.__qaAudio.slice(n).some(a=>a.currentTime>.045),before,{polling:35,timeout:7500});
  }
  if(process.argv.includes('--capture')){
-  await p.locator('#page-4').screenshot({path:'.checks/pu2p74-mobile.png'});
+  await p.locator('#page-6 .paper').screenshot({path:'.checks/pu2p74-timeline-mobile.png'});
  }
  await p.setViewportSize({width:1250,height:900});
  await p.locator('#page-1 img').scrollIntoViewIfNeeded();

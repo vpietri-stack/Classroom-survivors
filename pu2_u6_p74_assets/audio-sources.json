@@ -178,13 +178,14 @@
   },
   {
     "source": "OpenRouter Fish Audio Free",
-    "voice": "saved user clone",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510596-0inV9WSsmG1aic3780cF",
+    "generation_id": "gen-tts-1798533214-9UR5qY7b6p64ugo37kaR",
     "id": "hot-example",
     "text": "It's hot. I'm wearing a T-shirt and shorts.",
-    "seconds": 3.971,
-    "sha256": "4162908a30921a329e607b168a941d3632b60db4bcdcad735d0d7c29ce19c283"
+    "seconds": 3.37,
+    "sha256": "bf6a4e19c7674ae7e919ebd28fa5b6629ebd4b0b33cc818bdab3cbe8c2136e17"
   },
   {
     "source": "Sound of Text en-GB",
@@ -195,13 +196,14 @@
   },
   {
     "source": "OpenRouter Fish Audio Free",
-    "voice": "saved user clone",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510261-WQkICsrpyIIFighSM1Qm",
+    "generation_id": "gen-tts-1798533214-ICfZaqntzKbnWowfQ1AP",
     "id": "warm-example",
     "text": "It's warm. I don't need a coat.",
-    "seconds": 2.978,
-    "sha256": "c6c832a3b3a9719945a1dd49d0628d7c476f0f05a8dcf7fa2b1ac5ac2d97b635"
+    "seconds": 2.717,
+    "sha256": "aaf1fbcaf5feace4c5c725d4aa4869c359ea1c145dcbe7d26a4d06ce7e55c07a"
   },
   {
     "source": "Youdao British English (type 1)",
@@ -212,15 +214,14 @@
   },
   {
     "source": "OpenRouter Fish Audio Free",
-    "voice": "saved user clone",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510293-NijeiV3xS9D9QD0OCmli",
-    "edit": "Trimmed at silence after complete verified initial utterance",
-    "trimSeconds": 3.15,
+    "generation_id": "gen-tts-1798533214-7NBEXr7LaXurnJXeekyo",
     "id": "cool-example",
     "text": "It's cool. I'm wearing a sweater.",
-    "seconds": 3.15,
-    "sha256": "7db9a68080e4cefb0aee5c4c66a64dc7733515e9a5c5b2a98ff926566a78a615"
+    "seconds": 3.082,
+    "sha256": "8be9bd89346a95e6b242a6a2e832a12485d758ab3ab79853baead5df7458bb91"
   },
   {
     "source": "Youdao British English (type 1)",
@@ -231,13 +232,14 @@
   },
   {
     "source": "OpenRouter Fish Audio Free",
-    "voice": "saved user clone",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510289-LkpSTcFEArAXMWC2xZt3",
+    "generation_id": "gen-tts-1798533214-4kUn5J8Wlcq3Lv3RzVLD",
     "id": "cold-example",
     "text": "It's cold. I'm wearing a coat and gloves.",
-    "seconds": 4.101,
-    "sha256": "bed0974b5e0ea845858a65bf4c69d1153c13cfa468b27c7d04d406105cf51ef2"
+    "seconds": 2.666,
+    "sha256": "5e234e0a474d898c574ecb9ff640fe63f349162ee314227a729b52c75f3b9a29"
   },
   {
     "source": "OpenRouter Fish Audio Free",
@@ -305,47 +307,47 @@
   },
   {
     "source": "OpenRouter Fish Audio Free",
-    "voice": "saved user clone",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510327-kEaEluqJeChSUGcf90T1",
-    "edit": "Trimmed at silence after complete verified initial utterance",
-    "trimSeconds": 2.08,
+    "generation_id": "gen-tts-1798533217-uiIqllx4HrCfH6F2gPo6",
     "id": "sunny-hot",
     "text": "It's sunny and hot.",
-    "seconds": 2.08,
-    "sha256": "78d7797c1340089e0c6cfe5a427dec51357956eddf16d5ab3f976d2d05122577"
+    "seconds": 2.064,
+    "sha256": "66a0d7f17cbb1c1093f1cd72472215e0b7a5c9b85d60228ac8dde94e4756f3bc"
   },
   {
     "source": "OpenRouter Fish Audio Free",
-    "voice": "saved user clone",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510586-bIdYrwxTZijfx2b77R1B",
+    "generation_id": "gen-tts-1798533217-45qiqO4oz3NE9a1yix4H",
     "id": "sunny-cold",
     "text": "It's sunny and cold.",
-    "seconds": 2.378,
-    "sha256": "ba45d643212914f57ee50a5767557c9ac170c0232583a2defb478f17bec77f07"
+    "seconds": 1.959,
+    "sha256": "33fec7f3c55139d4954e58e9be3da4d6dbb91cc07de341d69134160a07136c0a"
   },
   {
     "source": "OpenRouter Fish Audio Free",
-    "voice": "saved user clone",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510345-7dRK3JnOxmNXiqfu6eoE",
+    "generation_id": "gen-tts-1798533217-zoUGkZM2gdiE8vjK9Swc",
     "id": "rainy-hot",
     "text": "It's rainy and hot.",
-    "seconds": 2.666,
-    "sha256": "18a4279d8df783a1ce231c71834d61e550e791a08cbb7d0aa7595d59c0493fe2"
+    "seconds": 1.778,
+    "sha256": "0c9c5b6eb701b561dd6d7b3b9f52a3dfd30820cda50f6c39b84fddd2312cd64e"
   },
   {
     "source": "OpenRouter Fish Audio Free",
-    "voice": "saved user clone",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510335-iMkJ91CzFkaCQN9zaqro",
-    "edit": "Trimmed at silence after complete verified initial utterance",
-    "trimSeconds": 2.7,
+    "generation_id": "gen-tts-1798533218-30tr51gLuFaJ7UoCua7q",
     "id": "cloudy-cool",
     "text": "It's cloudy and cool.",
-    "seconds": 2.7,
-    "sha256": "cf5f73507573f3bccea5c00471694db9bc8b7fa30f1708214d21756e6e52fabe"
+    "seconds": 1.959,
+    "sha256": "63c2e787ccb44a561a1b7387ce9d948290c5fa10d1142ef81523fb03e3628e4a"
   },
   {
     "source": "OpenRouter Fish Audio Free",
@@ -527,33 +529,31 @@
     "source": "OpenRouter Fish Audio Free",
     "voice": "saved user clone",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510426-JMOH73oNlBuuQ3PN0jgo",
-    "edit": "Trimmed at silence after complete verified initial utterance",
-    "trimSeconds": 3.95,
+    "generation_id": "gen-tts-1798533452-bPQAMjZLxUhbUZzCyo0P",
     "id": "present-note",
-    "text": "Is, isn't. Today, now.",
-    "seconds": 3.95,
-    "sha256": "cef3bf5f6ee57df9ec24bbe5f044d5f25deee53507e5b587374209654053a557"
+    "text": "Use is or isn't for today or now.",
+    "seconds": 3.554,
+    "sha256": "0cf16b3a5524e98064eaa5d74f77a52bc52c16d3a95a278963dc5bb17bc37d0d"
   },
   {
     "source": "OpenRouter Fish Audio Free",
     "voice": "saved user clone",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510437-NczYRmmovgpl4jBgupZi",
+    "generation_id": "gen-tts-1798533457-Gl5vzAWlGNdWVqwZcByC",
     "id": "past-note",
-    "text": "Was, wasn't. Yesterday, in the past.",
-    "seconds": 5.407,
-    "sha256": "43b7315bdcb3d529b98e288d3b38e93d8e951f0b887f7f36404bfe61ac3977c7"
+    "text": "Use was or wasn't for yesterday or in the past.",
+    "seconds": 4.754,
+    "sha256": "abc975a942fd362895b03991288ea56b382ef7fd0cd6cd1d5113e512ffd4efeb"
   },
   {
     "source": "OpenRouter Fish Audio Free",
     "voice": "saved user clone",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510472-rH5qRDuR8EVaijbVWT45",
+    "generation_id": "gen-tts-1798533451-14EVDGbKS6TdP7NDRqoF",
     "id": "alternate-questions",
-    "text": "How's the weather today? How was the weather yesterday?",
-    "seconds": 4.023,
-    "sha256": "79d70ab268b3d6cdc3e647f1d153b69faf11299d3fcef232425313b191a8092f"
+    "text": "You can also ask: How's the weather today? Or, how was the weather yesterday?",
+    "seconds": 7.732,
+    "sha256": "a1f605b5f843a112a630492f4e0767854cf11ba41862c3b2c28b15f1b66e6036"
   },
   {
     "source": "OpenRouter Fish Audio Free",
@@ -576,11 +576,11 @@
     "source": "OpenRouter Fish Audio Free",
     "voice": "saved user clone",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510527-D1WZ2bXEzuO7DqqwzkoI",
+    "generation_id": "gen-tts-1798533250-cOETG575ukbgNvBrVsaz",
     "id": "weather-last-tuesday",
-    "text": "sunny and cold",
-    "seconds": 1.541,
-    "sha256": "a0434a55e8c0892e18c3e858477d21f2fac80dbad1e348ee5732ff6d35ccbe8d"
+    "text": "It was sunny and cold.",
+    "seconds": 2.299,
+    "sha256": "7f0a4869d9322bcd0e64289a07c2633a7dabf27bdf3bf299decb19419d585a62"
   },
   {
     "source": "Youdao British English (type 1)",
@@ -593,13 +593,11 @@
     "source": "OpenRouter Fish Audio Free",
     "voice": "saved user clone",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510550-j4mDUmHAgxAXXyLxRh3Y",
-    "edit": "Trimmed after complete verified initial utterance",
-    "trimSeconds": 1.48,
+    "generation_id": "gen-tts-1798533240-b9NUnfMwqmUc3GMVh25C",
     "id": "weather-three-days-ago",
-    "text": "rainy and hot",
-    "seconds": 1.48,
-    "sha256": "6437701c59a6a3823b0d484f274ff2b19f547f8243c1874b700f88cad59e2bd2"
+    "text": "It was rainy and hot.",
+    "seconds": 2.666,
+    "sha256": "6d9ac853f448b22074022fa2faac40654347bd1d8dca1f4839f3a8f4ca565259"
   },
   {
     "source": "Youdao British English (type 1)",
@@ -612,13 +610,11 @@
     "source": "OpenRouter Fish Audio Free",
     "voice": "saved user clone",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510612-PNFFo1pK79Pw3NEluRDz",
-    "edit": "Trimmed after complete verified initial utterance",
-    "trimSeconds": 1.65,
+    "generation_id": "gen-tts-1798533240-oGaiRzohCqYqzxJ8rcKB",
     "id": "weather-two-days-ago",
-    "text": "cloudy and cool",
-    "seconds": 1.65,
-    "sha256": "9584f0147caa775568197fbf8d8ec459de1a908e58a959064b9ddc388c099fbb"
+    "text": "It was cloudy and cool.",
+    "seconds": 2.534,
+    "sha256": "91d1c90622c269862f140893f52b4461c60a4860bb53aea4d5e97404c2e57d56"
   },
   {
     "source": "Youdao British English (type 1)",
@@ -628,11 +624,14 @@
     "sha256": "af692b81261d72a736a6063ff324da1a5c05661bd82b091a175be4f61a758309"
   },
   {
-    "source": "Sound of Text en-GB",
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798533303-neUjiI6QKzhkMXGqodr4",
     "id": "weather-yesterday",
-    "text": "windy and warm",
-    "seconds": 1.752,
-    "sha256": "ffcf9ed92c37c0a557d26ca91fe7c50e146528a0ad12a35bde8728da9a56d033"
+    "text": "It was windy and warm.",
+    "seconds": 2.666,
+    "sha256": "4af41c2b744521e68030d52d6d42b12f6cf0ce68c8d909285f0a268066fa5526"
   },
   {
     "source": "Youdao British English (type 1)",
@@ -645,11 +644,11 @@
     "source": "OpenRouter Fish Audio Free",
     "voice": "saved user clone",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798510622-SlwTlg2XuJ9dpB2jCJIs",
+    "generation_id": "gen-tts-1798533258-nsTgSlSNh1qw9jmj8uwt",
     "id": "weather-today",
-    "text": "sunny and warm",
-    "seconds": 1.646,
-    "sha256": "dc81d0d393917583ef86dfce3ed20b73651310f8a3321f71d6aa2d85851ddc3b"
+    "text": "It is sunny and warm.",
+    "seconds": 2.351,
+    "sha256": "51c8b12b1f47cc605be2c039525ab80a63549b3066b758f6c51b398ee5a1cc15"
   },
   {
     "source": "OpenRouter Fish Audio Free",
@@ -725,11 +724,47 @@
     "sha256": "0a7938fee1f04abae1cce0f1836b4832b6d735ca589a5c1778cc3dd6cd9aaea4"
   },
   {
-    "source": "Youdao British English (type 1), assembled from verified individual day phrases",
-    "edit": "Combined the four independently spoken time labels in the printed sequence",
-    "id": "ago-timeline",
-    "text": "Three days ago, two days ago, yesterday, today.",
-    "seconds": 6.799,
-    "sha256": "23438448d3b59a40f10db1d7fb7abc318b352e03185a0e7cbbd1696212ce7ae2"
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798533404-Ns2DkPUcG7mNy8C5B0p6",
+    "id": "timeline-three-days-ago",
+    "text": "Three days ago",
+    "seconds": 1.463,
+    "sha256": "17702e230487f7d27deaab6ce9eac24d5f9a78bca3859134bba60eca58192c54"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798533391-IbV4P6LATmqW7pFOKiiN",
+    "edit": "Trimmed at silence after complete verified initial utterance",
+    "trimSeconds": 1.6,
+    "id": "timeline-two-days-ago",
+    "text": "Two days ago",
+    "seconds": 1.6,
+    "sha256": "e995b3e3f7cedbe8a3bc76b71f1f6b0e4aebc56d4c99cc16929f0fce40ee61c9"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798533395-BaKvsPyLM9OSWTaytYvZ",
+    "id": "timeline-yesterday",
+    "text": "Yesterday",
+    "seconds": 1.228,
+    "sha256": "1672b67067dd92df90aa63deab844620430db81800b76e5ebfa52f5f676e4408"
+  },
+  {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798533406-BUQjl3WN80lNjWprIzw4",
+    "edit": "Trimmed at silence after complete verified initial utterance",
+    "trimSeconds": 1.1,
+    "id": "timeline-today",
+    "text": "Today",
+    "seconds": 1.1,
+    "sha256": "3dfcebe6bc65a826539c66586ba8eabccd63daaf4e045f905bd1f586934b25ab"
   }
 ]

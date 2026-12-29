@@ -108,7 +108,9 @@ function showVocabImage(elementId, word, book = getSelectedContentBook()) {
     const unit = typeof selectedClassContent === 'undefined' ? undefined : selectedClassContent?.unit;
     const previewContext = typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized ? STUDY_STATE.previewNote : null;
     const weatherPreview = previewContext?.book === 'PU2' && String(previewContext?.unit) === '6' && String(previewContext?.page) === '74';
-    const contextualPath = window.AssetCache?.contextualVocabImagePath?.(word, weatherPreview ? previewContext.book : book, weatherPreview ? previewContext.unit : unit);
+    const homePreview = previewContext?.book === 'PU1' && String(previewContext?.unit) === '8' && ['98','100'].includes(String(previewContext?.page));
+    const assignedIllustrationContext = weatherPreview || homePreview;
+    const contextualPath = window.AssetCache?.contextualVocabImagePath?.(word, assignedIllustrationContext ? previewContext.book : book, assignedIllustrationContext ? previewContext.unit : unit);
     const imagePath = act3Path || contextualPath || `images/vocab/${filename}.png`;
 
     // Resolve through AssetCache (gh-proxy mirror + IndexedDB): instant blob:

@@ -477,9 +477,15 @@
         ['weather', 'weather report', 'weather map', 'warm', 'cool', 'ago'].includes(word)) {
       return 'images/vocab/pu2-u6-p74-' + word.replace(/ /g, '-') + (['weather', 'ago'].includes(word) ? '-square' : '') + '.webp';
     }
+    // These ten home words are assigned only to PU1 U8 p100. Keep their versioned
+    // square images for later spaced review too, even after Unit 8 is completed.
+    if (book === 'PU1' &&
+        ['hut', 'ranch', 'houseboat', 'treehouse', 'live in', 'at night', 'the same', 'different', 'village', 'flats'].includes(word)) {
+      return 'images/vocab/' + word.replace(/ /g, '-') + '.png?v=20261229-square';
+    }
     if (book === 'PU1' && String(unit) === '8' &&
         ['armchair', 'clock', 'floor', 'hall', 'lamp', 'painting', 'phone', 'rug', 'sofa'].includes(word)) {
-      return 'images/vocab/pu1-u8-' + word + '.png';
+      return 'images/vocab/pu1-u8-' + word + '.png' + (['floor','rug','sofa'].includes(word) ? '?v=20261229-square' : '');
     }
     if (book === 'Think1' && String(unit) === '10' && Object.prototype.hasOwnProperty.call(think1Unit10Images, word)) {
       return think1Unit10Images[word];

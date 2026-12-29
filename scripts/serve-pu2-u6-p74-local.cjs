@@ -33,14 +33,19 @@ function createServer(){
   res.setHeader("Cache-Control","no-store");
   const search=new URL(req.url,"http://127.0.0.1").searchParams;
   const requested=search.get("page");
-  const n=["72","74"].includes(requested)?requested:"74";
-  if(url==="/_pu2-u6-p74-fixture.js"){
-   const script=fixture.replace('page:"47"','page:"'+n+'"').replace('pu2-u6-p74-local-fixture','pu2-u6-p74-local-fixture-'+n);
+  const pu1Lesson=url.includes('pu1-u8-p98')?'pu1-u8-p98':url.includes('pu1-u8-p100')?'pu1-u8-p100':null;
+  const lesson=pu1Lesson||'pu2-u6-p74';
+  const pages=pu1Lesson?['97','98','100']:['72','74'];
+  const n=pages.includes(requested)?requested:pu1Lesson?pu1Lesson.slice(-2)==='98'?'98':'100':'74';
+  const fixtureRoute='/_'+lesson+'-fixture.js';
+  if(url===fixtureRoute){
+   let script=fixture.replace('page:"47"','page:"'+n+'"').replace('pu2-u6-p74-local-fixture',lesson+'-local-fixture-'+n);
+   if(pu1Lesson)script=script.replace('book:"PU2",unit:"6"','book:"PU1",unit:"8"').replace('previewAssignments:["pu2-u6-p74"]','previewAssignments:["'+lesson+'"]');
    res.writeHead(200,{"Content-Type":types[".js"]});res.end(req.method==="HEAD"?null:script);return;
   }
   if(url==="/app-config.json"){res.writeHead(200,{"Content-Type":types[".json"]});res.end("{}");return;}
-  if(url==="/"||url==="/pu2-u6-p74-test"){
-   const page=fs.readFileSync(path.join(root,"index.html"),"utf8").replace("</body>",'<script src="/_pu2-u6-p74-fixture.js?page='+n+'"></script></body>');
+  if(url==="/"||url==="/"+lesson+"-test"){
+   const page=fs.readFileSync(path.join(root,"index.html"),"utf8").replace("</body>",'<script src="'+fixtureRoute+'?page='+n+'"></script></body>');
    res.writeHead(200,{"Content-Type":types[".html"]});res.end(req.method==="HEAD"?null:page);return;
   }
   const file=path.resolve(root,"."+url);

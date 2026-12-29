@@ -39,6 +39,29 @@ const server=createServer();
  }
 
  await detached.close();
+ // Unit 8 student has a future preview assigned while Study remains on page 97.
+ for(const [lesson,words] of [['pu1-u8-p98',['sofa','rug','floor']],['pu1-u8-p100',['hut','ranch','houseboat','treehouse','live in','at night','the same','different','village','flats']]]){
+   const pupil=await c.newPage();pupil.on('pageerror',e=>errors.push(e.message));
+   await pupil.goto(home+'/'+lesson+'-test?page=97',{waitUntil:'domcontentloaded'});
+   await openPendingPreview(pupil,lesson);
+   const pf=pupil.frameLocator('#preview-notes-overlay iframe');
+   await pf.locator('.hotspot').first().waitFor({timeout:18000});
+   await pf.locator('#reader-study-start').click();
+   await pupil.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.round==='A'&&!!document.querySelector('#roundA-image'));
+   a.equal(await pupil.evaluate(()=>STUDY_STATE.previewNote.id),lesson);
+   for(const viewport of [{width:390,height:805},{width:1250,height:900}]){
+     await pupil.setViewportSize(viewport);
+     for(const word of words){
+       const expected=await pupil.evaluate(w=>AssetCache.contextualVocabImagePath(w,'PU1','8'),word);
+       a.match(expected,/\?v=20261229-square$/);
+       await pupil.evaluate(w=>showVocabImage('roundA-image',w),word);
+       await pupil.waitForFunction(path=>{const el=document.querySelector('#roundA-image');return el.dataset.pendingVocab===path&&!el.classList.contains('hidden')&&el.naturalWidth===320&&el.naturalHeight===320;},expected);
+       const dims=await pupil.locator('#roundA-image').evaluate(el=>[el.getBoundingClientRect().width,el.getBoundingClientRect().height]);
+       a.ok(Math.abs(dims[0]-dims[1])<1 && dims[0]>80,word);
+     }
+   }
+   await pupil.close();
+ }
  emb.on('pageerror',e=>errors.push(e.message));
  await emb.goto(home+'/pu2-u6-p74-test?page=74',{waitUntil:'domcontentloaded'});
  await openPendingPreview(emb,'pu2-u6-p74');

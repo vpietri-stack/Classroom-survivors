@@ -24,7 +24,7 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   isTestMode=false;window.__saved=[];
   apiFetch=async(url,options={})=>{const body=options.body?JSON.parse(options.body):{};window.__saved.push({url,body});return {ok:true,status:200,json:async()=>({addedEventIds:(body.events||[]).map(e=>e.eventId),duplicateEventIds:[],srSeq:body.srSeq})};};
   if(navigator.geolocation)navigator.geolocation.getCurrentPosition=()=>{};
-  finishLogin();
+  return finishLogin();
  },{id,placement,notes});
 }
 (async()=>{
@@ -43,12 +43,13 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   },lesson);
   await page.route('**/*',route=>{const u=route.request().url();return u.startsWith(base)&&!u.includes('/models/')&&!u.includes('/lib/wasm/')?route.continue():route.abort();});
   await page.goto(base+'/index.html');
-  await page.waitForFunction(()=>window.PreviewNotes&&window.PU3CircusStudy);
+  await page.waitForFunction(()=>window.PreviewNotes && studentBoot.ready);
   await fixture(page,'unrelated',{book:'PU1',unit:'1',page:'11'});
   await page.waitForTimeout(500);
   ok(!await page.locator('#preview-notes-overlay').count(),'other placement has no automatic Parks notes');
   ok(await page.locator('#preview-notes-button').isVisible(),'unrelated students can still browse the notes library');
   await fixture(page,'circus');
+  await page.waitForFunction(()=>!!window.PU3CircusStudy);
   await openPendingPreview(page);
   const reader=page.frameLocator('#preview-notes-overlay iframe');
   await reader.locator('.card').first().waitFor();

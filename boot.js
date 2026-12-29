@@ -194,6 +194,7 @@ async function ensureGameScripts(action, current = () => true) {
 // owns the label and permission to open it, even after Back and re-entry.
 let pendingGameLaunch;
 function cancelPendingGameLaunch() {
+    window.LessonLoader?.cancelResume('game');
     pendingGameLaunch?.finish();
 }
 

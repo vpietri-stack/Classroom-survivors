@@ -148,7 +148,7 @@ const server = http.createServer(async (req, res) => {
         });
         try {
             delayed.setDefaultTimeout(15000);
-            await delayed.goto(origin + '/index.html?feedback=1', {waitUntil:'commit'});
+            await delayed.goto(origin + '/index.html?feedback=1&lessons=legacy', {waitUntil:'commit'});
             await delayed.locator('#loginOverlay').waitFor();
             await requested;
             // Use real time, not Playwright's fake performance timeline, so asset

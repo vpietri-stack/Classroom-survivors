@@ -112,7 +112,7 @@ function showVocabImage(elementId, word, book = getSelectedContentBook()) {
         ? AssetCache.getBlobUrl(imagePath).then(u => u || imagePath)
         : Promise.resolve(imagePath);
     resolved.then(src => {
-        if (el.dataset.pendingVocab !== imagePath) return; // superseded
+        if (el.dataset.pendingVocab !== imagePath || el.isConnected === false) return; // superseded
         // Use an off-DOM image to preload and check existence
         const release = src === imagePath ? window.SpeechStatus?.holdForMedia?.(15000) : null;
         const img = new Image();
@@ -709,17 +709,58 @@ const synthSplash = () => {
     o.start(now + 0.05); o.stop(now + 0.23);
 };
 let currentTTSWord = "";
+// Warm only a committed Study cue. Round A's random draw stays at
+// presentation time. Scramble's order is already fixed by the session.
+let preparedStudyCue = null;
+function cancelStudyCue() {
+    const old = preparedStudyCue;
+    preparedStudyCue = null;
+    old?.controller.abort();
+    if (old?.audio) {
+        old.audio.removeAttribute('src');
+        old.audio.load();
+    }
+}
+function dictionaryAudio(text) {
+    return 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(text) + '&type=1';
+}
+function prepareStudyCue(word, picture) {
+    cancelStudyCue();
+    if (!word || !window.studentBoot?.grouped || !window.AssetCache?.getCached ||
+        !AssetCache.audioPath || navigator.connection?.saveData) return;
+    const {book, unit} = selectedClassContent || {};
+    if (!book || book === 'Act3' || book === 'Phonics1') return;
+    const cue = preparedStudyCue = {word, controller:new AbortController()};
+    const text = getVocabSurfaceWord(word);
+    const clip = window.PreviewNotes?.scopedStudyWord?.(text)?.audio;
+    const cached = clip ? Promise.resolve(clip) : AssetCache.getCached(AssetCache.audioPath(text));
+    cached.then(url => {
+        if (preparedStudyCue !== cue || (!url && /\bIT\b/.test(text))) return;
+        // Preserve recording priority. Never fill the local MP3 cache ahead
+        // of a dictionary voice that would otherwise have been selected.
+        cue.url = url || dictionaryAudio(text);
+        cue.audio = new Audio(cue.url);
+        cue.audio.preload = 'auto';
+    }).catch(() => {});
+    if (picture && AssetCache.vocabImagePath && AssetCache.getBlobUrl) {
+        const path = AssetCache.contextualVocabImagePath?.(word, book, unit) || AssetCache.vocabImagePath(word);
+        AssetCache.getBlobUrl(path, {background:true, signal:cue.controller.signal}).catch(() => {});
+    }
+}
+
 // One prompt owns the delayed start, cache lookup, player or device voice.
 // A replay of the same word is a new request, even after a suspend/restore.
 let activePrompt = null;
 function stopPromptAudio() {
+    cancelStudyCue();
     const old = activePrompt;
     activePrompt = null;
     old?.cancel?.();
 }
 
-function schedulePromptAudio(delay) {
+function schedulePromptAudio(delay, prepare = false) {
     stopPromptAudio();
+    if (prepare) prepareStudyCue(currentTTSWord, false);
     const word = currentTTSWord;
     const request = {};
     activePrompt = request;
@@ -730,6 +771,8 @@ function schedulePromptAudio(delay) {
 }
 
 const playTTS = (book = getSelectedContentBook()) => {
+    const cue = preparedStudyCue?.word === currentTTSWord ? preparedStudyCue : null;
+    if (cue) preparedStudyCue = null;
     stopPromptAudio();
     if (!currentTTSWord) return;
     const word = currentTTSWord;
@@ -760,7 +803,7 @@ const playTTS = (book = getSelectedContentBook()) => {
     function tryAudioWithTimeout(url, label, onFail, timeoutMs) {
         if (!current()) return;
         let audio;
-        try { audio = new Audio(url); }
+        try { audio = cue?.url === url && cue.audio && !cue.audio.error ? cue.audio : new Audio(url); }
         catch (_) { onFail(); return; }
         let release = url.startsWith('blob:') ? null : window.SpeechStatus?.holdForMedia?.();
         let started = false;
@@ -823,7 +866,7 @@ const playTTS = (book = getSelectedContentBook()) => {
     };
 
     const playYoudao = () => {
-        const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=1`;
+        const url = dictionaryAudio(text);
         tryAudioWithTimeout(url, 'Youdao TTS', playLocalMP3, 1000);
     };
 
@@ -2474,7 +2517,7 @@ function handleMinigameSuccess(gameType) {
 // Init
 game = null;
 initMenus();
-loadContent();
+if (!window.studentBoot?.grouped) loadContent();
 
 // DOM Listeners for Grammar (kept for safety, but placement is handled via
 // placeGrammarWord/deleteGrammarWord; these are no-ops while frozen).

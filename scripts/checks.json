@@ -12,6 +12,8 @@
     "test_study_resume.js",
     "test_game_resume.js",
     "test_student_startup_browser.js",
+    "test_lesson_groups.js",
+    "test_lesson_groups_browser.js",
     "test_banban_startup_recovery_browser.js",
     "test_banban_worker_recovery.js",
     "test_game_resume_browser.js",
@@ -138,9 +140,13 @@
       "paths": [
         "^content_[^/]+\\.js$",
         "^(non_spelling_content|translations)\\.js$",
+        "^lesson_groups/",
+        "^scripts/build-lesson-groups",
         "^images/vocab/"
       ],
       "tests": [
+        "test_lesson_groups.js",
+        "test_lesson_groups_browser.js",
         "test_widgets_regression.js",
         "test_dashboard_non_spelling.js",
         "test_asset_manifest.js",

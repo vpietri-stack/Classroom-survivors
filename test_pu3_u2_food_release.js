@@ -48,7 +48,7 @@ vm.createContext(admin);
 vm.runInContext('var AVAILABLE_CONTENT = {}, TEACHING_CONTENT = {};',admin);
 const contentScript = doc.querySelector('script[src^="content_pu3.js?"]');
 assert.ok(contentScript);
-assert.equal(contentScript.getAttribute('src'), new JSDOM(read('index.html')).window.document.querySelector('script[src^="content_pu3.js?"]').getAttribute('src'));
+assert.equal(contentScript.getAttribute('src'), new JSDOM(read('index.html')).window.document.getElementById('previous-lessons').content.querySelector('script[src^="content_pu3.js?"]').getAttribute('src'));
 vm.runInContext(read(contentScript.getAttribute('src').split('?')[0]),admin);
 const script=doc.querySelector('script[src^="admin_dashboard.js"]');
 assert.ok(script);

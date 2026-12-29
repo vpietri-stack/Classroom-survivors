@@ -11,3 +11,6 @@ speech_assets/adaptive-20261029a/*.json text eol=lf
 speech_assets/adaptive-20261029a/*.bin binary
 speech_option1/zipa/*.bin binary
 speech_option1/samples/*.wav binary
+
+# Served byte-for-byte under the curriculum digest in the generated index.
+lesson_groups/* text eol=lf

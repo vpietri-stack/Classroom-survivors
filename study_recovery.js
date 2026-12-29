@@ -147,7 +147,11 @@
         write({ status:'completed', runId:snapshot.runId, known:known.slice(), version });
         closePrompt(); restoreMenuContent(); menu(); schedule(0);
     }
-    function closePrompt() { if (dialog) dialog.remove(); dialog = null; }
+    function closePrompt() {
+        w.LessonLoader?.cancelResume('study');
+        if (dialog) dialog.remove();
+        dialog = null;
+    }
     function finishOffer(resumed) {
         const next = afterOffer; afterOffer = null;
         if (next && own()) next(resumed);
@@ -185,6 +189,20 @@
             }
         }catch(_){/* local recovery remains available offline */}
         if(ticket!==generation||attempt!==choice||!own())return false;
+        if (w.LessonLoader) {
+            const books = [chosen.content?.book, chosen.state.previewNote?.book].filter(Boolean);
+            try {
+                await Promise.all([w.LessonLoader.ensure(user(), books, 'study'),
+                    w.LessonLoader.article(chosen.state.previewNote?.id)]);
+            } catch (_) {
+                if (ticket === generation && attempt === choice && own()) {
+                    if (button) { button.disabled = false; button.textContent = '继续上次学习'; }
+                    if (typeof showStudyNotice === 'function') showStudyNotice('课程加载失败，请重新加载后再试。');
+                }
+                return false;
+            }
+            if (ticket !== generation || attempt !== choice || !own()) return false;
+        }
         if(chosen.state.round==='D'){
             if(w.HWRecognition)HWRecognition.load();
             if(typeof hwEnsureFont==='function')await hwEnsureFont();

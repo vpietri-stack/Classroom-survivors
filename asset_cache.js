@@ -293,15 +293,21 @@
     return base.split('/').map(encodeURIComponent).join('/') + (q === -1 ? '' : path.slice(q));
   }
 
-  function fetchBlobWithTimeout(url) {
+  function fetchBlobWithTimeout(url, signal) {
     var ctrl = new AbortController();
+    const abort = () => ctrl.abort();
+    if (signal?.aborted) abort();
+    else signal?.addEventListener('abort', abort, {once:true});
     var timer = setTimeout(function () { ctrl.abort(); }, FETCH_TIMEOUT_MS);
     // A fetch resolves at the headers. A stalled body must not occupy a
     // sample slot forever or keep the next source from being attempted.
     return fetch(url, { signal: ctrl.signal }).then(function (r) {
       if (!r.ok) { ctrl.abort(); throw new Error('HTTP ' + r.status); }
       return r.blob();
-    }).finally(function () { clearTimeout(timer); });
+    }).finally(function () {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+    });
   }
 
   function log(msg) { if (global.__speechLog) global.__speechLog('Assets: ' + msg); }
@@ -346,9 +352,10 @@
     var attempt = function (i) {
       // A sample may be waiting behind a full batch when the child exits.
       // Drop queued work and mirror retries without caching a failure.
-      if (options?.current && !options.current()) return Promise.resolve(null);
+      if (options?.signal?.aborted || (options?.current && !options.current())) return Promise.resolve(null);
       if (i >= srcs.length) return Promise.reject(new Error('all sources failed'));
-      return fetchBlobWithTimeout(srcs[i] + encodePath(path)).then(function (blob) {
+      return fetchBlobWithTimeout(srcs[i] + encodePath(path), options?.signal).then(function (blob) {
+        if (options?.signal?.aborted) return null;
         urlMap[path] = URL.createObjectURL(blob);
         cachePut(path, blob); // fire-and-forget
         return urlMap[path];
@@ -380,14 +387,20 @@
         release = (global.SpeechStatus || global.parent?.SpeechStatus)?.holdForMedia?.(30000);
       } catch (_) { /* a standalone or cross-origin reader has no shared worker */ }
     }
-    if (!inflight[path]) inflight[path] = getCached(path).then(function (u) {
-      if (u) return u;
-      const task = path.startsWith('sfx/') ? fetchSample(path, options) : fetchAndCache(path, sources(), options);
-      return task.catch(function () {
-        missing[path] = true;
-        return null;
-      });
-    }).finally(function () { delete inflight[path]; });
+    // An aborted lookahead must never suppress or erase a later real request.
+    if (inflight[path]?.signal?.aborted) delete inflight[path];
+    if (!inflight[path]) {
+      const download = getCached(path).then(function (u) {
+        if (u) return u;
+        const task = path.startsWith('sfx/') ? fetchSample(path, options) : fetchAndCache(path, sources(), options);
+        return task.catch(function () {
+          if (!options?.signal) missing[path] = true;
+          return null;
+        });
+      }).finally(function () { if (inflight[path] === download) delete inflight[path]; });
+      download.signal = options?.signal;
+      inflight[path] = download;
+    }
     return release ? inflight[path].finally(release) : inflight[path];
   }
 
@@ -580,7 +593,7 @@
     prefetch(kind === 'td' ? TD_SPRITES : VS_SPRITES, kind + '-sprites');
   }
   function start() {
-    setInterval(prefetchCurrentPage, 2000);
+    if (!global.studentBoot?.grouped) setInterval(prefetchCurrentPage, 2000);
   }
   if (document.readyState === 'complete') start();
   else global.addEventListener('load', start, { once: true });

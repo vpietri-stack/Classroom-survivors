@@ -155,7 +155,11 @@
         write({ status:'completed', runId:snapshot.runId, known:known.slice(), version });
         closePrompt(); restoreMenuContent(); menu(); schedule(0);
     }
-    function closePrompt() { if (dialog) dialog.remove(); dialog = null; }
+    function closePrompt() {
+        w.LessonLoader?.cancelResume('game');
+        if (dialog) dialog.remove();
+        dialog = null;
+    }
     function finishOffer(resumed) {
         const next = afterOffer; afterOffer = null;
         if (next && own()) next(resumed);
@@ -199,6 +203,9 @@
         // Keep the offer, assignment and writer unchanged until the chosen
         // scene is available. Back can supersede a lookup or a slow script.
         try {
+            if (current() && w.LessonLoader && chosen.content?.book) {
+                await w.LessonLoader.ensure(user(), [chosen.content.book], 'game');
+            }
             if (current()) await w.GameRuntime?.ensureScene?.(chosen.game, current);
             if (!current()) return false;
         } catch (_) {

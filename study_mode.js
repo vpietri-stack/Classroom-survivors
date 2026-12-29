@@ -7,11 +7,17 @@ var studyPendingTimer = null;
 var studyRuntimeEpoch = 0;
 function studyCancelPending(action) {
     if (action && STUDY_STATE._resumePending && STUDY_STATE._resumePending.action !== action) return;
+    if (typeof cancelStudyCue === 'function') cancelStudyCue();
     clearTimeout(studyPendingTimer); studyPendingTimer = null; STUDY_STATE._resumePending = null;
 }
 function studyLater(action, callback, ms) {
     studyCancelPending();
     const epoch = studyRuntimeEpoch;
+    if (typeof prepareStudyCue === 'function' && !STUDY_STATE.parks && !STUDY_STATE.act3 && !STUDY_STATE.phonics) {
+        if (action === 'scramble_next') prepareStudyCue(STUDY_STATE.words[STUDY_STATE.currentWordIndex + 1], true);
+        else if (action === 'recognition_next' && !STUDY_STATE.remainingWordsRoundA.length)
+            prepareStudyCue(STUDY_STATE.words[0], true);
+    }
     STUDY_STATE._resumePending = { action, dueAt: Date.now() + ms };
     studyPendingTimer = setTimeout(() => {
         if (epoch !== studyRuntimeEpoch) return;
@@ -262,7 +268,7 @@ function playRoundAPrompt() {
     currentTTSWord = target; // Global from game.js for playTTS()
     showStudyRecognitionClue(target);
     if (STUDY_STATE.parks) playStudyRecognitionAudio();
-    else if (typeof schedulePromptAudio === 'function') schedulePromptAudio(500);
+    else if (typeof schedulePromptAudio === 'function') schedulePromptAudio(500, true);
     else setTimeout(playTTS, 500); // Small delay
 }
 

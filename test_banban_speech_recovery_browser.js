@@ -378,6 +378,7 @@ test('without Web Audio, Study still plays the HTML prompt and accepts the answe
 
 test('pausing Article Study cancels a pending PU3 U3 p38 fallback even on the same word', async t => {
     const {page, errors} = await setup(t, 'denied');
+    await page.evaluate(() => LessonLoader.article('pu3-u3-p38'));
     await page.evaluate(() => {
         const lesson = Story_pu3_u3_p38_storyStudy;
         currentTTSWord = lesson.words[0][0];

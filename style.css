@@ -1,3 +1,13 @@
+/* Same student glyphs as Font Awesome Free Solid, including dynamic
+   mute, sign-in and feedback states. Keep the entire face as fallback. */
+@font-face {
+    font-family: 'BanBan Controls';
+    font-weight: 900;
+    font-display: swap;
+    src: url('lib/fontawesome/webfonts/student-controls.woff2') format('woff2');
+}
+.fas { font-family: 'BanBan Controls', 'Font Awesome 6 Free'; }
+
 /* Core Styles — Mobile-First, Child-Friendly */
 :root {
     /* Responsive sizing variables — optimized for phone-first (portrait) */

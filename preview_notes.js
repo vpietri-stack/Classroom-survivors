@@ -401,6 +401,15 @@
     }
     function openNote(id, review, returnView) {
         const student = user(), note = core.find(id);
+        // Direct reader links can arrive in the same task as sign-in. Let
+        // onLogin clear the previous viewer before opening this student's note.
+        const ready = window.studentBoot?.lessonRequest;
+        if (ready) {
+            ready.then(() => {
+                if (user() === student && !window.studentBoot.lessonRequest) openNote(id, review, returnView);
+            }, () => {});
+            return;
+        }
         if (!enabled() || !isStudent(student) || !note) return;
         if (!review && (note.libraryOnly || !isAssigned(student,id))) return;
         if (note.listenOnly) review = true;
@@ -770,7 +779,18 @@
             if(ok){close();return true;}if(scoped)selectedClassContent=backup;
             current.frame.contentWindow?.postMessage({action:'note-study-error',request:current.request},location.origin);return false;
         };
-        if(window.StudyRecovery)StudyRecovery.requestNew(start,viewer?.querySelector('header'));else start();
+        // A page advance may have made another article available since login.
+        const enter = () => {
+            if (opening !== current || user() !== student) return;
+            if (window.StudyRecovery) StudyRecovery.requestNew(start, viewer?.querySelector('header'));
+            else start();
+        };
+        const loading = isAssigned(student,note.id) && window.LessonLoader?.article(note.id);
+        if (loading) loading.then(enter, () => {
+            if (opening === current && user() === student)
+                current.frame.contentWindow?.postMessage({action:'note-study-error',request:current.request},location.origin);
+        });
+        else enter();
     }
     window.addEventListener('message', event => {
         const current = opening, student = user();

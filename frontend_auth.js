@@ -1334,7 +1334,8 @@ function startStudentShell() {
     registerAppUpdateServiceWorker();
     startVersionWatchdog();
     document.addEventListener('DOMContentLoaded', () => {
-        boot.ready = !boot.failed && typeof loadContent === 'function' && !!window.StudyRuntime;
+        boot.ready = !boot.failed && typeof loadContent === 'function' && !!window.StudyRuntime &&
+            (!boot.grouped || !!window.LessonLoader);
         if (!boot.ready) {
             if (testMode || retryProfile || boot.pending) showStudentBootStatus('课程加载失败。', true);
             return;
@@ -1743,6 +1744,13 @@ async function loginWithProfile(user, clickedBtn) {
     window.authLoading = true;
     markStudentStartup('sign-in-start');
 
+    // Only after an explicit choice, overlap the public book download with
+    // sign-in. A saved assignment is a hint, never the authority for practice.
+    if (window.studentBoot?.grouped) {
+        window.studentBoot.courseHint = user.book;
+        window.LessonLoader?.hint(user.book);
+    }
+
     // --- Visual feedback: dim all profiles, show spinner on the clicked one ---
     const allProfileBtns = document.querySelectorAll('#profile-list .profile-btn');
     const originalAvatar = clickedBtn ? clickedBtn.querySelector('div')?.innerText : null;
@@ -1763,6 +1771,8 @@ async function loginWithProfile(user, clickedBtn) {
 
     // Helper to restore the profile list UI (used on failure / fallback)
     function restoreProfileUI() {
+        window.LessonLoader?.cancel();
+        if (window.studentBoot) window.studentBoot.courseHint = null;
         allProfileBtns.forEach(b => {
             b.style.opacity = '';
             b.style.pointerEvents = '';
@@ -2156,6 +2166,32 @@ function saveActiveUserToCache() {
     } catch { /* storage unavailable — non-fatal */ }
 }
 
+// The full loader has already run on older pages and in the placement wizard.
+// Gate all SR, auto-advance and resume work on a complete assignment.
+function ensureStudentLessons(user) {
+    const boot = window.studentBoot;
+    if (!boot?.grouped) return false;
+    const ready = window.LessonLoader.assignment(user);
+    if (!ready) return false;
+    const current = () => authActiveUser === user && boot.lessonRequest === ready;
+    boot.lessonRequest = ready;
+    showStudentBootStatus('正在加载课程…');
+    boot.armDeadline?.(() => showStudentBootStatus('课程仍在加载…', true));
+    return ready.then(() => {
+        if (!current()) return;
+        boot.lessonRequest = null;
+        boot.clearDeadline?.();
+        document.getElementById('studentBootStatus').hidden = true;
+        finishStudentLogin();
+    }, () => {
+        if (!current()) return;
+        const retry = new URL(location.href);
+        retry.searchParams.set('lessons', 'legacy');
+        document.getElementById('studentBootRetry').href = retry.href;
+        showStudentBootStatus('课程加载失败，请重新加载。', true);
+    });
+}
+
 function finishLogin() {
     hideAllAuthScreens();
 
@@ -2166,6 +2202,10 @@ function finishLogin() {
     }
 
     const boot = window.studentBoot;
+    if (boot?.grouped) {
+        boot.courseHint = null;
+        if (!boot.ready && !boot.failed) window.LessonLoader?.ensure(authActiveUser)?.catch(() => {});
+    }
     if (boot && !boot.ready) {
         boot.pending = authActiveUser;
         boot.canResume = !_offlineFallback;
@@ -2175,6 +2215,10 @@ function finishLogin() {
         return;
     }
 
+    return ensureStudentLessons(authActiveUser) || finishStudentLogin();
+}
+
+function finishStudentLogin() {
     // Both saved-profile and password login arrive here, including a login
     // completed before the deferred runtime. Hydrate BEFORE the first enqueue
     // can overwrite a previous browser session's pending work.
@@ -2365,6 +2409,13 @@ function resolveContentFromClassTime(classTime, studentName) {
 }
 
 function goBackToProfiles() {
+    window.LessonLoader?.cancel();
+    if (typeof cancelStudyCue === 'function') cancelStudyCue();
+    if (window.studentBoot?.lessonRequest) {
+        studentBoot.lessonRequest = null;
+        studentBoot.clearDeadline?.();
+        document.getElementById('studentBootStatus').hidden = true;
+    }
     if (window.StudyRecovery) StudyRecovery.detach();
     if (window.GameRecovery) GameRecovery.detach();
     if (window.PreviewNotes) PreviewNotes.close();

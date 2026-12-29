@@ -82,6 +82,8 @@
     { prefix: 'pu1_u8_p100_assets/', token: 'pu1-u8-p100-v2' },
     { prefix: 'think1_u10_p94_assets/', token: 'think1-u10-p94-v2' },
     { prefix: 'think0_u5_p50_assets/', token: 'think0-u5-p50-v1' },
+    { prefix: 'think0_u5_p51_assets/', token: 'think0-u5-p51-v1' },
+    { prefix: 'think0_u5_p52_assets/', token: 'think0-u5-p52-v1' },
     { prefix: 'think0_u5_p48_assets/', token: 'think0-u5-p48-v1' },
     { prefix: 'think0_wb41_assets/', token: 'think0-wb41-v1' },
     { prefix: 'think_parks_assets/', token: 'think-parks-v1' },
@@ -392,6 +394,16 @@
     return 'images/vocab/' + word.trim().toLowerCase().replace(/ /g, '-') + '.png';
   }
   var think0Unit5VocabImages = {
+      "technology": "images/vocab/think0-u5-p51-technology.webp",
+      "laptop": "images/vocab/think0-u5-laptop.webp",
+      "headphones": "images/vocab/think0-u5-headphones.webp",
+      "VR headset": "images/vocab/think0-u5-vr-headset.webp",
+      "check your phone": "images/vocab/think0-u5-check-your-phone.webp",
+      "text your friends": "images/vocab/think0-u5-text-your-friends.webp",
+      "have no power": "images/vocab/think0-u5-have-no-power.webp",
+      "worry": "images/vocab/think0-u5-worry.webp",
+      "too much": "images/vocab/think0-u5-too-much.webp",
+      "do housework": "images/vocab/think0-u5-do-housework.webp",
       "play computer games": "think0_u5_p48_assets/activity-4.webp",
       "go shopping": "images/vocab/go-shopping.png",
       "do homework": "images/vocab/do-homework.png",

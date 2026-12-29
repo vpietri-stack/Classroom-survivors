@@ -2672,6 +2672,223 @@
         ]
     };
 
+    const think0Unit5Page51 = {
+            "missing": [
+                {
+                    "id": "M1",
+                    "sentences": [
+                        "I ___ watch TV every day. (否定)",
+                        "My brother ___ like computer games. (否定)"
+                    ],
+                    "answers": [
+                        "don't",
+                        "doesn't"
+                    ]
+                },
+                {
+                    "id": "M2",
+                    "sentences": [
+                        "She doesn't ___ to music in class. (listen)",
+                        "Tom ___ his tablet every evening. (use)"
+                    ],
+                    "answers": [
+                        "listen",
+                        "uses"
+                    ]
+                },
+                {
+                    "id": "M3",
+                    "sentences": [
+                        "We don't ___ shopping on Mondays. (go)",
+                        "My sister ___ shopping on Mondays. (go)"
+                    ],
+                    "answers": [
+                        "go",
+                        "goes"
+                    ]
+                },
+                {
+                    "id": "M4",
+                    "sentences": [
+                        "My parents ___ watch TV at breakfast. (否定)",
+                        "My sister ___ like watching TV. (否定)"
+                    ],
+                    "answers": [
+                        "don't",
+                        "doesn't"
+                    ]
+                },
+                {
+                    "id": "M5",
+                    "sentences": [
+                        "He doesn't ___ out with friends. (hang)",
+                        "She often ___ to her friends online. (chat)"
+                    ],
+                    "answers": [
+                        "hang",
+                        "chats"
+                    ]
+                },
+                {
+                    "id": "M6",
+                    "sentences": [
+                        "Ella ___ play computer games. (否定)",
+                        "But her brothers ___ play them either. (否定)"
+                    ],
+                    "answers": [
+                        "doesn't",
+                        "don't"
+                    ]
+                }
+            ],
+            "fix": [
+                {
+                    "id": "F1",
+                    "sentence": "She don't like music.",
+                    "wrongWord": "don't",
+                    "answer": "doesn't"
+                },
+                {
+                    "id": "F2",
+                    "sentence": "I doesn't play games.",
+                    "wrongWord": "doesn't",
+                    "answer": "don't"
+                },
+                {
+                    "id": "F3",
+                    "sentence": "He doesn't watches TV.",
+                    "wrongWord": "watches",
+                    "answer": "watch"
+                },
+                {
+                    "id": "F4",
+                    "sentence": "They doesn't use a computer.",
+                    "wrongWord": "doesn't",
+                    "answer": "don't"
+                },
+                {
+                    "id": "F5",
+                    "sentence": "My mum doesn't likes shopping.",
+                    "wrongWord": "likes",
+                    "answer": "like"
+                },
+                {
+                    "id": "F6",
+                    "sentence": "We don't plays games at school.",
+                    "wrongWord": "plays",
+                    "answer": "play"
+                }
+            ]
+        };
+    const think0Unit5Page52 = {
+            "missing": [
+                {
+                    "id": "M1",
+                    "sentences": [
+                        "___ your sister play the guitar?",
+                        "___ you use a tablet at home?"
+                    ],
+                    "answers": [
+                        "does",
+                        "do"
+                    ]
+                },
+                {
+                    "id": "M2",
+                    "sentences": [
+                        "Does Ben ___ TV after school? (watch)",
+                        "Do your friends ___ near you? (live)"
+                    ],
+                    "answers": [
+                        "watch",
+                        "live"
+                    ]
+                },
+                {
+                    "id": "M3",
+                    "sentences": [
+                        "Does your mum use a computer? Yes, she ___.",
+                        "Do you watch TV before school? No, I ___."
+                    ],
+                    "answers": [
+                        "does",
+                        "don't"
+                    ]
+                },
+                {
+                    "id": "M4",
+                    "sentences": [
+                        "___ Tom do the housework?",
+                        "___ Tom and Ben do the housework?"
+                    ],
+                    "answers": [
+                        "does",
+                        "do"
+                    ]
+                },
+                {
+                    "id": "M5",
+                    "sentences": [
+                        "Does he text you every day? No, he ___.",
+                        "Do your friends text you every day? Yes, they ___."
+                    ],
+                    "answers": [
+                        "doesn't",
+                        "do"
+                    ]
+                },
+                {
+                    "id": "M6",
+                    "sentences": [
+                        "Does your sister ___ her phone before school? (check)",
+                        "Do you ___ your friends after school? (text)"
+                    ],
+                    "answers": [
+                        "check",
+                        "text"
+                    ]
+                }
+            ],
+            "fix": [
+                {
+                    "id": "F1",
+                    "sentence": "Does you watch TV?",
+                    "wrongWord": "does",
+                    "answer": "do"
+                },
+                {
+                    "id": "F2",
+                    "sentence": "Do your brother use a tablet?",
+                    "wrongWord": "do",
+                    "answer": "does"
+                },
+                {
+                    "id": "F3",
+                    "sentence": "Does she checks her phone?",
+                    "wrongWord": "checks",
+                    "answer": "check"
+                },
+                {
+                    "id": "F4",
+                    "sentence": "Do Tom and Jack plays games?",
+                    "wrongWord": "plays",
+                    "answer": "play"
+                },
+                {
+                    "id": "F5",
+                    "sentence": "Does your parents work on Sundays?",
+                    "wrongWord": "does",
+                    "answer": "do"
+                },
+                {
+                    "id": "F6",
+                    "sentence": "Does he often text you? Yes, he do.",
+                    "wrongWord": "do",
+                    "answer": "does"
+                }
+            ]
+        };
+
     const think1Unit10Page94 = {
         "missing": [
             {
@@ -2917,7 +3134,7 @@
         ]
     };
 
-    const pageCatalogs = {'Think1:10:94': think1Unit10Page94, 'Think1:10:96': think1Unit10Page96, 'Think0:5:50': think0Unit5Page50, 'PU1:8:95': pu1Unit8Catalogs[95], 'PU1:8:97': pu1Unit8Catalogs[97], 'PU1:8:98': pu1Unit8Catalogs[98], 'PU1:8:100': pu1Unit8Catalogs[100],  'Think1:9:84': think1Unit9Page84, 'PU1:6:69': pu1Unit6Catalogs[69], 'PU1:6:71': pu1Unit6Catalogs[71], 'PU1:6:72': pu1Unit6Catalogs[72], 'PU1:6:74': pu1Unit6Catalogs[74], 'PU1:6:78': pu1Unit6Catalogs[78], 'PU1:6:81': pu1Unit6Catalogs[81], 'PU1:5:57': pu1Unit5Catalogs[57], 'PU1:5:61': pu1Unit5Catalogs[61], 'PU1:5:63': pu1Unit5Catalogs[63], 'PU1:4:45': pu1Unit4Catalogs[45], 'PU1:4:47': pu1Unit4Catalogs[47], 'PU1:4:48': pu1Unit4Catalogs[48], 'PU1:4:54': pu1Unit4Catalogs[54], 'PU1:3:31': pu1Unit3Catalogs[31], 'PU1:3:32': pu1Unit3Catalogs[32], 'PU1:3:33': pu1Unit3Catalogs[33], 'PU1:3:34': pu1Unit3Catalogs[34], 'PU1:3:35': pu1Unit3Catalogs[35], 'PU1:3:36': pu1Unit3Catalogs[36], 'PU1:3:37': pu1Unit3Catalogs[37], 'PU1:3:43': pu1Unit3Catalogs[43], 'PU1:2:19': pu1Unit2Catalogs[19], 'PU1:2:20': pu1Unit2Catalogs[20], 'PU1:2:21': pu1Unit2Catalogs[21], 'PU1:2:22': pu1Unit2Catalogs[22], 'PU1:2:23': pu1Unit2Catalogs[23], 'PU1:2:26': pu1Unit2Catalogs[26], 'PU1:0:5': pu1Unit0Catalogs[5], 'PU1:0:7': pu1Unit0Catalogs[7], 'PU1:0:8': pu1Unit0Catalogs[8], 'PU1:1:9': pu1Unit1Catalogs[9], 'PU1:1:10': pu1Unit1Catalogs[10], 'PU1:1:11': pu1Unit1Catalogs[11], 'PU1:1:12': pu1Unit1Catalogs[12], 'PU1:1:13': pu1Unit1Catalogs[13], 'PU1:1:16': pu1Unit1Catalogs[16], 'PU1:5:59': pu1Unit5Page59, 'PU1:7:83': pu1Unit7Catalogs[83], 'PU1:7:85': pu1Unit7Catalogs[85], 'PU1:7:87': pu1Unit7Catalogs[87], 'PU1:7:91': pu1Unit7Catalogs[91], 'PU2:9:107': pu2Unit9Catalogs[107], 'PU2:9:109': pu2Unit9Catalogs[109], 'PU2:9:116': pu2Unit9Catalogs[116], 'PU2:9:119': pu2Unit9Catalogs[119], 'PU2:8:95': pu2Unit8Catalogs[95], 'PU2:8:96': pu2Unit8Catalogs[96], 'PU2:8:97': pu2Unit8Catalogs[97], 'PU2:8:98': pu2Unit8Catalogs[98], 'PU2:8:100': pu2Unit8Catalogs[100], 'PU2:7:83': pu2Unit7Catalogs[83], 'PU2:7:85': pu2Unit7Catalogs[85], 'PU2:7:87': pu2Unit7Catalogs[87], 'PU2:6:69': pu2Unit6Catalogs[69], 'PU2:6:71': pu2Unit6Catalogs[71], 'PU2:6:72': pu2Unit6Catalogs[72], 'PU2:6:74': pu2Unit6Catalogs[74], 'PU2:6:78': pu2Unit6Catalogs[78], 'PU2:6:81': pu2Unit6Catalogs[81], 'PU2:5:57': pu2Unit5Catalogs[57], 'PU2:5:59': pu2Unit5Catalogs[59], 'PU2:5:60': pu2Unit5Catalogs[60], 'PU2:5:62': pu2Unit5Catalogs[62], 'PU2:5:66': pu2Unit5Page66, 'PU2:4:45': pu2Unit4Catalogs[45], 'PU2:4:46': pu2Unit4Catalogs[46], 'PU2:4:47': pu2Unit4Catalogs[47], 'PU2:4:54': pu2Unit4Catalogs[54], 'PU2:3:31': pu2Unit3Catalogs[31], 'PU2:3:33': pu2Unit3Catalogs[33], 'PU2:3:40': pu2Unit3Catalogs[40], 'PU2:2:19': pu2Unit2Catalogs[19], 'PU2:2:21': pu2Unit2Catalogs[21], 'PU2:2:22': pu2Unit2Catalogs[22], 'PU2:2:24': pu2Unit2Catalogs[24], 'PU2:1:7': pu2Unit1Catalogs[7], 'PU2:1:9': pu2Unit1Catalogs[9], 'PU2:1:10': pu2Unit1Catalogs[10], 'PU2:1:16': pu2Unit1Catalogs[16], 'PU3:1:7': pu3Unit1Catalogs[7], 'PU3:1:9': pu3Unit1Catalogs[9], 'PU3:1:11': pu3Unit1Catalogs[11], 'PU3:1:14': pu3Unit1Catalogs[14], 'PU3:2:19': pu3Unit2Catalogs[19], 'PU3:2:21': pu3Unit2Catalogs[21], 'PU3:2:23': pu3Unit2Catalogs[23], 'PU3:3:31': unit3Catalogs[31], 'PU3:3:33': unit3Catalogs[33], 'PU3:3:35': unit3Catalogs[35], 'PU3:3:36': unit3Catalogs[36], 'PU3:3:40': unit3Catalog, 'PU3:4:45': pu3Unit4Page45, 'PU3:4:47': pu3Unit4Page47, 'PU3:4:48': pu3Unit4Page48, 'PU3:5:57': unit5Catalogs[57], 'PU3:5:59': unit5Catalogs[59], 'PU3:5:60': unit5Catalogs[60], 'PU3:5:62': unit5Catalogs[62], 'PU3:6:69': unit6Catalogs[69], 'PU3:6:71': unit6Catalogs[71], 'PU3:6:72': unit6Catalogs[72], 'PU3:7:83': unit7Catalogs[83], 'PU3:7:85': unit7Catalogs[85], 'PU3:7:87': unit7Catalogs[87], 'PU3:8:95': unit8Catalogs[95], 'PU3:8:97': unit8Catalogs[97], 'PU3:8:99': unit8Catalogs[99], 'PU3:9:107': unit9Catalogs[107], 'PU3:9:109': catalog, 'PU3:9:110': unit9Catalogs[110], 'PU3:9:111': unit9Catalogs[111] };
+    const pageCatalogs = {'Think1:10:94': think1Unit10Page94, 'Think1:10:96': think1Unit10Page96, 'Think0:5:50': think0Unit5Page50, 'Think0:5:51': think0Unit5Page51, 'Think0:5:52': think0Unit5Page52, 'PU1:8:95': pu1Unit8Catalogs[95], 'PU1:8:97': pu1Unit8Catalogs[97], 'PU1:8:98': pu1Unit8Catalogs[98], 'PU1:8:100': pu1Unit8Catalogs[100],  'Think1:9:84': think1Unit9Page84, 'PU1:6:69': pu1Unit6Catalogs[69], 'PU1:6:71': pu1Unit6Catalogs[71], 'PU1:6:72': pu1Unit6Catalogs[72], 'PU1:6:74': pu1Unit6Catalogs[74], 'PU1:6:78': pu1Unit6Catalogs[78], 'PU1:6:81': pu1Unit6Catalogs[81], 'PU1:5:57': pu1Unit5Catalogs[57], 'PU1:5:61': pu1Unit5Catalogs[61], 'PU1:5:63': pu1Unit5Catalogs[63], 'PU1:4:45': pu1Unit4Catalogs[45], 'PU1:4:47': pu1Unit4Catalogs[47], 'PU1:4:48': pu1Unit4Catalogs[48], 'PU1:4:54': pu1Unit4Catalogs[54], 'PU1:3:31': pu1Unit3Catalogs[31], 'PU1:3:32': pu1Unit3Catalogs[32], 'PU1:3:33': pu1Unit3Catalogs[33], 'PU1:3:34': pu1Unit3Catalogs[34], 'PU1:3:35': pu1Unit3Catalogs[35], 'PU1:3:36': pu1Unit3Catalogs[36], 'PU1:3:37': pu1Unit3Catalogs[37], 'PU1:3:43': pu1Unit3Catalogs[43], 'PU1:2:19': pu1Unit2Catalogs[19], 'PU1:2:20': pu1Unit2Catalogs[20], 'PU1:2:21': pu1Unit2Catalogs[21], 'PU1:2:22': pu1Unit2Catalogs[22], 'PU1:2:23': pu1Unit2Catalogs[23], 'PU1:2:26': pu1Unit2Catalogs[26], 'PU1:0:5': pu1Unit0Catalogs[5], 'PU1:0:7': pu1Unit0Catalogs[7], 'PU1:0:8': pu1Unit0Catalogs[8], 'PU1:1:9': pu1Unit1Catalogs[9], 'PU1:1:10': pu1Unit1Catalogs[10], 'PU1:1:11': pu1Unit1Catalogs[11], 'PU1:1:12': pu1Unit1Catalogs[12], 'PU1:1:13': pu1Unit1Catalogs[13], 'PU1:1:16': pu1Unit1Catalogs[16], 'PU1:5:59': pu1Unit5Page59, 'PU1:7:83': pu1Unit7Catalogs[83], 'PU1:7:85': pu1Unit7Catalogs[85], 'PU1:7:87': pu1Unit7Catalogs[87], 'PU1:7:91': pu1Unit7Catalogs[91], 'PU2:9:107': pu2Unit9Catalogs[107], 'PU2:9:109': pu2Unit9Catalogs[109], 'PU2:9:116': pu2Unit9Catalogs[116], 'PU2:9:119': pu2Unit9Catalogs[119], 'PU2:8:95': pu2Unit8Catalogs[95], 'PU2:8:96': pu2Unit8Catalogs[96], 'PU2:8:97': pu2Unit8Catalogs[97], 'PU2:8:98': pu2Unit8Catalogs[98], 'PU2:8:100': pu2Unit8Catalogs[100], 'PU2:7:83': pu2Unit7Catalogs[83], 'PU2:7:85': pu2Unit7Catalogs[85], 'PU2:7:87': pu2Unit7Catalogs[87], 'PU2:6:69': pu2Unit6Catalogs[69], 'PU2:6:71': pu2Unit6Catalogs[71], 'PU2:6:72': pu2Unit6Catalogs[72], 'PU2:6:74': pu2Unit6Catalogs[74], 'PU2:6:78': pu2Unit6Catalogs[78], 'PU2:6:81': pu2Unit6Catalogs[81], 'PU2:5:57': pu2Unit5Catalogs[57], 'PU2:5:59': pu2Unit5Catalogs[59], 'PU2:5:60': pu2Unit5Catalogs[60], 'PU2:5:62': pu2Unit5Catalogs[62], 'PU2:5:66': pu2Unit5Page66, 'PU2:4:45': pu2Unit4Catalogs[45], 'PU2:4:46': pu2Unit4Catalogs[46], 'PU2:4:47': pu2Unit4Catalogs[47], 'PU2:4:54': pu2Unit4Catalogs[54], 'PU2:3:31': pu2Unit3Catalogs[31], 'PU2:3:33': pu2Unit3Catalogs[33], 'PU2:3:40': pu2Unit3Catalogs[40], 'PU2:2:19': pu2Unit2Catalogs[19], 'PU2:2:21': pu2Unit2Catalogs[21], 'PU2:2:22': pu2Unit2Catalogs[22], 'PU2:2:24': pu2Unit2Catalogs[24], 'PU2:1:7': pu2Unit1Catalogs[7], 'PU2:1:9': pu2Unit1Catalogs[9], 'PU2:1:10': pu2Unit1Catalogs[10], 'PU2:1:16': pu2Unit1Catalogs[16], 'PU3:1:7': pu3Unit1Catalogs[7], 'PU3:1:9': pu3Unit1Catalogs[9], 'PU3:1:11': pu3Unit1Catalogs[11], 'PU3:1:14': pu3Unit1Catalogs[14], 'PU3:2:19': pu3Unit2Catalogs[19], 'PU3:2:21': pu3Unit2Catalogs[21], 'PU3:2:23': pu3Unit2Catalogs[23], 'PU3:3:31': unit3Catalogs[31], 'PU3:3:33': unit3Catalogs[33], 'PU3:3:35': unit3Catalogs[35], 'PU3:3:36': unit3Catalogs[36], 'PU3:3:40': unit3Catalog, 'PU3:4:45': pu3Unit4Page45, 'PU3:4:47': pu3Unit4Page47, 'PU3:4:48': pu3Unit4Page48, 'PU3:5:57': unit5Catalogs[57], 'PU3:5:59': unit5Catalogs[59], 'PU3:5:60': unit5Catalogs[60], 'PU3:5:62': unit5Catalogs[62], 'PU3:6:69': unit6Catalogs[69], 'PU3:6:71': unit6Catalogs[71], 'PU3:6:72': unit6Catalogs[72], 'PU3:7:83': unit7Catalogs[83], 'PU3:7:85': unit7Catalogs[85], 'PU3:7:87': unit7Catalogs[87], 'PU3:8:95': unit8Catalogs[95], 'PU3:8:97': unit8Catalogs[97], 'PU3:8:99': unit8Catalogs[99], 'PU3:9:107': unit9Catalogs[107], 'PU3:9:109': catalog, 'PU3:9:110': unit9Catalogs[110], 'PU3:9:111': unit9Catalogs[111] };
 
     function normalize() {
         if (typeof TEACHING_CONTENT === 'undefined') return;

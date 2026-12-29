@@ -872,7 +872,102 @@ AVAILABLE_CONTENT["Think0"] = {
     "2": [23, 25],
     "3": [30, 33, 35],
     "4": [40, 41, 43, 44, "WB-41"],
-    "5": [48, 50]
+    "5": [48, 50, 51, 52]
+};
+
+// Unit 5: negatives on page 51 and questions on page 52.
+TEACHING_CONTENT.Think0["5"]["51"] = {
+    "vocab": [
+        "technology",
+        "laptop",
+        "headphones",
+        "VR headset"
+    ],
+    "sentences": [
+        "I don't play computer games on my phone.",
+        "My sister doesn't like shopping.",
+        "We don't listen to music in class.",
+        "Tom doesn't use his tablet at school.",
+        "My parents don't watch TV in the morning.",
+        "It doesn't feel heavy.",
+        "My dad likes football, but he doesn't play computer games.",
+        "I like board games, but I don't play them every day."
+    ],
+    "sentencePairs": [
+        {
+            "a": "I can't hear my teacher with these on.",
+            "b": "I don't wear headphones in class."
+        },
+        {
+            "a": "A laptop is too expensive for Ben.",
+            "b": "He doesn't buy one."
+        },
+        {
+            "a": "Mia only uses paper for her homework.",
+            "b": "She doesn't use a computer for it."
+        },
+        {
+            "a": "We have no television at home.",
+            "b": "We don't watch TV in the living room."
+        },
+        {
+            "a": "Leo's favourite shop is closed today.",
+            "b": "He doesn't go shopping there."
+        },
+        {
+            "a": "My friends live far away.",
+            "b": "We don't meet often."
+        }
+    ]
+};
+TEACHING_CONTENT.Think0["5"]["52"] = {
+    "vocab": [
+        "check your phone",
+        "text your friends",
+        "have no power",
+        "worry",
+        "too much",
+        "do housework"
+    ],
+    "sentences": [
+        "Do you check your phone before school?",
+        "Does your dad play computer games?",
+        "Do your friends text you every day?",
+        "Does Mia watch TV after dinner?",
+        "Do you help with the housework?",
+        "Does your best friend live near you?",
+        "How many hours do you use your phone every day?",
+        "Does he worry when his phone has no power?",
+        "Do you use your tablet too much?",
+        "Does your mum use a computer? Yes, she does.",
+        "Do you watch TV before school? No, I don't."
+    ],
+    "sentencePairs": [
+        {
+            "a": "Does your dad like football?",
+            "b": "Yes, he plays every weekend."
+        },
+        {
+            "a": "Do you often go shopping?",
+            "b": "No, I only buy things when I need them."
+        },
+        {
+            "a": "Do your parents play computer games?",
+            "b": "No, they read books in their free time."
+        },
+        {
+            "a": "Does your best friend live near you?",
+            "b": "Yes, we walk to school together."
+        },
+        {
+            "a": "Do you worry when your phone has no power?",
+            "b": "No, I can charge it at home."
+        },
+        {
+            "a": "How many hours do you watch TV?",
+            "b": "About an hour after dinner."
+        }
+    ]
 };
 
 // The article has a separate preview Study session and contributes no regular items.

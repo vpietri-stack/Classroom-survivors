@@ -183,7 +183,8 @@ const server = http.createServer((req, res) => {
     await record('#sentence-word-bank');
     ok(await page.evaluate(() => __workers.length === 1 && __workers[0].requests.findLast(request => request.id !== undefined).target === 'This is a pen.'), 'Study sentences use the improved adaptive worker too');
     // Start an actual game exercise, then preserve the earned reward through speech.
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
+      await GameRuntime.ensureScene('gomoku');
       StudyRuntime.suspend(); activeGameMode = 'Gomoku'; triggerGomoku('regular'); SPELLING_WORDS = ['ice cream', 'ball']; startSpellingGame('ice cream');
       const e = document.getElementById('spellingGame'), letters = JSON.parse(e.dataset.letters), used = new Set();
       e.dataset.placement = JSON.stringify([...e.dataset.targetWord.replace(/[ .?!-]/g, '')].map(c => { const i = letters.findIndex((v, i) => v === c && !used.has(i)); used.add(i); return i; }));

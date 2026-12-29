@@ -1,6 +1,22 @@
-## Phaser startup
+## Loading and leaving a game
 
-Boot owns shared game state on initial load. The game loader initializes Phaser and registers the three scenes on demand. UNO recovery awaits the same loader before restoring the scene. Gomoku uses the existing canvas path.
+Boot keeps the shared canvas configuration. Home and the picker request no
+individual game script or sprite set. Gomoku loads its own canvas code.
+UNO and Survivors share one Phaser download, then request only the selected
+scene. The Tower Defense gate runs before any download. A mixed cache with the
+old runtime still needs Gomoku's original globals until the next refresh.
+
+The picker and recovery share one pending selection. Back, another choice or
+leaving the account invalidates it. Late scripts can register once without
+starting. Restore waits for the game's script before taking ownership.
+UNO begins locally and sends its first backup only after the existing validator
+accepts a real position. Keep the current animation, turn and question IDs.
+
+Survivors shows texture progress and keeps Exit available. Stop MainScene even
+while Phaser reports it inactive during preload. On shutdown remove progress
+listeners and release the media hold. Music and samples start with play.
+At most three sample downloads run at once. Skip queued downloads after Exit,
+bound the response body wait and use the existing synthesized fallback on failure.
 
 # Game Modes & Minigames
 

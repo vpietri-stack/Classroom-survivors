@@ -41,7 +41,7 @@ export async function downloadVerifiedAsset(file, {
  cache, cacheBase = assetBase, chunkBytes = CHUNK, timeoutMs = 20000,
  fetcher = globalThis.fetch.bind(globalThis), routes = adaptiveAssetSources(file),
  onDownload = () => {}, onNetworkBytes = () => {}, onSegment = () => {},
- beforeNetwork, concurrency = 4, priority
+ beforeNetwork, concurrency = 4, priority, groupSegments = 1
 } = {}) {
  const output = new Uint8Array(file.bytes);
  const count = Math.ceil(file.bytes / chunkBytes);
@@ -96,8 +96,68 @@ export async function downloadVerifiedAsset(file, {
   throw Error('Could not finish ' + file.name + '. Verified parts are saved for Retry. ' + String(error?.message || ''));
  }
 
+ // One low-priority request can carry up to four contiguous manifest
+ // segments. Commit each verified segment as it arrives, so a blocked
+ // mirror or interruption falls back at the first still-missing byte.
+ let group = priority === 'low' && concurrency === 1 && Number.isInteger(groupSegments)
+  && typeof ReadableStream !== 'undefined' ? Math.min(4, groupSegments) : 1;
+ async function tryGroup() {
+  const first = next;
+  let stop = Math.min(first + group, count);
+  const key = index => new URL('__chunks__/' + file.sha256 + '/' + (index * chunkBytes), cacheBase).href;
+  try {
+   for (let i = first; i < stop; i++) {
+    if (await cache?.match(key(i))) { stop = i; break; }
+   }
+  } catch (_) { return false; }
+  if (stop - first < 2) return false;
+  const start = first * chunkBytes, end = Math.min(file.bytes, stop * chunkBytes) - 1;
+  const route = routes.find(url => !unhealthy.has(url));
+  if (!route) return false;
+  if (beforeNetwork) await beforeNetwork();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+   const url = new URL(route);
+   url.searchParams.set('part', start + '-' + end);
+   onDownload();
+   const response = await fetcher(url.href, {
+    headers: { Range: `bytes=${start}-${end}` }, signal: controller.signal, priority
+   });
+   const range = response.headers.get('Content-Range');
+   if (response.status !== 206 || !response.body?.getReader
+       || (range && range !== `bytes ${start}-${end}/${file.bytes}`)) {
+    await response.body?.cancel?.();
+    throw Error('Invalid download range');
+   }
+   const reader = response.body.getReader();
+   let offset = start;
+   while (offset <= end) {
+    const { done, value } = await reader.read();
+    if (done) throw Error('Incomplete download');
+    onNetworkBytes(value.byteLength);
+    if (offset + value.byteLength > end + 1) throw Error('Oversized download');
+    output.set(value, offset);
+    offset += value.byteLength;
+    while (next < stop && offset >= Math.min(file.bytes, (next + 1) * chunkBytes)) {
+     const bytes = output.slice(next * chunkBytes, (next + 1) * chunkBytes);
+     if (await sha256(bytes) !== file.chunks?.[next]) throw Error('Invalid segment');
+     try { await cache?.put(key(next), new Response(bytes)); } catch (_) {}
+     next++;
+     onSegment(bytes.byteLength, false);
+    }
+   }
+   await reader.cancel();
+  } catch (_) {
+   controller.abort();
+   group = 1;
+  } finally { clearTimeout(timer); }
+  return next > first;
+ }
+
  async function downloadSegments() {
   while (next < count) {
+   if (group > 1 && next + 1 < count && await tryGroup()) continue;
    const index = next++;
    const start = index * chunkBytes;
    const end = Math.min(file.bytes, start + chunkBytes) - 1;
@@ -129,6 +189,8 @@ export async function prepareAdaptiveAssets(progress=()=>{},options={}){
   return downloadVerifiedAsset(file, {
    cache, fetcher, routes: options.sources?.(file) || adaptiveAssetSources(file),
    beforeNetwork: options.beforeNetwork, concurrency: options.concurrency, priority: options.priority,
+   // Only group serialized background recognizer downloads (4 × 256 KiB).
+   groupSegments: options.priority === 'low' ? 4 : 1,
    onDownload: () => notify(stage),
    onNetworkBytes: bytes => { networkBytes += bytes; },
    onSegment: (bytes, reused) => {

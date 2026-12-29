@@ -433,3 +433,37 @@ test('same-word replay owns its recording and cancels device speech on the next 
     });
     assert.deepEqual(errors, []);
 });
+
+
+test('background recognizer streams preserve verified parts and retry only missing bytes', async t => {
+    const {page, url, errors} = await fixture(t);
+    await page.goto(url);
+    const result = await page.evaluate(async () => {
+        const {downloadVerifiedAsset, sha256} = await import('./speech_adaptive_assets.js');
+        const data = Uint8Array.from({length:35}, (_, i) => i + 1);
+        const offsets = [0, 8, 16, 24, 32];
+        const file = {name:'fixture', bytes:data.length, sha256:await sha256(data),
+            chunks:await Promise.all(offsets.map(i => sha256(data.slice(i, i + 8))))};
+        const calls = [], verified = [], parts = new Map();
+        const options = {
+            chunkBytes:8, groupSegments:8, priority:'low', concurrency:1,
+            routes:[new URL('fixture', location.href).href],
+            cache:{match:key => parts.get(key)?.clone(), put:(key, value) => parts.set(key, value)},
+            onSegment:(length, reused) => verified.push([length, reused]),
+            fetcher:async (url, {headers}) => {
+                calls.push(headers.Range);
+                const [start, end] = headers.Range.slice(6).split('-').map(Number);
+                const bytes = data.slice(start, end + 1);
+                if (start === 0) bytes[18] ^= 1;
+                return new Response(bytes, {status:206});
+            }
+        };
+        const first = await downloadVerifiedAsset(file, options);
+        const warm = await downloadVerifiedAsset(file, options);
+        return {calls, verified, same:await sha256(first) === file.sha256 && await sha256(warm) === file.sha256};
+    });
+    assert.deepEqual(result.calls, ['bytes=0-31','bytes=16-23','bytes=24-31','bytes=32-34']);
+    assert.deepEqual(result.verified, [false,true].flatMap(hit => [8,8,8,8,3].map(size => [size, hit])));
+    assert.ok(result.same);
+    assert.deepEqual(errors, []);
+});

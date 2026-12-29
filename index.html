@@ -711,18 +711,18 @@
                 选择你的角色</h1>
             <div class="flex gap-4 justify-center mb-5">
                 <button id="vsCharMonitor" class="vs-char-card flex-1" onclick="selectVsCharacter('monitor')">
-                    <img src="sprites/vs/portrait_monitor.png" alt="Class Monitor"
+                    <img alt="Class Monitor"
                         class="h-28 mx-auto object-contain pointer-events-none">
                     <div class="mt-2 font-bold text-yellow-300">班长</div>
                 </button>
                 <button id="vsCharSkippy" class="vs-char-card flex-1" onclick="selectVsCharacter('skippy')">
-                    <img src="sprites/vs/portrait_skippy.png" alt="Skippy"
+                    <img alt="Skippy"
                         class="h-28 mx-auto object-contain pointer-events-none">
                     <div class="mt-2 font-bold text-yellow-300">Skippy</div>
                 </button>
             </div>
             <div class="bg-black/40 rounded-xl p-3 mb-6 flex items-center justify-center gap-3">
-                <img id="vsCharWeaponIcon" src="sprites/vs/item_ruler.png" alt="weapon"
+                <img id="vsCharWeaponIcon" alt="weapon"
                     class="h-12 w-12 object-contain">
                 <div class="text-left">
                     <div id="vsCharName" class="font-bold text-white text-lg">班长 Class Monitor</div>
@@ -955,7 +955,7 @@
                     onclick="openPhaserGame(this, 'showVsCharSelect')">Classroom Survivors</button>
                 <button
                     class="game-btn text-2xl bg-indigo-600 hover:bg-indigo-500 w-full py-4 rounded-xl shadow-lg transform active:scale-95 transition-all"
-                    onclick="showGomokuModeSelection()">五子棋 (5 in a row)</button>
+                    id="gomokuGameBtn" onclick="showGomokuModeSelection()">五子棋 (5 in a row)</button>
                 <button
                     class="game-btn text-2xl bg-rose-600 hover:bg-rose-500 w-full py-4 rounded-xl shadow-lg transform active:scale-95 transition-all"
                     onclick="openPhaserGame(this, 'triggerUno')">🃏 UNO</button>
@@ -1169,7 +1169,7 @@
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/studyResumeCore.js?v=2026-11-01c"></script>
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/gameResumeCore.js?v=2026-11-01f"></script>
     <script defer fetchpriority="low" data-student-runtime src="practice_save_status.js?v=e1619482a7"></script>
-    <script defer fetchpriority="low" data-student-runtime src="game_recovery.js?v=5a0464556d"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game_recovery.js?v=6496c24db9"></script>
     <script defer fetchpriority="low" data-student-runtime src="study_recovery.js?v=cc00db0835"></script>
     <link rel="stylesheet" href="study_recovery.css?v=2c529d6985">
     <script defer fetchpriority="low" data-student-runtime src="teaching_content.js?v=1cc4f9a662"></script>
@@ -1189,15 +1189,14 @@
     <script defer fetchpriority="low" data-student-runtime src="preview_notes.js?v=2026-12-25a"></script>
     <link rel="stylesheet" href="preview_notes.css?v=2026-12-07-nav1">
     <script defer fetchpriority="low" data-student-runtime src="class_config.js?v=2026-12-22b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="boot.js?v=startup-1"></script>
+    <script defer fetchpriority="low" data-student-runtime src="boot.js?v=b759807c95"></script>
     <script defer fetchpriority="low" data-student-runtime src="bgm.js?v=2"></script>
-    <script defer fetchpriority="low" data-student-runtime src="gomoku.js?v=257a732810"></script>
 
     <!-- ===== Speech-recognition engine (self-contained, global: LocalEngine / Recorder / Scorer) ===== -->
     <script defer fetchpriority="low" data-student-runtime src="speech_scorer.js?v=4"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_recorder.js?v=2026-11-02c"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_engine.js?v=2026-11-27a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=2026-12-22a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=5d768c5e8d"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_ui.js?v=2026-12-22a"></script>
     <!-- TEMPORARY (research, 2026-10-11 → 2026-10-26): stores the WAV the
          recogniser received for CONSENTED students only, so candidate ASR
@@ -1332,12 +1331,12 @@
         .td-play-again-btn:hover { background: #66bb6a; }
     </style>
 
-    <script defer fetchpriority="low" data-student-runtime src="game.js?v=8b78589749"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game.js?v=23d224e57d"></script>
     <script defer fetchpriority="low" data-student-runtime src="non_spelling_flow.js?v=2026-12-17a"></script>
     <!-- Mirror-aware asset cache: prefetch + IndexedDB for TD sprites, vocab
          images and hand-recorded MP3s (fast first load in CN; survives WeChat
          cache eviction). Must load BEFORE tower_defense.js reads AssetCache. -->
-    <script defer fetchpriority="low" data-student-runtime src="asset_cache.js?v=2026-12-25a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="asset_cache.js?v=56bef9bc06"></script>
     <!-- Handwriting round (study Round C): mask geometry + trace box. Must load
          before study_mode.js, which calls hwEnsureFont()/hwCreateTraceBox(). -->
     <script defer fetchpriority="low" data-student-runtime src="handwriting_model/preprocess.js?v=2026-10-23c"></script>
@@ -1388,19 +1387,34 @@
     <script defer fetchpriority="low" data-student-runtime src="phonics_picture_book_study.js?v=2026-12-11c"></script>
     <link rel="stylesheet" href="phonics_picture_book_study.css?v=2026-11-19a">
     <link rel="stylesheet" href="phonics_study.css?v=2026-11-19a">
+    <template id="gomoku-script">
+        <script src="gomoku.js?v=30d8313d00"></script>
+    </template>
     <template id="phaser-scripts">
         <script src="phaser.min.js"></script>
-        <script src="vampire_survivors.js?v=e04a54bcf9"></script>
+        <script src="vampire_survivors.js?v=d46bcba04e"></script>
         <script src="uno.js?v=9d716fef97"></script>
         <script src="tower_defense.js?v=welcome-speech-1"></script>
     </template>
-    <script defer fetchpriority="low" data-student-runtime src="game_runtime.js?v=171e0159fa"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game_runtime.js?v=ffe3d893a7"></script>
     <script id="game-selection-gates">
+        // A cached pre-split runtime reads the Gomoku globals even when
+        // suspending UNO. Keep that client's original eager dependency.
+        document.addEventListener('DOMContentLoaded', () => {
+            if ((typeof ensureGameScripts === 'undefined' || !window.GameRuntime?.ensureScene)
+                && typeof gomokuGameActive === 'undefined') {
+                const script = document.createElement('script');
+                script.src = document.getElementById('gomoku-script').content.querySelector('script').src;
+                document.head.appendChild(script);
+            }
+        }, { once:true });
+        const disabledTowerLabel = Array.from(document.getElementById('towerDefenseBtn')?.childNodes || []);
         function applyTowerDefenseGate() {
-            if (typeof TD_ENABLED === 'undefined' || !TD_ENABLED) return;
             const button = document.getElementById('towerDefenseBtn');
-            button.querySelector('.td-coming-soon')?.remove();
-            button.disabled = false;
+            if (!button) return;
+            button.disabled = typeof TD_ENABLED === 'undefined' || !TD_ENABLED;
+            if (!button.disabled) button.querySelector('.td-coming-soon')?.remove();
+            else if (!button.querySelector('.td-coming-soon')) button.replaceChildren(...disabledTowerLabel);
         }
         applyTowerDefenseGate();
 

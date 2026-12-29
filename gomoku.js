@@ -71,6 +71,7 @@ function startGameWithDifficulty(diff) {
 }
 
 function showGomokuModeSelection() {
+    window.cancelPendingGameLaunch?.();
     document.getElementById('gameSelectionOverlay').classList.add('hidden');
     document.getElementById('gomokuModeSelectionOverlay').classList.remove('hidden');
 }

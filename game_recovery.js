@@ -41,6 +41,13 @@
     function schedule(ms) { clearTimeout(timer); if (own() && action && !blocked) timer = setTimeout(() => { timer = null; flush(); }, ms == null ? 5000 : ms); }
     async function flush() {
         if (!own() || busy || blocked || !action || !snapshot) return;
+        // UNO begins inside Phaser.create(), before its scene can be read.
+        // The run ID alone is not a resumable game. Capture on the next turn
+        // or let the first valid deal checkpoint schedule its own upload.
+        if (action !== 'complete' && !snapshot.seq) {
+            capture();
+            if (!snapshot.seq) return;
+        }
         const ticket=generation, initialRun=snapshot.runId;
         busy=true;lastSaved=Date.now();
         try {
@@ -129,7 +136,7 @@
         active = true; blocked = false; restoring = false; action = 'begin';
         capture(); schedule(0);
     }
-    function pause() { if(active){w.BanBanFeedback?.practice?.leaving();capture();active=false;restoreMenuContent();}menu();schedule(0); }
+    function pause() { w.cancelPendingGameLaunch?.();if(active){w.BanBanFeedback?.practice?.leaving();capture();active=false;restoreMenuContent();}menu();schedule(0); }
     function decorate(event) {
         if (!own() || !snapshot || !active || event.mode !== 'game' && event.sessionType !== snapshot.game) return;
         if (event.type === 'session') {
@@ -171,21 +178,35 @@
     }
     async function resume() {
         if (!own() || !offer || active) return false;
-        const ticket=generation, attempt=++choice, button=document.getElementById('game-resume-yes'); if(button){button.disabled=true;button.textContent='正在恢复游戏…';}
+        const ticket = generation, attempt = ++choice;
+        const button = ['game-resume-yes', 'game-resume-selection-button', 'game-resume-button']
+            .map(id => document.getElementById(id)).find(b => b?.getClientRects().length);
+        const launch = w.beginPendingGameLaunch?.(button, '正在恢复游戏…');
+        const current = () => ticket === generation && attempt === choice && own() && (!launch || launch.current());
         w.BanBanFeedback?.practice?.entry('game', 'requested');
         let chosen=offer, remoteKnown=false, remoteRun=null;
         try {
             const r=await request();
-            if(ticket!==generation||attempt!==choice||!own())return false;
+            if (!current()) { launch?.finish(); return false; }
             if(r.ok&&r.data.enabled){
                 version=r.data.version||0;remoteKnown=true;remoteRun=r.data.runId||r.data.snapshot&&r.data.snapshot.runId||null;
-                if(!core.pending(chosen,r.data.completed)||r.data.closedRunId===chosen.runId) { w.BanBanFeedback?.practice?.entry('game', 'unavailable'); remember(r.data.completed&&r.data.completed.runId);offer=null;closePrompt();menu();finishOffer(false);return false; }
+                if(!core.pending(chosen,r.data.completed)||r.data.closedRunId===chosen.runId) { launch?.finish();w.BanBanFeedback?.practice?.entry('game', 'unavailable'); remember(r.data.completed&&r.data.completed.runId);offer=null;closePrompt();menu();finishOffer(false);return false; }
                 const remote=r.data.snapshot;
                 if(remote&&remote.runId===chosen.runId&&remote.seq>chosen.seq)chosen=remote;
                 else if(remote&&remote.runId!==chosen.runId&&remote.createdAt>chosen.createdAt)chosen=remote;
             }
         }catch(_){/* local recovery remains available offline */}
-        if(ticket!==generation||attempt!==choice||!own())return false;
+        // Keep the offer, assignment and writer unchanged until the chosen
+        // scene is available. Back can supersede a lookup or a slow script.
+        try {
+            if (current()) await w.GameRuntime?.ensureScene?.(chosen.game, current);
+            if (!current()) return false;
+        } catch (_) {
+            if (!current()) return false;
+            w.BanBanFeedback?.practice?.entry('game', 'failed');
+            if (typeof showStudyNotice === 'function') showStudyNotice('游戏加载失败，点击重试');
+            return false;
+        } finally { launch?.finish(); }
         closePrompt(); snapshot=JSON.parse(JSON.stringify(chosen)); snapshot.writerId=writer; snapshot.seq++;
         known=Array.from(new Set(known.concat(snapshot.knownCompletions||[]))).slice(-40);
         active=true;restoring=true;blocked=false;brandNew=false;action=remoteKnown&&remoteRun!==snapshot.runId?'begin':'claim';supersedes=remoteRun;handshake=!remoteKnown;
@@ -290,6 +311,7 @@
     }
     function dismissChoice() { if (dialog) { choice++;closePrompt();afterOffer=null; } }
     function detach() {
+        w.cancelPendingGameLaunch?.();
         if(active)capture();active=false;generation++;choice++;closePrompt();clearTimeout(timer);timer=null;
         w.PracticeSaveStatus?.end('game');
         if(w.GameRuntime&&GameRuntime.isActive())GameRuntime.suspend();

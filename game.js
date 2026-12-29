@@ -567,17 +567,20 @@ const _sfxBuffers = {};
 function loadSfxSample(path) {
     if (!audioCtx || _sfxBuffers[path] !== undefined) return;
     _sfxBuffers[path] = 'loading';
-    // Resolve through AssetCache: sfx/ is a prefetched cache group, so this is
-    // usually an instant IndexedDB blob; on a cold cache getBlobUrl downloads
-    // via the gh-proxy mirror AND seeds the cache for next time. Plain path
-    // only when AssetCache is missing or every source failed.
-    const resolved = (window.AssetCache && AssetCache.getBlobUrl)
-        ? AssetCache.getBlobUrl(path).then(u => u || path)
-        : Promise.resolve(path);
-    resolved.then(url => fetch(url)).then(r => r.arrayBuffer())
+    // AssetCache bounds sample requests and already tries the local path.
+    // Don't start a second unbounded wave when all sources fail.
+    if (!window.AssetCache?.getBlobUrl) { _sfxBuffers[path] = false; return; }
+    const current = () => activeGameMode === 'VS';
+    AssetCache.getBlobUrl(path, { background:true, current }).then(url => {
+        if (!url) throw new Error('Sample unavailable');
+        return fetch(url);
+    }).then(r => r.arrayBuffer())
         .then(ab => audioCtx.decodeAudioData(ab))
         .then(b => { _sfxBuffers[path] = b; })
-        .catch(() => { _sfxBuffers[path] = false; });
+        .catch(() => {
+            if (current()) _sfxBuffers[path] = false;
+            else delete _sfxBuffers[path]; // cancelled while queued, try on the next play
+        });
 }
 // playSfxSample returns false while loading / on failure so callers can fall
 // back to the procedural synths. Optional dur trims playback (e.g. a clip with
@@ -969,7 +972,7 @@ function showGameSelection() {
     if (window.PhonicsStudy?.requirePreview()) return;
     window.SpeechStatus?.start?.();
     stopPromptAudio();
-    window.AssetCache?.warmGames();
+    window.cancelPendingGameLaunch?.();
     if(window.GameRecovery)GameRecovery.pause();
     if(window.GameRuntime&&GameRuntime.isActive())GameRuntime.suspend();
     window.Act3Game?.close();
@@ -982,6 +985,7 @@ function showGameSelection() {
 
     // Cancel any pending stop from endUno(), then stop UNO scene properly
     if (typeof unoGameActive !== 'undefined') unoGameActive = false;
+    if (typeof unoLaunchEpoch !== 'undefined') unoLaunchEpoch++;
     if (window.unoTimerInterval) clearInterval(window.unoTimerInterval);
     if (window.unoStopTimeout) { clearTimeout(window.unoStopTimeout); window.unoStopTimeout = null; }
     if (typeof game !== 'undefined' && game && game.scene && game.scene.isActive('UnoScene')) {
@@ -989,7 +993,8 @@ function showGameSelection() {
     }
 
     // Stop Vampire Survivors scene and hide canvas
-    if (typeof game !== 'undefined' && game && game.scene && game.scene.isActive('MainScene')) {
+    if (typeof vsStartTimer !== 'undefined') clearTimeout(vsStartTimer);
+    if (typeof game !== 'undefined' && game?.scene?.getScene('MainScene')) {
         game.scene.stop('MainScene');
     }
     // Restore the shared canvas to CSS-px RESIZE (undo VS HiDPI) for other games
@@ -2574,6 +2579,7 @@ function initTheme() {
 initTheme();
 
 function goBackFromGameSelection() {
+    window.cancelPendingGameLaunch?.();
     stopPromptAudio();
     document.getElementById('gameSelectionOverlay').classList.add('hidden');
     document.getElementById('startScreen').classList.remove('hidden');

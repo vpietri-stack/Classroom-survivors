@@ -65,7 +65,25 @@ class MainScene extends Phaser.Scene {
 
     preload() {
         const releaseMedia = window.SpeechStatus?.holdForMedia?.(30000);
-        if (releaseMedia) this.load.once('complete', releaseMedia);
+        // While textures are still downloading the canvas has no game frame.
+        // Keep Exit usable, including on a cold connection.
+        const loading = document.createElement('div');
+        loading.id = 'vs-loading';
+        loading.setAttribute('role', 'status');
+        loading.style.cssText = 'position:fixed;top:45%;left:0;right:0;z-index:19;text-align:center;color:white;pointer-events:none';
+        loading.textContent = '正在加载游戏…';
+        document.body.appendChild(loading);
+        const progress = value => { loading.textContent = '正在加载游戏… ' + Math.floor(value * 100) + '%'; };
+        const done = () => {
+            loading.remove();
+            this.load.off('progress', progress);
+            this.load.off('complete', done);
+            this.events.off('shutdown', done);
+            releaseMedia?.();
+        };
+        this.load.on('progress', progress);
+        this.load.once('complete', done);
+        this.events.once('shutdown', done);
         // Resolve every sprite through the asset cache (asset_cache.js):
         // instant blob: URL when prefetched/IndexedDB-cached (fast in CN,
         // survives WeChat cache eviction), plain path as fallback.
@@ -192,17 +210,15 @@ class MainScene extends Phaser.Scene {
         this.popPool = [];              // pooled damage-pop texts (perf)
         this.physics.world.timeScale = 1; // reset after death slow-mo restarts
 
-        // Hop leap is a render-only y offset; remove it BEFORE physics reads
-        // the sprite each frame (build is sprite-authoritative) so the body
-        // never drifts. Registered once — the scene instance is reused on
-        // restart, and it reads the current this.enemies each tick.
-        if (!this._hopUnhookAdded) {
-            this.events.on(Phaser.Scenes.Events.PRE_UPDATE, () => {
-                const list = this.enemies ? this.enemies.getChildren() : [];
-                for (const e of list) { if (e._hop) { e.y += e._hop; e._hop = 0; } }
-            });
-            this._hopUnhookAdded = true;
-        }
+        // Undo the render-only hop before physics reads the sprite. Phaser
+        // can tick a reused scene while it reloads a missing texture. Never
+        // read a group destroyed on the preceding run's shutdown.
+        const undoHop = () => {
+            const list = this.enemies ? this.enemies.getChildren() : [];
+            for (const e of list) { if (e._hop) { e.y += e._hop; e._hop = 0; } }
+        };
+        this.events.on(Phaser.Scenes.Events.PRE_UPDATE, undoHop);
+        this.events.once('shutdown', () => this.events.off(Phaser.Scenes.Events.PRE_UPDATE, undoHop));
 
         // --- Walking word-puzzle state ---
         this.puzzle = null;            // active ground puzzle (null = none)
@@ -576,8 +592,8 @@ class MainScene extends Phaser.Scene {
         // already plays the real sample (procedural synth covers any gaps)
         if (typeof loadSfxSample === 'function') {
             ['sword-slash', 'sword-hit', 'jump_rope_fireball_hit', 'electric_arc_hit',
-                'paper_plane_travelling', 'paper_plane_hit', 'book_travelling',
-                'scissors_travelling', 'tornado', 'zombie_death', 'bat_death']
+                'paper_plane_travelling', 'zombie_death', 'bat_death', 'book_travelling',
+                'paper_plane_hit', 'tornado', 'scissors_travelling']
                 .forEach(n => loadSfxSample('sfx/' + n + '.mp3'));
         }
         updateDOMHUD(this.playerStats, 0, 0);
@@ -3819,13 +3835,11 @@ function showVsCharSelect() {
     document.getElementById('gameSelectionOverlay').classList.add('hidden');
     document.getElementById('gameIntroOverlay').classList.add('hidden');
     document.getElementById('vsCharSelect').classList.remove('hidden');
-    // Swap the static portrait <img>s to cached blob URLs when available
-    // (index.html ships plain paths; AssetCache prefetches the portraits).
-    if (window.AssetCache) {
-        const mon = document.querySelector('#vsCharMonitor img');
-        const sk = document.querySelector('#vsCharSkippy img');
-        if (mon) mon.src = AssetCache.url('sprites/vs/portrait_monitor.png');
-        if (sk) sk.src = AssetCache.url('sprites/vs/portrait_skippy.png');
+    // Keep character art off Home and other games' request paths.
+    for (const id of ['Monitor', 'Skippy']) {
+        const portrait = document.querySelector('#vsChar' + id + ' img');
+        const path = 'sprites/vs/portrait_' + id.toLowerCase() + '.png';
+        if (portrait) portrait.src = window.AssetCache?.url(path) || path;
     }
     selectVsCharacter(window.vsSelectedCharacter || 'monitor');
 }
@@ -3862,7 +3876,9 @@ function startGameFromIntro() {
     triggerVampireSurvivors();
 }
 
+let vsStartTimer;
 function triggerVampireSurvivors() {
+    clearTimeout(vsStartTimer);
     window.Act3Game?.reset();
     if (window.PracticeTelemetry) PracticeTelemetry.start('game', 'vampireSurvivors');
     activeGameMode = 'VS';
@@ -3894,8 +3910,8 @@ function triggerVampireSurvivors() {
         config.parent = document.body;
         game = new Phaser.Game(config);
         game.events.once('ready', () => {
-            setTimeout(() => {
-                if (game && game.scale) {
+            vsStartTimer = setTimeout(() => {
+                if (activeGameMode === 'VS' && game && game.scale) {
                     game.scale.parent = document.body;
                     enterHiDpi(); // backing = CSS x DPR (crisp on phones)
                 }
@@ -3921,7 +3937,8 @@ function triggerVampireSurvivors() {
 
         // Defer BOTH scale.refresh() and scene start into the same setTimeout so that
         // the browser has time to update layout/dimensions before create() reads them.
-        setTimeout(() => {
+        vsStartTimer = setTimeout(() => {
+            if (activeGameMode !== 'VS') return;
             if (game && game.scale) {
                 game.scale.parent = document.body;
                 enterHiDpi(); // backing = CSS x DPR (crisp on phones)
@@ -4019,9 +4036,10 @@ function exitVampireSurvivors() {
         clearInterval(minigameCountdownInterval);
         minigameCountdownInterval = null;
     }
-    if (game && game.scene && game.scene.isActive('MainScene')) {
-        game.scene.stop('MainScene');
-    }
+    // Phaser reports isActive() false during preload. Stop also detaches
+    // the loader callback so it cannot start a hidden scene after Exit.
+    clearTimeout(vsStartTimer);
+    if (game?.scene) game.scene.stop('MainScene');
     if (typeof exitHiDpi === 'function') exitHiDpi(); // restore CSS-px RESIZE for other games
     // Hide game over screen and HUD if visible
     document.getElementById('gameOverScreen').classList.add('hidden');

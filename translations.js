@@ -116,6 +116,27 @@ const THINK0_UNIT5_TRANSLATIONS = {
     "They are often tired after football practice.": "足球训练后，他们经常觉得累。"
 };
 
+const PU2_UNIT6_PAGE74_TRANSLATIONS = {
+    "weather": "\u5929\u6c14",
+    "weather report": "\u5929\u6c14\u9884\u62a5",
+    "weather map": "\u5929\u6c14\u56fe",
+    "warm": "\u6696\u548c\u7684",
+    "cool": "\u51c9\u723d\u7684",
+    "ago": "\u2026\u2026\u4ee5\u524d",
+    "What's the weather like today?": "\u4eca\u5929\u7684\u5929\u6c14\u600e\u4e48\u6837\uff1f",
+    "It's cloudy and cool today.": "\u4eca\u5929\u591a\u4e91\uff0c\u5929\u6c14\u51c9\u723d\u3002",
+    "It's sunny, but it isn't hot.": "\u5929\u6c14\u6674\u6717\uff0c\u4f46\u4e0d\u70ed\u3002",
+    "What was the weather like yesterday?": "\u6628\u5929\u7684\u5929\u6c14\u600e\u4e48\u6837\uff1f",
+    "It was rainy and cold yesterday.": "\u6628\u5929\u4e0b\u96e8\uff0c\u5929\u6c14\u5f88\u51b7\u3002",
+    "How was the weather last Tuesday?": "\u4e0a\u661f\u671f\u4e8c\u7684\u5929\u6c14\u600e\u4e48\u6837\uff1f",
+    "It was sunny and cold last Tuesday.": "\u4e0a\u661f\u671f\u4e8c\u5929\u6c14\u6674\u6717\uff0c\u4f46\u5f88\u51b7\u3002",
+    "What was the weather like two days ago?": "\u4e24\u5929\u524d\u7684\u5929\u6c14\u600e\u4e48\u6837\uff1f",
+    "It was windy and warm three days ago.": "\u4e09\u5929\u524d\u6709\u98ce\uff0c\u5929\u6c14\u6696\u548c\u3002",
+    "Is it sunny today? No, it isn't.": "\u4eca\u5929\u6674\u5929\u5417\uff1f\u4e0d\uff0c\u4e0d\u662f\u3002",
+    "Was it rainy yesterday? Yes, it was.": "\u6628\u5929\u4e0b\u96e8\u4e86\u5417\uff1f\u662f\u7684\uff0c\u4e0b\u96e8\u4e86\u3002",
+    "It wasn't cold yesterday. It was warm.": "\u6628\u5929\u4e0d\u51b7\u3002\u5929\u6c14\u5f88\u6696\u548c\u3002"
+};
+
 const LOCAL_TRANSLATIONS = {
     // Power Up 1 Unit 8 pp.100-101: homes and places to live.
     "hut": "小屋",

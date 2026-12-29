@@ -142,12 +142,12 @@ async function waitBoard(page, index) { await page.waitForFunction(i => STUDY_ST
             // PU3 Unit 8 P98 boards are now assigned to P99 for Study.
             const items = [['1', '7'], ['1', '9'], ['1', '11'], ['1', '14'], ['1', '16'], ['2', '19'], ['2', '21'], ['2', '23'], ['2', '28'], ['3', '31'], ['3', '33'], ['3', '35'], ['3', '36'], ['3', '40'], ['4', '45'], ['4', '47'], ['4', '48'], ['4', '54'], ['5', '57'], ['5', '59'], ['5', '60'], ['5', '62'], ['6', '69'], ['6', '71'], ['6', '72'], ['7', '83'], ['7', '85'], ['7', '87'], ['8', '95'], ['8', '97'], ['8', '99'], ['9', '107'], ['9', '110'], ['9', '111']].flatMap(([unit, page]) =>
                 TEACHING_CONTENT.PU3[unit][page].nonSpellingExercises.filter(e => e.id).map(e => ({ ...e, book: 'PU3', unit, page })));
-            for (const [unit, pages] of [['1', ['7', '9', '10', '16']], ['2', ['19', '21', '22', '24']], ['3', ['31', '33', '40']], ['4', ['45', '46', '47', '54']], ['5', ['57', '60', '62']], ['6', ['69', '71', '72', '81']], ['7', ['83', '85', '87']], ['8', ['95', '96', '97', '98', '104']], ['9', ['107', '109', '116', '119']]]) {
+            for (const [unit, pages] of [['1', ['7', '9', '10', '16']], ['2', ['19', '21', '22', '24']], ['3', ['31', '33', '40']], ['4', ['45', '46', '47', '54']], ['5', ['57', '60', '62']], ['6', ['69', '71', '72', '74', '81']], ['7', ['83', '85', '87']], ['8', ['95', '96', '97', '98', '104']], ['9', ['107', '109', '116', '119']]]) {
                 for (const page of pages) items.push(...TEACHING_CONTENT.PU2[unit][page].nonSpellingExercises.filter(e => e.id).map(e => ({ ...e, book: 'PU2', unit, page })));
             }
             // Keep this real-browser sweep bounded to exercise pages touched by
             // the current batch; the broader selector regression covers legacy pools.
-            const affectedPages = new Set(['PU2|8|95', 'PU3|8|99', 'PU2|2|24', 'PU2|6|69', 'PU2|6|71', 'PU2|6|72']);
+            const affectedPages = new Set(['PU2|8|95', 'PU3|8|99', 'PU2|2|24', 'PU2|6|69', 'PU2|6|71', 'PU2|6|72', 'PU2|6|74']);
             const affected = items.filter(item => affectedPages.has([item.book, item.unit, item.page].join('|')));
             // Smoke-test representative relocated boards from the paired releases.
             for (const [unit, page] of [['4', '48'], ['5', '60'], ['6', '72']]) {

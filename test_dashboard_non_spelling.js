@@ -59,12 +59,13 @@ const archivedFix = { type: 'exercise', eventId: 'fix', exerciseType: 'findAndFi
                     .map(o => [o.value, o.text, o.selected, o.disabled]);
             };
             return { add: pick('addPage', ''), bulk: pick('bulkPage', ''),
-                legacy: pick('settingsPage', '78'), paired: pick('settingsPage', '72') };
+                legacy: pick('settingsPage', '78'), paired: pick('settingsPage', '72'), weather: pick('settingsPage', '74') };
         });
-        assert.deepEqual(assignmentOptions.add.map(o => o.slice(0,2)), [['69','69'],['71','71'],['72','72\u201373'],['81','81']]);
+        assert.deepEqual(assignmentOptions.add.map(o => o.slice(0,2)), [['69','69'],['71','71'],['72','72\u201373'],['74','74\u201375'],['81','81']]);
         assert.deepEqual(assignmentOptions.bulk, assignmentOptions.add);
         assert.deepEqual(assignmentOptions.legacy.at(-1), ['78','78 (existing assignment)',true,true]);
         assert.deepEqual(assignmentOptions.paired.find(o => o[0] === '72'), ['72','72\u201373',true,false]);
+        assert.deepEqual(assignmentOptions.weather.find(o => o[0] === '74'), ['74','74\u201375',true,false]);
         await page.locator('#studentsTableBody tr').filter({ hasText: 'Example Student' }).click();
         await page.getByRole('button', { name: 'Exercises', exact: true }).click();
         assert.match(await page.locator('#exercisesTableBody').innerText(), /Missing Words/);

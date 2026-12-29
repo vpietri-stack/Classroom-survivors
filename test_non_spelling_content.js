@@ -350,11 +350,11 @@ for (const item of pu2Unit5.filter(e => e.prefixes)) {
 }
 assert.equal(new Set(pu2Unit5.filter(e => e.answer).map(e => e.sentence)).size, 34);
 const pu2Unit6 = content.buildPool('PU2', 6, 81).entries.filter(e => e.item.id && e.item.unit === '6').map(e => e.item);
-assert.equal(pu2Unit6.filter(e => e.answers).length, 23);
-assert.equal(pu2Unit6.filter(e => e.answer).length, 29);
+assert.equal(pu2Unit6.filter(e => e.answers).length, 31);
+assert.equal(pu2Unit6.filter(e => e.answer).length, 37);
 assert.ok(!pu2Unit6.some(e => e.id === 'M5' || e.id === 'F5'));
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6].map(e => e.key)).size, 336);
-for (const [page, missing, fix] of [[69,6,6],[71,7,10],[72,6,7],[81,4,6]]) {
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6].map(e => e.key)).size, 352);
+for (const [page, missing, fix] of [[69,6,6],[71,7,10],[72,6,7],[74,8,8],[81,4,6]]) {
     const items = pu2Unit6.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
     assert.equal(items.filter(e => e.answer).length, fix);
@@ -366,15 +366,15 @@ for (const [page, missing, fix] of [[69,6,6],[71,7,10],[72,6,7],[81,4,6]]) {
     }
 }
 assert.ok(!content.buildPool('PU2', 5, 62).entries.some(e => e.item.unit === '6'));
-assert.deepEqual(Array.from(vm.runInContext("AVAILABLE_CONTENT.PU2['6']", sandbox)), [69,71,72,81]);
+assert.deepEqual(Array.from(vm.runInContext("AVAILABLE_CONTENT.PU2['6']", sandbox)), [69,71,72,74,81]);
 assert.equal(content.buildPool('PU2', 6, 78).entries.length, 0, 'legacy page is not selectable for new assignments');
-const relocatedKeys = pu2Unit6.filter(e => e.page !== '81').map(e => e.key).sort();
+const relocatedKeys = pu2Unit6.filter(e => ['69','71','72'].includes(e.page)).map(e => e.key).sort();
 assert.ok(relocatedKeys.every(key => key.includes(':pu2:6:78:')), 'moved boards keep their review identities');
 for (const kind of ['authActiveUser','selectedClassContent']) {
     vm.runInContext(kind + " = {book:'PU2', unit:6, page:78}", sandbox);
     assert.deepEqual(content.buildPool('PU2', 6, 78, {pageOnly:true}).entries.filter(e => e.item.id).map(e => e.key).sort(),
         relocatedKeys, 'legacy placement and resumed page preserve all 42 boards with no duplicates');
-    assert.equal(content.buildPool('PU2', 6, 81).entries.filter(e => e.item.unit === '6' && e.item.id).length, 52);
+    assert.equal(content.buildPool('PU2', 6, 81).entries.filter(e => e.item.unit === '6' && e.item.id).length, 68);
     vm.runInContext(kind + ' = null', sandbox);
 }
 assert.equal(content.buildPool('PU2', 6, 69, {pageOnly:true}).entries.length, 12, 'weather has no past-tense scramble or dialogue');
@@ -392,11 +392,69 @@ for (const item of pu2Unit6.filter(e => e.prefixes)) {
     assert.equal(item.prefixes.length, item.answers.length);
     item.prefixes.forEach((prefix, i) => assert.ok(item.answers[i].startsWith(prefix)));
 }
-assert.equal(new Set(pu2Unit6.filter(e => e.answer).map(e => e.sentence)).size, 29);
+assert.equal(new Set(pu2Unit6.filter(e => e.answer).map(e => e.sentence)).size, 37);
+const weatherPage = vm.runInContext("TEACHING_CONTENT.PU2['6']['74']", sandbox);
+assert.deepEqual(Array.from(weatherPage.vocab), ['weather','weather report','weather map','warm','cool','ago']);
+assert.equal(weatherPage.sentences.length, 12);
+assert.equal(weatherPage.sentencePairs.length, 12);
+assert.equal(new Set(weatherPage.sentencePairs.map(p=>p.a)).size, 12);
+assert.equal(new Set(weatherPage.sentencePairs.map(p=>p.b)).size, 12);
+const weatherPool = content.buildPool('PU2', 6, 74, {pageOnly:true}).entries;
+assert.equal(weatherPool.filter(e=>e.item.type==='sentence-match').length,4);
+assert.equal(weatherPool.filter(e=>e.item.type==='sentence-scramble').length,12);
+assert.equal(weatherPool.filter(e=>e.item.type==='find-fix').length,8);
+assert.equal(weatherPool.filter(e=>e.item.type==='missing-word').length,8);
+const authoredPairKeys = new Set(weatherPage.sentencePairs.map(sandbox.itemKey));
+const missingWeather = weatherPool.find(e=>e.item.id==='M31').item;
+assert.deepEqual(Array.from(missingWeather.sentences), ['It ___ cool today.','It ___ warm yesterday.']);
+assert.deepEqual(Array.from(missingWeather.answers), ['is','was']);
+for (const entry of weatherPool) {
+    assert.equal(entry.item.page,'74');
+    if(entry.item.type==='sentence-match') {
+        assert.equal(entry.item.pairs.length,3);
+        assert.ok(entry.item.pairs.every(p=>authoredPairKeys.has(sandbox.itemKey(p))));
+    }
+}
+for(let i=0;i<100;i++){
+    const study=content.selectPage('PU2',6,74,5);
+    assert.equal(study.length,5);
+    assert.ok(study.every(i=>i.page==='74'));
+    for(const board of study.filter(i=>i.type==='sentence-match')) {
+        assert.equal(board.pairs.length,3);
+        assert.ok(board.pairs.every(p=>authoredPairKeys.has(sandbox.itemKey(p))));
+    }
+}
+// Actual display translation and contextual image functions rather than a copied lookup.
+const gameSource=fs.readFileSync('game.js','utf8');
+vm.runInContext(gameSource.slice(gameSource.indexOf('function getSelectedContentBook()'), gameSource.indexOf('function showTranslation(')),sandbox);
+sandbox.selectedClassContent={book:'PU2',unit:'6',page:'74'};
+for(const word of [...weatherPage.vocab,...weatherPage.sentences]) {
+    assert.ok(/[\u3400-\u9fff]/.test(sandbox.getLocalTranslation(word)), word+' has a contextual Chinese translation');
+}
+assert.equal(sandbox.getLocalTranslation('cool'),'\u51c9\u723d\u7684');
+sandbox.selectedClassContent={book:'PU2',unit:'5',page:'62'};
+assert.equal(sandbox.getLocalTranslation('cool'),'\u9177');
+sandbox.STUDY_STATE={active:true,srFinalized:false,previewNote:{book:'PU2',unit:'6',page:'74'}};
+assert.equal(sandbox.getLocalTranslation('cool'),'\u51c9\u723d\u7684');
+sandbox.STUDY_STATE=null;
+sandbox.selectedClassContent=null;
+const assetSource=fs.readFileSync('asset_cache.js','utf8');
+vm.runInContext(assetSource.slice(assetSource.indexOf('  function contextualVocabImagePath('),assetSource.indexOf('  function audioPath(')),sandbox);
+for(const word of weatherPage.vocab){
+    const image=sandbox.contextualVocabImagePath(word,'PU2',6);
+    assert.ok(image && fs.existsSync(image),word+' has a real contextual illustration');
+    assert.ok(fs.statSync(image).size <100000,word+' image remains under 100 KB');
+}
+vm.runInContext(assetSource.slice(assetSource.indexOf('  function audioPath('),assetSource.indexOf('  // Prefetch the CURRENT teaching page')),sandbox);
+for(const [word,file] of Object.entries({'weather':'weather-study','weather report':'weather-report','weather map':'weather-map','warm':'warm','cool':'cool','ago':'ago-word'})) {
+    assert.equal(sandbox.audioPath(word,'PU2',6),'pu2_u6_p74_assets/audio/'+file+'.mp3');
+    assert.equal(sandbox.audioPath(word,'PU2',5),'audio_mp3/'+word+'.mp3','other units keep generic audio');
+}
+console.log('PU2 U6 p74: 6 illustrated contextual words, 12 translated scrambles, 16 typed boards, 12 same-page match pairs and 100 isolated preview-study rounds passed.');
 const pu2Unit7 = content.buildPool('PU2', 7, 87).entries.filter(e => e.item.id && e.item.unit === '7').map(e => e.item);
 assert.equal(pu2Unit7.filter(e => e.answers).length, 28);
 assert.equal(pu2Unit7.filter(e => e.answer).length, 36);
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7].map(e => e.key)).size, 400);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7].map(e => e.key)).size, 416);
 for (const [page, missing, fix] of [[83,6,8],[85,10,12],[87,12,16]]) {
     const items = pu2Unit7.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);
@@ -422,7 +480,7 @@ const pu2Unit8 = content.buildPool('PU2', 8, 104).entries.filter(e => e.item.id 
 assert.equal(pu2Unit8.filter(e => e.answers).length, 29);
 assert.equal(pu2Unit8.filter(e => e.answer).length, 39);
 assert.ok(!pu2Unit8.some(e => e.id === 'M30' || e.id === 'F40'));
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8].map(e => e.key)).size, 468);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8].map(e => e.key)).size, 484);
 const movedRoadSafetyBoards = pu2Unit8.filter(e => e.page === '100');
 assert.deepEqual(Array.from(movedRoadSafetyBoards, e => e.id).sort(), ['F38', 'F39', 'M27', 'M28', 'M29']);
 for (const e of movedRoadSafetyBoards) {
@@ -471,7 +529,7 @@ const pu2Unit9 = content.buildPool('PU2', 9, 119).entries.filter(e => e.item.id 
 assert.equal(pu2Unit9.filter(e => e.answers).length, 28);
 assert.equal(pu2Unit9.filter(e => e.answer).length, 34);
 assert.ok(!pu2Unit9.some(e => e.id === 'F22' || e.id === 'F23'));
-assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8, ...pu2Unit9].map(e => e.key)).size, 530);
+assert.equal(new Set([...pu2Unit1, ...pu2Unit2, ...pu2Unit3, ...pu2Unit4, ...pu2Unit5, ...pu2Unit6, ...pu2Unit7, ...pu2Unit8, ...pu2Unit9].map(e => e.key)).size, 546);
 for (const [page, missing, fix] of [[107,6,8],[109,8,10],[116,8,8],[119,6,8]]) {
     const items = pu2Unit9.filter(e => e.page === String(page));
     assert.equal(items.filter(e => e.answers).length, missing);

@@ -54,6 +54,12 @@ function getLocalTranslation(text, book = getSelectedContentBook()) {
         Object.prototype.hasOwnProperty.call(PU3_UNIT6_TRANSLATIONS, key)) {
         return PU3_UNIT6_TRANSLATIONS[key];
     }
+    const previewContext = typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized ? STUDY_STATE.previewNote : null;
+    const weatherContext = (previewContext?.book === 'PU2' && String(previewContext?.unit) === '6' && String(previewContext?.page) === '74') ||
+        (book === 'PU2' && typeof selectedClassContent !== 'undefined' && String(selectedClassContent?.unit) === '6');
+    if (weatherContext && typeof PU2_UNIT6_PAGE74_TRANSLATIONS !== 'undefined' && Object.prototype.hasOwnProperty.call(PU2_UNIT6_PAGE74_TRANSLATIONS, key)) {
+        return PU2_UNIT6_PAGE74_TRANSLATIONS[key];
+    }
     return typeof LOCAL_TRANSLATIONS === 'undefined' ? '' : LOCAL_TRANSLATIONS[key] || '';
 }
 
@@ -100,7 +106,9 @@ function showVocabImage(elementId, word, book = getSelectedContentBook()) {
     const filename = word.trim().toLowerCase().replace(/ /g, '-');
     const act3Path = book === 'Act3' && typeof getAct3VocabImagePath === 'function' ? getAct3VocabImagePath(word) : '';
     const unit = typeof selectedClassContent === 'undefined' ? undefined : selectedClassContent?.unit;
-    const contextualPath = window.AssetCache?.contextualVocabImagePath?.(word, book, unit);
+    const previewContext = typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized ? STUDY_STATE.previewNote : null;
+    const weatherPreview = previewContext?.book === 'PU2' && String(previewContext?.unit) === '6' && String(previewContext?.page) === '74';
+    const contextualPath = window.AssetCache?.contextualVocabImagePath?.(word, weatherPreview ? previewContext.book : book, weatherPreview ? previewContext.unit : unit);
     const imagePath = act3Path || contextualPath || `images/vocab/${filename}.png`;
 
     // Resolve through AssetCache (gh-proxy mirror + IndexedDB): instant blob:
@@ -758,8 +766,10 @@ const playTTS = (book = getSelectedContentBook()) => {
     // named after the exact phrase text minus Windows-illegal characters
     // ("Does he want?" → "Does he want.mp3").
     const localText = hasITInitialism ? text.replace(/\bIT\b/g, 'letter-names-i-t') : text;
+    const audioContext = (typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized && STUDY_STATE.previewNote) ||
+        (typeof selectedClassContent !== 'undefined' ? selectedClassContent : null);
     const mp3Path = (window.AssetCache && AssetCache.audioPath)
-        ? AssetCache.audioPath(localText)
+        ? AssetCache.audioPath(localText, audioContext?.book, audioContext?.unit)
         : 'audio_mp3/' + localText.replace(/[\\/:*?"<>|]/g, '').trim() + '.mp3';
 
     const playCachedMP3 = () => {

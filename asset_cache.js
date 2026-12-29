@@ -473,6 +473,10 @@
     "He drives his car carefully near the school.": "images/study/think1-u10/sentence-21.webp"
 };
   function contextualVocabImagePath(word, book, unit) {
+    if (book === 'PU2' && String(unit) === '6' &&
+        ['weather', 'weather report', 'weather map', 'warm', 'cool', 'ago'].includes(word)) {
+      return 'images/vocab/pu2-u6-p74-' + word.replace(/ /g, '-') + '.webp';
+    }
     if (book === 'PU1' && String(unit) === '8' &&
         ['armchair', 'clock', 'floor', 'hall', 'lamp', 'painting', 'phone', 'rug', 'sofa'].includes(word)) {
       return 'images/vocab/pu1-u8-' + word + '.png';
@@ -486,7 +490,16 @@
     return word === 'break' && book === 'PU3' && String(unit) === '6'
       ? 'images/vocab/pu3-u6-school-break.svg' : '';
   }
-  function audioPath(text) {
+  function audioPath(text, book, unit) {
+    if (book === 'PU2' && String(unit) === '6') {
+      const weatherAudio = {
+        'weather': 'weather-study', 'weather report': 'weather-report', 'weather map': 'weather-map',
+        'warm': 'warm', 'cool': 'cool', 'ago': 'ago-word'
+      };
+      if (Object.prototype.hasOwnProperty.call(weatherAudio, text)) {
+        return 'pu2_u6_p74_assets/audio/' + weatherAudio[text] + '.mp3';
+      }
+    }
     // Strip characters that cannot appear in Windows filenames (the recordings
     // live in the repo): \ / : * ? " < > |  — e.g. "Does he want?" → "Does he want.mp3"
     return 'audio_mp3/' + text.replace(/\bIT\b/g, 'letter-names-i-t').replace(/[\\/:*?"<>|]/g, '').trim() + '.mp3';
@@ -515,7 +528,7 @@
         if (!word) return;
         var act3Image = act3 && typeof getAct3VocabImagePath === 'function' && getAct3VocabImagePath(word);
         paths.push(act3Image || contextualVocabImagePath(word, scc.book, scc.unit) || vocabImagePath(word));
-        paths.push(audioPath(word));
+        paths.push(audioPath(word, scc.book, scc.unit));
       });
       (pageData.sentences || []).forEach(function (s) {
         if (typeof s !== 'string' || !s) return;

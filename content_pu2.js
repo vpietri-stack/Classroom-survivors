@@ -1006,6 +1006,80 @@ TEACHING_CONTENT["PU2"] = {
                 { a: "Was there a rainbow?", b: "No, there wasn't." }
             ]
         },
+        "74": {
+    "vocab": [
+        "weather",
+        "weather report",
+        "weather map",
+        "warm",
+        "cool",
+        "ago"
+    ],
+    "sentences": [
+        "What's the weather like today?",
+        "It's cloudy and cool today.",
+        "It's sunny, but it isn't hot.",
+        "What was the weather like yesterday?",
+        "It was rainy and cold yesterday.",
+        "How was the weather last Tuesday?",
+        "It was sunny and cold last Tuesday.",
+        "What was the weather like two days ago?",
+        "It was windy and warm three days ago.",
+        "Is it sunny today? No, it isn't.",
+        "Was it rainy yesterday? Yes, it was.",
+        "It wasn't cold yesterday. It was warm."
+    ],
+    "sentencePairs": [
+        {
+            "a": "What tells us how hot or cold it is?",
+            "b": "A thermometer."
+        },
+        {
+            "a": "What measures how much rain falls?",
+            "b": "A rain gauge."
+        },
+        {
+            "a": "What shows us which way the wind is blowing?",
+            "b": "A weather vane."
+        },
+        {
+            "a": "Who studies the weather?",
+            "b": "Scientists."
+        },
+        {
+            "a": "Where do scientists study the weather?",
+            "b": "At a weather station."
+        },
+        {
+            "a": "What shows the weather in different places?",
+            "b": "A weather map."
+        },
+        {
+            "a": "The sun is shining and it's 4\u00b0C. What's the weather like?",
+            "b": "It's sunny and cold."
+        },
+        {
+            "a": "It was raining and it was 29\u00b0C. How was the weather?",
+            "b": "It was rainy and hot."
+        },
+        {
+            "a": "There were lots of clouds and it was 15\u00b0C. What was the weather like?",
+            "b": "It was cloudy and cool."
+        },
+        {
+            "a": "Look! Water is falling from the sky. Is it snowing?",
+            "b": "No, it isn't. It's raining."
+        },
+        {
+            "a": "It was 4\u00b0C yesterday. Was it hot?",
+            "b": "No, it wasn't. It was cold."
+        },
+        {
+            "a": "The wind was blowing the trees three days ago. Was it windy?",
+            "b": "Yes, it was."
+        }
+    ]
+},
         "81": {
             vocab: [
                 'aunt', 'uncle', 'cousin', 'daughter', 'son', 'granddaughter', 'grandson', 'grandparents', 'parents',
@@ -1501,7 +1575,7 @@ AVAILABLE_CONTENT["PU2"] = {
     "3": [31, 33, 40, 43],
     "4": [45, 46, 47, 54],
     "5": [57, 59, 60, 62, 64, 66],
-    "6": [69, 71, 72, 81],
+    "6": [69, 71, 72, 74, 81],
     "7": [83, 85, 87, 93],
     "8": [95, 96, 97, 98, 100, 102, 104],
     "9": [107, 109, 116, 119]

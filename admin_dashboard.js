@@ -93,6 +93,7 @@ function populatePageSelect(selId, book, unit, currentVal) {
             book === 'PU3' && String(unit) === '5' && ps === '60' ? '60–61' :
             book === 'PU3' && String(unit) === '5' && ps === '62' ? '62–63' :
             pairedUnit6 && ps === '72' ? '72–73' :
+            book === 'PU2' && String(unit) === '6' && ps === '74' ? '74–75' :
             book === 'Phonics1' && ps === '4' ? 'Page 4 - Picture book: The Big Bag' : book === 'Phonics1' ? `Page ${ps} - ${PhonicsContent.page(ps).letter.toUpperCase()} ${PhonicsContent.page(ps).letter}` : ps;
         sel.innerHTML += `<option value="${ps}" ${ps===String(currentVal)?'selected':''}>${label}</option>`;
     });

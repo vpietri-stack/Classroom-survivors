@@ -1153,6 +1153,156 @@
                 {"id": "F23", "sentence": "The room was empty. There wasn't any coats in it.", "wrongWord": "wasn't", "answer": "weren't", "srPage": "78"}
             ]
         },
+        74: {
+    "missing": [
+        {
+            "id": "M31",
+            "sentences": [
+                "It ___ cool today.",
+                "It ___ warm yesterday."
+            ],
+            "answers": [
+                "is",
+                "was"
+            ]
+        },
+        {
+            "id": "M32",
+            "sentences": [
+                "It ___ sunny right now. It's raining.",
+                "It ___ sunny yesterday. It was rainy."
+            ],
+            "answers": [
+                "isn't",
+                "wasn't"
+            ]
+        },
+        {
+            "id": "M33",
+            "sentences": [
+                "___ it cloudy today?",
+                "___ it cloudy yesterday?"
+            ],
+            "answers": [
+                "is",
+                "was"
+            ]
+        },
+        {
+            "id": "M34",
+            "sentences": [
+                "What ___ the weather like yesterday?",
+                "What ___ the weather like today?"
+            ],
+            "answers": [
+                "was",
+                "is"
+            ]
+        },
+        {
+            "id": "M35",
+            "sentences": [
+                "Today is Monday. Saturday was two days ___.",
+                "Tuesday was ___ week."
+            ],
+            "answers": [
+                "ago",
+                "last"
+            ]
+        },
+        {
+            "id": "M36",
+            "sentences": [
+                "Today is Monday. Friday was ___ days ago.",
+                "Saturday was ___ days ago."
+            ],
+            "answers": [
+                "three",
+                "two"
+            ]
+        },
+        {
+            "id": "M37",
+            "sentences": [
+                "It's 32\u00b0C. It's sunny and ___.",
+                "It's 4\u00b0C. It's sunny and ___."
+            ],
+            "answers": [
+                "hot",
+                "cold"
+            ],
+            "prefixes": [
+                "h",
+                "c"
+            ]
+        },
+        {
+            "id": "M38",
+            "sentences": [
+                "It's 23\u00b0C. It's cloudy and ___.",
+                "It's 15\u00b0C. It's cloudy and ___."
+            ],
+            "answers": [
+                "warm",
+                "cool"
+            ],
+            "prefixes": [
+                "w",
+                "c"
+            ]
+        }
+    ],
+    "fix": [
+        {
+            "id": "F31",
+            "sentence": "It is rainy yesterday.",
+            "wrongWord": "is",
+            "answer": "was"
+        },
+        {
+            "id": "F32",
+            "sentence": "It was sunny right now.",
+            "wrongWord": "was",
+            "answer": "is"
+        },
+        {
+            "id": "F33",
+            "sentence": "It isn't cold yesterday.",
+            "wrongWord": "isn't",
+            "answer": "wasn't"
+        },
+        {
+            "id": "F34",
+            "sentence": "It wasn't windy right now.",
+            "wrongWord": "wasn't",
+            "answer": "isn't"
+        },
+        {
+            "id": "F35",
+            "sentence": "Is it cloudy last Tuesday?",
+            "wrongWord": "is",
+            "answer": "was"
+        },
+        {
+            "id": "F36",
+            "sentence": "Was it sunny right now?",
+            "wrongWord": "was",
+            "answer": "is"
+        },
+        {
+            "id": "F37",
+            "sentence": "What were the weather like yesterday?",
+            "wrongWord": "were",
+            "answer": "was"
+        },
+        {
+            "id": "F38",
+            "sentence": "How is the weather two days ago?",
+            "wrongWord": "is",
+            "answer": "was"
+        }
+    ]
+},
         81: {
             missing: [
                 {"id": "M21", "sentences": ["This is my coat. It's ___.", "Those are your gloves. They're ___."], "answers": ["mine", "yours"]},
@@ -2767,7 +2917,7 @@
         ]
     };
 
-    const pageCatalogs = {'Think1:10:94': think1Unit10Page94, 'Think1:10:96': think1Unit10Page96, 'Think0:5:50': think0Unit5Page50, 'PU1:8:95': pu1Unit8Catalogs[95], 'PU1:8:97': pu1Unit8Catalogs[97], 'PU1:8:98': pu1Unit8Catalogs[98], 'PU1:8:100': pu1Unit8Catalogs[100],  'Think1:9:84': think1Unit9Page84, 'PU1:6:69': pu1Unit6Catalogs[69], 'PU1:6:71': pu1Unit6Catalogs[71], 'PU1:6:72': pu1Unit6Catalogs[72], 'PU1:6:74': pu1Unit6Catalogs[74], 'PU1:6:78': pu1Unit6Catalogs[78], 'PU1:6:81': pu1Unit6Catalogs[81], 'PU1:5:57': pu1Unit5Catalogs[57], 'PU1:5:61': pu1Unit5Catalogs[61], 'PU1:5:63': pu1Unit5Catalogs[63], 'PU1:4:45': pu1Unit4Catalogs[45], 'PU1:4:47': pu1Unit4Catalogs[47], 'PU1:4:48': pu1Unit4Catalogs[48], 'PU1:4:54': pu1Unit4Catalogs[54], 'PU1:3:31': pu1Unit3Catalogs[31], 'PU1:3:32': pu1Unit3Catalogs[32], 'PU1:3:33': pu1Unit3Catalogs[33], 'PU1:3:34': pu1Unit3Catalogs[34], 'PU1:3:35': pu1Unit3Catalogs[35], 'PU1:3:36': pu1Unit3Catalogs[36], 'PU1:3:37': pu1Unit3Catalogs[37], 'PU1:3:43': pu1Unit3Catalogs[43], 'PU1:2:19': pu1Unit2Catalogs[19], 'PU1:2:20': pu1Unit2Catalogs[20], 'PU1:2:21': pu1Unit2Catalogs[21], 'PU1:2:22': pu1Unit2Catalogs[22], 'PU1:2:23': pu1Unit2Catalogs[23], 'PU1:2:26': pu1Unit2Catalogs[26], 'PU1:0:5': pu1Unit0Catalogs[5], 'PU1:0:7': pu1Unit0Catalogs[7], 'PU1:0:8': pu1Unit0Catalogs[8], 'PU1:1:9': pu1Unit1Catalogs[9], 'PU1:1:10': pu1Unit1Catalogs[10], 'PU1:1:11': pu1Unit1Catalogs[11], 'PU1:1:12': pu1Unit1Catalogs[12], 'PU1:1:13': pu1Unit1Catalogs[13], 'PU1:1:16': pu1Unit1Catalogs[16], 'PU1:5:59': pu1Unit5Page59, 'PU1:7:83': pu1Unit7Catalogs[83], 'PU1:7:85': pu1Unit7Catalogs[85], 'PU1:7:87': pu1Unit7Catalogs[87], 'PU1:7:91': pu1Unit7Catalogs[91], 'PU2:9:107': pu2Unit9Catalogs[107], 'PU2:9:109': pu2Unit9Catalogs[109], 'PU2:9:116': pu2Unit9Catalogs[116], 'PU2:9:119': pu2Unit9Catalogs[119], 'PU2:8:95': pu2Unit8Catalogs[95], 'PU2:8:96': pu2Unit8Catalogs[96], 'PU2:8:97': pu2Unit8Catalogs[97], 'PU2:8:98': pu2Unit8Catalogs[98], 'PU2:8:100': pu2Unit8Catalogs[100], 'PU2:7:83': pu2Unit7Catalogs[83], 'PU2:7:85': pu2Unit7Catalogs[85], 'PU2:7:87': pu2Unit7Catalogs[87], 'PU2:6:69': pu2Unit6Catalogs[69], 'PU2:6:71': pu2Unit6Catalogs[71], 'PU2:6:72': pu2Unit6Catalogs[72], 'PU2:6:78': pu2Unit6Catalogs[78], 'PU2:6:81': pu2Unit6Catalogs[81], 'PU2:5:57': pu2Unit5Catalogs[57], 'PU2:5:59': pu2Unit5Catalogs[59], 'PU2:5:60': pu2Unit5Catalogs[60], 'PU2:5:62': pu2Unit5Catalogs[62], 'PU2:5:66': pu2Unit5Page66, 'PU2:4:45': pu2Unit4Catalogs[45], 'PU2:4:46': pu2Unit4Catalogs[46], 'PU2:4:47': pu2Unit4Catalogs[47], 'PU2:4:54': pu2Unit4Catalogs[54], 'PU2:3:31': pu2Unit3Catalogs[31], 'PU2:3:33': pu2Unit3Catalogs[33], 'PU2:3:40': pu2Unit3Catalogs[40], 'PU2:2:19': pu2Unit2Catalogs[19], 'PU2:2:21': pu2Unit2Catalogs[21], 'PU2:2:22': pu2Unit2Catalogs[22], 'PU2:2:24': pu2Unit2Catalogs[24], 'PU2:1:7': pu2Unit1Catalogs[7], 'PU2:1:9': pu2Unit1Catalogs[9], 'PU2:1:10': pu2Unit1Catalogs[10], 'PU2:1:16': pu2Unit1Catalogs[16], 'PU3:1:7': pu3Unit1Catalogs[7], 'PU3:1:9': pu3Unit1Catalogs[9], 'PU3:1:11': pu3Unit1Catalogs[11], 'PU3:1:14': pu3Unit1Catalogs[14], 'PU3:2:19': pu3Unit2Catalogs[19], 'PU3:2:21': pu3Unit2Catalogs[21], 'PU3:2:23': pu3Unit2Catalogs[23], 'PU3:3:31': unit3Catalogs[31], 'PU3:3:33': unit3Catalogs[33], 'PU3:3:35': unit3Catalogs[35], 'PU3:3:36': unit3Catalogs[36], 'PU3:3:40': unit3Catalog, 'PU3:4:45': pu3Unit4Page45, 'PU3:4:47': pu3Unit4Page47, 'PU3:4:48': pu3Unit4Page48, 'PU3:5:57': unit5Catalogs[57], 'PU3:5:59': unit5Catalogs[59], 'PU3:5:60': unit5Catalogs[60], 'PU3:5:62': unit5Catalogs[62], 'PU3:6:69': unit6Catalogs[69], 'PU3:6:71': unit6Catalogs[71], 'PU3:6:72': unit6Catalogs[72], 'PU3:7:83': unit7Catalogs[83], 'PU3:7:85': unit7Catalogs[85], 'PU3:7:87': unit7Catalogs[87], 'PU3:8:95': unit8Catalogs[95], 'PU3:8:97': unit8Catalogs[97], 'PU3:8:99': unit8Catalogs[99], 'PU3:9:107': unit9Catalogs[107], 'PU3:9:109': catalog, 'PU3:9:110': unit9Catalogs[110], 'PU3:9:111': unit9Catalogs[111] };
+    const pageCatalogs = {'Think1:10:94': think1Unit10Page94, 'Think1:10:96': think1Unit10Page96, 'Think0:5:50': think0Unit5Page50, 'PU1:8:95': pu1Unit8Catalogs[95], 'PU1:8:97': pu1Unit8Catalogs[97], 'PU1:8:98': pu1Unit8Catalogs[98], 'PU1:8:100': pu1Unit8Catalogs[100],  'Think1:9:84': think1Unit9Page84, 'PU1:6:69': pu1Unit6Catalogs[69], 'PU1:6:71': pu1Unit6Catalogs[71], 'PU1:6:72': pu1Unit6Catalogs[72], 'PU1:6:74': pu1Unit6Catalogs[74], 'PU1:6:78': pu1Unit6Catalogs[78], 'PU1:6:81': pu1Unit6Catalogs[81], 'PU1:5:57': pu1Unit5Catalogs[57], 'PU1:5:61': pu1Unit5Catalogs[61], 'PU1:5:63': pu1Unit5Catalogs[63], 'PU1:4:45': pu1Unit4Catalogs[45], 'PU1:4:47': pu1Unit4Catalogs[47], 'PU1:4:48': pu1Unit4Catalogs[48], 'PU1:4:54': pu1Unit4Catalogs[54], 'PU1:3:31': pu1Unit3Catalogs[31], 'PU1:3:32': pu1Unit3Catalogs[32], 'PU1:3:33': pu1Unit3Catalogs[33], 'PU1:3:34': pu1Unit3Catalogs[34], 'PU1:3:35': pu1Unit3Catalogs[35], 'PU1:3:36': pu1Unit3Catalogs[36], 'PU1:3:37': pu1Unit3Catalogs[37], 'PU1:3:43': pu1Unit3Catalogs[43], 'PU1:2:19': pu1Unit2Catalogs[19], 'PU1:2:20': pu1Unit2Catalogs[20], 'PU1:2:21': pu1Unit2Catalogs[21], 'PU1:2:22': pu1Unit2Catalogs[22], 'PU1:2:23': pu1Unit2Catalogs[23], 'PU1:2:26': pu1Unit2Catalogs[26], 'PU1:0:5': pu1Unit0Catalogs[5], 'PU1:0:7': pu1Unit0Catalogs[7], 'PU1:0:8': pu1Unit0Catalogs[8], 'PU1:1:9': pu1Unit1Catalogs[9], 'PU1:1:10': pu1Unit1Catalogs[10], 'PU1:1:11': pu1Unit1Catalogs[11], 'PU1:1:12': pu1Unit1Catalogs[12], 'PU1:1:13': pu1Unit1Catalogs[13], 'PU1:1:16': pu1Unit1Catalogs[16], 'PU1:5:59': pu1Unit5Page59, 'PU1:7:83': pu1Unit7Catalogs[83], 'PU1:7:85': pu1Unit7Catalogs[85], 'PU1:7:87': pu1Unit7Catalogs[87], 'PU1:7:91': pu1Unit7Catalogs[91], 'PU2:9:107': pu2Unit9Catalogs[107], 'PU2:9:109': pu2Unit9Catalogs[109], 'PU2:9:116': pu2Unit9Catalogs[116], 'PU2:9:119': pu2Unit9Catalogs[119], 'PU2:8:95': pu2Unit8Catalogs[95], 'PU2:8:96': pu2Unit8Catalogs[96], 'PU2:8:97': pu2Unit8Catalogs[97], 'PU2:8:98': pu2Unit8Catalogs[98], 'PU2:8:100': pu2Unit8Catalogs[100], 'PU2:7:83': pu2Unit7Catalogs[83], 'PU2:7:85': pu2Unit7Catalogs[85], 'PU2:7:87': pu2Unit7Catalogs[87], 'PU2:6:69': pu2Unit6Catalogs[69], 'PU2:6:71': pu2Unit6Catalogs[71], 'PU2:6:72': pu2Unit6Catalogs[72], 'PU2:6:74': pu2Unit6Catalogs[74], 'PU2:6:78': pu2Unit6Catalogs[78], 'PU2:6:81': pu2Unit6Catalogs[81], 'PU2:5:57': pu2Unit5Catalogs[57], 'PU2:5:59': pu2Unit5Catalogs[59], 'PU2:5:60': pu2Unit5Catalogs[60], 'PU2:5:62': pu2Unit5Catalogs[62], 'PU2:5:66': pu2Unit5Page66, 'PU2:4:45': pu2Unit4Catalogs[45], 'PU2:4:46': pu2Unit4Catalogs[46], 'PU2:4:47': pu2Unit4Catalogs[47], 'PU2:4:54': pu2Unit4Catalogs[54], 'PU2:3:31': pu2Unit3Catalogs[31], 'PU2:3:33': pu2Unit3Catalogs[33], 'PU2:3:40': pu2Unit3Catalogs[40], 'PU2:2:19': pu2Unit2Catalogs[19], 'PU2:2:21': pu2Unit2Catalogs[21], 'PU2:2:22': pu2Unit2Catalogs[22], 'PU2:2:24': pu2Unit2Catalogs[24], 'PU2:1:7': pu2Unit1Catalogs[7], 'PU2:1:9': pu2Unit1Catalogs[9], 'PU2:1:10': pu2Unit1Catalogs[10], 'PU2:1:16': pu2Unit1Catalogs[16], 'PU3:1:7': pu3Unit1Catalogs[7], 'PU3:1:9': pu3Unit1Catalogs[9], 'PU3:1:11': pu3Unit1Catalogs[11], 'PU3:1:14': pu3Unit1Catalogs[14], 'PU3:2:19': pu3Unit2Catalogs[19], 'PU3:2:21': pu3Unit2Catalogs[21], 'PU3:2:23': pu3Unit2Catalogs[23], 'PU3:3:31': unit3Catalogs[31], 'PU3:3:33': unit3Catalogs[33], 'PU3:3:35': unit3Catalogs[35], 'PU3:3:36': unit3Catalogs[36], 'PU3:3:40': unit3Catalog, 'PU3:4:45': pu3Unit4Page45, 'PU3:4:47': pu3Unit4Page47, 'PU3:4:48': pu3Unit4Page48, 'PU3:5:57': unit5Catalogs[57], 'PU3:5:59': unit5Catalogs[59], 'PU3:5:60': unit5Catalogs[60], 'PU3:5:62': unit5Catalogs[62], 'PU3:6:69': unit6Catalogs[69], 'PU3:6:71': unit6Catalogs[71], 'PU3:6:72': unit6Catalogs[72], 'PU3:7:83': unit7Catalogs[83], 'PU3:7:85': unit7Catalogs[85], 'PU3:7:87': unit7Catalogs[87], 'PU3:8:95': unit8Catalogs[95], 'PU3:8:97': unit8Catalogs[97], 'PU3:8:99': unit8Catalogs[99], 'PU3:9:107': unit9Catalogs[107], 'PU3:9:109': catalog, 'PU3:9:110': unit9Catalogs[110], 'PU3:9:111': unit9Catalogs[111] };
 
     function normalize() {
         if (typeof TEACHING_CONTENT === 'undefined') return;

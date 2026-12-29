@@ -27,6 +27,17 @@ const server=createServer();
  await detached.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.round==='A');
  const future=await detached.evaluate(()=>({id:STUDY_STATE.previewNote.id,page:authActiveUser.page,words:STUDY_STATE.words,valid:STUDY_STATE.words.every(word=>TEACHING_CONTENT.PU2[6][74].vocab.includes(word))}));
  a.equal(future.id,d.id);a.equal(future.page,'72');a.equal(future.words.length,5);a.equal(future.valid,true);
+ // The actual Study renderer must load the six p74-specific images, even if the student is still on p72.
+ for(const word of ['weather','weather report','weather map','warm','cool','ago']){
+   const expected=await detached.evaluate(w=>AssetCache.contextualVocabImagePath(w,'PU2','6'),word);
+   await detached.evaluate(w=>showVocabImage('roundA-image',w,'PU2'),word);
+   await detached.waitForFunction(path=>{const el=document.querySelector('#roundA-image');return el.dataset.pendingVocab===path&&!el.classList.contains('hidden')&&el.naturalWidth>0;},expected);
+   const dims=await detached.locator('#roundA-image').evaluate(el=>[el.naturalWidth,el.naturalHeight,el.getBoundingClientRect().width,el.getBoundingClientRect().height]);
+   if(['weather','ago'].includes(word)){a.match(expected,/-square[.]webp$/);a.equal(dims[0],320);a.equal(dims[1],320);}
+   else a.ok(Math.max(dims[0]/dims[1],dims[1]/dims[0])<1.8,word);
+   a.ok(dims[2]>50&&Math.abs(dims[2]-dims[3])<1,word);
+ }
+
  await detached.close();
  emb.on('pageerror',e=>errors.push(e.message));
  await emb.goto(home+'/pu2-u6-p74-test?page=74',{waitUntil:'domcontentloaded'});

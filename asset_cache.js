@@ -475,7 +475,7 @@
   function contextualVocabImagePath(word, book, unit) {
     if (book === 'PU2' && String(unit) === '6' &&
         ['weather', 'weather report', 'weather map', 'warm', 'cool', 'ago'].includes(word)) {
-      return 'images/vocab/pu2-u6-p74-' + word.replace(/ /g, '-') + '.webp';
+      return 'images/vocab/pu2-u6-p74-' + word.replace(/ /g, '-') + (['weather', 'ago'].includes(word) ? '-square' : '') + '.webp';
     }
     if (book === 'PU1' && String(unit) === '8' &&
         ['armchair', 'clock', 'floor', 'hall', 'lamp', 'painting', 'phone', 'rug', 'sofa'].includes(word)) {

@@ -571,6 +571,9 @@
       ? 'images/vocab/pu3-u6-school-break.svg' : '';
   }
   function audioPath(text, book, unit) {
+    if (book === 'PU3' && String(unit) === '7' && ["kind", "unkind", "friendly", "unfriendly", "clever", "smart", "lazy", "brave", "popular", "interesting", "boring", "funny", "silly", "lovely", "brilliant", "terrible", "naughty", "dangerous", "scary", "ugly"].includes(text)) {
+      return 'pu3_u7_p86_assets/audio/word-' + text + '.mp3';
+    }
     if (book === 'PU2' && String(unit) === '6') {
       const weatherAudio = {
         'weather': 'weather-study', 'weather report': 'weather-report', 'weather map': 'weather-map',

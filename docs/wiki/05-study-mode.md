@@ -861,3 +861,6 @@ Page 83 remains jobs. Page 85 reviews if/when with new contextual story and gram
 
 ### PU3 Unit 7 p.85: If and When
 Six approved bilingual illustrated posters introduce the eleven contextual words and explain time vs condition, clause order and third-person present simple verbs. Individual dictionary pronunciations, child-voice examples, and teacher rule narration are clickable. The assignable reader starts existing p85 Study, including the reassigned vocabulary, without modifying practice boards.
+
+### PU3 Unit 7 pp.86-87: Personality and Appearance
+Eight bilingual posters explain all 20 adjectives, personality versus appearance questions, singular/plural forms, and is/are, have/has got and look like. Dictionary audio, child-voice examples and teacher narration have separate clickable targets. Both textbook pages share the p86 assignment and Start Study checkpoint; the historical p87 typed review IDs remain preserved.

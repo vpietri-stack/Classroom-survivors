@@ -858,3 +858,6 @@ Three illustrated bilingual jobs posters use individual English dictionary pronu
 
 ### PU3 Unit 7 checkpoints
 Page 83 remains jobs. Page 85 reviews if/when with new contextual story and grammar vocabulary (Spain, Spanish, tour, address, boat ride, perfect, follow, remember, grow up, competition, prize), not repeated jobs. The combined pp.86–87 assignment uses p86; existing p87 learners are remapped locally and the original typed review IDs retain srPage 87. All existing scrambles, matches and typed items stay unchanged; the duplicate adjective is deduplicated.
+
+### PU3 Unit 7 p.85: If and When
+Six approved bilingual illustrated posters introduce the eleven contextual words and explain time vs condition, clause order and third-person present simple verbs. Individual dictionary pronunciations, child-voice examples, and teacher rule narration are clickable. The assignable reader starts existing p85 Study, including the reassigned vocabulary, without modifying practice boards.

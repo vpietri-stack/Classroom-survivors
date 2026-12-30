@@ -223,6 +223,29 @@ const PU3_UNIT9_TRANSLATIONS = {
     "tour": "巡演",
 };
 
+// PU1 Unit 6 zoo and suggestions: context for study and spaced review.
+const PU1_UNIT6_TRANSLATIONS = {
+    "let's": "我们……吧！",
+    "let's draw": "我们画画吧。",
+    "let's read": "我们读书吧。",
+    "let's play": "我们玩吧。",
+    "let's colour": "我们涂色吧。",
+    "good idea": "好主意",
+    "There is a bear at the zoo.": "动物园里有一只熊。",
+    "There are two monkeys in the tree.": "树上有两只猴子。",
+    "A giraffe has got a long neck.": "长颈鹿有长长的脖子。",
+    "A snake hasn't got any legs.": "蛇没有腿。",
+    "A zebra is black and white.": "斑马是黑白相间的。",
+    "Which animal has a long neck?": "哪种动物有长长的脖子？",
+    "A giraffe.": "长颈鹿。",
+    "Which animal is a big white bear?": "哪种动物是一只白色的大熊？",
+    "A polar bear.": "北极熊。",
+    "Let's draw a picture.": "我们画一幅画吧。",
+    "OK, let's draw a cat.": "好呀，我们画一只猫吧。",
+    "Let's read a book.": "我们读本书吧。",
+    "OK, let's read this story.": "好呀，我们读这个故事吧。"
+};
+
 const LOCAL_TRANSLATIONS = {
     // PU3 Unit 7 p85 vocabulary.
     "boat ride": "乘船游览",

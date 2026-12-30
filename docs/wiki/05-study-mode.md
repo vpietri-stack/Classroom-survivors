@@ -869,3 +869,6 @@ The original town forum reader is upgraded with illustrated bilingual article vo
 ### PU2 Unit 9 p.109: Comparing things
 
 The six-poster interactive notes review more/less + adjective + than, short adjective comparatives, and irregular comparative forms. The reader opens the existing assigned-page Study session through the catalog. All existing p.109 vocabulary, sentence scramble, sentence match, missing-word, and find-and-fix items are unchanged.
+
+### PU1 Unit 6 pp.72–73: zoo animals and Let's
+The two assignable notes are independent Study checkpoints. P72 zoo vocabulary, animal sentence scrambles, and animal matching use the p72 bank. P73 moves the existing Let's sentence and typed exercises unchanged, retaining the old typed srPage 78 identities, and introduces six illustrated contextual suggestion vocabulary entries. No placement or student data migration. The p73 grammar posters cover base verbs, suggestions, agreement, and polite alternatives/refusal. Both use the same bilingual illustrated reader, with dictionary pronunciation, child examples/dialogues and teacher narration.

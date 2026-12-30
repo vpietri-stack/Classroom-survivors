@@ -1,3 +1,7 @@
+## Production release 2026-12-30c – Approved previews and remembered admin sign-in
+
+Teacher explicitly approved publishing six reviewed worktrees: PU3 U7 jobs p83, if/when p85, combined pp86–87 study checkpoint; Think 1 U10 town forum p96 and compound nouns/adverbs p97; PU3 U4 Rama and Sita (pp52–53); PU2 U9 comparative grammar p109; PU1 U6 zoo p72 and Let’s p73. These retain reviewed audio, visuals and historical typed SRS IDs. Think 1 article Study begins at gap-fill; younger levels retain recognition. Admin sign-in is explicit private-browser opt-in using an expiring, server-validated token, not a stored password, with logout/forget controls. Step 6 and password recovery/hash/reset changes are excluded. Use only the current origin/main base, rebuild grouped curriculum, stamp auth and changed script queries together, and require combined release tests plus both deployment workflows and hosted byte verification.
+
 ## Production release 2026-12-30b - Study-content audit
 
 Teacher approved the isolated audit fixes (e6ff142f) on production 2026-12-30a, preserving Steps 3-5 and existing study content. The release corrects confirmed exercise and translation errors, supplying-lesson media and context resolution, and dashboard history alias lookup; no password or backend changes, no student-data rewrite and no Step 6. Rebuild/verify grouped curriculum, synchronize version/auth/dashboard cache tags, and verify hosted bytes and anonymous API access after both workflows complete. See [content audit corrections](../content-audit-20261230.md).

@@ -1,10 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright-core');
+const {openPendingPreview}=require('./scripts/quiet-preview-test.cjs');
 const pu1=false;
 const lesson=pu1?{book:'PU1',unit:'7',page:'85',previous:'83',id:'pu1-u7-p85',pageCount:3,missing:'M9',secondMissing:'M16',fix:'F20',srKey:'non-spelling:find-fix:pu1:7:84:f20'}:{book:'PU3',unit:'9',page:'111',previous:'110',id:'pu3-u9-p111',pageCount:4,missing:'M1',secondMissing:'M8',fix:'F14',srKey:'non-spelling:find-fix:pu3:9:111:f14'};
 Object.assign(lesson,{book:'PU3',unit:'9',page:'114',id:'pu3-u9-p114'});lesson.placement={book:lesson.book,unit:lesson.unit,page:lesson.page};
-const root=__dirname,qa=path.join('D:/coding/output/pu3-u9-p114-115-trial','qa');fs.mkdirSync(qa,{recursive:true});
+const root=__dirname,qa=path.join(os.tmpdir(),'classroom-preview-notes-integration',lesson.id);fs.mkdirSync(qa,{recursive:true});
 let count=0;function ok(value,label){assert.ok(value,label);count++;console.log('PASS '+label);}
 const server=http.createServer((req,res)=>{
   const file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
@@ -23,7 +24,7 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
   isTestMode=false;window.__saved=[];
   apiFetch=async(url,options={})=>{const body=options.body?JSON.parse(options.body):{};window.__saved.push({url,body});return {ok:true,status:200,json:async()=>({addedEventIds:(body.events||[]).map(e=>e.eventId),duplicateEventIds:[],srSeq:body.srSeq})};};
   if(navigator.geolocation)navigator.geolocation.getCurrentPosition=()=>{};
-  finishLogin();
+  return finishLogin();
  },{id,placement,notes});
 }
 (async()=>{
@@ -41,13 +42,14 @@ async function fixture(page,id='notes-a',placement=lesson.placement,notes={}){
     HTMLMediaElement.prototype.play = async function () { await play.call(this); window.played.push(this.currentSrc); };
   });
   await page.goto(base+'/index.html');
-  await page.waitForFunction(()=>window.PreviewNotes&&window.Story_pu3_u9_p114_storyStudy);
+  await page.waitForFunction(()=>window.PreviewNotes && studentBoot.ready);
   await fixture(page,'unrelated',{book:'PU1',unit:'1',page:'11'});
   await page.waitForTimeout(500);
   ok(!await page.locator('#preview-notes-overlay').count(),'other placement has no automatic Parks notes');
   ok(await page.locator('#preview-notes-button').isVisible(),'unrelated students can still browse the notes library');
   await fixture(page,'circus');
-  await page.locator('#preview-notes-overlay iframe').waitFor();
+  await page.waitForFunction(()=>!!window.Story_pu3_u9_p114_storyStudy);
+  await openPendingPreview(page,lesson.id);
   const reader=page.frameLocator('#preview-notes-overlay iframe');
   await reader.locator('.card').first().waitFor();
   ok(await reader.locator('.card').count()===21,'assigned student sees 21 vocabulary cards');

@@ -20,7 +20,16 @@ const config = {
             debug: false
         }
     },
-    scene: [], // scenes register themselves via registerScene()
+    // Register scenes without Phaser auto-starting the first script that
+    // happened to arrive. A child can back out of VS and choose UNO first.
+    scene: [],
+    callbacks: {
+        postBoot(instance) {
+            for (const scene of registeredScenes.values()) {
+                instance.scene.add(scene.name, scene, scene.name === 'MainScene' && activeGameMode === 'VS');
+            }
+        }
+    },
     scale: {},
     input: {
         activePointers: 3
@@ -37,10 +46,11 @@ let activeGameMode = null; // 'VampireSurvivors' or 'Gomoku' or 'Uno'
 // --- SCENE REGISTRATION ---
 // Uniform way for each game to register its Phaser scene class. Safe to call at
 // script-load time (config is guaranteed to exist because boot.js loads first).
+const registeredScenes = new Map();
 function registerScene(sceneClass) {
-    if (typeof config === 'undefined') return;
-    if (!Array.isArray(config.scene)) config.scene = [];
-    config.scene.push(sceneClass);
+    if (registeredScenes.has(sceneClass.name)) return;
+    registeredScenes.set(sceneClass.name, sceneClass);
+    if (game?.isBooted) game.scene.add(sceneClass.name, sceneClass, false);
 }
 
 // --- HiDPI (retina) RENDERING (Vampire Survivors only, for now) ---------------
@@ -118,56 +128,126 @@ function exitHiDpi() {
     game.scale.refresh();
 }
 
-// Fetch the shared engine first, then register the scenes in their original order.
-let phaserLoad;
-let phaserScriptsLoaded = 0;
-function ensurePhaserGames() {
-    if (phaserLoad) return phaserLoad;
-    phaserLoad = (async () => {
-        const sources = document.getElementById('phaser-scripts').content.querySelectorAll('script');
-        while (phaserScriptsLoaded < sources.length) {
-            await new Promise((resolve, reject) => {
-                const script = document.createElement('script');
-                script.src = sources[phaserScriptsLoaded].getAttribute('src');
-                script.onload = resolve;
-                script.onerror = () => {
-                    script.remove();
-                    reject(new Error('Game script unavailable'));
-                };
-                document.head.appendChild(script);
-            });
-            if (phaserScriptsLoaded++ === 0) {
-                config.type = Phaser.AUTO;
-                config.scale.mode = Phaser.Scale.RESIZE;
-                config.scale.autoCenter = Phaser.Scale.CENTER_BOTH;
+// Load only the chosen scene after its shared engine. Keep one in-flight
+// request per script. Failed loads can be retried without re-registering
+// scenes that have already attached to the running game.
+const gameLoads = new Map();
+function towerDefenseAvailable() {
+    return typeof TD_ENABLED !== 'undefined' && TD_ENABLED;
+}
+function loadGameScript(name) {
+    if (gameLoads.has(name)) return gameLoads.get(name);
+    const promise = new Promise((resolve, reject) => {
+        const template = name === 'gomoku.js' ? 'gomoku-script' : 'phaser-scripts';
+        const scripts = document.getElementById(template).content.querySelectorAll('script');
+        const source = Array.from(scripts).find(s => s.src.split('?')[0].split('/').pop() === name);
+        const script = document.createElement('script');
+        script.src = source.getAttribute('src');
+        script.onerror = () => {
+            script.remove();
+            reject(new Error('Game script unavailable: ' + name));
+        };
+        script.onload = () => {
+            if ((name === 'phaser.min.js' && typeof Phaser === 'undefined')
+                || (name === 'vampire_survivors.js' && !registeredScenes.has('MainScene'))
+                || (name === 'gomoku.js' && typeof gomokuGameActive === 'undefined')
+                || (name === 'uno.js' && !registeredScenes.has('UnoScene'))
+                || (name === 'tower_defense.js' && !registeredScenes.has('TowerDefenseScene'))) {
+                script.onerror();
+                return;
             }
-        }
-        window.GameRuntime?.attachUno();
-    })().catch(error => {
-        phaserLoad = null;
+            resolve();
+        };
+        document.head.appendChild(script);
+    }).then(() => {
+        if (name === 'phaser.min.js') {
+            config.type = Phaser.AUTO;
+            config.scale.mode = Phaser.Scale.RESIZE;
+            config.scale.autoCenter = Phaser.Scale.CENTER_BOTH;
+        } else if (name === 'uno.js') window.GameRuntime?.attachUno();
+    }).catch(error => {
+        gameLoads.delete(name);
         throw error;
     });
-    return phaserLoad;
+    gameLoads.set(name, promise);
+    return promise;
+}
+// Keep the old no-argument loader for a cached UNO recovery client.
+function ensurePhaserGames(action = 'triggerUno', current) {
+    return ensureGameScripts(action, current);
+}
+async function ensureGameScripts(action, current = () => true) {
+    if (action === 'showGomokuModeSelection' || action === 'triggerGomoku') {
+        if (typeof gomokuGameActive === 'undefined') await loadGameScript('gomoku.js');
+        return;
+    }
+    let name;
+    if (action === 'triggerUno') name = 'uno.js';
+    else if (action === 'showVsCharSelect' || action === 'triggerVampireSurvivors') name = 'vampire_survivors.js';
+    else if (action === 'triggerTowerDefense' && towerDefenseAvailable()) name = 'tower_defense.js';
+    else return;
+    await loadGameScript('phaser.min.js');
+    if (current()) await loadGameScript(name);
+}
+
+// A late download may still register its scene. Only the latest selection
+// owns the label and permission to open it, even after Back and re-entry.
+let pendingGameLaunch;
+function cancelPendingGameLaunch() {
+    window.LessonLoader?.cancelResume('game');
+    pendingGameLaunch?.finish();
+}
+
+function beginPendingGameLaunch(button, message) {
+    cancelPendingGameLaunch();
+    const label = button && (button.dataset.gameLabel || button.textContent);
+    const current = () => pendingGameLaunch === launch && (!button || button.getClientRects().length > 0);
+    const launch = pendingGameLaunch = {
+        current, label,
+        finish() {
+            if (pendingGameLaunch !== launch) return;
+            pendingGameLaunch = null;
+            if (button) {
+                if (button.textContent === message) button.textContent = label;
+                button.disabled = false;
+            }
+        }
+    };
+    if (button) {
+        button.disabled = true;
+        button.textContent = message;
+    }
+    return launch;
 }
 
 async function openPhaserGame(button, action) {
-    const label = button.textContent;
-    button.disabled = true;
-    button.textContent = '正在加载游戏…';
+    if (action === 'triggerTowerDefense' && !towerDefenseAvailable()) {
+        button.disabled = true;
+        return;
+    }
+    const { current, label, finish } = beginPendingGameLaunch(button, '正在加载游戏…');
     try {
-        await ensurePhaserGames();
-        if (button.getClientRects().length) window[action]();
-        button.textContent = button.dataset.gameLabel || label;
+        await ensureGameScripts(action, current);
+        if (!current()) return;
+        if (action === 'showVsCharSelect') window.AssetCache?.warmGame?.('vs');
+        if (action === 'triggerTowerDefense') window.AssetCache?.warmGame?.('td');
+        window[action]();
     } catch (error) {
+        if (!current()) return;
         console.warn(error);
         button.dataset.gameLabel ||= label;
         button.textContent = '游戏加载失败，点击重试';
-    } finally {
-        button.disabled = false;
-    }
+    } finally { finish(); }
 }
 
 // Preserve the callable entry points for test mode and other direct callers.
-for (const action of ['triggerUno', 'triggerVampireSurvivors', 'triggerTowerDefense']) {
-    window[action] = (...args) => ensurePhaserGames().then(() => window[action](...args));
+window.showGomokuModeSelection = () => openPhaserGame(document.getElementById('gomokuGameBtn'), 'showGomokuModeSelection');
+for (const action of ['triggerGomoku', 'triggerUno', 'triggerVampireSurvivors', 'triggerTowerDefense']) {
+    window[action] = (...args) => {
+        if (action === 'triggerTowerDefense' && !towerDefenseAvailable()) return Promise.resolve();
+        const { current, finish } = beginPendingGameLaunch();
+        return ensureGameScripts(action, current).then(() => {
+            if (current()) return window[action](...args);
+        }).finally(finish);
+    };
 }

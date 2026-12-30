@@ -1,3 +1,13 @@
+/* Same student glyphs as Font Awesome Free Solid, including dynamic
+   mute, sign-in and feedback states. Keep the entire face as fallback. */
+@font-face {
+    font-family: 'BanBan Controls';
+    font-weight: 900;
+    font-display: swap;
+    src: url('lib/fontawesome/webfonts/student-controls.woff2') format('woff2');
+}
+.fas { font-family: 'BanBan Controls', 'Font Awesome 6 Free'; }
+
 /* Core Styles — Mobile-First, Child-Friendly */
 :root {
     /* Responsive sizing variables — optimized for phone-first (portrait) */
@@ -1686,6 +1696,12 @@ body.kid-friendly .translation-hint {
 .quiet-recovery-inline .game-btn {padding:9px 12px;min-height:40px;font-size:1rem;}
 .quiet-recovery-cancel {background:transparent;border:0;padding:6px;color:inherit;cursor:pointer;text-align:center;}
 body.kid-friendly .quiet-recovery-inline {background:#fff8eb;color:#5d3f30;border-color:#efc987;}
+/* The speech status polls after login. Reserve its collapsed row immediately
+   so the centered Home actions do not shift under a finger mid-tap. */
+#step-greeting #home-speech-status[hidden] {
+    display: block !important;
+    visibility: hidden;
+}
 #preview-notes-button.preview-due {outline:2px solid #facc15;outline-offset:3px;gap:8px;flex-wrap:wrap;}
 .preview-due-badge {display:inline-block;background:#ffe5a0;color:#613a00;border-radius:999px;padding:3px 9px;font-size:.8rem;font-weight:700;white-space:nowrap;line-height:1.5;}
 .preview-assigned-list {margin:0 0 16px;border:1px solid #eab308;border-radius:12px;padding:12px;}

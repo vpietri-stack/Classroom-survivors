@@ -1,6 +1,22 @@
-## Phaser startup
+## Loading and leaving a game
 
-Boot owns shared game state on initial load. The game loader initializes Phaser and registers the three scenes on demand. UNO recovery awaits the same loader before restoring the scene. Gomoku uses the existing canvas path.
+Boot keeps the shared canvas configuration. Home and the picker request no
+individual game script or sprite set. Gomoku loads its own canvas code.
+UNO and Survivors share one Phaser download, then request only the selected
+scene. The Tower Defense gate runs before any download. A mixed cache with the
+old runtime still needs Gomoku's original globals until the next refresh.
+
+The picker and recovery share one pending selection. Back, another choice or
+leaving the account invalidates it. Late scripts can register once without
+starting. Restore waits for the game's script before taking ownership.
+UNO begins locally and sends its first backup only after the existing validator
+accepts a real position. Keep the current animation, turn and question IDs.
+
+Survivors shows texture progress and keeps Exit available. Stop MainScene even
+while Phaser reports it inactive during preload. On shutdown remove progress
+listeners and release the media hold. Music and samples start with play.
+At most three sample downloads run at once. Skip queued downloads after Exit,
+bound the response body wait and use the existing synthesized fallback on failure.
 
 # Game Modes & Minigames
 
@@ -133,7 +149,9 @@ All Phaser games share ONE canvas. VS runs it in HiDPI (`enterHiDpi`, boot.js ~9
 - **iOS audio session keep-alive** (~96–168): a silent looping `<audio>` (runtime-built WAV data-URI) keeps the iOS "playback" session promoted so WebAudio ignores the silent switch; `_unlockAllAudio` resume listeners on `touchend`/`pointerdown` plus a `WeixinJSBridge` hook fix WeChat-iOS suspended contexts; `visibilitychange` resumes on return.
 - **Procedural synths**: `osc`/`noise` primitives; UI/game sounds `synthError`, `synthHappy`→`synthLevelUp`, `synthHurt`, `synthDeath`, `synthLootbox`, `synthGem`; VS weapon SFX with per-key throttling (`sfxOK` ~350) so crowds make one sound — `synthSwoosh`, `synthPlaneHit`, `synthStab`, `synthSwordSlash`, `synthArcHum`, `synthZap`, `synthRicochet`, `synthSmash`, `synthEraserPass`, `synthPageFlutter`, `synthBombFall`, `synthSplash`.
 - **Sampled SFX** (~483–520): `loadSfxSample`/`playSfxSample` decode `sfx/*.mp3` once (via AssetCache); a `false` return means "use the synth fallback".
-- **`playTTS` (~630)** — the learning-audio fallback chain (field-tuned 2026-07-28): cached MP3 (IndexedDB) → Youdao TTS (mainland CDN) → local MP3 via gh-proxy mirror (seeds the cache) → Baidu Fanyi TTS → browser `speechSynthesis`. Each hop has a timeout and a settled flag so a hanging source falls through instead of stalling the lesson. Callers set the global `currentTTSWord`.
+- **`playTTS` (~630)** — the learning-audio fallback chain (field-tuned 2026-07-28): cached MP3 (IndexedDB) → Youdao TTS (mainland CDN) → local MP3 via gh-proxy mirror (seeds the cache) → Baidu Fanyi TTS → browser `speechSynthesis`. Callers set `currentTTSWord`. The first cache lookup has three seconds. Fetching the local MP3 and starting playback share a ten-second deadline. Scoped recordings, Act 3 and uppercase IT keep their dedicated paths.
+- Study and Game share one active prompt. Scheduling, replaying, changing questions, finishing or leaving invalidates earlier lookups and stops the player or device voice. Older WebViews may return no promise from `play()`. A late start by an abandoned player must pause that player immediately. If Web Audio is unavailable, effects can stay silent while HTML prompts still work.
+- Home reserves room for the collapsed speech status before it appears. Check status changes under a finger, along with the [matching rules](05-study-mode.md), using `test_banban_speech_recovery_browser.js` and `test_sentence_match_prompts_browser.js`.
 
 ## Which tests cover this
 

@@ -31,6 +31,23 @@ function normMatchText(s) {
     return String(s).replace(/[\s\u00a0]+/g, ' ').trim().toLowerCase();
 }
 
+// Match by the visible prompt and answer, not an invisible row number.
+// Among identical prompts, reserve exact placements first and swap only
+// unmatched targets. Each authored pair still earns at most one SR result.
+function sentenceMatchTargets(pairs, answers) {
+    const targets = pairs.map((_, i) => i);
+    const prompts = pairs.map(p => p.a.trim().replace(/\s+/g, ' '));
+    const expected = pairs.map(p => normMatchText(p.b));
+    for (let row = 0; row < pairs.length; row++) {
+        const answer = answers[row];
+        if (!answer || answer === expected[targets[row]]) continue;
+        const other = targets.findIndex((target, i) =>
+            prompts[i] === prompts[row] && answer === expected[target] && answers[i] !== answer);
+        if (other >= 0) [targets[row], targets[other]] = [targets[other], targets[row]];
+    }
+    return targets;
+}
+
 // 1 in 5 selected items should introduce NEW (never-seen) material, so review
 // backlogs can never fully starve forward progress through the book.
 const SR_NEW_CONTENT_RATIO = 0.2;

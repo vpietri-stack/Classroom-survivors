@@ -8,13 +8,19 @@
     const scene=()=>typeof game!=='undefined'&&game&&game.scene&&game.scene.isActive('UnoScene')?game.scene.getScene('UnoScene'):null;
     function tick(){if(w.GameRecovery&&!restoring)GameRecovery.capture();}
     function later(kind,fn,ms){clearTimeout(pendingTimer);const token=epoch;pending={kind,due:Date.now()+ms};pendingTimer=setTimeout(()=>{if(token!==epoch)return;pending=null;pendingTimer=null;fn();tick();},ms);tick();return pendingTimer;}
-    function cancelQuestion(){epoch++;clearTimeout(pendingTimer);pendingTimer=null;pending=null;clearInterval(recTimer);}
+    function cancelQuestion(){
+        if (typeof stopPromptAudio === 'function') stopPromptAudio();
+        epoch++;clearTimeout(pendingTimer);pendingTimer=null;pending=null;clearInterval(recTimer);}
     function cancel(){w.Act3Game?.close();cancelQuestion();clearInterval(minigameCountdownInterval);if (typeof unoESLTimerInterval !== 'undefined') { clearInterval(unoESLTimerInterval); unoESLTimerInterval=null; }
         all('.speech-rec-btn').forEach(b=>{if(b.disposeSpeech)b.disposeSpeech();});
         ['spellingGame','grammarGame'].forEach(id=>{const e=$(id);clearTimeout(e._spellingResetTimer);clearTimeout(e._grammarResetTimer);});
         if(w.NonSpellingFlow)NonSpellingFlow.cleanupGame();
     }
-    function suspend(){restoreSerial++;restoring=false;if (typeof unoLaunchEpoch !== 'undefined') { unoLaunchEpoch++; unoGameActive=false; }cancel();gomokuGameActive=false;clearTimeout(gomokuAiTimeout);clearInterval(gomokuSpeedInterval);clearInterval(w.gomokuTimerInterval);clearInterval(w.unoTimerInterval);
+    function suspend(){restoreSerial++;restoring=false;if (typeof unoLaunchEpoch !== 'undefined') { unoLaunchEpoch++; unoGameActive=false; }cancel();
+        if (typeof gomokuGameActive !== 'undefined') {
+            gomokuGameActive=false;clearTimeout(gomokuAiTimeout);clearInterval(gomokuSpeedInterval);clearInterval(w.gomokuTimerInterval);
+        }
+        clearInterval(w.unoTimerInterval);
         const s=scene();if(s){s.clearAllTurnTimers();game.scene.stop('UnoScene');}unoRestore=null;
         ['gomokuScreen','unoScreen','unoESLOverlay','unoTensionOverlay','spellingGame','wordRecGame','grammarGame','sentenceMatchGame'].forEach(id=>$(id)?.classList.add('hidden'));
     }
@@ -51,7 +57,9 @@
             ui:{mini:frozen?null:mini(),totalQuest:totalMinigameTimeMs,failures:Array.from(srInSessionFailures),successes:Array.from(srInSessionSuccesses),last:clone(srLastServedKey),question,act3Cycle:w.Act3Game?.getCycle()||null},
             srResults:clone(srGameResults),usedPairKeys:[],practice:w.PracticeTelemetry&&PracticeTelemetry.snapshot?PracticeTelemetry.snapshot():null};
     }
-    function readyResult(id){const map={spellingGame:['spelling-actions','spelling-result-action'],wordRecGame:['rec-options','rec-result-action'],grammarGame:['grammar-actions','grammar-result-action'],sentenceMatchGame:['sentencematch-actions','sentencematch-result-action']};const [a,r]=map[id];$(a).classList.add('hidden');$(r).classList.remove('hidden');$(r).replaceChildren();const b=document.createElement('button');b.className='game-btn bg-green-500 text-2xl py-4 px-8';b.textContent='CONTINUE!';b.onclick=()=>claimReward(true);$(r).appendChild(b);}
+    function readyResult(id){
+        if (typeof stopPromptAudio === 'function') stopPromptAudio();
+        const map={spellingGame:['spelling-actions','spelling-result-action'],wordRecGame:['rec-options','rec-result-action'],grammarGame:['grammar-actions','grammar-result-action'],sentenceMatchGame:['sentencematch-actions','sentencematch-result-action']};const [a,r]=map[id];$(a).classList.add('hidden');$(r).classList.remove('hidden');$(r).replaceChildren();const b=document.createElement('button');b.className='game-btn bg-green-500 text-2xl py-4 px-8';b.textContent='CONTINUE!';b.onclick=()=>claimReward(true);$(r).appendChild(b);}
     function restoreMini(saved){if(!saved)return;claimed=false;
         if (saved.id==='act3' && w.Act3Game) { Act3Game.restore(saved,current()); return; }
         question=saved.question||0;rewardContext=current()==='gomoku'?'gomoku':'uno';currentTTSWord=saved.tts;
@@ -65,10 +73,14 @@
         if(saved.pending){const resets={spelling:()=>clearSpelling(),grammar:clearGrammar,rec:startWordRecGame,match:()=>{all('.gm-sentence-b-tile').forEach(returnGameModeTileToDock);all('.gm-sentence-b-slot').forEach(e=>{e.replaceChildren();const t=document.createElement('span');t.textContent='Tap to place';e.appendChild(t);});}};const fn=resets[saved.pending.kind];if(fn)later(saved.pending.kind,fn,saved.pending.remaining);}
     }
     function applyCommon(saved){selectedClassContent=clone(saved.content);srGameResults=clone(saved.srResults);srInSessionFailures=new Set(saved.ui.failures);srInSessionSuccesses=new Set(saved.ui.successes);srLastServedKey=clone(saved.ui.last);totalMinigameTimeMs=saved.ui.totalQuest;question=saved.ui.question||0;w.Act3Game?.setCycle(saved.ui.act3Cycle);exerciseAttempts=saved.exercise.attempts;exerciseStartTime=Date.now()-saved.exercise.elapsedMs;}
+    async function ensureScene(mode, current) {
+        if (mode === 'uno' && typeof UnoScene === 'undefined') await ensurePhaserGames('triggerUno', current);
+        if (mode === 'gomoku' && typeof gomokuGameActive === 'undefined') await ensureGameScripts('triggerGomoku', current);
+    }
     async function restore(saved){suspend();if(w.PreviewNotes)PreviewNotes.close();const serial=++restoreSerial,runtimeEpoch=epoch;restoring=true;applyCommon(saved);
         try {
         w.SpeechStatus?.start?.();
-        if (saved.game === 'uno' && typeof UnoScene === 'undefined') await ensurePhaserGames();
+        await ensureScene(saved.game, () => runtimeEpoch === epoch);
         if (runtimeEpoch !== epoch) throw Error('Recovery cancelled');
         if(saved.game==='gomoku'){
             triggerGomoku(saved.state.mode);clearInterval(gomokuSpeedInterval);clearTimeout(gomokuAiTimeout);const s=saved.state;
@@ -92,14 +104,17 @@
         else {s._recoveryBase=clone(v);s._recoveryTask=clone(task);s.time.delayedCall(150,()=>{if(task.kind==='effect')s.handleCardEffect(...task.args);else if(typeof s[task.kind]==='function')s[task.kind](...task.args);});}
         return true;
     }
+    let unoAttached = false;
     function attachUno() {
+        if (unoAttached) return;
+        unoAttached = true;
         // Keep a serializable intent while an animation/penalty callback is in flight.
         ['humanPlay','humanSnapCard','humanDrawPending','humanDeclareNoPlay','humanCatchBot','aiTurn','handleCardEffect','handleESLResult'].forEach(name=>{const original=UnoScene.prototype[name];UnoScene.prototype[name]=function(...args){if(enabled()&&!restoring)checkpointUno(this,name==='handleCardEffect'?'effect':name,args);const value=original.apply(this,args);tick();return value;};});
         const turn=UnoScene.prototype.startTurn;UnoScene.prototype.startTurn=function(){const value=turn.apply(this,arguments);if(enabled()){this._recoveryBase=null;this._recoveryTask={kind:'turn',args:[]};tick();}return value;};
         const esl=UnoScene.prototype.triggerUnoESL;UnoScene.prototype.triggerUnoESL=function(){const value=esl.apply(this,arguments);if(enabled()){this._recoveryBase=null;this._recoveryTask={kind:'esl',args:[]};tick();}return value;};
     }
     if (typeof UnoScene !== 'undefined') attachUno();
-    w.GameRuntime={attachUno,capture,restore,suspend,isActive:()=>!!current(),restoring:()=>restoring,later,cancel,cancelLater:kind=>{if(pending&&pending.kind===kind){clearTimeout(pendingTimer);pendingTimer=null;pending=null;}},tick,questionId:()=>question,newQuestion:()=>{cancelQuestion();claimed=false;question++;},claim:()=>{if(!enabled()||!w.GameRecovery||!GameRecovery.active())return true;if(claimed)return false;claimed=true;cancelQuestion();return true;},checkpointUno,initUno,unoData,
+    w.GameRuntime={ensureScene,attachUno,capture,restore,suspend,isActive:()=>!!current(),restoring:()=>restoring,later,cancel,cancelLater:kind=>{if(pending&&pending.kind===kind){clearTimeout(pendingTimer);pendingTimer=null;pending=null;}},tick,questionId:()=>question,newQuestion:()=>{cancelQuestion();claimed=false;question++;},claim:()=>{if(!enabled()||!w.GameRecovery||!GameRecovery.active())return true;if(claimed)return false;claimed=true;cancelQuestion();return true;},checkpointUno,initUno,unoData,
         updateUnoFlags:s=>{if(s._recoveryBase&&s._recoveryTask&&s._recoveryTask.kind==='next')s._recoveryBase.vulnerable=s.vulnerable.slice();tick();},transition:(s,p,ms,clear=-1)=>checkpointUno(s,'next',[p,clear,ms]),pendingEffect:(s,pi,card)=>checkpointUno(s,'effect',[pi,card]),deal:(s,step)=>checkpointUno(s,'deal',[step]),initialDiscard:(s,card)=>checkpointUno(s,'initialDiscard',[card]),
         tension:(s,ms)=>{s._recoveryTensionUntil=Date.now()+ms;checkpointUno(s,'tension',[]);},win:(s,pi)=>checkpointUno(s,'win',[pi])};
 })(window);

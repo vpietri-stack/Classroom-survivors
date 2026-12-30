@@ -226,5 +226,39 @@ ok('Rule6: symmetric use — template-indented tile matches content string',
   normMatchText('\n                        I\'m seven years old.\n                    ') ===
   normMatchText("I'm seven years old."));
 
+const siblings = [{a:'A', b:'one'}, {a:'A', b:'two'}, {a:'B', b:'one'}];
+const countCorrect = answers => sandbox.sentenceMatchTargets(siblings, answers)
+    .filter((target, i) => answers[i] === siblings[target].b).length;
+ok('Identical prompts may exchange their correct answers', countCorrect(['two','one','one']) === 3);
+ok('A repeated answer cannot consume one pair twice', countCorrect(['one','one','two']) === 1);
+ok('A partial placement credits its own pair', sandbox.sentenceMatchTargets(siblings, ['', 'one', ''])[1] === 0);
+ok('Different prompts are never interchangeable', countCorrect(['one', '', 'two']) === 1);
+
+const spelling = [{a:'My  sister is', b:'tall.'}, {a:'My\u00a0sister is ', b:'kind.'},
+    {a:'my sister is', b:'short.'}, {a:'My sister is?', b:'happy.'}];
+ok('Only whitespace is interchangeable in the prompt, keeping case and punctuation',
+    sandbox.sentenceMatchTargets(spelling, ['kind.', 'tall.', 'happy.', 'short.']).join() === '1,0,2,3');
+
+// Compare the mapping with every legal assignment, including partial checks.
+// Each row can earn only one authored pair. Distinct prompts never swap.
+const rowOrders = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+let layouts=0, matched=true;
+for (const questions of ['aaa','aab','aba','abb','abc']) {
+    const legal=rowOrders.filter(order=>order.every((j,i)=>questions[j]===questions[i]));
+    for (const authored of ['abc','aab','aba','abb','aaa']) {
+        const pairs=Array.from(questions,(a,i)=>({a,b:authored[i]}));
+        for (const a of ['', 'a','b','c']) for (const b of ['', 'a','b','c']) for (const c of ['', 'a','b','c']) {
+            const placed=[a,b,c];
+            const score=order=>order.filter((j,i)=>placed[i]===authored[j]).length;
+            const result=sandbox.sentenceMatchTargets(pairs,placed);
+            matched &&= legal.some(o=>o.every((j,i)=>j===result[i])) &&
+                score(result)===Math.max(...legal.map(score)) &&
+                placed.every((x,i)=>x!==authored[i]||result[i]===i);
+            layouts++;
+        }
+    }
+}
+ok('Every legal prompt mapping preserves exact rows and maximal fair credit ('+layouts+' cases)', matched);
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

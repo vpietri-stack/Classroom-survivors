@@ -20,6 +20,8 @@ async function login(page,id='student_resume_a'){
  await page.evaluate(id=>{window.playTTS=()=>{};window.synthGem=()=>{};window.synthError=()=>{};window.playHappySound=()=>{};window.SpeechStatus={isReady:()=>false};if(window.AdaptiveSpeech)AdaptiveSpeech.enabled=false;if(window.HWRecognition)HWRecognition.load=()=>Promise.resolve();if(navigator.geolocation)navigator.geolocation.getCurrentPosition=()=>{};setSessionToken('x.'+btoa(JSON.stringify({sub:id}))+'.x');saveUserToLocalAndStart({id,role:'student',name:'Resume test',fullName:'Resume test',avatar:'🙂',book:'PU1',unit:'1',page:'11',sessionCount:2,srState:{vocab:{},sentences:{},sentencePairs:{}},analytics:[]});},id);
  await page.waitForTimeout(180);
 }
+// Synthetic cross-book exercises are injected directly, outside assignment selection.
+async function prepareTyped(page){await page.evaluate(()=>LessonLoader.ensure(authActiveUser,['PU3']));}
 async function saved(page){return page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('csStudyResume_v1_')&&k.endsWith('_'+authActiveUser.id));return k?JSON.parse(localStorage.getItem(k)):null;});}
 async function crash(context,page){const crashed=page.waitForEvent('crash');const session=await context.newCDPSession(page);session.send('Page.crash').catch(()=>{});await crashed;await page.close().catch(()=>{});const next=await open(context);await login(next);await openRecoveryChoice(next,'study');return next;}
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port;const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
@@ -93,6 +95,7 @@ async function crash(context,page){const crashed=page.waitForEvent('crash');cons
  ok(await page.locator('.sentence-b-slot[data-target-index="0"] .correct-match').count()===1,'matching restores the already-correct green placement');
  await page.waitForFunction(()=>!STUDY_STATE.isTransitioning);ok(await page.locator('#sentence-b-dock .sentence-b-tile').count()===3,'restored matching feedback resets normally');
  // Partial mixed-word exercise is also available from a new browser with no local save.
+ await prepareTyped(page);
  await page.evaluate(()=>{StudyRuntime.cancel();const pool=NonSpellingContent.buildPool('PU3','9','111',{pageOnly:true}).entries.map(e=>e.item);STUDY_STATE.nonSpellingExercises=[pool.find(e=>e.type==='missing-word'&&e.id==='M1'),pool.find(e=>e.type==='find-fix'),pool.find(e=>e.type==='sentence-scramble'),pool.find(e=>e.type==='sentence-match'),pool.find(e=>e.type==='missing-word'&&e.id==='M8')];selectedClassContent={book:'PU3',unit:'9',page:'111'};NonSpellingFlow.beginStudy();});
  const item=await page.evaluate(()=>STUDY_STATE.nonSpellingExercises[0]);await page.locator('[data-box="0"]').click();const initial=(item.prefixes||[])[0]||'';for(const c of item.answers[0].slice(initial.length,initial.length+2))await page.locator('[data-letter="'+c+'"]').click();await page.waitForTimeout(50);
  const typedBefore=await saved(page);await page.evaluate(()=>StudyRecovery.flush());
@@ -111,6 +114,7 @@ async function crash(context,page){const crashed=page.waitForEvent('crash');cons
  await page.evaluate(()=>queueSessionEvent('uno',{durationMs:10}));
  ok(await page.locator('#study-resume-button').isVisible(),'a game completion leaves the Study continuation available');
  // Starting a different Study and finishing it clears the old offer.
+ await prepareTyped(page);
  await page.evaluate(()=>{initStudyMode();const pool=NonSpellingContent.buildPool('PU3','9','111',{pageOnly:true}).entries.map(e=>e.item);STUDY_STATE.words=['cat'];STUDY_STATE.nonSpellingExercises=[pool.find(e=>e.type==='missing-word'&&e.id==='M1')];STUDY_STATE.sentences=[];startRoundA();});
  const newRun=(await saved(page)).runId;ok(newRun!==oldTyped.runId,'a new Study has a different session identity');
  await page.locator('#roundA-container button').click();await page.waitForFunction(()=>STUDY_STATE.round==='C');
@@ -136,6 +140,7 @@ async function crash(context,page){const crashed=page.waitForEvent('crash');cons
  offline=false;await page.evaluate(()=>dispatchEvent(new Event('online')));for(let i=0;i<60&&(!remote||remote.runId!==(await saved(page)).runId);i++){await page.waitForTimeout(100);await page.evaluate(()=>StudyRecovery.flush());}
  ok(remote&&remote.runId===(await saved(page)).runId,'an offline-only session establishes its remote checkpoint after reconnection');
  // Find/fix retains the binned word, partial correction and first-check outcome.
+ await prepareTyped(page);
  await page.evaluate(()=>{StudyRuntime.cancel();const pool=NonSpellingContent.buildPool('PU3','9','111',{pageOnly:true}).entries.map(e=>e.item);STUDY_STATE.nonSpellingExercises=[pool.find(e=>e.type==='find-fix')];NonSpellingFlow.beginStudy();});
  const fix=await page.evaluate(()=>STUDY_STATE.nonSpellingExercises[0]);
  const wrongIndex=Number.isInteger(fix.wrongIndex)?fix.wrongIndex:fix.sentence.split(' ').findIndex(w=>w.toLowerCase().replace(/[.,!?]/g,'')===fix.wrongWord.toLowerCase());

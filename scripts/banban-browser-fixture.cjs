@@ -26,6 +26,9 @@ async function fixture(t, intercept = () => {}) {
     await context.route('**/*', async route => {
         const request = route.request(), u = new URL(request.url());
         if (u.origin !== origin) return route.abort();
+        // WebKit routes in-memory media through this handler too. Local blob
+        // URLs belong to the browser and have no corresponding file on disk.
+        if (u.protocol === 'blob:') return route.continue();
         if (await intercept(route, u, request)) return;
         if (u.pathname === '/__banban_local/api/login') {
             const { id, login } = request.postDataJSON();

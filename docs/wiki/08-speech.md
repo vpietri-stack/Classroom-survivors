@@ -25,8 +25,13 @@ A pending microphone request offers Continue after two seconds. Leaving the
 exercise invalidates the request so a late grant cannot start a recording.
 A worker still assessing the previous attempt also skips a new prompt.
 
-The app asks the recognizer and pronunciation grader to fetch one verified range
-at a time at low browser priority. On-demand lesson media, initial reader loads
+The app asks the recognizer and pronunciation grader to fetch one range
+at a time at low browser priority. For background recognition only, the worker
+may stream up to four consecutive missing 256 KiB parts in one request. Verify
+and cache each part under its existing key before reporting it complete.
+On refusal, interruption or invalid data, resume with individual requests at
+the first missing part. Check the assembled file too. Older readers of the
+cache can still reuse every verified part. On-demand lesson media, initial reader loads
 and game sprite loads pause new speech ranges until the media is ready. An
 already-started range can finish and be saved. Cached model preparation also
 waits before starting compilation if media is loading. The browser and worker

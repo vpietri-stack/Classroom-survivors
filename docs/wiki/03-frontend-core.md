@@ -34,6 +34,12 @@ profile ID and time. It restores the same active profile through ordinary
 authentication, without putting credentials into the URL or the retry record.
 A persistent failure leaves reload and feedback available.
 
+In a multi-page embedded poster reader, the first ordinary image gets the
+connection first. Later images retain native lazy loading. Assign their URLs on
+first load or error, scroll, hash change or after three seconds, whichever comes
+first. Initial page links, standalone readers and custom image loaders keep
+their original loading path. Keep the page geometry and hotspot code unchanged.
+
 PU3 Unit 3 page 35 uses the existing AssetCache/IndexedDB system for its six
 infographics and six binary audio packs. Group token `pu3-u3-p35-v2` invalidates
 the earlier media only. `getBlobUrl(path, { race: true })` retains memory/IDB-first

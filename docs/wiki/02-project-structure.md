@@ -13,8 +13,8 @@ The Phaser scripts live in an inert template in index.html and execute in order 
 
 **Owner files:** `index.html`, `package.json`, `.github/workflows/azure-static-web-apps-brave-bush-0438ab000.yml`, `AGENTS.md`
 
-One vanilla-JS + Phaser ESL learning game. **No build step**: `index.html` loads every script
-directly with a `?v=` cache-buster; files share state through the global JS namespace
+One vanilla-JS + Phaser ESL learning game. No runtime build step. `index.html` uses classic scripts,
+checked-in generated lesson data and `?v=` cache-busters; files share state through the global JS namespace
 (no modules, no bundler). Line counts below are `wc -l` counts measured on the working tree
 (2026-09-04) — expect drift as files change; treat them as magnitude, not contract.
 
@@ -46,7 +46,7 @@ directly with a `?v=` cache-buster; files share state through the global JS name
 
 | File | ~Lines | Role |
 |---|---|---|
-| `index.html` | 900 | Entry page: all overlays/menus (auth screens, dashboard, minigame containers), Tailwind via self-hosted `lib/tailwind.js`, loads Phaser then every game/auth script (load order below). Also holds the School Defense 3D menu-gate inline script (~888). |
+| `index.html` | 900 | Entry page: all overlays/menus (auth screens, dashboard, minigame containers), Tailwind via self-hosted `lib/tailwind.js`, starts the student shell and defers curriculum and game loading (see §3). Also holds the School Defense 3D menu-gate inline script (~888). |
 | `config.js` | 69 | Central API config: `API_BASE_URL` (localhost:7074 in dev, the admin preview PR API under `/Classroom-survivors-preview/`, otherwise production SWA), `getAppKey()` (fetches git-ignored `app-config.json`), runtime `TD_ENABLED` / `THREE_TD_ENABLED` gating (preview-path or localhost/file:// only; `?td=`/`?3d=` overrides). |
 | `boot.js` | 123 | Owns the shared Phaser `config` object, `let game`, `let activeGameMode`, `registerScene()`, and the VS HiDPI helpers `enterHiDpi()`/`exitHiDpi()`. |
 | `class_config.js` | 144 | `CLASS_CONFIG`: weekday → time-slot → {students, content {book,unit,page}}; `CLASS_DAYS` order. Used to auto-resolve a student's content from their classTime. |
@@ -156,10 +156,31 @@ See [Frontend Core](03-frontend-core.md) for pack structure and selection flow.
 | `api/import_csv.js`, `add_teacher.js`, `ensure_teacher.js`, `migrate*.js`, `reset_*.js`, `seed_test.js`, `tune_scorer.js`, `analyze_*.js`, `check_db*.js` | Ops/migration one-offs. |
 | `api/speech_events_dump_full.json` | Untracked working file — never commit. |
 
-## 3. Script load order (index.html ~728–886)
+## 3. Script load order (index.html)
 
-The order is load-bearing: every script reads globals defined by earlier ones. Every `<script>`
-carries a `?v=` cache-buster (details in §5).
+The order matters because scripts read globals defined by earlier ones. The diagram
+below documents the historical dependencies. For current order use the live tags
+and inert templates in `index.html`. See §5 for deployment versioning.
+
+- Student startup uses `lesson_groups/index.js` and `lesson_loader.js`. Keep all
+  placements in the shared index. A requested book includes all its earlier review
+  pages and original keys. Phonics1 and Act3 stay shared. The saved profile can
+  start a public book download. Only the resolved assignment, preview or restored
+  session selects content for use. No student data belongs in generated files.
+- Author the original packs, translations and mixed activities as before. After
+  changes run `node scripts/build-lesson-groups.cjs` from the project root. Include
+  the generated LF files and updated integrity attribute in the same review.
+  Verify with `node scripts/build-lesson-groups.cjs --check`, `node --test test_lesson_groups.js`
+  and the browser tests. Keep original files and previous-loader template available
+  for cached clients and rollback. Use `?lessons=legacy` to request all original
+  scripts. File URLs, test mode and unsupported environments use that route too.
+- Keep assignment-specific article scripts in the article template with their
+  registration ID. Verify both direct preview and resumed Study. Games still load
+  through the selected scene loader.
+- If a control changes, rebuild `lib/fontawesome/webfonts/student-controls.woff2`
+  with `python scripts/build-student-icons.py` using fontTools and Brotli. Retain
+  the original face, license and fallback. Check each control against the full
+  font in both engines. Weight aliases in `fonts/fonts.css` share identical bytes.
 
 ```mermaid
 flowchart TD
@@ -242,8 +263,9 @@ Any agent that changes code covered by this page must update this page in the sa
 
 ## Mixed exercise modules (preview, 2026-10-13)
 
-index.html loads non_spelling_content.js and non_spelling_widget.js after all
-curriculum packs, and non_spelling_flow.js after game.js. The flow calls the
+The grouped index reuses the non_spelling_content.js selection logic. The
+previous loader reads that file directly after the original packs. Both paths
+use non_spelling_widget.js and load non_spelling_flow.js after game.js. The flow calls the
 legacy Study renderers at runtime after study_mode.js is loaded. Widget CSS is
 non_spelling_exercises.css. The standalone POC controller/chrome share the same
 curriculum/widget/styles, rather than duplicating exercise implementations.

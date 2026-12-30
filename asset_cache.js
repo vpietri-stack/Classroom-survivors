@@ -219,8 +219,7 @@
     'sprites/vs/enemy_bp_dead.png'
   ];
 
-  // Background music (bgm.js): 2MB — exactly the kind of file that stalls on
-  // GitHub Pages without a VPN, so it's prefetched + cached like the sprites.
+  // Background music (bgm.js) goes through the cache once the scene starts.
   var MUSIC = [
     'music/study_hall_shuffle.mp3'
   ];
@@ -310,13 +309,38 @@
     return base.split('/').map(encodeURIComponent).join('/') + (q === -1 ? '' : path.slice(q));
   }
 
-  function fetchWithTimeout(url) {
+  function fetchBlobWithTimeout(url, signal) {
     var ctrl = new AbortController();
+    const abort = () => ctrl.abort();
+    if (signal?.aborted) abort();
+    else signal?.addEventListener('abort', abort, {once:true});
     var timer = setTimeout(function () { ctrl.abort(); }, FETCH_TIMEOUT_MS);
-    return fetch(url, { signal: ctrl.signal }).finally(function () { clearTimeout(timer); });
+    // A fetch resolves at the headers. A stalled body must not occupy a
+    // sample slot forever or keep the next source from being attempted.
+    return fetch(url, { signal: ctrl.signal }).then(function (r) {
+      if (!r.ok) { ctrl.abort(); throw new Error('HTTP ' + r.status); }
+      return r.blob();
+    }).finally(function () {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+    });
   }
 
   function log(msg) { if (global.__speechLog) global.__speechLog('Assets: ' + msg); }
+
+  // Keep spare connections for Study, saving and navigation during the
+  // first wave of game samples. Existing demand still shares inflight[path].
+  let soundDownloads = 0;
+  const waitingSounds = [];
+  async function fetchSample(path, options) {
+    if (soundDownloads >= 3) await new Promise(resolve => waitingSounds.push(resolve));
+    else soundDownloads++;
+    try { return await fetchAndCache(path, sources(), { ...options, race: false }); }
+    finally {
+      if (waitingSounds.length) waitingSounds.shift()();
+      else soundDownloads--;
+    }
+  }
 
   function fetchAndCache(path, srcs, options) {
     // Interactive assets can race the mirror and origin after a cache miss.
@@ -342,11 +366,12 @@
       });
     }
     var attempt = function (i) {
+      // A sample may be waiting behind a full batch when the child exits.
+      // Drop queued work and mirror retries without caching a failure.
+      if (options?.signal?.aborted || (options?.current && !options.current())) return Promise.resolve(null);
       if (i >= srcs.length) return Promise.reject(new Error('all sources failed'));
-      return fetchWithTimeout(srcs[i] + encodePath(path)).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.blob();
-      }).then(function (blob) {
+      return fetchBlobWithTimeout(srcs[i] + encodePath(path), options?.signal).then(function (blob) {
+        if (options?.signal?.aborted) return null;
         urlMap[path] = URL.createObjectURL(blob);
         cachePut(path, blob); // fire-and-forget
         return urlMap[path];
@@ -378,13 +403,20 @@
         release = (global.SpeechStatus || global.parent?.SpeechStatus)?.holdForMedia?.(30000);
       } catch (_) { /* a standalone or cross-origin reader has no shared worker */ }
     }
-    if (!inflight[path]) inflight[path] = getCached(path).then(function (u) {
-      if (u) return u;
-      return fetchAndCache(path, sources(), options).catch(function () {
-        missing[path] = true;
-        return null;
-      });
-    }).finally(function () { delete inflight[path]; });
+    // An aborted lookahead must never suppress or erase a later real request.
+    if (inflight[path]?.signal?.aborted) delete inflight[path];
+    if (!inflight[path]) {
+      const download = getCached(path).then(function (u) {
+        if (u) return u;
+        const task = path.startsWith('sfx/') ? fetchSample(path, options) : fetchAndCache(path, sources(), options);
+        return task.catch(function () {
+          if (!options?.signal) missing[path] = true;
+          return null;
+        });
+      }).finally(function () { if (inflight[path] === download) delete inflight[path]; });
+      download.signal = options?.signal;
+      inflight[path] = download;
+    }
     return release ? inflight[path].finally(release) : inflight[path];
   }
 
@@ -591,20 +623,22 @@
     VS_SPRITES: VS_SPRITES,
     MUSIC: MUSIC,
     SFX: SFX,
-    warmGames: warmGames
+    warmGame: warmGame,
+    warmGames: warmGame // older picker calls this without a selection (no-op)
   };
 
-  let gamesWarmed = false;
-  function warmGames() {
-    if (gamesWarmed) return;
-    gamesWarmed = true;
-    prefetch(TD_SPRITES, 'td-sprites');
-    prefetch(VS_SPRITES, 'vs-sprites');
-    prefetch(MUSIC, 'music');
-    prefetch(SFX, 'sfx');
+  // Warm only the selected game's media, after its launch scripts have arrived.
+  // A picker visit or a round of UNO/Gomoku should not queue a sprite library.
+  const gamesWarmed = new Set();
+  function warmGame(kind) {
+    if ((kind !== 'vs' && kind !== 'td') || gamesWarmed.has(kind)) return;
+    if (kind === 'td' && (typeof TD_ENABLED === 'undefined' || !TD_ENABLED)) return;
+    gamesWarmed.add(kind);
+    // Music and samples are requested on play, never from the picker.
+    prefetch(kind === 'td' ? TD_SPRITES : VS_SPRITES, kind + '-sprites');
   }
   function start() {
-    setInterval(prefetchCurrentPage, 2000);
+    if (!global.studentBoot?.grouped) setInterval(prefetchCurrentPage, 2000);
   }
   if (document.readyState === 'complete') start();
   else global.addEventListener('load', start, { once: true });

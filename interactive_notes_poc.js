@@ -89,6 +89,22 @@
       }).catch(error => { if (token === generation) failed(error); });
     } else startAudio(audioCache.get(clip.audio) || clip.audio);
   }
+  // In the embedded reader, the browser can treat three posters as near
+  // the viewport. Let the first one load before competing for bandwidth.
+  // An early scroll, a page link, or a stalled image must never block reading.
+  const embedded = new URLSearchParams(location.search);
+  const deferPosters = embedded.get('embed') === '1' && parent !== window
+    && !lesson.loadImage && !location.hash && lesson.pages.length > 1;
+  const laterPosters = [];
+  let posterTimer, firstPoster;
+  function releasePosters() {
+    clearTimeout(posterTimer);
+    firstPoster.removeEventListener('load', releasePosters);
+    firstPoster.removeEventListener('error', releasePosters);
+    window.removeEventListener('scroll', releasePosters);
+    window.removeEventListener('hashchange', releasePosters);
+    for (const load of laterPosters.splice(0)) load();
+  }
   lesson.pages.forEach((page, index) => {
     const article = document.createElement('article'); article.className = 'note-page'; article.id = 'page-' + (index + 1);
     const label = document.createElement('div'); label.className = 'page-label';
@@ -99,7 +115,17 @@
     const image = document.createElement('img'); image.className = 'page-image';
     const imagePath = (lesson.assetBase || 'interactive_notes_assets/') + page.file;
     if (lesson.loadImage) lesson.loadImage(image, imagePath, index);
-    else image.src = imagePath;
+    else if (!deferPosters) image.src = imagePath;
+    else if (index > 0) laterPosters.push(() => { image.src = imagePath; });
+    else {
+      firstPoster = image;
+      image.addEventListener('load', releasePosters, { once:true });
+      image.addEventListener('error', releasePosters, { once:true });
+      window.addEventListener('scroll', releasePosters, { passive:true });
+      window.addEventListener('hashchange', releasePosters);
+      posterTimer = setTimeout(releasePosters, 3000);
+      image.src = imagePath;
+    }
     image.alt = (lesson.label || 'PU3 Unit 9 p.111') + ' 预习图，第 ' + (index + 1) + ' 页：' + page.title;
     image.width = page.width; image.height = page.height; image.draggable = false;
     if (index > 0) image.loading = 'lazy';
@@ -115,7 +141,6 @@
     });
     viewport.append(paper); article.append(label, viewport); $('pages').append(article);
   });
-  const embedded = new URLSearchParams(location.search);
   if (embedded.get('embed') === '1' && parent !== window) {
     const request = embedded.get('request');
     document.querySelector('.toolbar-title a').removeAttribute('href');

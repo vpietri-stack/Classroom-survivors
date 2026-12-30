@@ -126,7 +126,8 @@ test('Study completion checks both the session copy and the review answers befor
 
 test('a Gomoku checkpoint can recover in place and completion retries are scoped to the visible player',async t=>{
     const {page,net,errors,sessions}=await setup(t);
-    await page.evaluate(()=>{
+    await page.evaluate(async()=>{
+        await GameRuntime.ensureScene('gomoku');
         window.failure='full';
         loadContent(); gomokuDifficulty='hardest'; triggerGomoku('regular');
         GameRecovery.capture();
@@ -229,7 +230,8 @@ test('Retry from Home cannot replace a newer checkpoint from another tab', async
 test('Retry on short screens stays reachable when effects cannot start', async t => {
     const {page,errors}=await setup(t);
     await page.setViewportSize({width:568,height:320});
-    await page.evaluate(()=>{
+    await page.evaluate(async()=>{
+        await GameRuntime.ensureScene('gomoku');
         Object.defineProperty(window,'AudioContext',{configurable:true,value:undefined});
         Object.defineProperty(window,'webkitAudioContext',{configurable:true,value:undefined});
         window.failure='full';

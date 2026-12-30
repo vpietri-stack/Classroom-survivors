@@ -71,6 +71,7 @@ function startGameWithDifficulty(diff) {
 }
 
 function showGomokuModeSelection() {
+    window.cancelPendingGameLaunch?.();
     document.getElementById('gameSelectionOverlay').classList.add('hidden');
     document.getElementById('gomokuModeSelectionOverlay').classList.remove('hidden');
 }
@@ -788,6 +789,7 @@ async function endGomokuGame(result) {
 function exitGomokuGame() {
     const resumable = window.GameRecovery?.active();
     if(window.GameRecovery)GameRecovery.pause();
+    if (typeof stopGameQuestionAudio === 'function') stopGameQuestionAudio();
     window.Act3Game?.leaveRun(resumable);
     clearTimeout(gomokuAiTimeout);
     if (window.PracticeTelemetry) PracticeTelemetry.interrupt('game_exit', false);

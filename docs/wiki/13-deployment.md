@@ -1,3 +1,7 @@
+## Production release 2026-12-30a - Steps 3-5
+
+The teacher approved the combined interactions, activity loading and first-lesson changes on the 2026-12-29a production history. Keep all weather, Think Starter and earlier course source and media; rebuild the grouped curriculum from the final inputs and check index integrity. Legacy loader uses the same current course script revisions. Contextual cue preloading resolves the assigned preview context and the reviewed per-book audio path. Update the three application stamps, dashboard auth reference, changed merged runtime references and embedded reader script queries. Step 6 is a disconnected lab and must not be shipped. Password recovery, password hashing, credential changes, API routes and student data are excluded. Validate integrated app and API suites and hosted bytes; do not replace the shared main checkout.
+
 ## PU1 page 85 production release (3 November 2026)
 
 The teacher approved promotion of the corrected PU1 Unit 7 page 85 lesson. The production release includes its reader, bundled audio, optional pronunciation and the page 85 Study content with the shared completion catalog.

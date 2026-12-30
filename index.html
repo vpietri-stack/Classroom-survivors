@@ -463,7 +463,7 @@
                 this.deadline = setTimeout(() => {
                     this.deadline = null;
                     const status = document.getElementById('studentBootStatus');
-                    if (this.ready || this.failed || !status || status.hidden) return;
+                    if ((this.ready && !this.lessonRequest) || this.failed || !status || status.hidden) return;
                     this.timedOut = true;
                     window.BanBanFeedback?.startupStalled?.(Math.round(performance.now() - waitingSince));
                     if (onTimeout) onTimeout();
@@ -504,17 +504,24 @@
         studentBoot.armDeadline();
     </script>
     <script data-bb-boot-asset src="config.js?v=2026-12-06c"></script>
-    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-29a"></script>
+    <script data-bb-boot-asset src="frontend_auth.js?v=2026-12-30a"></script>
     <script>
+        const lessonParams = new URLSearchParams(location.search);
+        // A cached earlier sign-in script cannot wait for a course. Keep its
+        // complete, parser-ordered curriculum, also available as a rollback.
+        studentBoot.grouped = typeof ensureStudentLessons === 'function' &&
+            lessonParams.get('lessons') !== 'legacy' && lessonParams.get('testMode') !== 'true' &&
+            !studentBoot.retryPage && !!window.crypto?.subtle && !!window.AbortController &&
+            !!window.TextDecoder && location.protocol !== 'file:';
         if (!studentBoot.shellFailed && typeof startStudentShell === 'function') startStudentShell();
     </script>
 
     <link fetchpriority="low" data-student-runtime rel="stylesheet" href="lib/student-tailwind.css?v=1">
     <!-- Self-hosted fonts (was fonts.googleapis.com — hard-blocked in CN) -->
-    <link fetchpriority="low" href="fonts/fonts.css?v=1" rel="stylesheet">
+    <link fetchpriority="low" href="fonts/fonts.css?v=2026-12-30a" rel="stylesheet">
     <!-- Self-hosted Font Awesome (was cdnjs.cloudflare.com) -->
     <link fetchpriority="low" rel="stylesheet" href="lib/fontawesome/css/all.min.css?v=1">
-    <link fetchpriority="low" data-student-runtime rel="stylesheet" href="style.css?v=2026-12-22c">
+    <link fetchpriority="low" data-student-runtime rel="stylesheet" href="style.css?v=f27728e3ed">
     <link fetchpriority="low" rel="stylesheet" href="non_spelling_exercises.css?v=2026-10-15a">
 
     <main id="studentRuntimeContent" hidden>
@@ -711,18 +718,18 @@
                 选择你的角色</h1>
             <div class="flex gap-4 justify-center mb-5">
                 <button id="vsCharMonitor" class="vs-char-card flex-1" onclick="selectVsCharacter('monitor')">
-                    <img src="sprites/vs/portrait_monitor.png" alt="Class Monitor"
+                    <img alt="Class Monitor"
                         class="h-28 mx-auto object-contain pointer-events-none">
                     <div class="mt-2 font-bold text-yellow-300">班长</div>
                 </button>
                 <button id="vsCharSkippy" class="vs-char-card flex-1" onclick="selectVsCharacter('skippy')">
-                    <img src="sprites/vs/portrait_skippy.png" alt="Skippy"
+                    <img alt="Skippy"
                         class="h-28 mx-auto object-contain pointer-events-none">
                     <div class="mt-2 font-bold text-yellow-300">Skippy</div>
                 </button>
             </div>
             <div class="bg-black/40 rounded-xl p-3 mb-6 flex items-center justify-center gap-3">
-                <img id="vsCharWeaponIcon" src="sprites/vs/item_ruler.png" alt="weapon"
+                <img id="vsCharWeaponIcon" alt="weapon"
                     class="h-12 w-12 object-contain">
                 <div class="text-left">
                     <div id="vsCharName" class="font-bold text-white text-lg">班长 Class Monitor</div>
@@ -955,7 +962,7 @@
                     onclick="openPhaserGame(this, 'showVsCharSelect')">Classroom Survivors</button>
                 <button
                     class="game-btn text-2xl bg-indigo-600 hover:bg-indigo-500 w-full py-4 rounded-xl shadow-lg transform active:scale-95 transition-all"
-                    onclick="showGomokuModeSelection()">五子棋 (5 in a row)</button>
+                    id="gomokuGameBtn" onclick="showGomokuModeSelection()">五子棋 (5 in a row)</button>
                 <button
                     class="game-btn text-2xl bg-rose-600 hover:bg-rose-500 w-full py-4 rounded-xl shadow-lg transform active:scale-95 transition-all"
                     onclick="openPhaserGame(this, 'triggerUno')">🃏 UNO</button>
@@ -1163,41 +1170,51 @@
         </div>
     </div>
 
-    <script defer fetchpriority="low" data-student-runtime src="translations.js?v=2026-12-29a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="sr_engine.js?v=16fa584e08"></script>
+    <script defer fetchpriority="low" data-student-runtime src="sr_engine.js?v=e9d85167ad"></script>
     <script defer fetchpriority="low" data-student-runtime src="practice_telemetry.js?v=2026-12-17a"></script>
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/studyResumeCore.js?v=2026-11-01c"></script>
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/gameResumeCore.js?v=2026-11-01f"></script>
     <script defer fetchpriority="low" data-student-runtime src="practice_save_status.js?v=e1619482a7"></script>
-    <script defer fetchpriority="low" data-student-runtime src="game_recovery.js?v=5a0464556d"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game_recovery.js?v=6496c24db9"></script>
     <script defer fetchpriority="low" data-student-runtime src="study_recovery.js?v=cc00db0835"></script>
     <link rel="stylesheet" href="study_recovery.css?v=2c529d6985">
     <script defer fetchpriority="low" data-student-runtime src="teaching_content.js?v=1cc4f9a662"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_content.js?v=2026-11-19a"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_phonics1.js?v=2026-11-19a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_pu1.js?v=2026-12-22c"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_pu2.js?v=2026-12-29a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_pu3.js?v=2026-12-23a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_think0.js?v=2026-12-29a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_think1.js?v=think1-unit10-study"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_think2.js?v=2026-07-25a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="content_test.js?v=2026-07-25a"></script>
     <script defer fetchpriority="low" data-student-runtime src="content_act3.js?v=2026-12-25a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="non_spelling_content.js?v=2026-12-29a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="non_spelling_widget.js?v=2026-12-22b"></script>
     <script defer fetchpriority="low" data-student-runtime src="api/src/functions/shared/previewNotesCore.js?v=2026-12-29a"></script>
+    <template id="previous-lessons">
+        <script defer fetchpriority="low" data-student-runtime src="translations.js?v=2026-12-29a"></script>
+        <script defer fetchpriority="low" data-student-runtime src="content_pu1.js?v=2026-12-22c"></script>
+        <script defer fetchpriority="low" data-student-runtime src="content_pu2.js?v=2026-12-29a"></script>
+        <script defer fetchpriority="low" data-student-runtime src="content_pu3.js?v=2026-12-23a"></script>
+        <script defer fetchpriority="low" data-student-runtime src="content_think0.js?v=2026-12-29a"></script>
+        <script defer fetchpriority="low" data-student-runtime src="content_think1.js?v=think1-unit10-study"></script>
+        <script defer fetchpriority="low" data-student-runtime src="content_think2.js?v=2026-07-25a"></script>
+        <script defer fetchpriority="low" data-student-runtime src="content_test.js?v=2026-07-25a"></script>
+        <script defer fetchpriority="low" data-student-runtime src="non_spelling_content.js?v=2026-12-29a"></script>
+    </template>
+    <template id="grouped-lessons">
+        <script defer data-student-runtime src="lesson_groups/index.js?v=2026-12-30a" integrity="sha256-YVnWL+sF33454GzYtnBS5ds6e9r4piEmAl/H1n06M5c="></script>
+        <script defer data-student-runtime src="lesson_loader.js?v=2026-12-30a"></script>
+    </template>
+    <script>
+        // Select fixed, local tags during parsing, preserving the deferred order
+        // before widgets run. Neither template contains profile or URL values.
+        document.write(document.getElementById(studentBoot.grouped ? 'grouped-lessons' : 'previous-lessons').innerHTML);
+    </script>
+    <script defer fetchpriority="low" data-student-runtime src="non_spelling_widget.js?v=2026-12-22b"></script>
     <script defer fetchpriority="low" data-student-runtime src="preview_notes.js?v=2026-12-25a"></script>
     <link rel="stylesheet" href="preview_notes.css?v=2026-12-07-nav1">
     <script defer fetchpriority="low" data-student-runtime src="class_config.js?v=2026-12-22b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="boot.js?v=startup-1"></script>
+    <script defer fetchpriority="low" data-student-runtime src="boot.js?v=b759807c95"></script>
     <script defer fetchpriority="low" data-student-runtime src="bgm.js?v=2"></script>
-    <script defer fetchpriority="low" data-student-runtime src="gomoku.js?v=2026-11-27f"></script>
 
     <!-- ===== Speech-recognition engine (self-contained, global: LocalEngine / Recorder / Scorer) ===== -->
     <script defer fetchpriority="low" data-student-runtime src="speech_scorer.js?v=4"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_recorder.js?v=2026-11-02c"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_engine.js?v=2026-11-27a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=2026-12-22a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="speech_adaptive_app.js?v=5d768c5e8d"></script>
     <script defer fetchpriority="low" data-student-runtime src="speech_ui.js?v=2026-12-22a"></script>
     <!-- TEMPORARY (research, 2026-10-11 → 2026-10-26): stores the WAV the
          recogniser received for CONSENTED students only, so candidate ASR
@@ -1332,12 +1349,12 @@
         .td-play-again-btn:hover { background: #66bb6a; }
     </style>
 
-    <script defer fetchpriority="low" data-student-runtime src="game.js?v=2026-12-29a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game.js?v=2026-12-30a"></script>
     <script defer fetchpriority="low" data-student-runtime src="non_spelling_flow.js?v=2026-12-17a"></script>
     <!-- Mirror-aware asset cache: prefetch + IndexedDB for TD sprites, vocab
          images and hand-recorded MP3s (fast first load in CN; survives WeChat
          cache eviction). Must load BEFORE tower_defense.js reads AssetCache. -->
-    <script defer fetchpriority="low" data-student-runtime src="asset_cache.js?v=2026-12-29a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="asset_cache.js?v=2026-12-30a"></script>
     <!-- Handwriting round (study Round C): mask geometry + trace box. Must load
          before study_mode.js, which calls hwEnsureFont()/hwCreateTraceBox(). -->
     <script defer fetchpriority="low" data-student-runtime src="handwriting_model/preprocess.js?v=2026-10-23c"></script>
@@ -1354,53 +1371,73 @@
     <script defer fetchpriority="low" data-student-runtime src="jasmins_diary_lesson.js?v=2"></script>
     <script defer fetchpriority="low" data-student-runtime src="think0_wb41_lesson.js?v=2026-11-12d"></script>
     <script defer fetchpriority="low" data-student-runtime src="think_parks_study.js?v=2026-11-12d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu2_race_lesson.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu2_race_study.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_circus_lesson.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_circus_study.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u9_p114_story_lesson.js?v=2026-11-11b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u9_p114_story_study.js?v=2026-11-11b"></script>
     <script defer fetchpriority="low" data-student-runtime src="pu1_u7_p90_lesson.js?v=2026-11-19a"></script>
     <script defer fetchpriority="low" data-student-runtime src="pu1_u7_p90_study.js?v=2026-12-23a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu2_u2_p26_lesson.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu2_u8_p102_lesson.js?v=2026-12-16b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u2_p26_lesson.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="think0_u5_p48_lesson.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u8_p100_lesson.js?v=2026-11-24i"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu1_u5_p64_lesson.js?v=2026-12-01b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu2_u5_p64_lesson.js?v=2026-11-30c"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u2_food_lesson.js?v=3"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u4_p50_plants_lesson.js?v=2026-12-23a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u8_p102_lesson.js?v=2026-12-01b"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu1_u7_p88_lesson.js?v=2"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu1_u7_p88_study.js?v=1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p36_story_lesson.js?v=2026-11-12d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p36_story_study.js?v=2026-11-12d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p38_story_lesson.js?v=3"></script>
-    <script defer fetchpriority="low" data-student-runtime src="pu3_u3_p38_story_study.js?v=2"></script>
-    <script defer fetchpriority="low" data-student-runtime src="act3_study.js?v=mic-permission-1"></script>
-    <script defer fetchpriority="low" data-student-runtime src="act3_game.js?v=2026-12-29a"></script>
-    <script defer fetchpriority="low" data-student-runtime src="study_mode.js?v=1f3e97796d"></script>
-    <script defer fetchpriority="low" data-student-runtime src="study_runtime.js?v=2026-11-27f"></script>
+    <template id="article-lessons">
+        <script data-article="pu2-u1-p14" defer fetchpriority="low" data-student-runtime src="pu2_race_lesson.js?v=1"></script>
+        <script data-article="pu2-u1-p14" defer fetchpriority="low" data-student-runtime src="pu2_race_study.js?v=1"></script>
+        <script data-article="pu3-u1-p14" defer fetchpriority="low" data-student-runtime src="pu3_circus_lesson.js?v=1"></script>
+        <script data-article="pu3-u1-p14" defer fetchpriority="low" data-student-runtime src="pu3_circus_study.js?v=1"></script>
+        <script data-article="pu3-u9-p114" defer fetchpriority="low" data-student-runtime src="pu3_u9_p114_story_lesson.js?v=2026-11-11b"></script>
+        <script data-article="pu3-u9-p114" defer fetchpriority="low" data-student-runtime src="pu3_u9_p114_story_study.js?v=2026-11-11b"></script>
+        <script data-article="pu2-u2-p26-story" defer fetchpriority="low" data-student-runtime src="pu2_u2_p26_lesson.js?v=1"></script>
+        <script data-article="pu2-u8-p102-story" defer fetchpriority="low" data-student-runtime src="pu2_u8_p102_lesson.js?v=2026-12-16b"></script>
+        <script data-article="pu3-u2-p26-story" defer fetchpriority="low" data-student-runtime src="pu3_u2_p26_lesson.js?v=1"></script>
+        <script data-article="think0-u5-p48-robotics" defer fetchpriority="low" data-student-runtime src="think0_u5_p48_lesson.js?v=1"></script>
+        <script data-article="pu3-u8-p100" defer fetchpriority="low" data-student-runtime src="pu3_u8_p100_lesson.js?v=2026-11-24i"></script>
+        <script data-article="pu1-u5-p64-story" defer fetchpriority="low" data-student-runtime src="pu1_u5_p64_lesson.js?v=2026-12-01b"></script>
+        <script data-article="pu2-u5-p64-story" defer fetchpriority="low" data-student-runtime src="pu2_u5_p64_lesson.js?v=2026-11-30c"></script>
+        <script data-article="pu3-u2-p24-food" defer fetchpriority="low" data-student-runtime src="pu3_u2_food_lesson.js?v=3"></script>
+        <script data-article="pu3-u4-p50-plants" defer fetchpriority="low" data-student-runtime src="pu3_u4_p50_plants_lesson.js?v=2026-12-23a"></script>
+        <script data-article="pu3-u8-p102-story" defer fetchpriority="low" data-student-runtime src="pu3_u8_p102_lesson.js?v=2026-12-01b"></script>
+        <script data-article="pu1-u7-p88" defer fetchpriority="low" data-student-runtime src="pu1_u7_p88_lesson.js?v=2"></script>
+        <script data-article="pu1-u7-p88" defer fetchpriority="low" data-student-runtime src="pu1_u7_p88_study.js?v=1"></script>
+        <script data-article="pu3-u3-p36" defer fetchpriority="low" data-student-runtime src="pu3_u3_p36_story_lesson.js?v=2026-11-12d"></script>
+        <script data-article="pu3-u3-p36" defer fetchpriority="low" data-student-runtime src="pu3_u3_p36_story_study.js?v=2026-11-12d"></script>
+        <script data-article="pu3-u3-p38" defer fetchpriority="low" data-student-runtime src="pu3_u3_p38_story_lesson.js?v=3"></script>
+        <script data-article="pu3-u3-p38" defer fetchpriority="low" data-student-runtime src="pu3_u3_p38_story_study.js?v=e8bf6cf1ca"></script>
+    </template>
+    <script>
+        if (!studentBoot.grouped) document.write(document.currentScript.previousElementSibling.innerHTML);
+    </script>
+    <script defer fetchpriority="low" data-student-runtime src="act3_study.js?v=7b0077e6ef"></script>
+    <script defer fetchpriority="low" data-student-runtime src="act3_game.js?v=2026-12-30a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="study_mode.js?v=bbae00c2e1"></script>
+    <script defer fetchpriority="low" data-student-runtime src="study_runtime.js?v=eecb00df2a"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_study.js?v=2026-12-11c"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_picture_book_content.js?v=2026-11-19a"></script>
     <script defer fetchpriority="low" data-student-runtime src="picture_book_page_turn.js?v=2026-11-19a"></script>
     <script defer fetchpriority="low" data-student-runtime src="phonics_picture_book_study.js?v=2026-12-11c"></script>
     <link rel="stylesheet" href="phonics_picture_book_study.css?v=2026-11-19a">
     <link rel="stylesheet" href="phonics_study.css?v=2026-11-19a">
+    <template id="gomoku-script">
+        <script src="gomoku.js?v=30d8313d00"></script>
+    </template>
     <template id="phaser-scripts">
         <script src="phaser.min.js"></script>
-        <script src="vampire_survivors.js?v=welcome-speech-1"></script>
-        <script src="uno.js?v=2026-12-02a"></script>
+        <script src="vampire_survivors.js?v=d46bcba04e"></script>
+        <script src="uno.js?v=9d716fef97"></script>
         <script src="tower_defense.js?v=welcome-speech-1"></script>
     </template>
-    <script defer fetchpriority="low" data-student-runtime src="game_runtime.js?v=2026-12-08a"></script>
+    <script defer fetchpriority="low" data-student-runtime src="game_runtime.js?v=ffe3d893a7"></script>
     <script id="game-selection-gates">
+        // A cached pre-split runtime reads the Gomoku globals even when
+        // suspending UNO. Keep that client's original eager dependency.
+        document.addEventListener('DOMContentLoaded', () => {
+            if ((typeof ensureGameScripts === 'undefined' || !window.GameRuntime?.ensureScene)
+                && typeof gomokuGameActive === 'undefined') {
+                const script = document.createElement('script');
+                script.src = document.getElementById('gomoku-script').content.querySelector('script').src;
+                document.head.appendChild(script);
+            }
+        }, { once:true });
+        const disabledTowerLabel = Array.from(document.getElementById('towerDefenseBtn')?.childNodes || []);
         function applyTowerDefenseGate() {
-            if (typeof TD_ENABLED === 'undefined' || !TD_ENABLED) return;
             const button = document.getElementById('towerDefenseBtn');
-            button.querySelector('.td-coming-soon')?.remove();
-            button.disabled = false;
+            if (!button) return;
+            button.disabled = typeof TD_ENABLED === 'undefined' || !TD_ENABLED;
+            if (!button.disabled) button.querySelector('.td-coming-soon')?.remove();
+            else if (!button.querySelector('.td-coming-soon')) button.replaceChildren(...disabledTowerLabel);
         }
         applyTowerDefenseGate();
 

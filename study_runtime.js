@@ -49,6 +49,7 @@
             practice: w.PracticeTelemetry && PracticeTelemetry.snapshot ? PracticeTelemetry.snapshot() : null };
     }
     function cancel() {
+        if (typeof stopPromptAudio === 'function') stopPromptAudio();
         w.PhonicsStudy?.cancel();
         w.PhonicsPictureBookStudy?.cancel();
         studyRuntimeEpoch++; studyCancelPending(); clearTimeout(roundDTimer);
@@ -158,6 +159,9 @@
             else if (s.round === 'D' && saved.handwriting.trace && saved.handwriting.trace.frozen) pending={action:'handwriting_letter',remainingMs:140};
             else if (s.round === 'F' && s.isTransitioning) pending={action:s.pairQueued.every(Boolean)?'match_next':'match_reset',remainingMs:500};
         }
+        // Rendering a completed scramble can queue its prompt again before
+        // the restored speech gate or pending advance takes over.
+        if ((saved.speech || s.isTransitioning) && typeof stopPromptAudio === 'function') stopPromptAudio();
         if (pending && pendingAction(pending.action)) studyLater(pending.action,pendingAction(pending.action),Math.min(5000,pending.remainingMs));
         $('studyModeOverlay').scrollTop = ui.scroll || 0;
         return true;

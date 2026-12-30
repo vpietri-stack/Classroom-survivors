@@ -7,11 +7,17 @@ var studyPendingTimer = null;
 var studyRuntimeEpoch = 0;
 function studyCancelPending(action) {
     if (action && STUDY_STATE._resumePending && STUDY_STATE._resumePending.action !== action) return;
+    if (typeof cancelStudyCue === 'function') cancelStudyCue();
     clearTimeout(studyPendingTimer); studyPendingTimer = null; STUDY_STATE._resumePending = null;
 }
 function studyLater(action, callback, ms) {
     studyCancelPending();
     const epoch = studyRuntimeEpoch;
+    if (typeof prepareStudyCue === 'function' && !STUDY_STATE.parks && !STUDY_STATE.act3 && !STUDY_STATE.phonics) {
+        if (action === 'scramble_next') prepareStudyCue(STUDY_STATE.words[STUDY_STATE.currentWordIndex + 1], true);
+        else if (action === 'recognition_next' && !STUDY_STATE.remainingWordsRoundA.length)
+            prepareStudyCue(STUDY_STATE.words[0], true);
+    }
     STUDY_STATE._resumePending = { action, dueAt: Date.now() + ms };
     studyPendingTimer = setTimeout(() => {
         if (epoch !== studyRuntimeEpoch) return;
@@ -262,6 +268,7 @@ function playRoundAPrompt() {
     currentTTSWord = target; // Global from game.js for playTTS()
     showStudyRecognitionClue(target);
     if (STUDY_STATE.parks) playStudyRecognitionAudio();
+    else if (typeof schedulePromptAudio === 'function') schedulePromptAudio(500, true);
     else setTimeout(playTTS, 500); // Small delay
 }
 
@@ -281,6 +288,8 @@ function showStudyRecognitionClue(target) {
 function checkRoundA(word, btnElement) {
     if (STUDY_STATE.isTransitioning) return;
     if (word === currentTTSWord) {
+        if (STUDY_STATE.parks) window.ArticleStudy?.active(STUDY_STATE)?.pause?.();
+        else if (typeof stopPromptAudio === 'function') stopPromptAudio();
         STUDY_STATE.isTransitioning = true;
         // Correct
         playHappySound(); // Need to implement or reuse
@@ -307,7 +316,8 @@ function checkRoundA(word, btnElement) {
         if (STUDY_STATE.parks) {
             incrementExerciseAttempts();
             playStudyRecognitionAudio();
-        } else setTimeout(playTTS, 600); // Replay correct sound
+        } else if (typeof schedulePromptAudio === 'function') schedulePromptAudio(600);
+        else setTimeout(playTTS, 600); // Replay correct sound
     }
 }
 
@@ -521,6 +531,7 @@ function checkRoundC() {
 
     if (allCorrect) {
         STUDY_STATE.isTransitioning = true;
+        if (typeof stopPromptAudio === 'function') stopPromptAudio();
         STUDY_STATE._roundCFrozen = true;
         playHappySound();
         srStudyResults.push({ type: 'vocab', key: itemKey(currentTTSWord), firstAttempt: exerciseAttempts === 1 });
@@ -874,6 +885,7 @@ function skipRoundDWord() {
 }
 
 function advanceRoundDWord(delayMs) {
+    if (typeof stopPromptAudio === 'function') stopPromptAudio();
     clearTimeout(roundDTimer);
     const skip = document.getElementById('handwriting-skip');
     if (skip) skip.disabled = true;
@@ -941,6 +953,9 @@ function hwCaptureEndWord() {
 
 // --- ROUND D: Sentence Scramble ---
 function startRoundE() {
+    // A silent sentence can follow the final handwriting prompt without
+    // assigning a new TTS word, so end the old request at the round boundary.
+    if (typeof stopPromptAudio === 'function') stopPromptAudio();
     if (STUDY_STATE.nonSpellingExercises && window.NonSpellingFlow) { NonSpellingFlow.beginStudy(); return; }
     STUDY_STATE.round = 'E';
     STUDY_STATE.currentSentenceIndex = 0;
@@ -1127,6 +1142,7 @@ function checkRoundE() {
 
     if (allCorrect) {
         STUDY_STATE.isTransitioning = true;
+        if (typeof stopPromptAudio === 'function') stopPromptAudio();
         STUDY_STATE._roundEFrozen = true;
         playHappySound();
         const item = STUDY_STATE.sentences[STUDY_STATE.currentSentenceIndex];
@@ -1332,6 +1348,11 @@ function checkRoundF() {
     if (STUDY_STATE.isTransitioning) return;
     const pairs = STUDY_STATE.sentencePairs;
     const slots = document.querySelectorAll('.sentence-b-slot');
+    const answers = [];
+    slots.forEach(slot => {
+        answers[slot.dataset.targetIndex] = normMatchText(slot.querySelector('.sentence-b-tile')?.innerText);
+    });
+    const targets = typeof sentenceMatchTargets === 'function' ? sentenceMatchTargets(pairs, answers) : [];
     let allCorrect = true;
     let anyPlaced = false;
 
@@ -1340,14 +1361,14 @@ function checkRoundF() {
 
         if (tile) {
             anyPlaced = true;
-            const targetIndex = parseInt(slot.dataset.targetIndex);
+            const targetIndex = targets[slot.dataset.targetIndex] ?? parseInt(slot.dataset.targetIndex);
 
             // CHECK HARDENING (2026-09-08, "Doris stuck CHECK"): tile text is
             // interpolated into HTML with surrounding whitespace/newlines, so a
             // visually-correct placement can carry invisible characters and fail
             // strict equality FOREVER (20+ min stuck, no error shown). Compare
             // on whitespace-collapsed text instead.
-            const placedText = normMatchText(tile.innerText);
+            const placedText = answers[slot.dataset.targetIndex];
             const expectedText = normMatchText(pairs[targetIndex].b);
 
             if (placedText === expectedText) {
@@ -1432,6 +1453,7 @@ function resetRoundF() {
 
 async function finishStudySession() {
     if (STUDY_STATE.srFinalized) return;
+    if (typeof stopPromptAudio === 'function') stopPromptAudio();
     if (window.NonSpellingFlow) NonSpellingFlow.cleanupStudy();
     const durationMs = Date.now() - STUDY_STATE.startTime;
     const durationSec = Math.floor(durationMs / 1000);
@@ -1531,6 +1553,7 @@ async function finishStudySession() {
 }
 
 function exitStudyMode() {
+    if (typeof stopPromptAudio === 'function') stopPromptAudio();
     window.BanBanFeedback?.practice?.leaving();
     if (window.StudyRecovery) StudyRecovery.pause();
     studyRuntimeEpoch++; studyCancelPending();

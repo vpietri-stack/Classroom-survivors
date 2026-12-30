@@ -142,6 +142,7 @@
 
         const advanceA = () => {
             if (!STUDY_STATE.active || !state() || state().stage !== 'A') return;
+            if (typeof stopPromptAudio === 'function') stopPromptAudio();
             queueExerciseEvent('listenRepeat', 'study', word);
             s.index++;
             startExerciseTracking();
@@ -355,6 +356,7 @@
         const word = STUDY_STATE.words[s.index];
         if (allCorrect) {
             STUDY_STATE.isTransitioning = true;
+            if (typeof stopPromptAudio === 'function') stopPromptAudio();
             s.missingFrozen = true;
             playHappySound();
             const game = window.Act3Game?.active();
@@ -515,6 +517,7 @@
                         document.getElementById('act3-d-feedback').textContent = '再听一听，试试另一个答案。';
                     } else playTTS();
                 } else {
+                    if (typeof stopPromptAudio === 'function') stopPromptAudio();
                     question.answered = true;
                     STUDY_STATE.isTransitioning = true;
                     playHappySound();

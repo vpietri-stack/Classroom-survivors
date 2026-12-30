@@ -67,7 +67,8 @@ const server = http.createServer((req, res) => {
             return JSON.parse(localStorage.getItem(key)).snapshot;
         });
         await page.evaluate(() => exitStudyMode());
-        const game = await page.evaluate(() => {
+        const game = await page.evaluate(async () => {
+            await GameRuntime.ensureScene('gomoku');
             triggerGomoku('regular'); GameRecovery.capture();
             const key = Object.keys(localStorage).find(key => key.startsWith('csGameResume_v1_'));
             return JSON.parse(localStorage.getItem(key)).snapshot;

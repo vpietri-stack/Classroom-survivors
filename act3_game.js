@@ -103,6 +103,7 @@
 
     function ready() {
         if (!open || $('act3-game-reward')) return;
+        if (typeof stopPromptAudio === 'function') stopPromptAudio();
         const host = $('study-game-area');
         host.querySelectorAll('.speech-rec-btn').forEach(btn => btn.disposeSpeech?.());
         host.querySelector('.speech-sentence-gate')?.remove();

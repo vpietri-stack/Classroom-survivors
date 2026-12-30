@@ -462,7 +462,7 @@ const lesson = {
       "text": "A driver drives a taxi, bus or lorry.",
       "translation": "司机驾驶出租车、公交车或卡车。",
       "kind": "sentence",
-      "audio": "pu3_u7_p83_assets/audio/sentence-driver.mp3"
+      "audio": "pu3_u7_p83_assets/audio/sentence-driver-v2.mp3"
     },
     "word-journalist": {
       "text": "journalist",
@@ -498,7 +498,7 @@ const lesson = {
       "text": "The journalist works for a newspaper.",
       "translation": "这位记者为一家报社工作。",
       "kind": "sentence",
-      "audio": "pu3_u7_p83_assets/audio/sentence-newspaper.mp3"
+      "audio": "pu3_u7_p83_assets/audio/sentence-newspaper-v2.mp3"
     },
     "word-interview": {
       "text": "interview",
@@ -522,7 +522,7 @@ const lesson = {
       "text": "The waiter serves food to the customers.",
       "translation": "服务员给顾客上菜。",
       "kind": "sentence",
-      "audio": "pu3_u7_p83_assets/audio/sentence-serve-food.mp3"
+      "audio": "pu3_u7_p83_assets/audio/sentence-serve-food-v2.mp3"
     },
     "word-lorry": {
       "text": "lorry",

@@ -736,10 +736,10 @@ window.Think1TownForumLesson = {
       "key": "intro",
       "title": "The town council",
       "zh": "镇议会",
-      "image": "study-reflow-intro.webp",
+      "image": "study-aligned-intro.webp",
       "dimensions": [
         720,
-        351
+        374
       ],
       "crop": [
         8,
@@ -760,52 +760,53 @@ window.Think1TownForumLesson = {
       "gaps": [
         [
           [
-            408,
-            14,
+            409,
+            12,
             195,
-            38,
+            42,
             "town council"
           ]
         ],
         [
           [
-            409,
-            61,
+            410,
+            64,
             159,
-            38,
+            42,
             "improving"
           ]
         ],
         [
           [
-            122,
-            108,
+            123,
+            116,
             129,
-            38,
+            42,
             "facilities"
           ]
         ],
         [
           [
-            515,
-            202,
+            516,
+            220,
             100,
-            38,
+            42,
             "forum"
           ]
         ]
       ],
       "clozeText": "As you probably know, the town council have got £1 million to spend on improving the town's facilities for young people and we're looking for great ideas on how to spend the money well. Post your ideas in the forum below and let us know how we can make life better for you.",
-      "studyAudio": "think1_u10_p96_assets/study-intro.mp3"
+      "studyAudio": "think1_u10_p96_assets/study-intro.mp3",
+      "maskedImage": "study-masked-intro.webp"
     },
     {
       "key": "daisy",
       "title": "Daisy, 15",
       "zh": "青少年活动中心",
-      "image": "study-reflow-daisy.webp",
+      "image": "study-aligned-daisy.webp",
       "dimensions": [
         720,
-        304
+        322
       ],
       "crop": [
         8,
@@ -829,52 +830,53 @@ window.Think1TownForumLesson = {
       "gaps": [
         [
           [
-            300,
-            14,
+            301,
+            12,
             154,
-            38,
+            42,
             "teenagers"
           ]
         ],
         [
           [
-            272,
-            108,
+            273,
+            116,
             164,
-            38,
+            42,
             "youth club"
           ]
         ],
         [
           [
-            21,
-            249,
+            22,
+            272,
             142,
-            38,
+            42,
             "hang out"
           ]
         ],
         [
           [
-            170,
-            249,
+            173,
+            272,
             94,
-            38,
+            42,
             "safely"
           ]
         ]
       ],
       "clozeText": "There's nothing for teenagers to do in this town, especially at night. Can we use the money to build a youth club? Somewhere with a pool table and a table tennis table, perhaps. We need somewhere to play happily and hang out safely in the evenings.",
-      "studyAudio": "think1_u10_p96_assets/study-daisy.mp3"
+      "studyAudio": "think1_u10_p96_assets/study-daisy.mp3",
+      "maskedImage": "study-masked-daisy.webp"
     },
     {
       "key": "liz",
       "title": "Liz, 14",
       "zh": "安全出行",
-      "image": "study-reflow-liz.webp",
+      "image": "study-aligned-liz.webp",
       "dimensions": [
         720,
-        398
+        426
       ],
       "crop": [
         8,
@@ -900,61 +902,62 @@ window.Think1TownForumLesson = {
       "gaps": [
         [
           [
-            107,
             108,
+            116,
             149,
-            38,
+            42,
             "motorists"
           ]
         ],
         [
           [
-            21,
-            202,
+            22,
+            220,
             166,
-            38,
+            42,
             "cycle lanes"
           ]
         ],
         [
           [
-            21,
-            249,
+            22,
+            272,
             226,
-            38,
+            42,
             "speed cameras"
           ]
         ],
         [
           [
-            316,
-            249,
+            319,
+            272,
             232,
-            38,
+            42,
             "zebra crossings"
           ]
         ],
         [
           [
-            439,
-            296,
+            440,
+            324,
             119,
-            38,
+            42,
             "citizens"
           ]
         ]
       ],
       "clozeText": "As I'm only 14, I can't drive, so I go everywhere on my bike. But the roads are dangerous and many motorists drive too fast. How about spending the money on building more cycle lanes? We could also put in more speed cameras and zebra crossings, too. This will make life safer for all our citizens, not just the young people.",
-      "studyAudio": "think1_u10_p96_assets/study-liz.mp3"
+      "studyAudio": "think1_u10_p96_assets/study-liz.mp3",
+      "maskedImage": "study-masked-liz.webp"
     },
     {
       "key": "luke",
       "title": "Luke, 13",
       "zh": "公园与运动设施",
-      "image": "study-reflow-luke.webp",
+      "image": "study-aligned-luke.webp",
       "dimensions": [
         720,
-        351
+        374
       ],
       "crop": [
         8,
@@ -977,52 +980,53 @@ window.Think1TownForumLesson = {
       "gaps": [
         [
           [
-            21,
-            61,
+            22,
+            64,
             176,
-            38,
+            42,
             "playground"
           ]
         ],
         [
           [
-            514,
-            155,
+            515,
+            168,
             171,
-            38,
+            42,
             "graffiti wall"
           ]
         ],
         [
           [
-            108,
-            202,
+            109,
+            220,
             243,
-            38,
+            42,
             "skateboard park"
           ]
         ],
         [
           [
-            21,
-            296,
+            22,
+            324,
             201,
-            38,
+            42,
             "climbing wall"
           ]
         ]
       ],
       "clozeText": "I think the best use for the money is to build a playground in the town park. It should have lots of rides for the young kids but also stuff for teenagers, too. I'd like to see a graffiti wall and a skateboard park for a start and maybe if there is enough money, we can have a climbing wall, too.",
-      "studyAudio": "think1_u10_p96_assets/study-luke.mp3"
+      "studyAudio": "think1_u10_p96_assets/study-luke.mp3",
+      "maskedImage": "study-masked-luke.webp"
     },
     {
       "key": "alex",
       "title": "Alex, 17",
       "zh": "艺术中心",
-      "image": "study-reflow-alex.webp",
+      "image": "study-aligned-alex.webp",
       "dimensions": [
         720,
-        445
+        478
       ],
       "crop": [
         8,
@@ -1047,61 +1051,62 @@ window.Think1TownForumLesson = {
       "gaps": [
         [
           [
-            83,
-            14,
+            84,
+            12,
             167,
-            38,
+            42,
             "high street"
           ]
         ],
         [
           [
-            379,
-            14,
+            382,
+            12,
             197,
-            38,
+            42,
             "empty shops"
           ]
         ],
         [
           [
-            407,
-            202,
+            408,
+            220,
             164,
-            38,
+            42,
             "arts centre"
           ]
         ],
         [
           [
-            306,
-            343,
+            307,
+            376,
             175,
-            38,
+            42,
             "local bands"
           ]
         ],
         [
           [
-            21,
-            390,
+            22,
+            428,
             198,
-            38,
+            42,
             "record music"
           ]
         ]
       ],
       "clozeText": "Our high street is full of empty shops because everyone just shops at the new shopping centre outside of town or online. Why don't we use the money to turn some of these empty shops into an arts centre? It can have studios where we can draw and paint or learn how to make films. We could also have a music studio where local bands can record music cheaply.",
-      "studyAudio": "think1_u10_p96_assets/study-alex.mp3"
+      "studyAudio": "think1_u10_p96_assets/study-alex.mp3",
+      "maskedImage": "study-masked-alex.webp"
     },
     {
       "key": "sadie",
       "title": "Sadie, 16",
       "zh": "告示牌",
-      "image": "study-reflow-sadie.webp",
+      "image": "study-aligned-sadie.webp",
       "dimensions": [
         720,
-        163
+        166
       ],
       "crop": [
         8,
@@ -1121,43 +1126,44 @@ window.Think1TownForumLesson = {
       "gaps": [
         [
           [
-            267,
-            14,
+            268,
+            12,
             141,
-            38,
+            42,
             "billboard"
           ]
         ],
         [
           [
-            506,
-            14,
+            509,
+            12,
             137,
-            38,
+            42,
             "entrance"
           ]
         ],
         [
           [
-            21,
-            108,
+            22,
+            116,
             211,
-            38,
+            42,
             "nothing to do"
           ]
         ]
       ],
       "clozeText": "How about a big billboard at the entrance to the town that reads, ‘TEEN WARNING – there's nothing to do here!’",
-      "studyAudio": "think1_u10_p96_assets/study-sadie.mp3"
+      "studyAudio": "think1_u10_p96_assets/study-sadie.mp3",
+      "maskedImage": "study-masked-sadie.webp"
     },
     {
       "key": "jack",
       "title": "Jack, 15",
       "zh": "清洁小镇",
-      "image": "study-reflow-jack.webp",
+      "image": "study-aligned-jack.webp",
       "dimensions": [
         720,
-        257
+        270
       ],
       "crop": [
         8,
@@ -1180,43 +1186,44 @@ window.Think1TownForumLesson = {
       "gaps": [
         [
           [
-            21,
-            108,
+            22,
+            116,
             148,
-            38,
+            42,
             "litter bins"
           ]
         ],
         [
           [
-            269,
-            108,
+            272,
+            116,
             142,
-            38,
+            42,
             "ashamed"
           ]
         ],
         [
           [
-            21,
-            202,
+            22,
+            220,
             113,
-            38,
+            42,
             "tidy up"
           ]
         ],
         [
           [
-            278,
-            202,
+            281,
+            220,
             113,
-            38,
+            42,
             "quickly"
           ]
         ]
       ],
       "clozeText": "This probably sounds like a boring idea, but can't we use some of the money to buy more litter bins? I feel ashamed of our town when I see all the litter on the ground. We need to tidy up our town quickly!",
-      "studyAudio": "think1_u10_p96_assets/study-jack.mp3"
+      "studyAudio": "think1_u10_p96_assets/study-jack.mp3",
+      "maskedImage": "study-masked-jack.webp"
     }
   ]
 };
@@ -1229,6 +1236,6 @@ if (window.registerScannedArticleStudy) {
         id:"think1-u10-town-forum",context:{book:"Think1",unit:"10",page:"96"},
         assets:l.assets,scanLabel:"Think 1 · SB p.96",
         instructions:"认真阅读论坛帖子。听录音，选择恰当的单词或短语填空。",
-        playSectionAudio:true,gapFontScale:4.0,gapFontFamily:'Segoe UI, Arial, sans-serif'
+        playSectionAudio:true,gapFontScale:4.44,gapFontFamily:'Segoe UI, Arial, sans-serif'
     });
 }

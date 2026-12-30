@@ -74,8 +74,15 @@ fs.mkdirSync(qa,{recursive:true});
   for(const [i,b] of lesson.studySections.entries()){
    await page.waitForFunction(n=>STUDY_STATE.currentSentenceIndex===n&&!!document.querySelector('.parks-cloze'),i);
    const scan=page.locator('.good-friend-cloze-page img');await scan.evaluate(img=>img.decode());
-   assert.ok((await scan.getAttribute('src')).endsWith('/'+b.image),b.key);
+   assert.ok((await scan.getAttribute('src')).endsWith('/'+b.maskedImage),b.key);
+   assert.ok((await page.locator('.parks-cloze details img').getAttribute('src')).endsWith('/'+b.image),b.key+' reveal');
+   assert.ok(await page.locator('.good-friend-scan-gap').evaluateAll(xs=>xs.every(x=>getComputedStyle(x).alignItems==='center'&&getComputedStyle(x).justifyContent==='center')),b.key+' centered slots');
    await page.locator('.parks-cloze').screenshot({path:path.join(qa,'section-'+(i+1)+'.png')});
+   await page.setViewportSize({width:1280,height:900});
+   await page.locator('.parks-cloze').screenshot({path:path.join(qa,'section-'+(i+1)+'-desktop.png')});
+   assert.ok(await page.locator('.good-friend-scan-gap').evaluateAll(xs=>xs.every(x=>{const box=x.getBoundingClientRect(),p=x.parentElement.getBoundingClientRect();return box.left>=p.left&&box.right<=p.right+.5&&box.top>=p.top&&box.bottom<=p.bottom+.5;})),b.key+' masks inside desktop reading area');
+   await page.setViewportSize({width:390,height:844});
+
    // Listen to this precise section; prove the expected local original speech file plays.
    await page.getByRole('button',{name:'播放本段录音',exact:true}).click();
    await page.waitForFunction(src=>window.__played.some(v=>v.endsWith(src)),b.studyAudio,{timeout:12000});

@@ -429,6 +429,8 @@ function checkNotesImages() {
                 }
                 for(const section of lesson.studySections) {
                     const file=lesson.assets+section.image;images.add(file);
+                    const masked=lesson.assets+section.maskedImage; images.add(masked);
+                    assert.deepEqual(webpDimensions(fs.readFileSync(path.join(root,masked))),Array.from(section.dimensions),masked);
                     const bytes=fs.readFileSync(path.join(root,file));
                     const [w,h]=webpDimensions(bytes),[dw,dh]=section.dimensions;
                     assert.ok(Math.abs((w/h)/(dw/dh)-1)<.015,file);

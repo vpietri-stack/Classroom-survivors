@@ -33,9 +33,15 @@ for (const mode of ['study', 'game']) {
             await page.locator('#roundA-container button').first().waitFor();
         }
         const pairs = await page.evaluate(mode => {
-            const source = TEACHING_CONTENT.Think0['3']['30'].sentencePairs;
-            const siblings = source.filter(p => p.a === 'My sister is');
-            const pairs = [...siblings, source.find(p => p.a !== siblings[0].a)];
+
+            // Intentionally synthetic ambiguous prompts. The content audit removes
+            // ambiguous family prompts from the authored page; this still checks
+            // the fairness fallback with an identical visible stem.
+            const pairs = [
+                {a:"My favourite pet is", b:"a little rabbit."},
+                {a:"My favourite pet is", b:"a brown puppy."},
+                {a:"There are", b:"two boxes on the shelf."}
+            ];
             const queue = queueExerciseEvent;
             window.matched = [];
             queueExerciseEvent = function (type, context, item, attempts) {

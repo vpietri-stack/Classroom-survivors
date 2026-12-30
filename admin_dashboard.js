@@ -772,9 +772,21 @@ function showSRPopup(keyJson) {
     let found = null;
     let foundCat = null;
 
+    // Exercise telemetry can contain displayed match sides rather than the
+    // normalized storage key. Preserve direct historical lookups, but for a
+    // corrected canonical item show its earlier review record as the learner
+    // scheduler does. This is read-only; never rewrite student history here.
+    const matchText = typeof key === 'string' && /^A: (.*) \| B: (.*)$/.exec(key);
+    const normalized = matchText
+        ? (matchText[1].trim() + ' | ' + matchText[2].trim()).toLowerCase()
+        : typeof key === 'string' ? key.trim().toLowerCase() : key;
     for (const cat of ['vocab', 'sentences', 'sentencePairs']) {
-        if (srState[cat] && srState[cat][key]) {
-            found = srState[cat][key];
+        const bucket = srState[cat];
+        const record = typeof getVocabSRRecord === 'function'
+            ? getVocabSRRecord(bucket, normalized)
+            : bucket?.[normalized];
+        if (record || bucket?.[key]) {
+            found = record || bucket[key];
             foundCat = cat;
             break;
         }

@@ -59,6 +59,8 @@ const SR_LEECH_LAPSES = 4;
 
 // Exact legacy vocabulary labels, retained so renamed items keep their SR history.
 const VOCAB_SR_LEGACY_KEYS = Object.freeze({
+    "every day": ["everyday"],
+
     "watch television": ["watch tv"],
     "you - your": ["your"],
     "i - my": ["my"],
@@ -243,12 +245,66 @@ const VOCAB_SR_LEGACY_KEYS = Object.freeze({
     "win - won": ["win won"],
 });
 
+// Exact corrected sentence and match keys from the content audit.
+const EXERCISE_SR_LEGACY_KEYS = Object.freeze({
+    // Content audit: corrected exact exercise text and punctuation; retain historical SR.
+    "are elephants' noses long? | yes, they are.": ["are elephants noses long? | yes, they are."],
+    "are they playing tennis or football? | they're playing tennis.": ["what are they doing? | they're playing tennis."],
+    "can i borrow your bike? | no, sorry, i need my bike.": ["can i borrow your bike? | no, sorry, i need it."],
+    "can i borrow your phone? | no way. i need my phone.": ["can i borrow your phone? | no way."],
+    "can you give me some advice? | yes, of course. what do you need advice about?": ["can you give me some advice? | yes, of course."],
+    "can you lend me a hand? | sure, i can lend you a hand.": ["can you lend me a hand? | sure, what is it?"],
+    "do you have to make your bed every day? | yes, i do. my parents are very strict.": ["do you have to make your bed everyday? | yes, i do. my parents are very strict."],
+    "do you have to vacuum the floor every day?": ["do you have to vacuum the floor everyday?"],
+    "do you like scary films? | no, i don't. i'm frightened of scary films!": ["do you like scary films? | no, i don't, i'm frightened of them!"],
+    "i listen to music every day.": ["i listen to music everyday."],
+    "if you want to be a cook, you should practise cooking every day.": ["if you want to be a cook, you should practise cooking everyday."],
+    "if you want to be a cook, | you should practise cooking every day.": ["if you want to be a cook, | you should practise cooking everyday."],
+    "is jenny taller than you? | yes, she's taller than me.": ["is jenny taller than you? | yes, she is."],
+    "is she as fast as her sister? | no, she isn't as fast as her sister.": ["is she as fast as her sister? | no, she isn't."],
+    "is she cleaning her feet? | no, she isn't cleaning her feet.": ["is she cleaning her feet? | no, she isn't."],
+    "is she swimming? | yes, she's swimming.": ["is she swimming? | yes, she is."],
+    "is the bag on the desk? | yes, the bag is on the desk.": ["where's the bag? | the bag is on the desk."],
+    "is the spider small? | yes, it is.": ["is the spider small? | yes, it is.."],
+    "my brother is my grandma and grandpa's | grandson.": ["my brother is | my grandma and grandpa's grandson."],
+    "my brother is my mum and dad's | son.": ["my brother is | my mum and dad's son."],
+    "my dad writes emails every day.": ["my dad writes emails everyday."],
+    "my sister is my grandma and grandpa's | granddaughter.": ["my sister is | my grandma and grandpa's granddaughter."],
+    "my sister is my mum and dad's | daughter.": ["my sister is | my mum and dad's daughter."],
+    "she does | her homework every day.": ["she does | her homework everyday."],
+    "she is one of the most famous film stars.": ["she is one of the most famous film star."],
+    "they go shopping every day.": ["they go shopping everyday."],
+    "what are they doing in the water? | they're swimming.": ["what are they doing? | they're swimming."],
+    "where's the clock? | the clock is behind the sofa.": ["where's the clock? | it's behind the sofa."],
+    "where's the rug? | the rug is on the floor, next to the door.": ["where's the rug? | it's on the floor, next to the door."],
+    "where's the sofa? | the sofa is between the armchairs.": ["where's the sofa? | it's between the armchairs."],
+    "will you let me use your mobile? | yeah, sure. here's my mobile.": ["will you let me use your mobile? | yeah, sure."],
+});
+
+// Corrected keys whose old text is no longer authored can also accept results
+// from a pre-update resumed Study. Do not redirect the old bag question: the
+// exact original pair still occurs deliberately in PU1 starter page 8.
+const RETIRED_EXERCISE_SR_KEYS = Object.freeze(Object.fromEntries(
+    [['everyday', 'every day'], ...Object.entries(EXERCISE_SR_LEGACY_KEYS)
+        .flatMap(([canonical, legacy]) => legacy
+            .filter(key => key !== "where's the bag? | the bag is on the desk.")
+            .map(key => [key, canonical]))]
+));
+
+function canonicalExerciseSRKey(key) {
+    return Object.prototype.hasOwnProperty.call(RETIRED_EXERCISE_SR_KEYS, key)
+        ? RETIRED_EXERCISE_SR_KEYS[key] : key;
+}
+
 // Latest session wins. A canonical record wins ties so a new answer cannot be
 // shadowed by an old alias during another practice run on the same SR day.
 // If only legacy labels tie, prefer their failure over hiding a missed item.
 function getVocabSRRecord(bucket, key) {
+    key = canonicalExerciseSRKey(key);
     const aliases = Object.prototype.hasOwnProperty.call(VOCAB_SR_LEGACY_KEYS, key)
-        ? VOCAB_SR_LEGACY_KEYS[key] : [];
+        ? VOCAB_SR_LEGACY_KEYS[key]
+        : Object.prototype.hasOwnProperty.call(EXERCISE_SR_LEGACY_KEYS, key)
+            ? EXERCISE_SR_LEGACY_KEYS[key] : [];
     if (!aliases.length) return bucket && bucket[key];
     const keys = [key, ...aliases];
     const records = keys.map(k => ({ key: k, value: bucket && bucket[k] }))
@@ -289,11 +345,17 @@ function getVocabSRRecord(bucket, key) {
  * @returns {{ group: number, dueAfterSession: number|null }}
  */
 function getSRPriority(key, srTypeState, currentSession, inSessionFailures, inSessionSuccesses) {
-    if (inSessionFailures && inSessionFailures.has(key)) {
+    key = canonicalExerciseSRKey(key);
+    const correctedAliases = Object.prototype.hasOwnProperty.call(EXERCISE_SR_LEGACY_KEYS, key)
+        ? EXERCISE_SR_LEGACY_KEYS[key] : [];
+    const correctedKeys = [key, ...correctedAliases,
+        ...(key === 'every day' ? ['everyday'] : [])].filter(candidate =>
+        candidate === key || canonicalExerciseSRKey(candidate) === key);
+    if (inSessionFailures && correctedKeys.some(key => inSessionFailures.has(key))) {
         return { group: 0, dueAfterSession: null };
     }
 
-    if (inSessionSuccesses && inSessionSuccesses.has(key)) {
+    if (inSessionSuccesses && correctedKeys.some(key => inSessionSuccesses.has(key))) {
         return { group: 5, dueAfterSession: null };
     }
 
@@ -601,10 +663,9 @@ function updateSRStateForSession(srState, sessionResults, currentSession, studyR
 
     (sessionResults || []).forEach(({ type, key, firstAttempt }) => {
         if (!type || !key || !newState[type]) return;
+        key = canonicalExerciseSRKey(key);
 
-        const existing = type === 'vocab'
-            ? getVocabSRRecord(newState.vocab, key)
-            : newState[type][key];
+        const existing = getVocabSRRecord(newState[type], key);
 
         // A resumed Study keeps its first-check outcome, including an earlier partial exit.
         if (studyRunId && existing && existing.lastStudyRunId === studyRunId) return;

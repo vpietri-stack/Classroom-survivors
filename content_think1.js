@@ -459,7 +459,7 @@ TEACHING_CONTENT["Think1"] = {
             ],
             sentences: [
                 "I don't have to vacuum the floor, my robot does it.",
-                "Do you have to vacuum the floor everyday?",
+                "Do you have to vacuum the floor every day?",
                 "Tidy up your bedroom before you go to school, please.",
                 "Does he have to tidy up the living room?",
                 "Dad doesn't have to do the ironing, Mum does it.",
@@ -494,7 +494,7 @@ TEACHING_CONTENT["Think1"] = {
                 { a: "My brother has to set the table before dinner,", b: "and I have to clear it after." },
                 { a: "Do I have to do the washing-up?", b: "No, you can just load the dishwasher." },
                 { a: "You should wash up your cup before drinking,", b: "there's peepee lemonade in it." },
-                { a: "Do you have to make your bed everyday?", b: "Yes, I do. My parents are very strict." },
+                { a: "Do you have to make your bed every day?", b: "Yes, I do. My parents are very strict." },
                 { a: "Who has to do the cooking in your family?", b: "My dad usually does it." },
                 { a: "I love it when my mum does the cooking,", b: "because her food tastes delicious." },
                 { a: "Do I have to do the washing?", b: "Yes, you do. Your clothes are dirty." },

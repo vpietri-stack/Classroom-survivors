@@ -10,7 +10,7 @@ TEACHING_CONTENT["PU3"] = {
                 'morning', 'afternoon', 'evening',
                 'before', 'after',
                 'once', 'twice',
-                'everyday', 'every',
+                'every day', 'every',
                 'day', 'week', 'month', 'year',
                 'helmet', 'gloves', 'goggles', 'knee pads', 'must', "mustn't",
                 'clown', 'cook', 'dentist', 'doctor', 'farmer', 'film star', 'nurse', 'pirate', 'pop star', 'vet',
@@ -59,7 +59,7 @@ TEACHING_CONTENT["PU3"] = {
                 "We watch a film every Friday evening.",
                 "I write an email once a week.",
                 "She reads a comic twice a month.",
-                "They go shopping everyday.",
+                "They go shopping every day.",
                 "You must wear a helmet.",
                 "I must wear goggles when I swim.",
                 "He must wear gloves in the winter.",
@@ -172,7 +172,7 @@ TEACHING_CONTENT["PU3"] = {
                 "That was the most boring film.",
                 "He is the most famous singer.",
                 "It's one of the most dangerous animals.",
-                "She is one of the most famous film star.",
+                "She is one of the most famous film stars.",
                 "I was frightened by the storm.",
                 "He was angry because he lost the game.",
                 "Are you thirsty? Yes, I want some water.",
@@ -282,7 +282,9 @@ TEACHING_CONTENT["PU3"] = {
                 "There are ninety pages in the book."
             ],
             sentencePairs: [
-                { a: "How many books are there?", b: "There are twenty books." }
+                { a: "How many books are there?", b: "There are twenty books." },
+                { a: "How many apples are there?", b: "There are thirteen apples." },
+                { a: "How many children are there?", b: "There are seventeen children." }
             ]
         },
         "11": {
@@ -477,7 +479,7 @@ TEACHING_CONTENT["PU3"] = {
             ],
             sentencePairs: [
                 { a: "Who is the strongest in Diversicus?", b: "Ivan is." },
-                { a: "Is Jenny taller than you?", b: "Yes, she is." },
+                { a: "Is Jenny taller than you?", b: "Yes, she's taller than me." },
                 { a: "Are you as strong as him?", b: "No, I'm not." },
                 { a: "What do you want to do?", b: "I want to go to the party, but I need to get some sleep." },
                 { a: "What's the matter?", b: "I've got a headache." },
@@ -485,7 +487,9 @@ TEACHING_CONTENT["PU3"] = {
                 { a: "Who is the tallest in the class?", b: "That boy is." },
                 { a: "Are mice bigger than elephants?", b: "No, they aren't." },
                 { a: "Do you need a bandage?", b: "Yes, please. I hurt my knee." },
-                { a: "Is she as fast as her sister?", b: "No, she isn't." }
+                { a: "Is she as fast as her sister?", b: "No, she isn't as fast as her sister." },
+                { a: "Which part of your body joins your head to your shoulders?", b: "Your neck." },
+                { a: "Which part of your arm bends?", b: "Your elbow." }
             ]
         }
     },
@@ -790,7 +794,7 @@ TEACHING_CONTENT["PU3"] = {
                 "You can dance better, if you look in the mirror.",
                 "When she grows up, she wants to be a journalist.",
                 "If I don't eat a big breakfast, I'm always hungry at ten o'clock.",
-                "If you want to be a cook, you should practise cooking everyday.",
+                "If you want to be a cook, you should practise cooking every day.",
                 "We can't go swimming in the sea, when it's stormy.",
                 "I can't play football, when I'm tired."
 
@@ -800,7 +804,7 @@ TEACHING_CONTENT["PU3"] = {
                 { a: "You can dance better,", b: "if you look in the mirror." },
                 { a: "When she grows up,", b: "she wants to be a journalist." },
                 { a: "If I don't eat a big breakfast,", b: "I'm always hungry at ten o'clock." },
-                { a: "If you want to be a cook,", b: "you should practise cooking everyday." },
+                { a: "If you want to be a cook,", b: "you should practise cooking every day." },
                 { a: "We can't go swimming in the sea,", b: "when it's stormy." },
                 { a: "I can't play football,", b: "when I'm tired." }
 
@@ -1203,7 +1207,7 @@ TEACHING_CONTENT["PU3"] = {
     const review = unit['40'];
     const take = (items, positions) => positions.map(position => items[position - 1]);
     const groups = {
-        31: { vocab: [1,2,3,4,5,6,7,8,9], sentences: [18], pairs: [9] },
+        31: { vocab: [1,2,3,4,5,6,7,8,9], sentences: [18], pairs: [9,11,12] },
         33: { vocab: [21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36],
             sentences: [1,2,3,5,6,7,8,9,10,25,26,27], pairs: [1,2,3,7,8,10] },
         35: { vocab: [13,14,15,16,17,18,19,20,37,38],

@@ -214,7 +214,6 @@ TEACHING_CONTENT["PU2"] = {
                 { a: "Are spiders big?", b: "No, they aren't." },
                 { a: "Are spiders small?", b: "Yes, they are." },
                 { a: "Is Harry big?", b: "Yes, he is." },
-                { a: "Is the spider small?", b: "Yes, it is.." },
                 { a: "Is Harry small?", b: "No, he isn't." },
                 { a: "Is the spider big?", b: "No, it isn't." },
                 { a: "Are donkeys big?", b: "Yes, they are." },
@@ -511,9 +510,9 @@ TEACHING_CONTENT["PU2"] = {
                 "She often watches films on Friday evenings.",
                 "I sometimes read comics after class.",
                 "I never go shopping for clothes, I don't like it!",
-                "I listen to music everyday.",
+                "I listen to music every day.",
                 "She goes skating once a week, on Saturday afternoons.",
-                "My dad writes emails everyday.",
+                "My dad writes emails every day.",
                 "My mum goes shopping for food twice a week.",
                 "You mustn't kick the teacher.",
                 "You mustn't eat poopoo.",
@@ -608,7 +607,7 @@ TEACHING_CONTENT["PU2"] = {
                 { a: "The farmer is driving", b: "a tractor now." },
                 { a: "I go", b: "to school at 08:00 every morning." },
                 { a: "I'm going", b: "to school now." },
-                { a: "She does", b: "her homework everyday." },
+                { a: "She does", b: "her homework every day." },
                 { a: "She's doing", b: "her homework now." },
                 { a: "They play", b: "football twice a week." },
                 { a: "They're playing", b: "football now." },
@@ -663,7 +662,7 @@ TEACHING_CONTENT["PU2"] = {
                 'morning', 'afternoon', 'evening',
                 'before', 'after',
                 'once', 'twice',
-                'everyday', 'every',
+                'every day', 'every',
                 'day', 'week', 'month', 'year',
                 'wear', 'helmet', 'gloves', 'goggles', 'knee pads', 'must', "mustn't",
                 'clown', 'cook', 'dentist', 'doctor', 'farmer', 'film star', 'nurse', 'pirate', 'pop star', 'vet',
@@ -694,7 +693,7 @@ TEACHING_CONTENT["PU2"] = {
                 "We watch a film every Friday evening.",
                 "I write an email once a week.",
                 "She reads a comic twice a month.",
-                "They go shopping everyday.",
+                "They go shopping every day.",
                 "You must wear a helmet.",
                 "I must wear goggles when I swim.",
                 "He must wear gloves in the winter.",
@@ -1003,7 +1002,8 @@ TEACHING_CONTENT["PU2"] = {
             ],
             sentencePairs: [
                 { a: "Were there any clouds?", b: "Yes, there were." },
-                { a: "Was there a rainbow?", b: "No, there wasn't." }
+                { a: "Was there a rainbow?", b: "No, there wasn't." },
+                { a: "Where was the scarf?", b: "It was on the chair." }
             ]
         },
         "74": {
@@ -1453,7 +1453,7 @@ TEACHING_CONTENT["PU2"] = {
                 { a: "Why were the students sleeping?", b: "Because the teacher was so boring." },
                 { a: "How was your exam?", b: "It was easy and I got everything right." },
                 { a: "Can you catch this running dog?", b: "No, it's too difficult, it's too fast for me!" },
-                { a: "Do you like scary films?", b: "No, I don't, I'm frightened of them!" }
+                { a: "Do you like scary films?", b: "No, I don't. I'm frightened of scary films!" }
             ]
         },
         "109": {

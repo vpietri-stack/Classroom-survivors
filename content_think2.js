@@ -131,8 +131,8 @@ TEACHING_CONTENT["Think2"] = {
             sentencePairs: [
                 { a: "How long has he been at the school?", b: "Since September." },
                 { a: "Is his education cheap?", b: "No, it isn't." },
-                { a: "Will you let me use your mobile?", b: "Yeah, sure." },
-                { a: "Can I borrow your bike?", b: "No, sorry, I need it." },
+                { a: "Will you let me use your mobile?", b: "Yeah, sure. Here's my mobile." },
+                { a: "Can I borrow your bike?", b: "No, sorry, I need my bike." },
                 { a: "Do you believe in ghosts?", b: "No, don't be silly." },
                 { a: "What is the capital of Italy?", b: "I'll have to guess." },
                 { a: "Why haven't you phoned me?", b: "I've often wondered that." },
@@ -185,7 +185,7 @@ TEACHING_CONTENT["Think2"] = {
                 { a: "Is the film as good as the book?", b: "No, it's disappointing." },
                 { a: "Which is older, football or rugby?", b: "Football is." },
                 { a: "Can you speak more slowly, please?", b: "Yes, of course." },
-                { a: "Can you lend me a hand?", b: "Sure, what is it?" },
+                { a: "Can you lend me a hand?", b: "Sure, I can lend you a hand." },
                 { a: "Can I help you at all?", b: "No, I'm all right." },
                 { a: "Is everything OK?", b: "Yes, thanks." },
                 { a: "Have you got a few minutes?", b: "Yes, I have." },
@@ -235,7 +235,7 @@ TEACHING_CONTENT["Think2"] = {
                 { a: "Is there anyone in the room?", b: "No, no one is here." },
                 { a: "Is everything OK?", b: "Yes, thanks." },
                 { a: "Where is my pen?", b: "I have looked everywhere." },
-                { a: "Can you give me some advice?", b: "Yes, of course." },
+                { a: "Can you give me some advice?", b: "Yes, of course. What do you need advice about?" },
                 { a: "Did he take your advice?", b: "No, he ignored it." },
                 { a: "Should I buy this app?", b: "Yes, you should." },
                 { a: "Is it advisable to post this?", b: "No, I'd advise against it." },
@@ -246,10 +246,10 @@ TEACHING_CONTENT["Think2"] = {
                 { a: "Can you help me with this?", b: "I'd advise against it." },
                 { a: "Is it dangerous?", b: "It can be." },
                 { a: "Should I respond?", b: "No, it could be a scam." },
-                { a: "Can I borrow your phone?", b: "No way." },
+                { a: "Can I borrow your phone?", b: "No way. I need my phone." },
                 { a: "Did you read it?", b: "I just scrolled through it." },
                 { a: "Was it expensive?", b: "No, it was free." },
-                { a: "Can you lend me a hand?", b: "Sure, what is it?" },
+                { a: "Can you lend me a hand?", b: "Sure, I can lend you a hand." },
                 { a: "Where are they?", b: "In a public library." }
             ]
         }

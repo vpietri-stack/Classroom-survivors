@@ -113,6 +113,32 @@ const archivedFix = { type: 'exercise', eventId: 'fix', exerciseType: 'findAndFi
         await page.locator('#sessionsTableBody tr').click();
         assert.match(await page.locator('#sessionExercisesBody').innerText(), /Missing Words/);
         assert.doesNotMatch(await page.locator('#sessionExercisesBody').innerText(), /"sentences"/);
+        // A renamed sentence or match uses pre-existing SR history before any
+        // new answer is saved. Exercise log match labels are display-formatted.
+        await page.evaluate(() => {
+            currentStudent.srState.sentences['she is one of the most famous film star.'] =
+                {lastSession:103, dueAfterSession:105, lastResult:'failure', interval:2};
+            currentStudent.srState.sentencePairs["what are they doing? | they're swimming."] =
+                {lastSession:101, dueAfterSession:103, lastResult:'failure', interval:2};
+            showSRPopup(JSON.stringify('She is one of the most famous film stars.'));
+        });
+        assert.match(await page.locator('.sr-inline-popup').innerText(), /failure/);
+        assert.match(await page.locator('.sr-inline-popup').innerText(), /105/);
+        await page.locator('.sr-inline-popup .modal-close').click();
+        await page.evaluate(() => {
+            showSRPopup(JSON.stringify("A: What are they doing in the water? | B: They're swimming."));
+        });
+        assert.match(await page.locator('.sr-inline-popup').innerText(), /failure/);
+        assert.match(await page.locator('.sr-inline-popup').innerText(), /103/);
+        await page.locator('.sr-inline-popup .modal-close').click();
+        await page.evaluate(() => {
+            currentStudent.srState.sentences['she is one of the most famous film stars.'] =
+                {lastSession:104, dueAfterSession:110, lastResult:'success', interval:6};
+            showSRPopup(JSON.stringify('She is one of the most famous film stars.'));
+        });
+        assert.match(await page.locator('.sr-inline-popup').innerText(), /success/);
+        assert.match(await page.locator('.sr-inline-popup').innerText(), /110/);
+        await page.locator('.sr-inline-popup .modal-close').click();
         // Render hostile text as text; quoted payloads must not break SR click handlers.
         await page.evaluate(() => {
             const ex = { type: 'exercise', exerciseType: 'missingWord', itemDetails: { ...JSON.parse(currentStudent.analytics.find(e => e.exerciseType === 'missingWord').itemDetails), sentences: ['<img src=x onerror="window.__injected=true"> ___'], answers: ['safe'] } };

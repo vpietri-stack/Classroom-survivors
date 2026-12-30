@@ -240,7 +240,7 @@ TEACHING_CONTENT["Think0"] = {
                 { a: "Is Yao Ming tall?", b: "Yes he is. He isn't short." },
                 { a: "Are the children short?", b: "Yes, they are. They aren't tall." },
                 { a: "Is that pen long?", b: "No, it isn't. It's short." },
-                { a: "Are Elephants noses long?", b: "Yes, they are." }
+                { a: "Are elephants' noses long?", b: "Yes, they are." }
             ]
         },
         "18": {
@@ -358,7 +358,7 @@ TEACHING_CONTENT["Think0"] = {
                 { a: "Is Yao Ming tall?", b: "Yes he is. He isn't short." },
                 { a: "Are the children short?", b: "Yes, they are. They aren't tall." },
                 { a: "Is that pen long?", b: "No, it isn't. It's short." },
-                { a: "Are Elephants noses long?", b: "Yes, they are." },
+                { a: "Are elephants' noses long?", b: "Yes, they are." },
                 // New pairs
                 { a: "Yao Ming is very tall!", b: "I know!" },
                 { a: "Hello Ben!", b: "How's it going?" },
@@ -467,11 +467,11 @@ TEACHING_CONTENT["Think0"] = {
                 { a: "My uncle's", b: "wife is my aunt." },
                 { a: "My aunt's", b: "husband is my uncle" },
                 { a: "My mum and dad's brothers and sisters", b: "are my uncles and aunts." },
-                { a: "My brother is", b: "my mum and dad's son." },
-                { a: "My sister is", b: "my mum and dad's daughter." },
+                { a: "My brother is my mum and dad's", b: "son." },
+                { a: "My sister is my mum and dad's", b: "daughter." },
                 { a: "My brothers, sisters, and cousins are", b: "my grandma and grandpa's grandchildren" },
-                { a: "My sister is", b: "my grandma and grandpa's granddaughter." },
-                { a: "My brother is", b: "my grandma and grandpa's grandson." }
+                { a: "My sister is my grandma and grandpa's", b: "granddaughter." },
+                { a: "My brother is my grandma and grandpa's", b: "grandson." }
             ]
         },
         "33": {

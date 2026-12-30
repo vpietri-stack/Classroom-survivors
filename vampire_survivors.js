@@ -3074,7 +3074,7 @@ class MainScene extends Phaser.Scene {
         if (!this.puzzle) return;
         if (typeof playTTS === 'function' && typeof currentTTSWord !== 'undefined') {
             currentTTSWord = this.puzzle.item.text;
-            playTTS();
+            playTTS(undefined, this.puzzle.item.mode === 'sentence' ? 'sentences' : 'vocab');
         }
         if (window.BGM) {
             BGM.duck('prompt');
@@ -3282,7 +3282,7 @@ class MainScene extends Phaser.Scene {
         const zhEl = div.querySelector('#vsPuzzleZh');
         const slotsEl = div.querySelector('#vsPuzzleSlots');
 
-        const zh = (typeof getLocalTranslation === 'function') ? getLocalTranslation(p.item.text) : '';
+        const zh = (typeof getLocalTranslation === 'function') ? getLocalTranslation(p.item.text, undefined, p.item.mode === 'sentence' ? 'sentences' : 'vocab') : '';
         zhEl.textContent = zh || '✨ 拼出它！Walk the boxes in order!';
 
         const punct = [' ', '-', '.', '?', '!', ',', "'", '’'];

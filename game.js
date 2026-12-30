@@ -15,62 +15,106 @@ function getVocabSurfaceWord(item) {
     return item === "light (weight)" ? "light" : item;
 }
 
+/**
+ * Resolve the supplying lesson for a review prompt. Both the SR and legacy
+ * pools claim duplicate keys newest-first within the eligible page boundary.
+ * Recover that same provenance from the saved/current placement rather than
+ * altering review keys, picked strings or existing resume snapshots.
+ */
+function getPracticeItemContext(text, book = getSelectedContentBook(), type) {
+    const selected = typeof selectedClassContent === 'undefined' ? null : selectedClassContent;
+    const preview = typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized
+        ? STUDY_STATE.previewNote : null;
+    // Assigned previews intentionally use their own lesson, not the regular
+    // assignment. Scoped article recordings/translations retain priority.
+    if (preview) return preview;
+    const placement = { ...(selected || {}), book };
+    if (!text || !book || selected?.book !== book || placement.page == null ||
+        typeof getSortedPagesForBook !== 'function' || typeof TEACHING_CONTENT === 'undefined' ||
+        typeof itemKey !== 'function') return placement;
+    const pages = getSortedPagesForBook(book);
+    const boundary = pages.findIndex(p => p.book === book &&
+        String(p.unit) === String(placement.unit) && String(p.page) === String(placement.page));
+    const key = itemKey(text);
+    for (let i = boundary; i >= 0; i--) {
+        const source = pages[i];
+        const content = TEACHING_CONTENT[source.book]?.[source.unit]?.[source.page];
+        if (!content) continue;
+        for (const kind of type ? [type] : ['vocab', 'sentences']) {
+            if (content[kind]?.some(item => itemKey(item) === key)) return source;
+        }
+    }
+    return placement;
+}
+
 // --- TRANSLATION SYSTEM (LOCAL) ---
-function getLocalTranslation(text, book = getSelectedContentBook()) {
+function getLocalTranslation(text, book = getSelectedContentBook(), type) {
     if (!text) return '';
     const key = text.trim();
     const previewWord = window.PreviewNotes?.scopedStudyWord?.(key);
     if (previewWord) return previewWord.translation;
-    if (book === 'PU1' && typeof selectedClassContent !== 'undefined' &&
-        String(selectedClassContent?.unit) === '8') {
+    const context = getPracticeItemContext(key, book, type);
+    book = context.book;
+    const unit = String(context.unit);
+    if (book === 'PU1' && unit === '2' && typeof PU1_UNIT2_TRANSLATIONS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(PU1_UNIT2_TRANSLATIONS, key)) {
+        return PU1_UNIT2_TRANSLATIONS[key];
+    }
+    if (book === 'PU1' && unit === '8') {
         const homeLabels = { clock: '挂钟', hall: '门厅', lamp: '台灯', painting: '一幅画' };
         if (Object.prototype.hasOwnProperty.call(homeLabels, key)) return homeLabels[key];
     }
     if (book === 'Act3' && typeof ACT3_TRANSLATIONS !== 'undefined' && Object.prototype.hasOwnProperty.call(ACT3_TRANSLATIONS, key)) {
         return ACT3_TRANSLATIONS[key];
     }
-    if (book === 'Think0' && typeof selectedClassContent !== 'undefined' &&
-        String(selectedClassContent?.unit) === '5' && typeof THINK0_UNIT5_TRANSLATIONS !== 'undefined' &&
+    if (book === 'Think0' && unit === '5' && typeof THINK0_UNIT5_TRANSLATIONS !== 'undefined' &&
         Object.prototype.hasOwnProperty.call(THINK0_UNIT5_TRANSLATIONS, key)) {
         return THINK0_UNIT5_TRANSLATIONS[key];
     }
-    if (book === 'Think1' && typeof selectedClassContent !== 'undefined' &&
-        String(selectedClassContent?.unit) === '10' && typeof THINK1_UNIT10_TRANSLATIONS !== 'undefined' &&
+    if (book === 'Think1' && unit === '10' && typeof THINK1_UNIT10_TRANSLATIONS !== 'undefined' &&
         Object.prototype.hasOwnProperty.call(THINK1_UNIT10_TRANSLATIONS, key)) {
         return THINK1_UNIT10_TRANSLATIONS[key];
     }
     // These words are explicitly adverbs in the PU3 Unit 4 lesson.
-    if (book === 'PU3' && typeof selectedClassContent !== 'undefined' && String(selectedClassContent?.unit) === '4') {
+    if (book === 'PU3' && unit === '4') {
         if (key === 'hard') return '努力地；用力地';
         if (key === 'fast') return '快速地';
     }
-    if (book === 'PU3' && typeof selectedClassContent !== 'undefined' &&
-        String(selectedClassContent?.unit) === '5' && typeof PU3_UNIT5_TRANSLATIONS !== 'undefined' &&
+    if (book === 'PU3' && unit === '1' && typeof PU3_UNIT1_TRANSLATIONS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(PU3_UNIT1_TRANSLATIONS, key)) {
+        return PU3_UNIT1_TRANSLATIONS[key];
+    }
+    if (book === 'PU3' && unit === '2' && typeof PU3_UNIT2_TRANSLATIONS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(PU3_UNIT2_TRANSLATIONS, key)) {
+        return PU3_UNIT2_TRANSLATIONS[key];
+    }
+    if (book === 'PU3' && unit === '9' && typeof PU3_UNIT9_TRANSLATIONS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(PU3_UNIT9_TRANSLATIONS, key)) {
+        return PU3_UNIT9_TRANSLATIONS[key];
+    }
+    if (book === 'PU3' && unit === '5' && typeof PU3_UNIT5_TRANSLATIONS !== 'undefined' &&
         Object.prototype.hasOwnProperty.call(PU3_UNIT5_TRANSLATIONS, key)) {
         return PU3_UNIT5_TRANSLATIONS[key];
     }
-    if (book === 'PU3' && typeof selectedClassContent !== 'undefined' &&
-        String(selectedClassContent?.unit) === '6' && typeof PU3_UNIT6_TRANSLATIONS !== 'undefined' &&
+    if (book === 'PU3' && unit === '6' && typeof PU3_UNIT6_TRANSLATIONS !== 'undefined' &&
         Object.prototype.hasOwnProperty.call(PU3_UNIT6_TRANSLATIONS, key)) {
         return PU3_UNIT6_TRANSLATIONS[key];
     }
-    const previewContext = typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized ? STUDY_STATE.previewNote : null;
-    const weatherContext = (previewContext?.book === 'PU2' && String(previewContext?.unit) === '6' && String(previewContext?.page) === '74') ||
-        (book === 'PU2' && typeof selectedClassContent !== 'undefined' && String(selectedClassContent?.unit) === '6');
+    const weatherContext = book === 'PU2' && unit === '6';
     if (weatherContext && typeof PU2_UNIT6_PAGE74_TRANSLATIONS !== 'undefined' && Object.prototype.hasOwnProperty.call(PU2_UNIT6_PAGE74_TRANSLATIONS, key)) {
         return PU2_UNIT6_PAGE74_TRANSLATIONS[key];
     }
     return typeof LOCAL_TRANSLATIONS === 'undefined' ? '' : LOCAL_TRANSLATIONS[key] || '';
 }
 
-function showTranslation(elementId, text, book) {
+function showTranslation(elementId, text, book, type) {
     const el = document.getElementById(elementId);
     if (!el) return;
 
     el.textContent = "";
     el.classList.add('hidden');
 
-    const cn = getLocalTranslation(text, book);
+    const cn = getLocalTranslation(text, book, type);
     if (cn) {
         el.textContent = cn;
         el.classList.remove('hidden');
@@ -80,22 +124,21 @@ function showTranslation(elementId, text, book) {
 function showStudySentenceImage(elementId, sentence) {
     const el = document.getElementById(elementId);
     if (!el) return;
-    const book = getSelectedContentBook();
-    const unit = typeof selectedClassContent === 'undefined' ? undefined : selectedClassContent?.unit;
+    const {book, unit} = getPracticeItemContext(sentence, getSelectedContentBook(), 'sentences');
     if (book === 'Think1' && String(unit) === '10' && window.AssetCache?.contextualVocabImagePath?.(sentence, book, unit)) {
-        showVocabImage(elementId, sentence, book);
+        showVocabImage(elementId, sentence, getSelectedContentBook(), 'sentences');
     } else {
         delete el.dataset.pendingVocab;
         el.classList.add('hidden');
     }
 }
 
-function showVocabImage(elementId, word, book = getSelectedContentBook()) {
+function showVocabImage(elementId, word, book = getSelectedContentBook(), type = 'vocab') {
     const el = document.getElementById(elementId);
     if (!el) return;
 
     el.classList.add('hidden');
-    if (!word) return;
+    if (!word) { delete el.dataset.pendingVocab; return; }
 
     // Apostrophes and commas are KEPT on purpose. slice_vocab_sheet.js names each
     // file with only lowercase + spaces-to-hyphens (it never strips punctuation), so
@@ -104,13 +147,9 @@ function showVocabImage(elementId, word, book = getSelectedContentBook()) {
     // belief no such files existed; the vocab-naming block in
     // test_asset_manifest.js now pins this against drifting again.
     const filename = word.trim().toLowerCase().replace(/ /g, '-');
-    const act3Path = book === 'Act3' && typeof getAct3VocabImagePath === 'function' ? getAct3VocabImagePath(word) : '';
-    const unit = typeof selectedClassContent === 'undefined' ? undefined : selectedClassContent?.unit;
-    const previewContext = typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized ? STUDY_STATE.previewNote : null;
-    const weatherPreview = previewContext?.book === 'PU2' && String(previewContext?.unit) === '6' && String(previewContext?.page) === '74';
-    const homePreview = previewContext?.book === 'PU1' && String(previewContext?.unit) === '8' && ['98','100'].includes(String(previewContext?.page));
-    const assignedIllustrationContext = weatherPreview || homePreview;
-    const contextualPath = window.AssetCache?.contextualVocabImagePath?.(word, assignedIllustrationContext ? previewContext.book : book, assignedIllustrationContext ? previewContext.unit : unit);
+    const context = getPracticeItemContext(word, book, type);
+    const act3Path = context.book === 'Act3' && typeof getAct3VocabImagePath === 'function' ? getAct3VocabImagePath(word) : '';
+    const contextualPath = window.AssetCache?.contextualVocabImagePath?.(word, context.book, context.unit);
     const imagePath = act3Path || contextualPath || `images/vocab/${filename}.png`;
 
     // Resolve through AssetCache (gh-proxy mirror + IndexedDB): instant blob:
@@ -738,10 +777,10 @@ function prepareStudyCue(word, picture) {
     cancelStudyCue();
     if (!word || !window.studentBoot?.grouped || !window.AssetCache?.getCached ||
         !AssetCache.audioPath || navigator.connection?.saveData) return;
-    const context = (typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized && STUDY_STATE.previewNote) || selectedClassContent || {};
+    const context = getPracticeItemContext(word, getSelectedContentBook(), 'vocab');
     const {book, unit} = context;
     if (!book || book === 'Act3' || book === 'Phonics1') return;
-    const cue = preparedStudyCue = {word, controller:new AbortController()};
+    const cue = preparedStudyCue = {word, book, unit, controller:new AbortController()};
     const text = getVocabSurfaceWord(word);
     const clip = window.PreviewNotes?.scopedStudyWord?.(text)?.audio;
     const cached = clip ? Promise.resolve(clip) : AssetCache.getCached(AssetCache.audioPath(text, book, unit));
@@ -781,8 +820,15 @@ function schedulePromptAudio(delay, prepare = false) {
     request.cancel = () => clearTimeout(timer);
 }
 
-const playTTS = (book = getSelectedContentBook()) => {
-    const cue = preparedStudyCue?.word === currentTTSWord ? preparedStudyCue : null;
+const playTTS = (book = getSelectedContentBook(), type) => {
+    // In Study the round is restored with the question, so the audio source
+    // remains stable across resumes without a new serialized property.
+    const study = typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized ? STUDY_STATE : null;
+    const itemType = type || (study ? (study.round === 'E' ? 'sentences' : 'vocab') : 'vocab');
+    const audioContext = getPracticeItemContext(currentTTSWord, book, itemType);
+    const cue = preparedStudyCue?.word === currentTTSWord &&
+        preparedStudyCue.book === audioContext.book && String(preparedStudyCue.unit) === String(audioContext.unit)
+        ? preparedStudyCue : null;
     if (cue) preparedStudyCue = null;
     stopPromptAudio();
     if (!currentTTSWord) return;
@@ -865,8 +911,6 @@ const playTTS = (book = getSelectedContentBook()) => {
     // named after the exact phrase text minus Windows-illegal characters
     // ("Does he want?" → "Does he want.mp3").
     const localText = hasITInitialism ? text.replace(/\bIT\b/g, 'letter-names-i-t') : text;
-    const audioContext = (typeof STUDY_STATE !== 'undefined' && STUDY_STATE.active && !STUDY_STATE.srFinalized && STUDY_STATE.previewNote) ||
-        (typeof selectedClassContent !== 'undefined' ? selectedClassContent : null);
     const mp3Path = (window.AssetCache && AssetCache.audioPath)
         ? AssetCache.audioPath(localText, audioContext?.book, audioContext?.unit)
         : 'audio_mp3/' + localText.replace(/[\\/:*?"<>|]/g, '').trim() + '.mp3';
@@ -928,7 +972,7 @@ const playTTS = (book = getSelectedContentBook()) => {
         return;
     }
 
-    const act3Path = book === 'Act3' && typeof getAct3SentenceAudioPath === 'function'
+    const act3Path = audioContext.book === 'Act3' && typeof getAct3SentenceAudioPath === 'function'
         ? getAct3SentenceAudioPath(text)
         : '';
     if (!act3Path) {
@@ -1507,7 +1551,7 @@ function startSpellingGame(recoveryWord) {
     word = getVocabSurfaceWord(vocabItem);
     srLastServedKey.vocab = itemKey(vocabItem);
     currentTTSWord = vocabItem;
-    showTranslation('spelling-translation', vocabItem);
+    showTranslation('spelling-translation', vocabItem, undefined, 'vocab');
     showVocabImage('spelling-image', vocabItem);
 
     const gameEl = document.getElementById('spellingGame');
@@ -1860,7 +1904,7 @@ function startWordRecGame(recoveryTarget) {
     const target = typeof recoveryTarget==='string'?recoveryTarget:getWeightedItemForGame(book, unit, page, 'vocab');
 
     currentTTSWord = target;
-    showTranslation('rec-translation', target);
+    showTranslation('rec-translation', target, undefined, 'vocab');
     showVocabImage('rec-image', target);
 
     // Always show 5 words - no level-based scaling
@@ -1961,7 +2005,7 @@ function startGrammarGame(selectedSentence) {
     grammarGameEl.classList.toggle('uno-sentence-scramble', rewardContext === 'uno');
     grammarGameEl.dataset.validOptions = JSON.stringify(possibilities);
     grammarGameEl.dataset.targetSentence = primarySentence;
-    showTranslation('grammar-translation', primarySentence);
+    showTranslation('grammar-translation', primarySentence, undefined, 'sentences');
     showStudySentenceImage('grammar-context-image', primarySentence);
 
 

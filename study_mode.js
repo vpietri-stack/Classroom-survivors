@@ -252,7 +252,7 @@ function renderRoundAWords() {
         btn.className = "game-btn bg-indigo-500 hover:bg-indigo-400 text-xl sm:text-2xl px-6 py-4 rounded-xl shadow-lg transform transition-all active:scale-95 w-full sm:w-auto";
         const label = studyVocabSurfaceWord(word);
         const ambiguous = STUDY_STATE.remainingWordsRoundA.some(other => other !== word && studyVocabSurfaceWord(other) === label);
-        btn.innerText = ambiguous ? label + " (" + getLocalTranslation(word) + ")" : label;
+        btn.innerText = ambiguous ? label + " (" + getLocalTranslation(word, undefined, 'vocab') + ")" : label;
         btn.onclick = () => checkRoundA(word, btn);
         container.appendChild(btn);
     });
@@ -280,7 +280,7 @@ function playStudyRecognitionAudio() {
 function showStudyRecognitionClue(target) {
     if (STUDY_STATE.parks) ArticleStudy.active(STUDY_STATE).showWord(target);
     else {
-        showTranslation('roundA-translation', target);
+        showTranslation('roundA-translation', target, undefined, 'vocab');
         showVocabImage('roundA-image', target);
     }
 }
@@ -370,7 +370,7 @@ function nextRoundCWord() {
             </div>
         </div>
     `;
-    showTranslation('roundC-translation', vocabItem);
+    showTranslation('roundC-translation', vocabItem, undefined, 'vocab');
     showVocabImage('roundC-image', vocabItem);
 
     // Setup Slots — group consecutive LETTER slots into one .word-group so a word
@@ -647,7 +647,7 @@ function nextRoundDWord(saved) {
             </div>
         </div>
     `;
-    showTranslation('roundD-translation', vocabItem, STUDY_STATE.act3 ? 'Act3' : undefined);
+    showTranslation('roundD-translation', vocabItem, STUDY_STATE.act3 ? 'Act3' : undefined, 'vocab');
     if (!STUDY_STATE.phonics) showVocabImage('roundD-image', vocabItem, STUDY_STATE.act3 ? 'Act3' : undefined);
 
     // Slots are 1:1 with the word's characters. Punctuation and spaces stay
@@ -998,7 +998,7 @@ function nextRoundESentence() {
              </div>
         </div>
     `;
-    showTranslation('roundE-translation', sentence, act3Listen ? 'Act3' : undefined);
+    showTranslation('roundE-translation', sentence, act3Listen ? 'Act3' : undefined, 'sentences');
     showStudySentenceImage('roundE-context-image', sentence);
 
     // Build fixed word-slots (one per token, in order).

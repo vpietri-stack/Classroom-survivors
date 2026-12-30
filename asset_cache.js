@@ -530,10 +530,25 @@
     "The cars are driving too fast near the school.": "images/study/think1-u10/sentence-20.webp",
     "He drives his car carefully near the school.": "images/study/think1-u10/sentence-21.webp"
 };
+  const contextualStudyImages = {
+    'PU3:4': { hard: 'pu3-u4-hard-effort' },
+    'PU3:5': { rubber: 'pu3-u5-rubber-material', card: 'pu3-u5-card-material', glass: 'pu3-u5-glass-material' },
+    'PU3:6': { copy: 'pu3-u6-copy-command', paste: 'pu3-u6-paste-command' },
+    'PU3:9': { over: 'pu3-u9-over-finished', tour: 'pu3-u9-tour-performance' },
+    'Think0:5': {
+      'play computer games': 'think0-u5-play-computer-games',
+      'ride my bike': 'think0-u5-ride-my-bike',
+      'read comics': 'think0-u5-read-comics'
+    }
+  };
   function contextualVocabImagePath(word, book, unit) {
     if (book === 'PU2' && String(unit) === '6' &&
         ['weather', 'weather report', 'weather map', 'warm', 'cool', 'ago'].includes(word)) {
       return 'images/vocab/pu2-u6-p74-' + word.replace(/ /g, '-') + (['weather', 'ago'].includes(word) ? '-square' : '') + '.webp';
+    }
+    const studyImage = contextualStudyImages[book + ':' + unit];
+    if (studyImage && Object.prototype.hasOwnProperty.call(studyImage, word)) {
+      return 'images/vocab/' + studyImage[word] + '.webp';
     }
     // These ten home words are assigned only to PU1 U8 p100. Keep their versioned
     // square images for later spaced review too, even after Unit 8 is completed.
@@ -564,6 +579,14 @@
         return 'pu2_u6_p74_assets/audio/' + weatherAudio[text] + '.mp3';
       }
     }
+    // Explicit tracked filename casing for case-sensitive CDN deployments.
+    const recordedCase = {
+      'here you are': 'Here you are',
+      "She isn't": "she isn't",
+      "They aren't": "they aren't",
+      "We aren't": "we aren't"
+    };
+    if (Object.prototype.hasOwnProperty.call(recordedCase, text)) text = recordedCase[text];
     // Strip characters that cannot appear in Windows filenames (the recordings
     // live in the repo): \ / : * ? " < > |  — e.g. "Does he want?" → "Does he want.mp3"
     return 'audio_mp3/' + text.replace(/\bIT\b/g, 'letter-names-i-t').replace(/[\\/:*?"<>|]/g, '').trim() + '.mp3';

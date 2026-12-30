@@ -578,7 +578,7 @@ TEACHING_CONTENT["PU1"] = {
                 { a: "Are spiders big?", b: "No, they aren't." },
                 { a: "Are spiders small?", b: "Yes, they are." },
                 { a: "Is Harry big?", b: "Yes, he is." },
-                { a: "Is the spider small?", b: "Yes, it is.." },
+                { a: "Is the spider small?", b: "Yes, it is." },
                 { a: "Is Harry small?", b: "No, he isn't." },
                 { a: "Is the spider big?", b: "No, it isn't." },
             ]
@@ -831,7 +831,7 @@ TEACHING_CONTENT["PU1"] = {
                 { a: "What colour is the pen?", b: "The pen is purple." },
                 { a: "What colour is the book?", b: "The book is blue." },
                 { a: "What colour is the pencil?", b: "The pencil is brown." },
-                { a: "Where's the bag?", b: "The bag is on the desk." },
+                { a: "Is the bag on the desk?", b: "Yes, the bag is on the desk." },
                 { a: "Where's the pen?", b: "The pen is in the pencil case." },
                 { a: "Where's the book?", b: "The book is in the bag." },
                 { a: "Where is Jim?", b: "Jim is in the classroom." },
@@ -1494,14 +1494,14 @@ TEACHING_CONTENT["PU1"] = {
                 },
                 {
                     "a": "Is she cleaning her feet?",
-                    "b": "No, she isn't."
+                    "b": "No, she isn't cleaning her feet."
                 },
                 {
                     "a": "Are you playing tennis?",
                     "b": "No, I'm not."
                 },
                 {
-                    "a": "What are they doing?",
+                    "a": "What are they doing in the water?",
                     "b": "They're swimming."
                 },
                 {
@@ -1534,10 +1534,10 @@ TEACHING_CONTENT["PU1"] = {
                 },
                 {
                     "a": "Is she swimming?",
-                    "b": "Yes, she is."
+                    "b": "Yes, she's swimming."
                 },
                 {
-                    "a": "What are they doing?",
+                    "a": "Are they playing tennis or football?",
                     "b": "They're playing tennis."
                 }
             ]
@@ -1718,10 +1718,10 @@ TEACHING_CONTENT["PU1"] = {
             ],
             sentencePairs: [
                 { a: "Where are the armchairs?", b: "They're in the living room." },
-                { a: "Where's the sofa?", b: "It's between the armchairs." },
-                { a: "Where's the clock?", b: "It's behind the sofa." },
+                { a: "Where's the sofa?", b: "The sofa is between the armchairs." },
+                { a: "Where's the clock?", b: "The clock is behind the sofa." },
                 { a: "What's next to the phone?", b: "A painting." },
-                { a: "Where's the rug?", b: "It's on the floor, next to the door." },
+                { a: "Where's the rug?", b: "The rug is on the floor, next to the door." },
                 { a: "Is the sofa in front of the clock?", b: "Yes, it is." },
                 { a: "Are the armchairs in the living room?", b: "Yes, they are." },
                 { a: "Is the sofa behind the armchairs?", b: "No, it isn't. It's between them." },

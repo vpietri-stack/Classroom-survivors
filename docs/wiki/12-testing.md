@@ -367,3 +367,7 @@ The production notes release checks registered WebP images, manifest dimensions,
 `node test_pu3_u9_p110_browser.js` covers the PU3 p.110 catalog selection, detached assignment from p.107, 25 page-only Study selections, actual Study launch, PB/AB thumbnails, all 49 mobile hotspots and 32 playable bilingual clips, and desktop hit testing. `node scripts/serve-pu3-u9-p110-local.cjs 7620` starts the loopback-only review fixture (no production student access).
 
 `node test_pu2_u9_p107_browser.js` checks the local PU2 p.107 vocabulary preview, 25 random page-only selections, actual detached preview Study from PU2 U8 p104, catalog and textbook thumbnails, 64 mobile hotspots, 44 playable bilingual clips and desktop hit tests. The local loopback fixture is `node scripts/serve-pu2-u9-p107-local.cjs 7621`.
+
+## Study-content audit regression checks
+
+`test_content_audit_invariants.js` checks active Missing Word hints and exact ambiguous Sentence Match prompts. `test_audit_content.js` covers corrected content identities, legacy SR records and same-run replay, the three short board pools and the corrected M11 prompt through real Study/Game. `test_audit_translations.js --built` verifies active ordinary vocabulary/scramble glosses and parity of compiled groups. `test_audit_review_context.js` checks contextual gloss/media lookup, preview priority, and actual Study/Game recovery in local browser fixtures; set `BANBAN_REVIEW_LEGACY=1` to exercise legacy loading too. Keep these tests in full and content check groups. Fixtures must use synthetic accounts only.

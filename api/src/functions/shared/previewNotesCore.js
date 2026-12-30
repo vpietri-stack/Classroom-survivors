@@ -25,11 +25,21 @@
         ['unusual-towns', 'WB-94', 'WB p.94', 'Unusual towns（不寻常的小镇）'],
         ['informal-email', 'WB-95', 'WB p.95', 'An informal email: Bristol（非正式邮件：布里斯托尔）']
     ].map(([slug, page, label, title]) => ({
-        id: 'think1-u10-' + slug, book: 'Think1', unit: '10', page, version: 1, libraryOnly: true,
-        title: label + ' · ' + title, reader: 'think1_u10_reader.html?page=' + slug,
+        id: 'think1-u10-' + slug, book: 'Think1', unit: '10', page,
+        ...(slug === 'town-forum' ? {version:2, wordCount:28, exerciseCount:7} : {version:1, libraryOnly:true}),
+        title: label + ' · ' + title, reader: slug === 'town-forum' ? 'think1_u10_p96.html' : 'think1_u10_reader.html?page=' + slug,
         thumbs: [{ label, src: 'images/notes_thumbs/think1-u10-' + slug + '.webp' }]
     }));
     const catalog = [...phonicsNotes, ...think1Unit9Notes, ...think1Unit10Notes,
+        { id: 'think1-u10-p97', book: 'Think1', unit: '10', page: '97', version: 1,
+          listenOnly: true, startRegularStudy: true, regularStudyAssignedOnly: true, regularStudyPage: '96',
+          title: 'SB p.97 · Compound Nouns and Adverbs（复合名词与副词）',
+          reader: 'think1_u10_p97_notes.html', thumbs: [
+              {label:'SB p.97',src:'images/notes_thumbs/think1-u10-p97-sb-p97.webp'},
+              {label:'WB p.91',src:'images/notes_thumbs/think1-u10-p97-wb-p91.webp'},
+              {label:'WB p.92',src:'images/notes_thumbs/think1-u10-p97-wb-p92.webp'},
+              {label:'WB p.93',src:'images/notes_thumbs/think1-u10-p97-wb-p93.webp'}
+          ] },
         { id: 'think1-u10-p94', book: 'Think1', unit: '10', page: '94', version: 1, listenOnly: true,
           startRegularStudy: true, regularStudyAssignedOnly: true,
           title: 'SB pp.94–95 · Places in Town, Plans and Invitations (城镇、计划与邀请)',

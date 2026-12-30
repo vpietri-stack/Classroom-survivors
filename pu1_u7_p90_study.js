@@ -121,6 +121,8 @@ window.registerScannedArticleStudy = function (lesson, options) {
             if (Number.isFinite(options.gapFontScale) && options.gapFontScale > 0)
                 slot.style.fontSize = options.gapFontScale + "cqw";
 
+            if (typeof options.gapFontFamily === 'string') slot.style.fontFamily = options.gapFontFamily;
+
             Object.assign(slot.style, {
                 left: 100 * x / width + "%",
                 top: 100 * y / height + "%",

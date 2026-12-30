@@ -666,7 +666,7 @@ starts at reading size with horizontal scrolling on narrow screens and a fit
 control. Scan data and audio packs load on demand through `AssetCache` and the
 reader uses the existing library-only route without Study or completion.
 
-Think 1 Unit 10 follows the same library-only format for Student's Book pp.93, 96, 98–99 and Workbook pp.94–95. The reader uses the matching official tracks for the main readings, with separate narration for material not recorded in the books. These six entries do not gate student placement, launch Study, or update spaced repetition.
+Think 1 Unit 10 follows the same library-only format for Student's Book pp.93, 96, 98–99 and Workbook pp.94–95. The reader uses the matching official tracks for the main readings, with separate narration for material not recorded in the books. The five unchanged library-only entries do not gate placement, launch Study, or update spaced repetition. The p.96 town forum is now assignable; see the Unit 10 section.
 
 Think 1 Unit 9 p.84 is the assignable practice placement for the whole unit.
 It has 55 vocabulary entries, 27 scrambles, 16 sentence matches, 16 find-and-fix
@@ -791,7 +791,7 @@ The paired p. 72 assignment opens three clothing vocabulary posters and three gr
 
 ### Think 1 Unit 10: Out and About
 
-The dashboard selects the paired assignments 94-95 and 96-97 under keys 94 and 96. Regular Study and Game draw the assigned vocabulary, scrambles, matches, Missing Words and Find and Fix using normal spaced repetition; the six Unit 10 article previews stay library-only. Unit 10 has scoped Simplified Chinese hints and illustrations for vocabulary and sentence scrambles. Adjective-adverb pairs are single review items using the standard spaced hyphen.
+The dashboard selects the paired assignments 94-95 and 96-97 under keys 94 and 96. Regular Study and Game draw the assigned vocabulary, scrambles, matches, Missing Words and Find and Fix using normal spaced repetition; the remaining five Unit 10 article readers stay library-only; the town forum is an assignable article preview. Unit 10 has scoped Simplified Chinese hints and illustrations for vocabulary and sentence scrambles. Adjective-adverb pairs are single review items using the standard spaced hyphen.
 
 Think 1 pp. 94–95 also has a listen-only vocabulary/grammar preview with original Student’s Book thumbnails. Its Start Study button hands off to regular p. 94 Study for matching placements; students in other placements can browse it without changing their assignment. This does not put poster-only examples into Study or Game.
 
@@ -802,7 +802,7 @@ visual benchmark for new vocabulary and grammar previews in every course.
 Use full-page illustrations with expressive scenes, clear rounded type,
 English above contextual Simplified Chinese, and colour to show the rule.
 Do not substitute a grid of small generic pictures for a coherent illustration.
-Check the art and both languages at phone width before integrating the artwork.
+Check the art and both languages at phone width before integrating the artwork. Maintain one recognizable BanBan identity across course levels and article/grammar previews: consistent character designs, rounded navy English typography, smaller contextual Chinese, teal/orange rule and emphasis colors, coherent rich illustrations, predictable audio and Study actions. Use distinct character identities and age-appropriate roles; article vocabulary cards may be smaller but retain the same visual language.
 
 PU3 Unit 9 p. 109 adds an illustrated before/after/when preview with the
 original Pupil's Book and Activity Book page thumbnails. Start Study opens
@@ -852,3 +852,6 @@ A separately authored large bilingual tomato-plant diagram introduces six core p
 ## Study-content audit corrections (30 December 2026 candidate)
 
 Corrected confirmed ambiguous exercises, impossible Missing Word hints and missing Chinese glosses. All three-pair Sentence Match boards continue drawing from a single page; the three undersized pools now have additional vetted pairs. Identical displayed answers that are valid remain interchangeable. Corrected ordinary vocabulary/scramble and match strings have explicit SR aliases: existing historical keys are read using either identity, and fresh outcomes use the corrected canonical key without double-counting a resumed run. The scoped starter `bag` item remains distinct where the original wording is still active. Typed boards retain their authored IDs. Study and Game resolve the Chinese meaning and vocabulary media from the most recent eligible supplying lesson, not the student's current assignment; retained earlier review items therefore keep their proper meaning when a word is reused across units. Existing saved sessions and progress record formats are unchanged. The teacher history popup uses the same alias resolver. Generated lesson groups must be rebuilt after content or translation edits.
+
+### Think 1 Unit 10 pp.96–97 previews
+The original town forum reader is upgraded with illustrated bilingual article vocabulary, its official recorded sentence/phrase/word audio, and seven section-based gap-fill activities. The separately assignable p97 preview uses ten illustrated compound-noun/adverb posters (including WB p93 recap), with individual dictionary, teacher rule, and child-example audio. The p97 note identity is independent of the existing paired p96–97 Study bank via regularStudyPage 96. No vocabulary/typed board keys, placement, or previous SRS records are moved or duplicated.

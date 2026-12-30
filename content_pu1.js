@@ -1239,11 +1239,27 @@ TEACHING_CONTENT["PU1"] = {
         },
         "72": {
             vocab: ["zoo", "bear", "polar bear", "snake", "crocodile", "monkey", "tiger", "elephant", "lizard", "giraffe", "hippo", "zebra", "young", "big", "small"],
+            sentences: [
+                "There is a bear at the zoo.",
+                "There are two monkeys in the tree.",
+                "A giraffe has got a long neck.",
+                "A snake hasn't got any legs.",
+                "A zebra is black and white."
+            ],
+            sentencePairs: [
+                { a: "Are the tigers orange and black?", b: "Yes, they are." },
+                { a: "Which animal has a long neck?", b: "A giraffe." },
+                { a: "Which animal is a big white bear?", b: "A polar bear." }
+            ]
+        },
+        "73": {
+            vocab: ["let's", "let's draw", "let's read", "let's play", "let's colour", "good idea"],
             sentences: ["Let's play a game.", "Let's colour the elephants grey.", "Let's look at the zebras.", "That's a good idea.", "OK."],
             sentencePairs: [
                 { a: "Let's play a game.", b: "OK, let's play on the computer" },
                 { a: "Let's look at the zebras.", b: "Good idea, they're my favourite animals." },
-                { a: "Are the tigers orange and black?", b: "Yes, they are." }
+                { a: "Let's draw a picture.", b: "OK, let's draw a cat." },
+                { a: "Let's read a book.", b: "OK, let's read this story." }
             ]
         },
         "74": {
@@ -1860,7 +1876,7 @@ AVAILABLE_CONTENT["PU1"] = {
     "3": [31, 32, 33, 34, 35, 36, 37, 43],
     "4": [45, 47, 48, 54],
     "5": [57, 59, 61, 63, 64, 66],
-    "6": [69, 71, 72, 74, 78, 81],
+    "6": [69, 71, 72, 73, 74, 78, 81],
     "7": [83, 85, 87, 88, 90, 91, 92],
     "8": [95, 97, 98, 100],
     "9": [107, 108, 110, 111]

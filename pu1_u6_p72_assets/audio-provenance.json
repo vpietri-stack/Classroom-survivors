@@ -1,0 +1,371 @@
+{
+  "p72-title-1": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622538-CwcO4gZmj2dNU8Tf2Onb",
+    "speaker": "clone",
+    "text": "Let’s look at the animals in the zoo.",
+    "sourceClip": "p72-title-retry1",
+    "sha256": "166cead230d674ad5dd4e31bc4e1d1d10fc40c302e9562e2b42dd6823324fae1",
+    "asr": "Let's look at the animals in the zoo."
+  },
+  "p72-title-2": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622538-CwcO4gZmj2dNU8Tf2Onb",
+    "speaker": "clone",
+    "text": "Let’s look at the animals in the zoo.",
+    "sourceClip": "p72-title-retry1",
+    "sha256": "166cead230d674ad5dd4e31bc4e1d1d10fc40c302e9562e2b42dd6823324fae1",
+    "asr": "Let's look at the animals in the zoo."
+  },
+  "p72-title-3": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622538-CwcO4gZmj2dNU8Tf2Onb",
+    "speaker": "clone",
+    "text": "Let’s look at the animals in the zoo.",
+    "sourceClip": "p72-title-retry1",
+    "sha256": "166cead230d674ad5dd4e31bc4e1d1d10fc40c302e9562e2b42dd6823324fae1",
+    "asr": "Let's look at the animals in the zoo."
+  },
+  "p72-word-zoo": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "zoo",
+    "sourceClip": "p72-word-zoo",
+    "sha256": "ac8cfaad68b2e69661a15cc44db24ed28435adb9d6a736d6e01e798c91a99de3",
+    "asr": "Zoo!"
+  },
+  "p72-sentence-zoo": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622304-XwGA0NVQGNiYnC0h0v1b",
+    "speaker": "Tom",
+    "text": "There is a zoo in our town.",
+    "sourceClip": "p72-sentence-zoo",
+    "sha256": "db10a42195f03f7809545615e59eb32dfbd0cc5325697e8336d4819bbd24ffa1",
+    "asr": "There is a zoo in our town."
+  },
+  "p72-word-bear": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "bear",
+    "sourceClip": "p72-word-bear",
+    "sha256": "10fbf9c7cd53aaea497456126e344c02cbbec232d79968d41280e944ce97d24b",
+    "asr": "there",
+    "secondaryCheck": "small model verified exact transcript"
+  },
+  "p72-sentence-bear": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622316-7g0qXdoDoztltSpJJ8Cx",
+    "speaker": "Mia",
+    "text": "There is a big brown bear.",
+    "sourceClip": "p72-sentence-bear",
+    "sha256": "a521a8991fee87e31ee7732186f1319804a6b3be39979be6cd86c91389eb8a5c",
+    "asr": "There is a big brown bear."
+  },
+  "p72-word-polar-bear": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "polar bear",
+    "sourceClip": "p72-word-polar-bear",
+    "sha256": "31a49cc3309aab2d80c6edbae61aebafa50b9549457db5f4adad1f43909a88b5",
+    "asr": "polar bear"
+  },
+  "p72-sentence-polar-bear": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622329-a8uaxztfnNg0FE1aJu5D",
+    "speaker": "Tom",
+    "text": "Polar bears are white.",
+    "sourceClip": "p72-sentence-polar-bear",
+    "sha256": "b964a37f208b750174a758f676f115055aaafa738427f990e3cdb309918bf7ea",
+    "asr": "Polar bears are white."
+  },
+  "p72-word-tiger": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "tiger",
+    "sourceClip": "p72-word-tiger",
+    "sha256": "c38104e0d48f7177a46de266fca48c0069f15480feee907cee3329b972789216",
+    "asr": "Tiger"
+  },
+  "p72-sentence-tiger": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622332-cRNYw0ewSMNZxNeB8vLK",
+    "speaker": "Mia",
+    "text": "Tigers are orange and black.",
+    "sourceClip": "p72-sentence-tiger",
+    "sha256": "53bb961971201679e51c249a2d3234a044c54f2fd3e27cc0c077d2355a3208f1",
+    "asr": "Tigers are orange and black."
+  },
+  "p72-word-giraffe": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "giraffe",
+    "sourceClip": "p72-word-giraffe",
+    "sha256": "e3e9932b93786a236152cf3139d5af3bd443dd7d6e58950bbe1d0fa12a00ea4e",
+    "asr": "Giraffe"
+  },
+  "p72-sentence-giraffe": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622542-fOJbcblY7WiblVi3XWKC",
+    "speaker": "Mia",
+    "text": "A giraffe has got a long neck.",
+    "sourceClip": "p72-giraffe-retry2",
+    "sha256": "b25f5fbd648ab87c01d877c30d11797adf38eced1cbc16dbf9324d4bbd5bf4cd",
+    "asr": "A giraffe has got a long neck."
+  },
+  "p72-word-elephant": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "elephant",
+    "sourceClip": "p72-word-elephant",
+    "sha256": "23476951b787515547710b0f952b002e2b015b3cf1456ef87729a1dbd6987ada",
+    "asr": "elephant"
+  },
+  "p72-sentence-elephant": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622336-5dTkRUeBAtgOAuCzpsJf",
+    "speaker": "Mia",
+    "text": "An elephant has got big ears.",
+    "sourceClip": "p72-sentence-elephant",
+    "sha256": "cc1cd32c7c505f3cf5d9f2fdf78db87bc05430ec72938ce3d4ac42b7c68e0f34",
+    "asr": "An elephant has got big ears."
+  },
+  "p72-word-hippo": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "hippo",
+    "sourceClip": "p72-word-hippo",
+    "sha256": "b11f744f0d0d1a20153c9b498c34bf55e0376ac0acdd5350afd96b4c93a7f5bf",
+    "asr": "Hippo"
+  },
+  "p72-sentence-hippo": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622337-Jcj4up56pYhCM8eaBHTn",
+    "speaker": "Tom",
+    "text": "Two hippos are in the water.",
+    "sourceClip": "p72-sentence-hippo",
+    "sha256": "7dde91cf48602d38da9a8ab5922092f01bdd2e284ceeec55f867222f571baa60",
+    "asr": "Two hippos are in the water."
+  },
+  "p72-word-zebra": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "zebra",
+    "sourceClip": "p72-word-zebra",
+    "sha256": "5e4bbb8a38fe5df17e43a1f202392f4f5da02f9e7d3550b9a0291dda769ad265",
+    "asr": "Zebra"
+  },
+  "p72-sentence-zebra": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622339-Vd9uCUSlw7P1Oez6XjmY",
+    "speaker": "Mia",
+    "text": "Zebras are black and white.",
+    "sourceClip": "p72-sentence-zebra",
+    "sha256": "3b990a65ce000053bff9467bfc1f934acb9f3fc29d432f23025e6a7b47df1b3b",
+    "asr": "Zebra's are black and white."
+  },
+  "p72-word-monkey": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "monkey",
+    "sourceClip": "p72-word-monkey",
+    "sha256": "a2590b1250cbeffb64772be5ded04d98a809ef43c03dc8ab6c914e22a5523299",
+    "asr": "monkey"
+  },
+  "p72-sentence-monkey": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622340-zMQlGPCTYhGKDSnAAp8r",
+    "speaker": "Tom",
+    "text": "There are two monkeys in the tree.",
+    "sourceClip": "p72-sentence-monkey",
+    "sha256": "542edff0510f944f6b630c5039db9bd0926da9259addecd3c993f39f3ed2ff16",
+    "asr": "There are two monkeys in the tree."
+  },
+  "p72-word-crocodile": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "crocodile",
+    "sourceClip": "p72-word-crocodile",
+    "sha256": "610a5485d6d56b1835d04b6b39a155f804bef25284c612676985526b238c4531",
+    "asr": "Crocodile"
+  },
+  "p72-sentence-crocodile": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622341-GCF8HcSCEoEwVc1xZNev",
+    "speaker": "Mia",
+    "text": "The crocodile is in the water.",
+    "sourceClip": "p72-sentence-crocodile",
+    "sha256": "e025b9fac302598839aa58e58ecc124cb6349970c07bcb13ddaf7e34bba6da48",
+    "asr": "The crocodile is in the water."
+  },
+  "p72-word-snake": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "snake",
+    "sourceClip": "p72-word-snake",
+    "sha256": "e487588d46929a6f0c483fa3355618db7d705bf5928c7bc1f7cc3dde6db2309f",
+    "asr": "Snake"
+  },
+  "p72-sentence-snake": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622342-rbtebdgWby1KEmRcUeX3",
+    "speaker": "Tom",
+    "text": "A snake hasn't got any legs.",
+    "sourceClip": "p72-sentence-snake",
+    "sha256": "4f679d95e7c616c8b79f9f701e52b5bb26764f95f663b0924a9939fc6f9ad218",
+    "asr": "A snake hasn't got any legs."
+  },
+  "p72-word-lizard": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "lizard",
+    "sourceClip": "p72-word-lizard",
+    "sha256": "78f609b098d442dc0db12fed6c68e36c842f11780153b57282567a9450f80431",
+    "asr": "Lizard"
+  },
+  "p72-sentence-lizard": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622344-kfkbe3ZnnLWWm0dtasQQ",
+    "speaker": "Mia",
+    "text": "There is a small lizard.",
+    "sourceClip": "p72-sentence-lizard",
+    "sha256": "6c121c29bcda298e180930f8e4a05c8d79e3ed72fc1a1ba3248d6bdc781a07ea",
+    "asr": "There is a small lizard."
+  },
+  "p72-title-4": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622536-QRnIF7O77hieC7e7zOys",
+    "speaker": "clone",
+    "text": "What can we see at the zoo?",
+    "sourceClip": "p72-title4-retry1",
+    "sha256": "993d4c81ce32357545fcb68fdaed68333ae6d4a1153ca2ce5f6809503a926abc",
+    "asr": "What can we see at the zoo?"
+  },
+  "p72-word-big": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "big",
+    "sourceClip": "p72-word-big",
+    "sha256": "2a4a7ef31632048aefb7c3ec544a73bdf116a839422a8516f5f50a6344ca3787",
+    "asr": "big"
+  },
+  "p72-word-small": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "small",
+    "sourceClip": "p72-word-small",
+    "sha256": "2b2374cd0cdab8c5e6a9171b752bc1d9d89209826566731d6b61a9d171e7c244",
+    "asr": "Small."
+  },
+  "p72-word-young": {
+    "source": "Youdao British English (type 1)",
+    "speaker": "dict",
+    "text": "young",
+    "sourceClip": "p72-word-young",
+    "sha256": "65560ad77acb628698aabdf7e22ff87e45b6778d485fa77f088dd32c992d520a",
+    "asr": "Young"
+  },
+  "p72-dialogue-1": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622348-fQpHavJvPpnIlGKsCX0R",
+    "speaker": "Tom",
+    "text": "Is there a giraffe?",
+    "sourceClip": "p72-dialogue-1",
+    "sha256": "b5c5e679ce9ef6d70e95c5f39722cc1a0ba58de92470de8f69c74813c5c7cb7c",
+    "asr": "Is there a giraffe?"
+  },
+  "p72-dialogue-2": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622348-JdRq89yUl9yavSwPuDc9",
+    "speaker": "Mia",
+    "text": "Yes, there is.",
+    "sourceClip": "p72-dialogue-2",
+    "sha256": "0e04ded851d309bb4b8a5bd3f2edd2357f465586cb0ed9138bcd651e3cda25ab",
+    "asr": "Yes, there is!"
+  },
+  "p72-dialogue-3": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Mia",
+    "voice_id": "e68b8afb0d4d43d99ddf52bf5e44f054",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622349-4tXNIr27mBN7T8C29Q3T",
+    "speaker": "Mia",
+    "text": "Are there any zebras?",
+    "sourceClip": "p72-dialogue-3",
+    "sha256": "5d9b979e9a5e83f495856e1ae13fcc112d053735029ef939d262d678eb9fe887",
+    "asr": "Other than easy brush",
+    "secondaryCheck": "small model verified exact transcript"
+  },
+  "p72-dialogue-4": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "Tom",
+    "voice_id": "73aa9245cccb43fe9f1e533657cb2150",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622350-ale3LISPxgvN36RhRp0g",
+    "speaker": "Tom",
+    "text": "Yes, there are. There are two zebras.",
+    "sourceClip": "p72-dialogue-4",
+    "sha256": "c9bd9ff4ec36f45683e8b92e6b98f13c4fa556d7e17bc33833c2a09e9798a1f0",
+    "asr": "Yes, there are. There are two zebras."
+  },
+  "p72-rule": {
+    "source": "OpenRouter Fish Audio Free",
+    "voice": "saved user clone",
+    "model": "fish-audio/s2.1-pro-free:free",
+    "generation_id": "gen-tts-1798622377-u0kwncGPIS1TRz781Wz7",
+    "speaker": "clone",
+    "text": "Use is for one thing. Use are for more than one thing.",
+    "sourceClip": "p72-rule",
+    "sha256": "3d91ff2a2dc6f23df2cf7e7d4a5927a32ac0a5b98902d1dda992d119c2b29359",
+    "asr": "Use is for one thing. Use are for more than one thing."
+  }
+}

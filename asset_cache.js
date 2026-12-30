@@ -570,6 +570,15 @@
       ? 'images/vocab/pu3-u6-school-break.svg' : '';
   }
   function audioPath(text, book, unit) {
+    if (book === 'PU1' && String(unit) === '6') {
+      const letsAudio = {
+        "let's": "lets", "let's draw": "lets-draw", "let's read": "lets-read",
+        "let's play": "lets-play", "let's colour": "lets-colour", "good idea": "good-idea"
+      };
+      if (Object.prototype.hasOwnProperty.call(letsAudio, text)) {
+        return 'pu1_u6_p73_assets/audio/p73-vocab-' + letsAudio[text] + '.mp3';
+      }
+    }
     if (book === 'PU2' && String(unit) === '6') {
       const weatherAudio = {
         'weather': 'weather-study', 'weather report': 'weather-report', 'weather map': 'weather-map',

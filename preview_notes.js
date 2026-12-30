@@ -751,9 +751,11 @@
         const article = window.ArticleStudy?.get(context?.id);
         if (article) {
             if (!student || context.owner !== student.id || !state.active
-                || state.parks?.set !== article.setCount - 1 || state.currentSentenceIndex !== article.exerciseCount) return null;
+                || !state.parks || state.currentSentenceIndex !== article.exerciseCount) return null;
+            const gapOnly = article.context?.book === 'Think1';
+            if (gapOnly ? state.parks.gapOnly !== true : state.parks.set !== article.setCount - 1) return null;
             const { owner, ...marker } = context;
-            return { ...marker, wordCount: article.words.length, exerciseCount: article.exerciseCount };
+            return { ...marker, wordCount: gapOnly ? 0 : article.words.length, exerciseCount: article.exerciseCount };
         }
         const note=core.find(context?.id);
         if (!context || !student || context.owner !== student.id || !state.active || !state.words.length || !state.nonSpellingExercises?.length || state.currentNonSpellingIndex !== state.nonSpellingExercises.length) return null;

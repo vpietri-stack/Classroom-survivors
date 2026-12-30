@@ -384,36 +384,7 @@
             $('wordGroups').append(group);
         }
     }
-    function renderSections(lesson) {
-        const lookup=new Map(lesson.cues.map(c=>[c.id,c]));
-        for(const section of lessonData.sections) {
-            const box=document.createElement('article');box.className='forum-section';box.dataset.section=section.key;
-            const heading=document.createElement('h3');heading.textContent=section.title+' · ';
-            const zh=document.createElement('small');zh.textContent=section.zh;heading.append(zh);
-            const figure=document.createElement('figure');figure.className='forum-scan';
-            appendImage(figure,lessonData.assets+section.image,section.title,section.dimensions);
-            const overlay=document.createElement('div');overlay.className='forum-hotspots';figure.append(overlay);
-            const lines=document.createElement('div');lines.className='forum-lines';lines.lang='en';
-            const [cropX,cropY]=section.crop;const [width,height]=section.dimensions;
-            for(const id of section.cueIds) {
-                const cue=lookup.get(id); const buttons=[];
-                for(const [index,[x,y,w,h]] of cue.rects.entries()) {
-                    const left=Math.max(0,x*lesson.width-cropX), top=Math.max(0,y*lesson.height-cropY);
-                    const right=Math.min(width,(x+w)*lesson.width-cropX), bottom=Math.min(height,(y+h)*lesson.height-cropY);
-                    const b=makeButton('', 'hotspot',()=>selectCue(cue,b));
-                    b.dataset.sentence=cue.id;b.setAttribute('aria-label',cue.en);b.setAttribute('aria-pressed','false');
-                    Object.assign(b.style,{left:left/width*100+'%',top:top/height*100+'%',width:(right-left)/width*100+'%',height:(bottom-top)/height*100+'%'});
-                    if(index){b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
-                    overlay.append(b);buttons.push(b);
-                }
-                const line=makeButton(cue.en, 'forum-line'+(/^[A-Z][a-z]+, \d+$/.test(cue.en)?' forum-name':''),()=>selectCue(cue,line));
-                line.dataset.sentence=cue.id;line.setAttribute('aria-pressed','false');
-                lines.append(line);buttons.push(line);
-                regions.set(cue,(regions.get(cue)||[]).concat(buttons));
-            }
-            box.append(heading,figure,lines);$('sectionRows').append(box);
-        }
-    }
+
     const start=$('reader-study-start');
     if(!embedded) {start.textContent='在半伴中开始练习';start.disabled=true;}
     else {
@@ -427,7 +398,6 @@
         if (!pages.has(slug)) throw new Error('Unknown reader page');
         const lesson = await (await read(slug + '.json')).json();
         renderCards();
-        renderSections(lesson);
         document.title = 'Think 1 · ' + lesson.title;
         const image = $('pageImage');
         image.alt = lesson.book + ' · ' + lesson.title;
@@ -440,6 +410,7 @@
         $('scanStatus').hidden = true;
         scan.hidden = false;
         $('fit').hidden = false;
+        if (viewport.clientWidth >= 740) zoom(true);
         if (lesson.startX && scan.clientWidth > $('scanWrap').clientWidth) {
             $('scanWrap').scrollLeft = lesson.startX / lesson.width * scan.clientWidth - 16;
         }

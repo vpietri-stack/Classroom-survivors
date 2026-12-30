@@ -423,7 +423,6 @@ function checkNotesImages() {
                 const lesson=context.window.Think1TownForumLesson;
                 assert.equal(lesson.words.length,28);assert.equal(lesson.studySections.length,7);
                 const images=new Set(lesson.words.map(word=>word.image));
-                for(const section of lesson.sections) images.add(lesson.assets+section.image);
                 for (const word of lesson.words) {
                     assert.ok(fs.statSync(path.join(root,word.audio)).size>500,word.text);
                 }

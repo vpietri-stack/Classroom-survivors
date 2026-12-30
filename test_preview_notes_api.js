@@ -94,5 +94,14 @@ async function save(events,extra={}) {
       stored.sessionCount===before+1 && response.jsonBody.sessionCount===stored.sessionCount,
       'the concurrent winner is counted once');
   ok(response.jsonBody.srApplied===false, 'ETag retry must report the committed attempt, not the rejected write');
+  const forumMarker={id:'think1-u10-town-forum',book:'Think1',unit:'10',page:'96',version:2,wordCount:0,exerciseCount:7};
+  const forum={...event,eventId:'think1-forum-gap-only',data:{...event.data,previewNote:forumMarker}};
+  await save([{...forum,eventId:'think1-forum-incomplete',data:{...forum.data,previewNote:{...forumMarker,exerciseCount:6}}}]);
+  ok(!stored.previewNotes[forumMarker.id],'incomplete Think 1 gap-fill does not complete article');
+  response=await save([forum]);
+  ok(response.status===200 && stored.previewNotes[forumMarker.id]?.version===2,'Think 1 seven gap fills accept zero word recognition count');
+  const forumCount=stored.sessionCount;
+  await save([forum]);
+  ok(stored.sessionCount===forumCount,'Think 1 gap-only session retry cannot double-count');
   console.log(checks+' preview-note API checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

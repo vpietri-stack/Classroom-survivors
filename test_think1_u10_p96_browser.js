@@ -19,7 +19,7 @@ fs.mkdirSync(qa,{recursive:true});
   const inspect=e=>page.evaluate(e=>document.querySelector('#preview-notes-overlay iframe').contentWindow.eval(e),e);
   const lesson=await inspect('Think1TownForumLesson'), manifest=JSON.parse(fs.readFileSync('think1_u10_reader_assets/town-forum.json','utf8'));
   assert.equal(lesson.words.length,28);assert.equal(lesson.studySections.length,7);
-  assert.equal(await f.locator('.forum-card').count(),28);assert.equal(await f.locator('.forum-section').count(),7);
+  assert.equal(await f.locator('.forum-card').count(),28);assert.equal(await f.locator('.forum-section').count(),0);assert.equal(await f.locator('#scan').count(),1);
   await inspect('Promise.all(Array.from(document.querySelectorAll("main img"),async img=>{img.loading="eager";await img.decode();}))');
   assert.ok(await inspect('Array.from(document.querySelectorAll(".forum-card img")).every(img=>img.complete&&img.naturalWidth===320&&img.naturalHeight===320&&img.clientWidth>0&&Math.abs(img.clientWidth-img.clientHeight)<2)'));
   await f.locator('.forum-word-group').first().screenshot({path:path.join(qa,'cards-mobile.png')});
@@ -33,44 +33,35 @@ fs.mkdirSync(qa,{recursive:true});
    await f.locator('#closePlayer').tap();
   }
   console.log('PASS all 28 square illustrated vocabulary cards and English playback at phone width');
-  for(const s of lesson.sections){
-   for(const id of s.cueIds){
-    const c=manifest.cues.find(c=>c.id===id),loc=f.locator('.forum-line[data-sentence='+JSON.stringify(id)+']');
+  // One original forum, every original sentence cue still independently playable.
+  await f.locator('#scan').waitFor({state:'visible'});
+  await f.locator('#fit').tap();
+  for(const c of manifest.cues){
+    const loc=f.locator('#hotspots .hotspot').filter({hasText:''}).and(f.locator('[aria-label='+JSON.stringify(c.en)+']')).first();
     await loc.tap();
     assert.equal(normal(await f.locator('#nowPlaying').textContent()),normal(c.en));
     await awaitAudio();
     await f.locator('#closePlayer').tap();
-   }
   }
-  // Original scan and one cut phrase from the unmodified official audio pack.
-  await f.locator('#originalReader summary').tap();
-  await f.locator('#fit').tap();
-  await f.locator('#hotspots .hotspot').first().tap();
-  await awaitAudio();
-  await f.locator('#closePlayer').tap();
-  console.log('PASS all original sentence cues and original interactive page');
+  console.log('PASS one original interactive forum and all sentence cues; no duplicate reader');
   const provenance=JSON.parse(fs.readFileSync('think1_u10_p96_assets/audio-provenance.json','utf8'));
   assert.equal(provenance.length,35);
   for(const item of provenance)assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join('think1_u10_p96_assets',item.file))).digest('hex'),item.sha256,item.file);
   await page.setViewportSize({width:1280,height:900});
   await f.locator('.forum-word-group').first().screenshot({path:path.join(qa,'cards-desktop.png')});
-  await f.locator('.forum-section').first().screenshot({path:path.join(qa,'article-desktop.png')});
+  await f.locator('#scan').screenshot({path:path.join(qa,'article-desktop.png')});
   await page.setViewportSize({width:390,height:844});
   const before=await page.evaluate(()=>JSON.stringify(authActiveUser.srState));
   await f.locator('#reader-study-start').tap();
   await page.waitForFunction(()=>STUDY_STATE.active&&STUDY_STATE.parks);
   assert.equal(await page.evaluate(()=>ArticleStudy.active(STUDY_STATE).id),'think1-u10-town-forum');
   assert.equal(await page.evaluate(()=>ArticleStudy.active(STUDY_STATE).words.length),28);
-  const seen=new Set();
-  for(let i=0;i<28;i++){
-   await page.waitForFunction(()=>!STUDY_STATE.isTransitioning);
-   const target=await page.evaluate(()=>currentTTSWord);
-   assert.ok(lesson.words.some(w=>w.text===target));assert.ok(!seen.has(target),target);seen.add(target);
-   await page.locator('#roundA-container').getByRole('button',{name:target,exact:true}).tap();
-   if(i<27)await page.waitForFunction(prev=>!STUDY_STATE.isTransitioning&&currentTTSWord!==prev,target);
-  }
-  assert.equal(seen.size,28);
-  console.log('PASS 28 recognition prompts through actual ArticleStudy');
+  assert.equal(await page.evaluate(()=>STUDY_STATE.round),'E');
+  assert.equal(await page.evaluate(()=>STUDY_STATE.parks.gapOnly),true);
+  assert.equal(await page.locator('#study-progress-indicator > div').count(),7);
+  assert.equal(await page.locator('#roundA-container').count(),0);
+  assert.equal(await page.evaluate(()=>PreviewNotes.completeStudy()),null);
+  console.log('PASS Think 1 starts directly on gap-fill with seven progress stages');
   for(const [i,b] of lesson.studySections.entries()){
    await page.waitForFunction(n=>STUDY_STATE.currentSentenceIndex===n&&!!document.querySelector('.parks-cloze'),i);
    const scan=page.locator('.good-friend-cloze-page img');await scan.evaluate(img=>img.decode());
@@ -94,6 +85,7 @@ fs.mkdirSync(qa,{recursive:true});
   await page.waitForFunction(()=>document.querySelector('#study-title').textContent.includes('Session Complete'));
   const after=await page.evaluate(()=>({sr:JSON.stringify(authActiveUser.srState),page:authActiveUser.page,notes:authActiveUser.previewNotes,count:authActiveUser.sessionCount}));
   assert.equal(after.sr,before);assert.equal(after.page,'94');assert.equal(after.notes['think1-u10-town-forum'].version,2);
+  assert.equal(await page.evaluate(()=>PreviewNotes.completeStudy().wordCount),0);
   assert.deepEqual(errors,[]);
   console.log('PASS seven original section gap fills, correct completion, no regular placement/SR changes');
  }finally{await browser.close();}

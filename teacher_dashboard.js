@@ -10,6 +10,7 @@ let currentStudent = null;   // Currently selected student for detail view
 let sortState = { column: 'name', direction: 'asc' };
 let exerciseSortState = { column: 'timestamp', direction: 'desc' };
 let isBM = false;            // Flag for Branch Manager role
+let verifiedStaffProfile = null;
 let dashboardRefreshPromise = null;
 let dashboardDataRevision = '';
 let studentDetailSequence = 0;
@@ -35,6 +36,8 @@ async function checkTeacherAuth() {
         return;
     }
     if (data.token) acceptSession(data);
+    verifiedStaffProfile = data;
+    setupRememberAdmin();
     isBM = data.role === 'BM';
     if (data.role === 'admin') window.BanBanReportInbox?.enable();
     document.getElementById('teacherNameDisplay').innerText = data.fullName || data.login || data.role;
@@ -988,7 +991,32 @@ function startTestMode() {
 
 // ----- LOGOUT -----
 
-function logoutTeacher() {
+function setupRememberAdmin() {
+    const btn = document.getElementById('rememberAdminBtn');
+    const back = document.getElementById('switchAdminProfileBtn');
+    if (!btn || !back || verifiedStaffProfile?.role !== 'admin' || !verifiedStaffProfile.token) return;
+    const sync = () => {
+        const remembered = getRememberedAdmin()?.id === verifiedStaffProfile.id;
+        btn.hidden = false;
+        btn.textContent = remembered ? 'Forget this browser' : 'Remember this private browser';
+        back.hidden = !remembered;
+    };
+    btn.onclick = () => {
+        const remembered = getRememberedAdmin()?.id === verifiedStaffProfile.id;
+        const ok = remembered ? forgetAdminSession(verifiedStaffProfile.id) : rememberAdminSession(verifiedStaffProfile);
+        if (!ok) alert('Could not change remembered sign-in in this browser.');
+        sync();
+    };
+    window.addEventListener('storage',event => {
+        if (event.key === rememberedAdminKey() || event.key === null) sync();
+    });
+    sync();
+}
+
+function logoutTeacher(forget = false) {
+    if (forget && verifiedStaffProfile?.role === 'admin' && !forgetAdminSession(verifiedStaffProfile.id)) {
+        alert('Could not remove the remembered sign-in. Clear this site’s browser data to forget it.');
+    }
     setSessionToken(null);
     try { localStorage.removeItem('activeUserId'); } catch (_) {}
     // Go back to profile selection on main app

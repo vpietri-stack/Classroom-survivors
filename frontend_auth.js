@@ -21,6 +21,39 @@ window.BanBanFeedback?.version(APP_VERSION);
 // shared profile list holds no new passwords. A remembered student session
 // can only refresh its own ID. Staff tokens follow just the dashboard tab.
 const STAFF_SESSION = 'csStaffSession_v1';
+// Explicitly opted-in admin shortcut only on a private browser. Never store
+// passwords, never use this token as the active session implicitly, and keep
+// remembered staff separate from the children's profile cache.
+function rememberedAdminKey() {
+    const scope = location.pathname.replace(/(?:index|teacher_dashboard)\.html$/i,'').replace(/\/+$/,'');
+    return 'csRememberedAdmin_v1:' + scope;
+}
+function getRememberedAdmin() {
+    try {
+        const r = JSON.parse(localStorage.getItem(rememberedAdminKey()) || 'null');
+        return r && r.role === 'admin' && typeof r.id === 'string' && r.id &&
+            typeof r.token === 'string' && r.token ? r : null;
+    } catch (_) { return null; }
+}
+function rememberAdminSession(data) {
+    if (data?.role !== 'admin' || !data.id || !data.token || data.needsPasswordChange) return false;
+    try {
+        localStorage.setItem(rememberedAdminKey(),JSON.stringify({
+            id:data.id, login:data.login || '', name:data.fullName || data.name || data.login || 'Admin',
+            role:'admin', token:data.token
+        }));
+        return true;
+    } catch (_) { return false; }
+}
+function forgetAdminSession(id, expectedToken) {
+    try {
+        const current=getRememberedAdmin();
+        if (current && current.id === id && (expectedToken === undefined || current.token === expectedToken)) {
+            localStorage.removeItem(rememberedAdminKey());
+        }
+        return true;
+    } catch (_) { return false; }
+}
 function studentSessionKey(id) {
     const scope = location.pathname.replace(/index\.html$/i,'').replace(/\/+$/,'');
     return 'csStudentSession_v1:' + scope + ':' + encodeURIComponent(id);
@@ -1609,10 +1642,17 @@ async function startVersionWatchdog() {
 // The profile picker is a convenience. An unavailable or damaged list must
 // leave password sign-in usable without deleting anyone's saved queue.
 function savedProfileChoices() {
+    let profiles = [];
     try {
-        const profiles = JSON.parse(localStorage.getItem('savedUsers') || '[]');
-        return Array.isArray(profiles) ? profiles.filter(user => user && user.id) : [];
-    } catch { return []; }
+        const stored = JSON.parse(localStorage.getItem('savedUsers') || '[]');
+        if (Array.isArray(stored)) profiles = stored.filter(user => user && user.id);
+    } catch {}
+    const admin = getRememberedAdmin();
+    if (admin) {
+        profiles = profiles.filter(user => user.id !== admin.id);
+        profiles.unshift({id:admin.id,login:admin.login,name:admin.name,role:'admin',rememberedAdmin:true,avatar:'🛡️'});
+    }
+    return profiles;
 }
 
 function initAuth() {
@@ -1687,7 +1727,12 @@ function showProfileSelection(users) {
     container.innerHTML = '';
     
     users.forEach(user => {
-        const btn = document.createElement('div');
+        const btn = document.createElement(user.rememberedAdmin ? 'button' : 'div');
+        if (user.rememberedAdmin) {
+            btn.type = 'button';
+            btn.dataset.rememberedAdmin = 'true';
+            btn.setAttribute('aria-label', 'Sign in as admin: ' + user.name);
+        }
         btn.className = 'profile-btn flex flex-col items-center gap-2 cursor-pointer transform hover:scale-110 transition-transform';
         btn.onclick = () => loginWithProfile(user, btn);
         
@@ -1701,13 +1746,38 @@ function showProfileSelection(users) {
         
         btn.appendChild(img);
         btn.appendChild(name);
-        container.appendChild(btn);
+        if (user.rememberedAdmin) {
+            const group = document.createElement('div');
+            group.className = 'flex flex-col items-center';
+            const badge = document.createElement('small');
+            badge.textContent = 'Admin / 管理员';
+            badge.className = 'text-gray-400';
+            btn.appendChild(badge);
+            const forget = document.createElement('button');
+            forget.type = 'button';
+            forget.textContent = 'Forget / 忘记';
+            forget.className = 'text-sm text-gray-400 hover:text-white underline mt-2';
+            forget.dataset.forgetAdmin = 'true';
+            forget.onclick = () => {
+                if (window.authLoading) return;
+                if (!forgetAdminSession(user.id)) {
+                    alert('Could not remove the saved sign-in. Clear this site’s browser data to forget it.');
+                    return;
+                }
+                const remaining = savedProfileChoices();
+                if (remaining.length) showProfileSelection(remaining);
+                else showLoginScreen(true);
+            };
+            group.appendChild(btn);
+            group.appendChild(forget);
+            container.appendChild(group);
+        } else container.appendChild(btn);
     });
     
     // Add "添加新用户" button
     const addBtn = document.createElement('div');
     addBtn.className = 'profile-btn flex flex-col items-center gap-2 cursor-pointer transform hover:scale-110 transition-transform';
-    addBtn.onclick = () => showLoginScreen(false);
+    addBtn.onclick = () => { if (!window.authLoading) showLoginScreen(false); };
     
     const addImg = document.createElement('div');
     addImg.className = 'w-24 h-24 sm:w-32 sm:h-32 rounded-md border-4 border-gray-600 flex items-center justify-center text-5xl text-gray-500 hover:text-white hover:border-white bg-transparent transition-all shadow-lg';
@@ -1733,7 +1803,65 @@ async function readStudentLoginResponse(response) {
     }
 }
 
+async function loginWithRememberedAdmin(user, clickedBtn) {
+    if (window.authLoading) return;
+    const saved = getRememberedAdmin();
+    if (!saved || saved.id !== user.id) {
+        showLoginScreen(!savedProfileChoices().length);
+        document.getElementById('login-username').value = user.login || '';
+        return;
+    }
+    window.authLoading = true;
+    clickedBtn.disabled = true;
+    clickedBtn.setAttribute('aria-busy','true');
+    const label = clickedBtn.querySelector('span');
+    const oldLabel = label?.textContent;
+    if (label) label.textContent = 'Signing in…';
+    const openPassword = () => {
+        showLoginScreen(!savedProfileChoices().length);
+        document.getElementById('login-username').value = user.login || '';
+        const error = document.getElementById('login-error');
+        error.textContent = '管理员登录已过期，请重新登录。 / Admin sign-in expired. Please sign in again.';
+        error.classList.remove('hidden');
+    };
+    try {
+        // Only the server can confirm the selected account and live admin role.
+        const response = await apiFetch(API_BASE+'/login',{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({id:saved.id,resume:true})
+        },undefined,saved.token);
+        if (response.status === 401 || response.status === 403) {
+            forgetAdminSession(saved.id,saved.token);
+            openPassword();
+            return;
+        }
+        if (!response.ok) throw Error('Admin sign-in unavailable');
+        const data = await response.json();
+        if (data.id !== saved.id || data.role !== 'admin' || !data.token || data.needsPasswordChange) {
+            forgetAdminSession(saved.id,saved.token);
+            openPassword();
+            return;
+        }
+        // A concurrent Forget action must not silently recreate trusted access.
+        if (getRememberedAdmin()?.token !== saved.token) {
+            openPassword();
+            return;
+        }
+        // Keep the original remembered token's server expiry. The renewed
+        // verified token is only the active dashboard tab credential.
+        acceptSession(data);
+        window.location.href = 'teacher_dashboard.html';
+    } catch (_) {
+        alert('Could not verify your admin account. Check your connection and try again.');
+    } finally {
+        window.authLoading = false;
+        clickedBtn.disabled = false;
+        clickedBtn.removeAttribute('aria-busy');
+        if (label) label.textContent = oldLabel;
+    }
+}
 async function loginWithProfile(user, clickedBtn) {
+    if (user?.rememberedAdmin && user.role === 'admin') return loginWithRememberedAdmin(user, clickedBtn);
     if (user?.role && user.role !== 'student') {
         showLoginScreen(false);
         document.getElementById('login-username').value = user.login || '';
@@ -2035,6 +2163,8 @@ async function handleLoginSubmit() {
         passwordInput.value = '';
         if (data.needsPasswordChange) {
             showChangePasswordScreen(data.fullName);
+        } else if (data.role === 'admin') {
+            saveUserToLocalAndStart(authActiveUser);
         } else if (!data.avatar) {
             showAvatarSelectionScreen();
         } else {

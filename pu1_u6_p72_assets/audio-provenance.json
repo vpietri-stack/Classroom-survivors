@@ -284,30 +284,6 @@
     "sha256": "993d4c81ce32357545fcb68fdaed68333ae6d4a1153ca2ce5f6809503a926abc",
     "asr": "What can we see at the zoo?"
   },
-  "p72-word-big": {
-    "source": "Youdao British English (type 1)",
-    "speaker": "dict",
-    "text": "big",
-    "sourceClip": "p72-word-big",
-    "sha256": "2a4a7ef31632048aefb7c3ec544a73bdf116a839422a8516f5f50a6344ca3787",
-    "asr": "big"
-  },
-  "p72-word-small": {
-    "source": "Youdao British English (type 1)",
-    "speaker": "dict",
-    "text": "small",
-    "sourceClip": "p72-word-small",
-    "sha256": "2b2374cd0cdab8c5e6a9171b752bc1d9d89209826566731d6b61a9d171e7c244",
-    "asr": "Small."
-  },
-  "p72-word-young": {
-    "source": "Youdao British English (type 1)",
-    "speaker": "dict",
-    "text": "young",
-    "sourceClip": "p72-word-young",
-    "sha256": "65560ad77acb628698aabdf7e22ff87e45b6778d485fa77f088dd32c992d520a",
-    "asr": "Young"
-  },
   "p72-dialogue-1": {
     "source": "OpenRouter Fish Audio Free",
     "voice": "Tom",
@@ -361,11 +337,13 @@
     "source": "OpenRouter Fish Audio Free",
     "voice": "saved user clone",
     "model": "fish-audio/s2.1-pro-free:free",
-    "generation_id": "gen-tts-1798622377-u0kwncGPIS1TRz781Wz7",
+    "generation_id": "gen-tts-1798627185-wRBivqCfd34AgEhHFpcI",
     "speaker": "clone",
-    "text": "Use is for one thing. Use are for more than one thing.",
-    "sourceClip": "p72-rule",
-    "sha256": "3d91ff2a2dc6f23df2cf7e7d4a5927a32ac0a5b98902d1dda992d119c2b29359",
-    "asr": "Use is for one thing. Use are for more than one thing."
+    "text": "When we talk about one thing, we use the word is. When we talk about more than one thing, we use the word are.",
+    "sourceClip": "rule-new-1",
+    "sha256": "74a1c836c7065d45e9baada3d803b82fdb50c8872e0d14943ff1e45ab2200061",
+    "asr": "When we talk about one thing, we use the word is. When we talk about more than one thing, we use the word are.",
+    "asrSeconds": 9.952667,
+    "lastWordEndSeconds": 9.48
   }
 }

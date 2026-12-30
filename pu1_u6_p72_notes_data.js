@@ -300,9 +300,9 @@
       ]
     },
     {
-      "file": "poster-4.webp",
+      "file": "poster-4-v2.webp",
       "width": 900,
-      "height": 1350,
+      "height": 1018,
       "title": "At the zoo",
       "hotspots": [
         {
@@ -316,41 +316,11 @@
           ]
         },
         {
-          "clip": "p72-word-big",
-          "kind": "word",
-          "rect": [
-            8,
-            135,
-            290,
-            313
-          ]
-        },
-        {
-          "clip": "p72-word-small",
-          "kind": "word",
-          "rect": [
-            308,
-            135,
-            284,
-            313
-          ]
-        },
-        {
-          "clip": "p72-word-young",
-          "kind": "word",
-          "rect": [
-            600,
-            135,
-            294,
-            313
-          ]
-        },
-        {
           "clip": "p72-dialogue-1",
           "kind": "sentence",
           "rect": [
             90,
-            482,
+            150,
             306,
             163
           ]
@@ -360,7 +330,7 @@
           "kind": "sentence",
           "rect": [
             564,
-            491,
+            159,
             293,
             137
           ]
@@ -370,7 +340,7 @@
           "kind": "sentence",
           "rect": [
             84,
-            870,
+            538,
             310,
             161
           ]
@@ -380,7 +350,7 @@
           "kind": "sentence",
           "rect": [
             463,
-            866,
+            534,
             407,
             175
           ]
@@ -390,7 +360,7 @@
           "kind": "rule",
           "rect": [
             8,
-            1249,
+            917,
             886,
             95
           ]
@@ -595,27 +565,6 @@
       "kind": "title",
       "audio": "pu1_u6_p72_assets/audio/p72-title-4.mp3"
     },
-    "p72-word-big": {
-      "id": "p72-word-big",
-      "text": "big",
-      "translation": "大的",
-      "kind": "word",
-      "audio": "pu1_u6_p72_assets/audio/p72-word-big.mp3"
-    },
-    "p72-word-small": {
-      "id": "p72-word-small",
-      "text": "small",
-      "translation": "小的",
-      "kind": "word",
-      "audio": "pu1_u6_p72_assets/audio/p72-word-small.mp3"
-    },
-    "p72-word-young": {
-      "id": "p72-word-young",
-      "text": "young",
-      "translation": "年幼的",
-      "kind": "word",
-      "audio": "pu1_u6_p72_assets/audio/p72-word-young.mp3"
-    },
     "p72-dialogue-1": {
       "id": "p72-dialogue-1",
       "text": "Is there a giraffe?",
@@ -646,10 +595,10 @@
     },
     "p72-rule": {
       "id": "p72-rule",
-      "text": "Use is for one thing. Use are for more than one thing.",
-      "translation": "一个用 is；多个用 are。",
+      "text": "When we talk about one thing, we use the word is. When we talk about more than one thing, we use the word are.",
+      "translation": "当我们说一个事物时，用 is；当我们说多个事物时，用 are。",
       "kind": "rule",
-      "audio": "pu1_u6_p72_assets/audio/p72-rule.mp3"
+      "audio": "pu1_u6_p72_assets/audio/p72-rule-v2.mp3"
     }
   }
 };root.InteractiveNotesData=lesson;if(typeof module!=="undefined"&&module.exports)module.exports=lesson;})(typeof window!=="undefined"?window:globalThis);

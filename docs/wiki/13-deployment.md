@@ -1,3 +1,7 @@
+## Production release 2026-12-30b - Study-content audit
+
+Teacher approved the isolated audit fixes (e6ff142f) on production 2026-12-30a, preserving Steps 3-5 and existing study content. The release corrects confirmed exercise and translation errors, supplying-lesson media and context resolution, and dashboard history alias lookup; no password or backend changes, no student-data rewrite and no Step 6. Rebuild/verify grouped curriculum, synchronize version/auth/dashboard cache tags, and verify hosted bytes and anonymous API access after both workflows complete. See [content audit corrections](../content-audit-20261230.md).
+
 ## Production release 2026-12-30a - Steps 3-5
 
 The teacher approved the combined interactions, activity loading and first-lesson changes on the 2026-12-29a production history. Keep all weather, Think Starter and earlier course source and media; rebuild the grouped curriculum from the final inputs and check index integrity. Legacy loader uses the same current course script revisions. Contextual cue preloading resolves the assigned preview context and the reviewed per-book audio path. Update the three application stamps, dashboard auth reference, changed merged runtime references and embedded reader script queries. Step 6 is a disconnected lab and must not be shipped. Password recovery, password hashing, credential changes, API routes and student data are excluded. Validate integrated app and API suites and hosted bytes; do not replace the shared main checkout.

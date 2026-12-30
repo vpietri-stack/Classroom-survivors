@@ -344,9 +344,13 @@
         button.classList.toggle('preview-due',n>0);button.replaceChildren(document.createTextNode('\u9884\u4e60\u7b14\u8bb0'));
         if(n)button.append(el('span','preview-due-badge',n+' \u7bc7\u5f85\u9884\u4e60'));
     }
+    // A physical preview page may use a deliberately paired curriculum bank.
+    // The note ID/page still identifies its own completion marker.
+    const regularStudyPage = note => note?.regularStudyPage || note?.page;
     function pageHasPractice(note) {
-        return !!note?.scopedStudy || (!!TEACHING_CONTENT[note?.book]?.[note?.unit]?.[note?.page]?.vocab?.length
-            && !!NonSpellingContent.selectPage(note.book,note.unit,note.page,1).length);
+        const page = regularStudyPage(note);
+        return !!note?.scopedStudy || (!!TEACHING_CONTENT[note?.book]?.[note?.unit]?.[page]?.vocab?.length
+            && !!NonSpellingContent.selectPage(note.book,note.unit,page,1).length);
     }
     function markRead(note) {
         const event=typeof queuePreviewReadEvent==='function'&&queuePreviewReadEvent(note),student=user();if(!student||!event)return;
@@ -717,9 +721,10 @@
         if (article) {
             return { words: article.words.slice(0, 5).map(word => word[0]), exercises: null, context };
         }
-        const content = TEACHING_CONTENT[note.book]?.[note.unit]?.[note.page];
+        const practicePage = regularStudyPage(note);
+        const content = TEACHING_CONTENT[note.book]?.[note.unit]?.[practicePage];
         const words = shuffleArray(Array.from(new Set(content?.vocab || []))).slice(0, 5);
-        const exercises = NonSpellingContent.selectPage(note.book, note.unit, note.page, 5);
+        const exercises = NonSpellingContent.selectPage(note.book, note.unit, practicePage, 5);
         if ((!note.listenOnly && (words.length !== 5 || exercises.length !== 5)) || !words.length || !exercises.length) { showStudyNotice('这一页的学习内容暂时没有准备好，请稍后再试。'); return null; }
         return { words, exercises, context };
     }
@@ -749,9 +754,11 @@
         const article = window.ArticleStudy?.get(context?.id);
         if (article) {
             if (!student || context.owner !== student.id || !state.active
-                || state.parks?.set !== article.setCount - 1 || state.currentSentenceIndex !== article.exerciseCount) return null;
+                || !state.parks || state.currentSentenceIndex !== article.exerciseCount) return null;
+            const gapOnly = article.context?.book === 'Think1';
+            if (gapOnly ? state.parks.gapOnly !== true : state.parks.set !== article.setCount - 1) return null;
             const { owner, ...marker } = context;
-            return { ...marker, wordCount: article.words.length, exerciseCount: article.exerciseCount };
+            return { ...marker, wordCount: gapOnly ? 0 : article.words.length, exerciseCount: article.exerciseCount };
         }
         const note=core.find(context?.id);
         if (!context || !student || context.owner !== student.id || !state.active || !state.words.length || !state.nonSpellingExercises?.length || state.currentNonSpellingIndex !== state.nonSpellingExercises.length) return null;
@@ -777,7 +784,7 @@
             if(opening!==current||user()?.id!==current.owner)return false;
             const scoped=isAssigned(student,note.id)&&(!regular||pageHasPractice(note));
             const backup=typeof selectedClassContent!=='undefined'?selectedClassContent:null;
-            if(scoped)selectedClassContent={...(backup||{}),book:note.book,unit:note.unit,page:note.page};
+            if(scoped)selectedClassContent={...(backup||{}),book:note.book,unit:note.unit,page:regularStudyPage(note)};
             const ok=initStudyMode(scoped?{previewNoteId:note.id}:{});
             if(ok){close();return true;}if(scoped)selectedClassContent=backup;
             current.frame.contentWindow?.postMessage({action:'note-study-error',request:current.request},location.origin);return false;

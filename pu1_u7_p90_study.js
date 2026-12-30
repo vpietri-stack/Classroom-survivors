@@ -83,6 +83,7 @@ window.registerScannedArticleStudy = function (lesson, options) {
         page.className = "good-friend-cloze-page";
         if (options.playSectionAudio) page.style.minWidth = "0";
         const maskedScan = scan.cloneNode();
+        if (section.maskedImage) maskedScan.src = assets + section.maskedImage;
         maskedScan.alt = (section.title || "第 " + (index + 1) + " 段") + " · 课文填空";
         page.append(maskedScan);
         viewport.append(page);
@@ -121,6 +122,9 @@ window.registerScannedArticleStudy = function (lesson, options) {
             if (Number.isFinite(options.gapFontScale) && options.gapFontScale > 0)
                 slot.style.fontSize = options.gapFontScale + "cqw";
 
+            if (typeof options.gapFontFamily === 'string') slot.style.fontFamily = options.gapFontFamily;
+            if (section.maskedImage) Object.assign(slot.style, {display:'flex',alignItems:'center',justifyContent:'center',lineHeight:'1.2',boxSizing:'border-box'});
+
             Object.assign(slot.style, {
                 left: 100 * x / width + "%",
                 top: 100 * y / height + "%",
@@ -156,6 +160,19 @@ window.registerScannedArticleStudy = function (lesson, options) {
                     slot.style.fontSize = options.gapFontScale + "cqw";
                     slot.style.fontWeight = "500";
                     if (answer && answer.toLowerCase() === answers[i].toLowerCase()) {
+                        if (section.maskedImage) {
+                            // Use actual rendered glyph width: flex-centred anonymous text can otherwise clip
+                            // on a narrow slot without increasing the button's scrollWidth.
+                            const ctx = document.createElement('canvas').getContext('2d');
+                            const st = getComputedStyle(slot);
+                            const px = parseFloat(st.fontSize);
+                            ctx.font = st.fontWeight+' '+st.fontSize+' '+st.fontFamily;
+                            const measured = ctx.measureText(slot.textContent).width;
+                            if (measured > slot.clientWidth - 2) {
+                                slot.style.fontSize = Math.max(7, Math.floor(10*px*(slot.clientWidth-3)/measured)/10)+'px';
+                            }
+                        }
+
                         for (let tries=0; tries<4 && slot.scrollWidth>slot.clientWidth+1; tries++) {
                             const px=parseFloat(getComputedStyle(slot).fontSize);
                             const fitted=Math.max(7, Math.min(px-0.35,px*(slot.clientWidth-1)/slot.scrollWidth));

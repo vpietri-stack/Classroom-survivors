@@ -383,9 +383,10 @@ function checkNotesImages() {
             continue;
         }
         const thinkUnitMatch = /^think1_u(9|10)_reader\.html\?/.exec(note.reader);
-        if (thinkUnitMatch) {
-            const unit = thinkUnitMatch[1];
-            const slug = new URLSearchParams(note.reader.split('?')[1]).get('page');
+        const upgradedTownForum = note.id === 'think1-u10-town-forum';
+        if (thinkUnitMatch || upgradedTownForum) {
+            const unit = upgradedTownForum ? '10' : thinkUnitMatch[1];
+            const slug = upgradedTownForum ? 'town-forum' : new URLSearchParams(note.reader.split('?')[1]).get('page');
             const assetDir = path.join(root, `think1_u${unit}_reader_assets`);
             const manifest = JSON.parse(fs.readFileSync(path.join(assetDir, `${slug}.json`), 'utf8'));
             assert.ok(manifest.scan && manifest.scan.endsWith('.webp'), `${note.id}: scan must be WebP`);
@@ -416,6 +417,35 @@ function checkNotesImages() {
             assert.ok(fs.existsSync(thumbPath), `${note.id}: missing thumbnail ${thumbPath}`);
             assert.ok(webpDimensions(fs.readFileSync(thumbPath))[0] > 0, `${note.id}: invalid thumbnail`);
             let total = imgBytes.length;
+            if (upgradedTownForum) {
+                const context={window:{}};
+                vm.runInNewContext(fs.readFileSync(path.join(root,'think1_u10_p96_lesson.js'),'utf8'),context,{timeout:1000});
+                const lesson=context.window.Think1TownForumLesson;
+                assert.equal(lesson.words.length,28);assert.equal(lesson.studySections.length,7);
+                const images=new Set(lesson.words.map(word=>word.image));
+                for (const word of lesson.words) {
+                    assert.ok(fs.statSync(path.join(root,word.audio)).size>500,word.text);
+                }
+                for(const section of lesson.studySections) {
+                    const file=lesson.assets+section.image;images.add(file);
+                    const masked=lesson.assets+section.maskedImage; images.add(masked);
+                    assert.deepEqual(webpDimensions(fs.readFileSync(path.join(root,masked))),Array.from(section.dimensions),masked);
+                    const bytes=fs.readFileSync(path.join(root,file));
+                    const [w,h]=webpDimensions(bytes),[dw,dh]=section.dimensions;
+                    assert.ok(Math.abs((w/h)/(dw/dh)-1)<.015,file);
+                    assert.equal(section.answers.length,section.gaps.length,section.key);
+                    for(const group of section.gaps) assert.ok(group.length&&group.every(([x,y,rw,rh])=>x>=0&&y>=0&&rw>0&&rh>0&&x+rw<=dw&&y+rh<=dh),section.key);
+                    assert.ok(fs.statSync(path.join(root,section.studyAudio)).size>500,section.key);
+                }
+                let imageTotal=imgBytes.length;
+                for(const file of images) {
+                    const bytes=fs.readFileSync(path.join(root,file));webpDimensions(bytes);
+                    assert.ok(bytes.length<= (file.includes('/vocab-')?100_000:PAGE_LIMIT),file);
+                    imageTotal+=bytes.length;
+                }
+                assert.ok(imageTotal<=LESSON_LIMIT,note.id+' image budget: '+imageTotal);
+                console.log(note.id+': '+(images.size+1)+' WebPs, '+imageTotal+' image bytes (official reader packs independently checked)');
+            }
             for (const sz of packSizes.values()) total += sz;
             console.log(`${note.id}: 1 WebP + ${packSizes.size} audio packs, ${total} bytes`);
             continue;

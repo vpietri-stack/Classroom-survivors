@@ -107,6 +107,7 @@ function initStudyMode(options = {}) {
     const article = window.ArticleStudy?.get(options.previewNoteId);
     const parks = article && authActiveUser && !isTestMode && (!authActiveUser.role || authActiveUser.role === "student");
     if (article && !parks) return false;
+    const articleGapOnly = !!parks && article.context?.book === "Think1";
     const notePlan = picturePlan || (phonicsPlan ? { words: phonicsPlan.words, context: phonicsPlan.context } : window.PreviewNotes && options.previewNoteId ? PreviewNotes.prepareStudy(options.previewNoteId) : null);
     if (options.previewNoteId && !notePlan) return false;
     if (window.ClientDiagnostics) ClientDiagnostics.checkpoint('study-start', { mode: 'study', active: true, word: '', letter: '' });
@@ -158,7 +159,7 @@ function initStudyMode(options = {}) {
     STUDY_STATE.words = SR_WORDS.slice(0, 5);
     STUDY_STATE.sentences = SR_SENTENCES.slice(0, 5);
     STUDY_STATE.nonSpellingExercises = mixed;
-    STUDY_STATE.parks = parks ? { set: 0 } : null;
+    STUDY_STATE.parks = parks ? { set: 0, ...(articleGapOnly ? {gapOnly:true} : {}) } : null;
     STUDY_STATE.pictureBook = picturePlan ? picturePlan.state : null;
     STUDY_STATE.phonics = phonicsPlan ? phonicsPlan.state : null;
     STUDY_STATE.act3 = isAct3 && window.Act3Study ? Act3Study.createState() : null;
@@ -166,7 +167,7 @@ function initStudyMode(options = {}) {
     STUDY_STATE._mixedActive = false;
 
     showStudyModeScreen();
-    if (picturePlan) PhonicsPictureBookStudy.render(); else if (phonicsPlan) PhonicsStudy.render(); else if (STUDY_STATE.act3) Act3Study.start(); else startRoundA();
+    if (picturePlan) PhonicsPictureBookStudy.render(); else if (phonicsPlan) PhonicsStudy.render(); else if (STUDY_STATE.act3) Act3Study.start(); else if (articleGapOnly) { STUDY_STATE.round='E'; STUDY_STATE.currentSentenceIndex=0; article.renderCloze(); } else startRoundA();
     if (window.StudyRecovery) StudyRecovery.begin();
     return true;
 }
@@ -1609,11 +1610,12 @@ function updateStudyProgress() {
     const parks = STUDY_STATE.parks;
     const act3 = STUDY_STATE.act3;
     const article = parks && ArticleStudy.active(STUDY_STATE);
-    const rounds = act3 ? ['A', 'B', 'C', 'D', 'E'] : STUDY_STATE.pictureBook ? Array(PhonicsPictureBookContent.pages.length).fill('A') : STUDY_STATE.phonics ? ['A', 'B', 'C', 'D'] : article ? [...Array(article.setCount).fill('A'), ...Array(article.exerciseCount).fill('E')] : mixed ? STUDY_ROUNDS.slice(0, 4) : STUDY_ROUNDS;
+    const recognitionSets = article && !parks.gapOnly ? article.setCount : 0;
+    const rounds = act3 ? ['A', 'B', 'C', 'D', 'E'] : STUDY_STATE.pictureBook ? Array(PhonicsPictureBookContent.pages.length).fill('A') : STUDY_STATE.phonics ? ['A', 'B', 'C', 'D'] : article ? [...Array(recognitionSets).fill('A'), ...Array(article.exerciseCount).fill('E')] : mixed ? STUDY_ROUNDS.slice(0, 4) : STUDY_ROUNDS;
     const currentRound = act3 ? act3.stage : STUDY_STATE.phonics ? STUDY_STATE.phonics.stage : mixed && STUDY_STATE.round === 'F' ? 'E' : STUDY_STATE.round;
     const currentIdx = STUDY_STATE.srFinalized ? rounds.length
         : STUDY_STATE.pictureBook ? (STUDY_STATE.pictureBook.completed ? rounds.length : STUDY_STATE.pictureBook.index) : parks
-        ? currentRound === 'A' ? parks.set : article.setCount + STUDY_STATE.currentSentenceIndex
+        ? currentRound === 'A' ? parks.set : recognitionSets + STUDY_STATE.currentSentenceIndex
         : rounds.indexOf(currentRound);
     let bar = document.getElementById('study-progress-indicator');
     if (!bar) {

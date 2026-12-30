@@ -1,0 +1,423 @@
+[
+  {
+    "file": "study-intro.mp3",
+    "text": "As you probably know, the town council have got £1 million to spend on improving the town's facilities for young people and we're looking for great ideas on how to spend the money well. Post your ideas in the forum below and let us know how we can make life better for you.",
+    "source": "Existing official track 10.03 town-forum sentence clips in source order",
+    "references": [
+      [
+        "town-forum-00.bin",
+        0,
+        93182
+      ],
+      [
+        "town-forum-01.bin",
+        0,
+        43646
+      ]
+    ],
+    "sha256": "6ec2c079d5807af8d75f9ecf69742310e2223c7ec4a8143f6f92ff0f582b05db",
+    "seconds": 21.172
+  },
+  {
+    "file": "study-daisy.mp3",
+    "text": "There's nothing for teenagers to do in this town, especially at night. Can we use the money to build a youth club? Somewhere with a pool table and a table tennis table, perhaps. We need somewhere to play happily and hang out safely in the evenings.",
+    "source": "Existing official track 10.03 town-forum sentence clips in source order",
+    "references": [
+      [
+        "town-forum-01.bin",
+        92490,
+        32846
+      ],
+      [
+        "town-forum-01.bin",
+        125336,
+        20462
+      ],
+      [
+        "town-forum-01.bin",
+        145798,
+        25934
+      ],
+      [
+        "town-forum-01.bin",
+        171732,
+        29678
+      ]
+    ],
+    "sha256": "90106eede3d3737500e443a5c33a88f5e5dedbb2fa17d935372f1d81b43679e6",
+    "seconds": 14.888
+  },
+  {
+    "file": "study-liz.mp3",
+    "text": "As I'm only 14, I can't drive, so I go everywhere on my bike. But the roads are dangerous and many motorists drive too fast. How about spending the money on building more cycle lanes? We could also put in more speed cameras and zebra crossings, too. This will make life safer for all our citizens, not just the young people.",
+    "source": "Existing official track 10.03 town-forum sentence clips in source order",
+    "references": [
+      [
+        "town-forum-02.bin",
+        0,
+        39614
+      ],
+      [
+        "town-forum-02.bin",
+        39614,
+        33278
+      ],
+      [
+        "town-forum-02.bin",
+        72892,
+        28670
+      ],
+      [
+        "town-forum-02.bin",
+        101562,
+        28094
+      ],
+      [
+        "town-forum-02.bin",
+        129656,
+        30398
+      ]
+    ],
+    "sha256": "24156e70c915cd8cb961dd52ef09587c7b87575f13cd5dbada107ca533952874",
+    "seconds": 22.594
+  },
+  {
+    "file": "study-luke.mp3",
+    "text": "I think the best use for the money is to build a playground in the town park. It should have lots of rides for the young kids but also stuff for teenagers, too. I'd like to see a graffiti wall and a skateboard park for a start and maybe if there is enough money, we can have a climbing wall, too.",
+    "source": "Existing official track 10.03 town-forum sentence clips in source order",
+    "references": [
+      [
+        "town-forum-02.bin",
+        160054,
+        40622
+      ],
+      [
+        "town-forum-03.bin",
+        0,
+        40190
+      ],
+      [
+        "town-forum-03.bin",
+        40190,
+        68990
+      ]
+    ],
+    "sha256": "d9c21540d441af99d4e8c1f72002749993d7491db8082bc85514b9e450d646b7",
+    "seconds": 22.518
+  },
+  {
+    "file": "study-alex.mp3",
+    "text": "Our high street is full of empty shops because everyone just shops at the new shopping centre outside of town or online. Why don't we use the money to turn some of these empty shops into an arts centre? It can have studios where we can draw and paint or learn how to make films. We could also have a music studio where local bands can record music cheaply.",
+    "source": "Existing official track 10.03 town-forum sentence clips in source order",
+    "references": [
+      [
+        "town-forum-04.bin",
+        0,
+        56606
+      ],
+      [
+        "town-forum-04.bin",
+        118410,
+        40766
+      ],
+      [
+        "town-forum-04.bin",
+        159176,
+        42926
+      ],
+      [
+        "town-forum-05.bin",
+        0,
+        42062
+      ]
+    ],
+    "sha256": "fb79016b94041b9bf631a73855936d18953c4c7d8cafaf6be21e0285c7a87502",
+    "seconds": 27.128
+  },
+  {
+    "file": "study-sadie.mp3",
+    "text": "How about a big billboard at the entrance to the town that reads, ‘TEEN WARNING – there's nothing to do here!’",
+    "source": "Existing official track 10.03 town-forum sentence clips in source order",
+    "references": [
+      [
+        "town-forum-05.bin",
+        42062,
+        59918
+      ]
+    ],
+    "sha256": "2124f55674d17e4bda8f86723c7508369ce9db6baa23b841cf6041926576b20e",
+    "seconds": 9.17
+  },
+  {
+    "file": "study-jack.mp3",
+    "text": "This probably sounds like a boring idea, but can't we use some of the money to buy more litter bins? I feel ashamed of our town when I see all the litter on the ground. We need to tidy up our town quickly!",
+    "source": "Existing official track 10.03 town-forum sentence clips in source order",
+    "references": [
+      [
+        "town-forum-06.bin",
+        0,
+        45950
+      ],
+      [
+        "town-forum-06.bin",
+        94506,
+        31550
+      ],
+      [
+        "town-forum-06.bin",
+        126056,
+        22910
+      ]
+    ],
+    "sha256": "5df113be04b9bdd875084fd0f769b3d71622f13a3370c3e06e4c34a77f88a31c",
+    "seconds": 14.286
+  },
+  {
+    "file": "vocab-01.mp3",
+    "text": "town council",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.872,
+    "sha256": "7a351b6d8319be86efad5e290285d3008f4e98198e6f593fb6d919e1c84e1a32"
+  },
+  {
+    "file": "vocab-02.mp3",
+    "text": "facilities",
+    "source": "Existing town-forum pronunciation",
+    "reference": [
+      "town-forum-terms-07.bin",
+      21420,
+      2304
+    ],
+    "seconds": 1.152,
+    "sha256": "0e16a158c22df91467ed076f87018418bf196313845614e8c61485be629e3c38"
+  },
+  {
+    "file": "vocab-03.mp3",
+    "text": "improve",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.381,
+    "sha256": "48adc009196eb0f2709cb00a41311bd935b8dad79beb8e657efa1319ac7e135f"
+  },
+  {
+    "file": "vocab-04.mp3",
+    "text": "forum",
+    "source": "Existing town-forum pronunciation",
+    "reference": [
+      "town-forum-terms-07.bin",
+      110398,
+      19853
+    ],
+    "seconds": 0.942,
+    "sha256": "a1bd576ac20b47abb153b9709ba045753d6cfb3b0a3c6dd26431850764183133"
+  },
+  {
+    "file": "vocab-05.mp3",
+    "text": "post an idea",
+    "source": "Sound of Text Google en-GB",
+    "reference": null,
+    "seconds": 1.752,
+    "sha256": "a71dc3e5065d983cff3ae029658e32eb4f37e037a0aee6da500a3b63cc3396bd"
+  },
+  {
+    "file": "vocab-06.mp3",
+    "text": "teenager",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.538,
+    "sha256": "41428e9a11c4a07c80f8b17bd047cb0af2c75f7da811dae586f1131d23cd6353"
+  },
+  {
+    "file": "vocab-07.mp3",
+    "text": "youth club",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.682,
+    "sha256": "e2378ff8a08cb330d74e0a87b5442e4690e25cae34828ea5c54552fea90fbf22"
+  },
+  {
+    "file": "vocab-08.mp3",
+    "text": "hang out",
+    "source": "Existing approved dictionary recording",
+    "reference": "audio_mp3/hang out.mp3",
+    "seconds": 1.152,
+    "sha256": "88058b5161ecad49ecc0274a41dd16ea8b4fe06ddc0c738a0b6bda7f20735744"
+  },
+  {
+    "file": "vocab-09.mp3",
+    "text": "motorist",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.706,
+    "sha256": "f9cbe5f8c1f2df87dcb81825e7ea5508e0c0e35df1a1579188d7d8395d10b93f"
+  },
+  {
+    "file": "vocab-10.mp3",
+    "text": "cycle lane",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.97,
+    "sha256": "b3142a218ce7c9da1731c632e9f5057ff47282c631678c8b80318497cbd5e8c7"
+  },
+  {
+    "file": "vocab-11.mp3",
+    "text": "speed camera",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.896,
+    "sha256": "ecbb6e4a69cfdc990b426f2f26b5ca74acc8aba586b0d2c159ce1dec9690122a"
+  },
+  {
+    "file": "vocab-12.mp3",
+    "text": "zebra crossing",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.85,
+    "sha256": "e3658630df802a4083da6a1b7762d02fe4a45733a33c4c67afeee2c28c07bf11"
+  },
+  {
+    "file": "vocab-13.mp3",
+    "text": "citizen",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.37,
+    "sha256": "ce3df3867d41ec5acc41de49dfb1d08a8daf0c952626497733c5900962e4b445"
+  },
+  {
+    "file": "vocab-14.mp3",
+    "text": "playground",
+    "source": "Existing town-forum pronunciation",
+    "reference": [
+      "town-forum-terms-16.bin",
+      102588,
+      27167
+    ],
+    "seconds": 1.307,
+    "sha256": "48b17d00eedbac7d94c122e75f833ac83ded9578916d57412050447173fbe76a"
+  },
+  {
+    "file": "vocab-15.mp3",
+    "text": "graffiti wall",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.296,
+    "sha256": "42265111fadf69b345108fdbf537008e6768e0f53547ecb15618af94cca66aa0"
+  },
+  {
+    "file": "vocab-16.mp3",
+    "text": "skateboard park",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.656,
+    "sha256": "6c6cc27a3e815442bfe3eda8ee0a19e79e864a29c0375c8334d151934d288307"
+  },
+  {
+    "file": "vocab-17.mp3",
+    "text": "for a start",
+    "source": "Existing town-forum pronunciation",
+    "reference": [
+      "town-forum-terms-07.bin",
+      76522,
+      2448
+    ],
+    "seconds": 1.224,
+    "sha256": "28f848a760f8f717828c84d1d7214d170d8c0a8bd8fe22d63a38cbbf0c3e399b"
+  },
+  {
+    "file": "vocab-18.mp3",
+    "text": "climbing wall",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.826,
+    "sha256": "81636fcef73e69567d07b3e832525cee01f247886417806b140dee8b3a1fc1f9"
+  },
+  {
+    "file": "vocab-19.mp3",
+    "text": "high street",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.826,
+    "sha256": "0c8a1c2e7341fe1634bb71a46abb2246045dca3d51af4f7845be394ca2568e83"
+  },
+  {
+    "file": "vocab-20.mp3",
+    "text": "empty shops",
+    "source": "Sound of Text Google en-GB",
+    "reference": null,
+    "seconds": 1.44,
+    "sha256": "a80cad6c47018f56e7a65f9314d46e7d34b0ad2927e411ceca3a0d613797bb23"
+  },
+  {
+    "file": "vocab-21.mp3",
+    "text": "arts centre",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.128,
+    "sha256": "cc48e920ace8296888b8914a73ed76bf66e2b14ac3a4f61f0b3f1a9daf01fdc1"
+  },
+  {
+    "file": "vocab-22.mp3",
+    "text": "local bands",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.296,
+    "sha256": "1893c43c3f723bf8eff454b78b488714dfa0233d41125412c0507619f27253f1"
+  },
+  {
+    "file": "vocab-23.mp3",
+    "text": "record music",
+    "source": "Sound of Text Google en-GB",
+    "reference": null,
+    "seconds": 1.56,
+    "sha256": "0565864f087167359c0fb811159dc6abc6ce1fd2a3a1f67e478e6198fb26cfb9"
+  },
+  {
+    "file": "vocab-24.mp3",
+    "text": "billboard",
+    "source": "Existing town-forum pronunciation",
+    "reference": [
+      "town-forum-terms-03.bin",
+      27950,
+      21420
+    ],
+    "seconds": 1.02,
+    "sha256": "dc97661543da02c95653bcc78ed6fe2aeecb8b69e46528b3bf7943a88b4e4828"
+  },
+  {
+    "file": "vocab-25.mp3",
+    "text": "entrance",
+    "source": "Existing town-forum pronunciation",
+    "reference": [
+      "town-forum-terms-06.bin",
+      56769,
+      22465
+    ],
+    "seconds": 1.072,
+    "sha256": "7b3400d8846a10b7f58f7e99a00676e650798b9b76752cb6fab3d9a3d0d732de"
+  },
+  {
+    "file": "vocab-26.mp3",
+    "text": "litter bin",
+    "source": "Existing approved dictionary recording",
+    "reference": "audio_mp3/litter bin.mp3",
+    "seconds": 1.152,
+    "sha256": "ac3beb78d452633ddaa97626b4dd4361c3588ef9e8178f4098e86b0635531a8d"
+  },
+  {
+    "file": "vocab-27.mp3",
+    "text": "feel ashamed",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 1.848,
+    "sha256": "5253636405271bbafbf78c559cc2c7fd9d40afc714b0e898c5a4b4224e76e449"
+  },
+  {
+    "file": "vocab-28.mp3",
+    "text": "tidy up",
+    "source": "Youdao British English (type 1)",
+    "reference": null,
+    "seconds": 0.864,
+    "sha256": "935fe7350a2a5069abb66657cce2e779fa6609bf617d222b0cfe1f0b6e821d93"
+  }
+]

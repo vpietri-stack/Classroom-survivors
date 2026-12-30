@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Think 1 · Unit 10 · The town forum</title>
+<link rel="stylesheet" href="think1_u9_reader.css?v=2">
+<link rel="stylesheet" href="think1_u10_p96.css?v=2">
+<script defer src="asset_cache.js?v=welcome-speech-1"></script>
+<script defer src="think1_u10_p96_lesson.js?v=5"></script>
+<script defer src="think1_u10_p96_reader.js?v=3"></script>
+<script defer src="notes_speech.js?v=2026-12-17a"></script>
+</head>
+<body>
+<header class="toolbar forum-toolbar">
+  <div class="forum-brand"><span>Think 1 · Unit 10 · SB p.96</span><strong>The town forum <span>小镇论坛</span></strong></div>
+  <nav aria-label="预习步骤"><a href="#words">1. 词汇</a><a href="#article">2. 阅读</a><a href="#practice">3. 练习</a></nav>
+</header>
+<main id="viewport" tabindex="0" aria-label="小镇论坛预习">
+  <div class="forum-content">
+  <section id="words">
+    <h1>1. Words to know <small>阅读词汇</small></h1>
+    <p class="forum-instruction">点击图片或单词，听发音并理解文中的意思。</p>
+    <div id="wordGroups"></div>
+  </section>
+  <section id="article">
+    <h2>2. Read and listen <small>阅读与听读</small></h2>
+    <p id="pageLabel" class="forum-instruction">点击句子听原音；可以点读句中的词语和短语。</p>
+    <p id="scanStatus" role="status">正在加载原文……</p>
+
+    <div id="originalReader" class="forum-original">
+      <button type="button" id="fit" hidden aria-pressed="false">适合屏幕</button>
+      <div id="scanWrap">
+        <div id="scan" hidden>
+          <img id="pageImage" draggable="false" decoding="async" alt="">
+          <div id="hotspots" lang="en"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="practice" class="forum-practice">
+    <h2>3. Check your understanding <small>预习练习</small></h2>
+    <p>先复习词汇，再完成论坛七段的听读填空。</p>
+    <button type="button" id="reader-study-start">开始学习</button>
+  </section>
+  </div>
+</main>
+<aside id="player" class="player" aria-label="听读及中文意思" hidden>
+  <div class="selection">
+    <p id="nowPlaying" lang="en"></p>
+    <button type="button" id="closePlayer" aria-label="关闭播放器">×</button>
+  </div>
+  <p id="translation" aria-live="polite"></p>
+  <div id="wordButtons" lang="en" aria-label="逐词点读" hidden></div>
+  <div id="parts" hidden><span>分句读</span><div id="partButtons" role="group" aria-label="短语点读"></div></div>
+  <div class="playback">
+    <label>语速 <select id="speed"><option value="0.6">很慢</option><option value="0.75">慢速</option><option value="1" selected>正常</option><option value="1.15">快速</option></select></label>
+    <button type="button" id="replay">再次播放</button><button type="button" id="stop">停止</button>
+    <small id="audioStatus" role="status"></small>
+  </div>
+</aside>
+</body>
+</html>

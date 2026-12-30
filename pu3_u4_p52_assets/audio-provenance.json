@@ -1,0 +1,461 @@
+[
+  {
+    "file": "audio/paragraph-1.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 10.049999999999999,
+    "end": 47.66,
+    "sha256": "f7a1a7b58b709e28973485136fb07dc156c57606a0b30e77c89813779eaca408"
+  },
+  {
+    "file": "audio/clip-01.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 10.35,
+    "end": 14.25,
+    "sha256": "7167ed44480cd5f54c27477255e7a15547229394933acfb5d4f3cd136f14d51a"
+  },
+  {
+    "file": "audio/clip-02.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 14.72,
+    "end": 16.63,
+    "sha256": "ea583863aa19baadc2861d42d44f04aa7b9fc28a08c7b8ecee9c69375be8e98a"
+  },
+  {
+    "file": "audio/clip-03.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 17.3,
+    "end": 26.63,
+    "sha256": "0053770feba2a13fa6a5fee704b2ed5a400ffb0d35a67081975821051055b0c1"
+  },
+  {
+    "file": "audio/clip-04.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 27.25,
+    "end": 33.42,
+    "sha256": "bc3acad6ef991bc31e55b9e6df274214b316442747abdb827c583bad314f3fa2"
+  },
+  {
+    "file": "audio/clip-05.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 34.1,
+    "end": 41.52,
+    "sha256": "a2daa49ad2888d467461a661560ec379ef4fb93122690f27babbd3cb72a6d0d5"
+  },
+  {
+    "file": "audio/clip-06.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 42.1,
+    "end": 47.65,
+    "sha256": "7bc344a5b7c06d7209eda389c3e59bc732e61c818822f870620b21a90603166d"
+  },
+  {
+    "file": "audio/paragraph-2.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 48.34,
+    "end": 85.36,
+    "sha256": "eb14b3a5b7edeea597a1f27b90e0f0d23fb7e1287f6ffa985b7f02fb877ae26f"
+  },
+  {
+    "file": "audio/clip-07.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 49.0,
+    "end": 53.5,
+    "sha256": "add8397a03e69c4239a1b3e51d711320fd43ec0ced946a675f7f1dd7a05b7898"
+  },
+  {
+    "file": "audio/clip-08.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 54.9,
+    "end": 59.78,
+    "sha256": "7b3759d69276f663fb3b9bb41bbd60b6c913f7dc461faefc09dd713e09178ebd"
+  },
+  {
+    "file": "audio/clip-09.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 60.65,
+    "end": 65.95,
+    "sha256": "4d67ef91434c488b816d33bcb8b5de2501c8617d7bd625cd241e71e882e1b256"
+  },
+  {
+    "file": "audio/clip-10.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 67.4,
+    "end": 71.52,
+    "sha256": "df2eb26ee02d9a53e5392be8e2f9bb982b33c57f9fa8897fb9c76d5a20c9378a"
+  },
+  {
+    "file": "audio/clip-11.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 72.1,
+    "end": 77.5,
+    "sha256": "d65e62caa15d0fb3fa7bf296ecb2eb81ef620fa2777ea1a440c1b0c3510b03f7"
+  },
+  {
+    "file": "audio/clip-12.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 78.25,
+    "end": 82.98,
+    "sha256": "fdc20d7b71e0cd60bd282389b947add01c471c8b1728f2976d8814eb0caf7261"
+  },
+  {
+    "file": "audio/clip-13.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 83.41,
+    "end": 85.36,
+    "sha256": "c31f2701b34730e7187fb3c1613f6587aee589d5e7385c7e62600e553bcfaae5"
+  },
+  {
+    "file": "audio/paragraph-3.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 86.34,
+    "end": 112.08,
+    "sha256": "3043434ae125be7ecbff02381cc8cbefc1dda32a01e625c4a596d367462fa3c7"
+  },
+  {
+    "file": "audio/clip-14.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 86.35,
+    "end": 92.05,
+    "sha256": "5410fedf5551e53daf1f83c36004d4462a66aa2bc4e61c1456bb8cc6ff1db065"
+  },
+  {
+    "file": "audio/clip-15.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 93.0,
+    "end": 97.42,
+    "sha256": "146c47d9aee812c5d30ff1119888c419439138256a2e2ab5bbf6a25191ad1244"
+  },
+  {
+    "file": "audio/clip-16.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 98.8,
+    "end": 106.8,
+    "sha256": "6b7b75a60ad84862d2827aeffb3473be00e2be8b4364f9e57590130fb93e5431"
+  },
+  {
+    "file": "audio/clip-17.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 107.55,
+    "end": 112.15,
+    "sha256": "99ccb43ba3d81d4c31db6ca527956360b4a5d2dd653939363c0986a14bc5efda"
+  },
+  {
+    "file": "audio/paragraph-4.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 113.5,
+    "end": 148.38,
+    "sha256": "1d0897ca3fbcb28fe523a24cd600039edc0a1bd247964cea423885a43fa81d39"
+  },
+  {
+    "file": "audio/clip-18.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 113.5,
+    "end": 122.4,
+    "sha256": "9888ce77e003f2cdb458036d20be79bbc2375084400c4313006525f535435f65"
+  },
+  {
+    "file": "audio/clip-19.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 123.7,
+    "end": 127.95,
+    "sha256": "302b13efa9f3bace113b0556ba6583405f7c507e3912937b8eea211408dd3205"
+  },
+  {
+    "file": "audio/clip-20.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 128.75,
+    "end": 132.85,
+    "sha256": "b8a64d60010c79a23602cdda05336201cc34eefa557a4ad63ab809ef3b67fa93"
+  },
+  {
+    "file": "audio/clip-21.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 133.7,
+    "end": 141.1,
+    "sha256": "acd28da8e96eba2d300d8e8de399887e89c27d9e9fdb79b1706142e1e0cd6149"
+  },
+  {
+    "file": "audio/clip-22.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 142.1,
+    "end": 148.43,
+    "sha256": "05d4e9567ca7ed31b41b1d97082f44ea0cb59302d8dab971c908ce4936b4a6eb"
+  },
+  {
+    "file": "audio/paragraph-5.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 150.42,
+    "end": 175.85999999999999,
+    "sha256": "e316ab6d1e3d5dca14a0ff29ee4f9ff4ad7f7587c23588cff8d48e417ce4db3c"
+  },
+  {
+    "file": "audio/clip-23.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 150.43,
+    "end": 157.55,
+    "sha256": "ef7ba4bbaa1c681151fb57732eac2cccecce9ba26d1759a90f9fd136638572ee"
+  },
+  {
+    "file": "audio/clip-24.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 158.2,
+    "end": 167.8,
+    "sha256": "96714f183b5ab354268254ecc8c4d2c35ab5fb2a221f2f8175c1458dea932931"
+  },
+  {
+    "file": "audio/clip-25.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 168.36,
+    "end": 171.2,
+    "sha256": "76c6b7061b862993fe0b90e87c92f47d90edb529165243643ea7e7a8b280a233"
+  },
+  {
+    "file": "audio/clip-26.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 172.2,
+    "end": 175.9,
+    "sha256": "7bb998fa1d5e1c7054de26916384cf48bac05fd4fabab370e8f521b55173a0ee"
+  },
+  {
+    "file": "audio/paragraph-6.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 178.68,
+    "end": 193.85999999999999,
+    "sha256": "95e06a12ab75af2e9632a9c962a8038d57b36d6a8fd0dd523b7057c3a2f7ab8b"
+  },
+  {
+    "file": "audio/clip-27.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 178.65,
+    "end": 183.2,
+    "sha256": "c7e112ca6c44a9e04ceee44205d247ecb437feeff73acafb001ee455f186d7e4"
+  },
+  {
+    "file": "audio/clip-28.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 184.4,
+    "end": 189.2,
+    "sha256": "a71bed0b2534eb4d1f61fc8851439b03087503545cc07529db3c619e31ae9b36"
+  },
+  {
+    "file": "audio/clip-29.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 189.6,
+    "end": 193.9,
+    "sha256": "27b0f704e20c185a29c9e0973dc29adb725d87c0cb9f43e695d424222ec265f9"
+  },
+  {
+    "file": "audio/paragraph-7.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 195.64000000000001,
+    "end": 217.16,
+    "sha256": "0acf4bd281b18b323f9d527b3ba7c01540236f90586aaccc5bdd7e3672c9c2a6"
+  },
+  {
+    "file": "audio/clip-30.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 195.6,
+    "end": 205.95,
+    "sha256": "98aee65b004d2853fc924b819ed3c47b0eca72d9f914fd1a148663993e669383"
+  },
+  {
+    "file": "audio/clip-31.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 206.52,
+    "end": 210.98,
+    "sha256": "323b999899bd3b3ab1bdd175cd940ba3ee18d9c32a9663bb39a6f9b3ef9a1429"
+  },
+  {
+    "file": "audio/clip-32.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 211.55,
+    "end": 217.2,
+    "sha256": "23447b10cd19a4e65bd3e48de4a83952509cc5627d0c355eb7866727939f48a7"
+  },
+  {
+    "file": "audio/paragraph-8.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 219.34,
+    "end": 226.62,
+    "sha256": "98bc448d40cc766fe56f385a7464183cc19469dcee1aef1dd3d3a011829a15a4"
+  },
+  {
+    "file": "audio/clip-33.mp3",
+    "source": "PU3 T4 PB P52-53.mp3",
+    "start": 219.31,
+    "end": 226.67,
+    "sha256": "d7bd94f92e5d1527589f5a56fd3f47257d7f8c5eb6f4adc0cb101ef9fee9a6dc"
+  },
+  {
+    "file": "audio/word-v2-long-ago.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "long ago",
+    "sha256": "9d764a83181407d05bb663092861ffe7e3169764b93512b088229f78e06c5537"
+  },
+  {
+    "file": "audio/word-v2-travel.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "travel",
+    "sha256": "c912359e27c90c9922a8ecd3b5cfb3d8da5f7fd3d62bc0b8ccb7965375cb6d28"
+  },
+  {
+    "file": "audio/word-v2-real.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "real",
+    "sha256": "87aacea5468ac872c7ebf9550b398bdd16ad5749281bb58f42b087e019dbd412"
+  },
+  {
+    "file": "audio/word-v2-oldest-son.mp3",
+    "source": "Sound of Text en-GB",
+    "text": "oldest son",
+    "sha256": "b6940c87669d99993f0505496749525a74cb78ed3d0ab154400f6a64eece9031"
+  },
+  {
+    "file": "audio/word-v2-stepmother.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "stepmother",
+    "sha256": "891f8caf95b85fc820c961d60d3eae3c80d988ea4a6b61782cff72713f4ae9b0"
+  },
+  {
+    "file": "audio/word-v2-leave-left.mp3",
+    "source": "Youdao British English (type 1); separate complete words concatenated with 0.18-second pause",
+    "text": "leave / left",
+    "parts": [
+      "leave",
+      "left"
+    ],
+    "sha256": "373585438ece246f86cda30bfb647a8cd4f4ee975415eda1196a1b04250fb0be"
+  },
+  {
+    "file": "audio/word-v2-return.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "return",
+    "sha256": "c3804de887208492f959cd40b19ee2506c739294305fd7651fa5124053484208"
+  },
+  {
+    "file": "audio/word-v2-perfect.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "perfect",
+    "sha256": "cb6655c09b1ddac4d8b1344bc4ab9d4d82830fa901b2f8524ccf2457efd0c045"
+  },
+  {
+    "file": "audio/word-v2-terrible.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "terrible",
+    "sha256": "1fe6fd5e1ab88c148ce31c0b9e8503fa121436075a3f20c944ab141cfa835932"
+  },
+  {
+    "file": "audio/word-v2-golden.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "golden",
+    "sha256": "d82ef9a93c8797118c8e071fc63e02819315860b938c4b120109c987bd99edf1"
+  },
+  {
+    "file": "audio/word-v2-palace.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "palace",
+    "sha256": "0d6a08c155d0567b30926917523ff09398823986d7c3d6fd5907d86b18f5943c"
+  },
+  {
+    "file": "audio/word-v2-search.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "search",
+    "sha256": "b228ac95777f7f2802793f23df4d557e00ce946a07d85bfcba147574db8880ef"
+  },
+  {
+    "file": "audio/word-v2-leader.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "leader",
+    "sha256": "bb13849afb80e3f9b10723b6752847e12c448d8e03f331ebc209c5db33c1eb6e"
+  },
+  {
+    "file": "audio/word-v2-change-size.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "change size",
+    "sha256": "c943810d69e78ba72c95d51902b40bc731d943b230e1c79ab9fd24420e26d7a2"
+  },
+  {
+    "file": "audio/word-v2-jewellery.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "jewellery",
+    "sha256": "64eaefc4ddb3d272a20cf7949851bf5d2579b2ee48429da8759856d96d9b585e"
+  },
+  {
+    "file": "audio/word-v2-on-one-s-way-to.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "on one’s way to",
+    "sha256": "e9bfb0fcbfa629e6def4bd110535737c8e1eaba72df4f4ed83b01db03a89a1d4"
+  },
+  {
+    "file": "audio/word-v2-show-someone-the-way.mp3",
+    "source": "Sound of Text en-GB",
+    "text": "show someone the way",
+    "sha256": "032e28d9eb30cd48470d24e02501bff3c7d1b7420834cf47bc0d3d6fabd6bd2a"
+  },
+  {
+    "file": "audio/word-v2-organise.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "organise",
+    "sha256": "71b817fe44ed0d8c276a5911c7972f22ea332bba2555a980198d40ac134e32f6"
+  },
+  {
+    "file": "audio/word-v2-army.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "army",
+    "sha256": "60036702526648923e6c599ef8cac625d56e5a94d034b4bb5feab1716a7ea07f"
+  },
+  {
+    "file": "audio/word-v2-rescue.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "rescue",
+    "sha256": "e4ce832e96cecc32cc468c09a29a475e99102e21d515b324da872b1319e0369e"
+  },
+  {
+    "file": "audio/word-v2-lantern.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "lantern",
+    "sha256": "6e0dfa347bd6da098ab01ff05b057b556408da0c8f1fbf99b0c70474768081c3"
+  },
+  {
+    "file": "audio/word-v2-cheer.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "cheer",
+    "sha256": "74be4a0aa806cb8b115eb869f8bea15082c6851d693fef1ea1086e61bbbae23f"
+  },
+  {
+    "file": "audio/word-v2-celebrate.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "celebrate",
+    "sha256": "fde8366dd5bdaaa86bf4296271f292c9b3b5932416b8ba95b97faf16fb466f82"
+  },
+  {
+    "file": "audio/word-v2-rama.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "Rama",
+    "sha256": "f49598ac006d43d4fb838ae45b07273f56d3c97147be3cb197d924dc0c7136df"
+  },
+  {
+    "file": "audio/word-v2-sita.mp3",
+    "source": "Sound of Text en-GB",
+    "text": "Sita",
+    "sha256": "e44b2ecd1402ce97de9e5b64953b994ec76e7fb1a7cf9fcfc36a61fe01a1b2d2"
+  },
+  {
+    "file": "audio/word-v2-ravana.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "Ravana",
+    "sha256": "aca465878e9912b8c3dff688fb3061ec78cdcaabac36bd95efbc3bc9f0380170"
+  },
+  {
+    "file": "audio/word-v2-hanuman.mp3",
+    "source": "Sound of Text en-GB",
+    "text": "Hanuman",
+    "sha256": "776c2a0b9d3b026fbcbeb622bc452e75475e7f3bfb015cbdde964be52cfff999"
+  },
+  {
+    "file": "audio/word-v2-ayodhya.mp3",
+    "source": "Youdao British English (type 1)",
+    "text": "Ayodhya",
+    "sha256": "16b81d6ef65a57399740ef4601b09d644fc1479d9b38c16c80152d40da24cc09"
+  }
+]

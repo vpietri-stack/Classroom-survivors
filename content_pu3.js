@@ -547,6 +547,8 @@ TEACHING_CONTENT["PU3"] = {
         },
         // Pages 50–51 use a separate article Study session; no regular SR content.
         "50": { vocab: [], sentences: [], sentencePairs: [] },
+        // Pages 52–53: isolated story ArticleStudy (no regular SR items).
+        "52": { vocab: [], sentences: [], sentencePairs: [] },
         "54": {
             vocab: ["mountain","forest"],
             sentences: [
@@ -1226,7 +1228,7 @@ AVAILABLE_CONTENT["PU3"] = {
     "1": [7, 9, 11, 14, 16],
     "2": [19, 21, 23, 24, 26, 28],
     "3": [31, 33, 35, 36, 38],
-    "4": [45, 47, 48, 50, 54],
+    "4": [45, 47, 48, 50, 52, 54],
     "5": [57, 59, 60, 62],
     "6": [69, 71, 72],
     "7": [83, 85, 86],

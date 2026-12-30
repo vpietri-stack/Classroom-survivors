@@ -64,6 +64,32 @@ function checkNotesImages() {
             checkArticleWebPs(note, context.window.KangarooStoryLesson, path.join(root, 'pu2_u5_p64_assets'));
             continue;
         }
+        if (note.id === 'pu3-u4-p52-story') {
+            const context={window:{}};
+            vm.runInNewContext(fs.readFileSync(path.join(root,'pu3_u4_p52_lesson.js'),'utf8'),context,{timeout:1000});
+            const lesson=context.window.RamaSitaLesson,assets=lesson.assets;
+            assert.equal(lesson.words.length,note.wordCount);assert.equal(lesson.characters.length,5);
+            let cards=0,reader=0,study=0;
+            for(const word of [...lesson.words,...lesson.characters]) {
+                const b=fs.readFileSync(path.join(root,word[3]));assert.deepEqual(webpDimensions(b),[320,320],word[0]);assert.ok(b.length<50000,word[0]);cards+=b.length;
+            }
+            const bounds=([x,y,rw,rh],[w,h])=>x>=0&&y>=0&&rw>0&&rh>0&&x+rw<=w&&y+rh<=h;
+            for(const [i,section] of lesson.sections.entries()) {
+                const b=fs.readFileSync(path.join(root,assets,`story-${i+1}.webp`));assert.ok(b.length<PAGE_LIMIT);assert.deepEqual(webpDimensions(b),Array.from(section.dimensions));reader+=b.length;
+                assert.ok(section.sentences.every(t=>t.hotspots.length&&t.hotspots.every(h=>bounds(h,section.dimensions))));
+            }
+            for(let i=1;i<=5;i++){const b=fs.readFileSync(path.join(root,assets,`illustration-${i}.webp`));assert.ok(b.length<PAGE_LIMIT);webpDimensions(b);reader+=b.length;}
+            assert.equal(lesson.studySections.length,note.exerciseCount);
+            for(const section of lesson.studySections){
+              for(const image of [section.image,section.maskedImage]){const b=fs.readFileSync(path.join(root,assets,image));assert.deepEqual(webpDimensions(b),Array.from(section.dimensions));assert.ok(b.length<PAGE_LIMIT);study+=b.length;}
+              assert.equal(section.gaps.length,section.answers.length);assert.ok(section.gaps.every(g=>g.every(h=>bounds(h,section.dimensions))));
+            }
+            for(const t of note.thumbs){const b=fs.readFileSync(path.join(root,t.src));assert.ok(b.length<PAGE_LIMIT);webpDimensions(b);}
+            // Cards, lazily loaded reader sections, and independent Study boards each have their own budget.
+            assert.ok(cards<LESSON_LIMIT&&reader<1_800_000&&study<LESSON_LIMIT);
+            console.log(`${note.id}: ${cards} bytes cards, ${reader} bytes lazy reader, ${study} bytes Study; each under phase budget`);
+            continue;
+        }
         if (note.id === 'pu3-u4-p50-plants') {
             const context = {}; context.window = context;
             vm.runInNewContext(fs.readFileSync(path.join(root, 'pu3_u4_p50_plants_lesson.js'), 'utf8'), context, { timeout: 1000 });

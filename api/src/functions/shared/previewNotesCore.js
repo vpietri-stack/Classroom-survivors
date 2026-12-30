@@ -341,7 +341,7 @@
             reader: 'pu2_u9_p107_notes.html',
             thumbs: [{ label: 'PB p.107', src: 'images/notes_thumbs/pu2-u9-p107-pb-p107.webp' },
                 { label: 'AB p.107', src: 'images/notes_thumbs/pu2-u9-p107-ab-p107.webp' }] },
-        { id: 'pu2-u9-p109', book: 'PU2', unit: '9', page: '109', version: 1,
+        { id: 'pu2-u9-p109', book: 'PU2', unit: '9', page: '109', version: 2,
             listenOnly: true, startRegularStudy: true, regularStudyAssignedOnly: true,
             title: 'Power Up 2 · Unit 9 · 第109页 · Comparative adjectives（比较级）',
             reader: 'pu2_u9_p109_notes.html',

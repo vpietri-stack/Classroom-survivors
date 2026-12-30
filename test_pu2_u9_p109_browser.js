@@ -21,7 +21,7 @@ for(const p of d.pages) for(const h of p.hotspots) {
  refs.add(h.clip);
  for(const other of p.hotspots){if(other===h)continue;const [ox,oy,ow,ot]=other.rect;a.ok(!(Math.min(x+w,ox+ow)>Math.max(x,ox)&&Math.min(y+t,oy+ot)>Math.max(y,oy)),h.clip+' '+other.clip);}
 }
-a.equal(refs.size,67);
+a.equal(refs.size,66);
 a.equal(Object.values(d.clips).filter(c=>c.kind==='word').length,34);
 for(const id of refs){a.ok(d.clips[id].translation); if(!process.argv.includes('--no-audio'))a.ok(fs.statSync(d.clips[id].audio).size>500,id);}
 const server=createServer(),noAudio=process.argv.includes('--no-audio');
@@ -62,7 +62,7 @@ const server=createServer(),noAudio=process.argv.includes('--no-audio');
   for(const thumb of assigned.thumbs) a.equal((await c.request.get(base+'/'+thumb.src)).status(),200);
   const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));
   await p.goto(base+'/pu2_u9_p109_notes.html');
-  a.equal(await p.locator('.hotspot').count(),69);
+  a.equal(await p.locator('.hotspot').count(),68);
   for(const [i,page] of d.pages.entries()){
    await p.locator('#page-'+(i+1)+' img').scrollIntoViewIfNeeded();
    await p.waitForFunction(([n,w,h])=>{const im=document.querySelector('#page-'+n+' img');return im?.naturalWidth===w&&im?.naturalHeight===h},[i+1,page.width,page.height]);
@@ -80,10 +80,10 @@ const server=createServer(),noAudio=process.argv.includes('--no-audio');
    a.ok((await p.locator('#playerStatus').innerText()).includes(clip.translation),id);
    await p.waitForFunction(n=>window.__audio.slice(n).some(x=>x.currentTime>.04),before,{polling:30,timeout:7500});
   }
-  if(!noAudio)a.equal(ids.size,67);
+  if(!noAudio)a.equal(ids.size,66);
   await p.setViewportSize({width:1100,height:900});
   for(const page of await p.locator('.note-page').all()){const h=page.locator('.hotspot').first();await h.evaluate(n=>n.scrollIntoView({block:'center'}));a.ok(await h.evaluate(n=>{const r=n.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===n}));}
   a.deepEqual(errors,[]);
-  console.log('Passed p.109 dashboard selection, assigned student preview and existing Study launch, thumbnails, 69 mobile targets'+(noAudio?'':', and 67 playable bilingual clips')+'.');
+  console.log('Passed p.109 dashboard selection, assigned student preview and existing Study launch, thumbnails, 68 mobile targets'+(noAudio?'':', and 66 playable bilingual clips')+'.');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

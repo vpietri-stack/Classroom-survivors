@@ -61,16 +61,6 @@ const lesson = {
       "title": "More + adjective + than",
       "hotspots": [
         {
-          "clip": "title-2",
-          "kind": "title",
-          "rect": [
-            11,
-            3,
-            523,
-            84
-          ]
-        },
-        {
           "clip": "more-rule",
           "kind": "sentence",
           "rect": [
@@ -353,7 +343,7 @@ const lesson = {
     {
       "file": "poster-4.webp",
       "width": 900,
-      "height": 1350,
+      "height": 1527,
       "title": "Short adjectives: add -er",
       "hotspots": [
         {
@@ -370,10 +360,10 @@ const lesson = {
           "clip": "er-rule",
           "kind": "sentence",
           "rect": [
-            6,
-            127,
-            887,
-            91
+            5,
+            128,
+            890,
+            272
           ]
         },
         {
@@ -381,7 +371,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            233,
+            410,
             253,
             127
           ]
@@ -391,7 +381,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            363,
+            540,
             253,
             155
           ]
@@ -401,7 +391,7 @@ const lesson = {
           "kind": "sentence",
           "rect": [
             266,
-            233,
+            410,
             628,
             285
           ]
@@ -411,7 +401,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            532,
+            709,
             254,
             123
           ]
@@ -421,7 +411,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            658,
+            835,
             254,
             151
           ]
@@ -431,7 +421,7 @@ const lesson = {
           "kind": "sentence",
           "rect": [
             267,
-            532,
+            709,
             627,
             277
           ]
@@ -441,7 +431,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            821,
+            998,
             254,
             120
           ]
@@ -451,7 +441,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            944,
+            1121,
             254,
             130
           ]
@@ -461,7 +451,7 @@ const lesson = {
           "kind": "sentence",
           "rect": [
             267,
-            821,
+            998,
             627,
             253
           ]
@@ -471,7 +461,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            1090,
+            1267,
             254,
             122
           ]
@@ -481,7 +471,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            1215,
+            1392,
             254,
             127
           ]
@@ -491,7 +481,7 @@ const lesson = {
           "kind": "sentence",
           "rect": [
             267,
-            1090,
+            1267,
             627,
             252
           ]
@@ -501,7 +491,7 @@ const lesson = {
     {
       "file": "poster-5.webp",
       "width": 900,
-      "height": 1350,
+      "height": 1502,
       "title": "Spelling changes and special words",
       "hotspots": [
         {
@@ -518,10 +508,10 @@ const lesson = {
           "clip": "special-rule",
           "kind": "sentence",
           "rect": [
-            6,
-            131,
-            888,
-            126
+            5,
+            132,
+            890,
+            276
           ]
         },
         {
@@ -529,7 +519,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            267,
+            419,
             256,
             113
           ]
@@ -539,7 +529,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            383,
+            535,
             256,
             113
           ]
@@ -549,7 +539,7 @@ const lesson = {
           "kind": "sentence",
           "rect": [
             269,
-            267,
+            419,
             625,
             229
           ]
@@ -559,7 +549,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            510,
+            662,
             257,
             113
           ]
@@ -569,7 +559,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            626,
+            778,
             257,
             124
           ]
@@ -579,7 +569,7 @@ const lesson = {
           "kind": "sentence",
           "rect": [
             270,
-            510,
+            662,
             624,
             240
           ]
@@ -589,7 +579,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            762,
+            914,
             257,
             104
           ]
@@ -599,7 +589,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            869,
+            1021,
             257,
             117
           ]
@@ -609,7 +599,7 @@ const lesson = {
           "kind": "sentence",
           "rect": [
             270,
-            762,
+            914,
             624,
             224
           ]
@@ -619,7 +609,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            998,
+            1150,
             253,
             89
           ]
@@ -629,7 +619,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            1090,
+            1242,
             253,
             103
           ]
@@ -639,7 +629,7 @@ const lesson = {
           "kind": "sentence",
           "rect": [
             266,
-            998,
+            1150,
             628,
             195
           ]
@@ -649,7 +639,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            1204,
+            1356,
             253,
             66
           ]
@@ -659,7 +649,7 @@ const lesson = {
           "kind": "word",
           "rect": [
             6,
-            1273,
+            1425,
             253,
             73
           ]
@@ -669,7 +659,7 @@ const lesson = {
           "kind": "sentence",
           "rect": [
             266,
-            1204,
+            1356,
             628,
             142
           ]
@@ -769,12 +759,6 @@ const lesson = {
       "translation": "我觉得马戏团比农场更刺激。",
       "kind": "sentence",
       "audio": "pu2_u9_p109_assets/audio/example-exciting.mp3"
-    },
-    "title-2": {
-      "text": "More adjective than",
-      "translation": "more + 形容词 + than",
-      "kind": "title",
-      "audio": "pu2_u9_p109_assets/audio/title-2.mp3"
     },
     "more-rule": {
       "text": "Use more with many longer adjectives. Keep the adjective the same.",
@@ -939,8 +923,8 @@ const lesson = {
       "audio": "pu2_u9_p109_assets/audio/title-4.mp3"
     },
     "er-rule": {
-      "text": "Add the letters E and R to many short adjectives. Double the last letter in the words big and fat.",
-      "translation": "许多短形容词加 -er；big 和 fat 要双写最后一个字母。",
+      "text": "If a one-syllable adjective ends in one vowel followed by one consonant, double the final consonant before adding E R. Do not double W, X or Y. For example, big becomes bigger, and fat becomes fatter.",
+      "translation": "单音节形容词以一个元音字母加一个辅音字母结尾时，先双写最后一个辅音字母，再加 -er（w、x、y 除外）。例如：big → bigger，fat → fatter。",
       "kind": "sentence",
       "audio": "pu2_u9_p109_assets/audio/er-rule.mp3"
     },
@@ -1017,8 +1001,8 @@ const lesson = {
       "audio": "pu2_u9_p109_assets/audio/title-5.mp3"
     },
     "special-rule": {
-      "text": "Change Y to I E R in easy, hungry and thirsty. Good becomes better. Bad becomes worse.",
-      "translation": "easy、hungry、thirsty 把 y 变成 ier；good 变成 better，bad 变成 worse。",
+      "text": "When a short adjective ends in a consonant followed by Y, change Y to I and add E R. For example, easy becomes easier, and angry becomes angrier. Good becomes better, and bad becomes worse. These are exceptions.",
+      "translation": "短形容词以辅音字母加 y 结尾时，把 y 变成 i，再加 -er。例如：easy → easier，angry → angrier。特殊变化：good → better；bad → worse。",
       "kind": "sentence",
       "audio": "pu2_u9_p109_assets/audio/special-rule.mp3"
     },

@@ -118,10 +118,12 @@ for (const [id, wrong, answer] of [['F23','dictionary','laptop'],['F25','glues',
 }
 assert.equal(new Set([...unit1, ...unit2, ...unit3, ...unit4, ...unit5, ...unit6].map(e => e.key)).size, 287, 'all approved boards retain scoped keys');
 assert.ok(!content.buildPool('PU3', 5, 62).entries.some(e => e.item.unit === '6'), 'Unit 6 stays out of Unit 5');
-const unit7 = content.buildPool('PU3', 7, 87).entries.filter(e => e.item.id && e.item.unit === '7').map(e => e.item);
+const unit7 = content.buildPool('PU3', 7, 86).entries.filter(e => e.item.id && e.item.unit === '7').map(e => e.item);
 assert.equal(unit7.filter(e => e.answers).length, 26, 'Unit 7 has 26 approved missing boards');
 assert.equal(unit7.filter(e => e.answer).length, 32, 'Unit 7 has 32 approved fixes');
-for (const [page, missing, fixes] of [['83', 5, 10], ['85', 10, 12], ['87', 11, 10]]) {
+assert.equal(content.buildPool('PU3', 7, 87, {pageOnly:true}).entries.length, 0, 'retired p87 has no new direct assignments');
+assert.ok(unit7.filter(e=>e.page==='86').every(e=>e.key.split(':')[4]==='87'), 'all moved p86 boards preserve historical p87 review keys');
+for (const [page, missing, fixes] of [['83', 5, 10], ['85', 10, 12], ['86', 11, 10]]) {
     assert.equal(unit7.filter(e => e.page === page && e.answers).length, missing, page + ' missing count');
     assert.equal(unit7.filter(e => e.page === page && e.answer).length, fixes, page + ' fix count');
     assert.ok(!content.buildPool('PU3', 7, page).entries.some(e => e.item.unit === '7' && Number(e.item.page) > Number(page)), 'later Unit 7 pages never appear early');
@@ -159,7 +161,7 @@ assert.deepEqual(Array.from(postBoard.sentences), ['We buy ___ at the ___ ___.']
 assert.deepEqual(Array.from(postBoard.answers), ['stamps', 'post', 'office']);
 assert.equal(new Set([...unit1, ...unit2, ...unit3, ...unit4, ...unit5, ...unit6, ...unit7, ...unit8].map(e => e.key)).size, 400, 'all approved boards retain scoped keys');
 assert.equal(new Set(unit8.filter(e => e.answer).map(e => e.sentence)).size, 32, 'no duplicate Unit 8 fixes');
-assert.ok(!content.buildPool('PU3', 7, 87).entries.some(e => e.item.unit === '8'), 'Unit 8 stays out of Unit 7');
+assert.ok(!content.buildPool('PU3', 7, 86).entries.some(e => e.item.unit === '8'), 'Unit 8 stays out of Unit 7');
 assert.ok(!unit1.some(e => ['M6', 'M9', 'M10', 'F9', 'F10'].includes(e.id)), 'rejected boards remain excluded');
 // Unit 9 additions retain page 109's original six M/eight F catalog.
 const unit9 = content.buildPool('PU3', 9, 111).entries.filter(e => e.item.id && e.item.unit === '9' && e.item.page !== '109').map(e => e.item);

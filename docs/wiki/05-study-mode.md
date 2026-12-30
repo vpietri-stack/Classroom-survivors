@@ -852,3 +852,15 @@ A separately authored large bilingual tomato-plant diagram introduces six core p
 ## Study-content audit corrections (30 December 2026 candidate)
 
 Corrected confirmed ambiguous exercises, impossible Missing Word hints and missing Chinese glosses. All three-pair Sentence Match boards continue drawing from a single page; the three undersized pools now have additional vetted pairs. Identical displayed answers that are valid remain interchangeable. Corrected ordinary vocabulary/scramble and match strings have explicit SR aliases: existing historical keys are read using either identity, and fresh outcomes use the corrected canonical key without double-counting a resumed run. The scoped starter `bag` item remains distinct where the original wording is still active. Typed boards retain their authored IDs. Study and Game resolve the Chinese meaning and vocabulary media from the most recent eligible supplying lesson, not the student's current assignment; retained earlier review items therefore keep their proper meaning when a word is reused across units. Existing saved sessions and progress record formats are unchanged. The teacher history popup uses the same alias resolver. Generated lesson groups must be rebuilt after content or translation edits.
+
+### PU3 Unit 7 p.83: Jobs
+Three illustrated bilingual jobs posters use individual English dictionary pronunciation and teacher-voice example sentences. The UK/US lorry and truck labels are separately clickable. The new assignable note links the existing p.83 Study bank without changing practice items, review IDs, or regular placement.
+
+### PU3 Unit 7 checkpoints
+Page 83 remains jobs. Page 85 reviews if/when with new contextual story and grammar vocabulary (Spain, Spanish, tour, address, boat ride, perfect, follow, remember, grow up, competition, prize), not repeated jobs. The combined pp.86–87 assignment uses p86; existing p87 learners are remapped locally and the original typed review IDs retain srPage 87. All existing scrambles, matches and typed items stay unchanged; the duplicate adjective is deduplicated.
+
+### PU3 Unit 7 p.85: If and When
+Six approved bilingual illustrated posters introduce the eleven contextual words and explain time vs condition, clause order and third-person present simple verbs. Individual dictionary pronunciations, child-voice examples, and teacher rule narration are clickable. The assignable reader starts existing p85 Study, including the reassigned vocabulary, without modifying practice boards.
+
+### PU3 Unit 7 pp.86-87: Personality and Appearance
+Eight bilingual posters explain all 20 adjectives, personality versus appearance questions, singular/plural forms, and is/are, have/has got and look like. Dictionary audio, child-voice examples and teacher narration have separate clickable targets. Both textbook pages share the p86 assignment and Start Study checkpoint; the historical p87 typed review IDs remain preserved.

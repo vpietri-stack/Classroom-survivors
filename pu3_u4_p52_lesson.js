@@ -2160,5 +2160,5 @@ window.RamaSitaLesson = {
     }
   ]
 };
-window.RamaSitaLesson.wordAudio=function(text){const item=[...this.words,...this.characters].find(w=>w[0]===text);return this.assets+'audio/word-'+item[2]+'.mp3';};
+window.RamaSitaLesson.wordAudio=function(text){const item=[...this.words,...this.characters].find(w=>w[0]===text);return this.assets+'audio/word-v2-'+item[2]+'.mp3';};
 if(window.registerScannedArticleStudy){window.registerScannedArticleStudy({...window.RamaSitaLesson,sections:window.RamaSitaLesson.studySections},{id:'pu3-u4-p52-story',context:{book:'PU3',unit:'4',page:'52'},assets:window.RamaSitaLesson.assets,scanLabel:'Power Up 3 学生用书 52–53 页',instructions:'阅读故事，选择正确的单词填入空格。也可以点击听原文。',playSectionAudio:true,gapFontScale:4.44,gapFontFamily:'Segoe UI, Arial, sans-serif'});}

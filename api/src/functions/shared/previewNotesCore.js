@@ -384,7 +384,7 @@
             reader: 'pu3_u7_p85_notes.html',
             thumbs: [{ label: 'PB p.85', src: 'images/notes_thumbs/pu3-u7-p85-pb-p85.webp' },
                 { label: 'AB p.85', src: 'images/notes_thumbs/pu3-u7-p85-ab-p85.webp' }] },
-        { id: 'pu3-u7-p86', book: 'PU3', unit: '7', page: '86', version: 1,
+        { id: 'pu3-u7-p86', book: 'PU3', unit: '7', page: '86', version: 2,
             listenOnly: true, startRegularStudy: true, regularStudyAssignedOnly: true,
             title: 'Power Up 3 · Unit 7 · pp.86–87 · Personality and Appearance（性格与外貌）',
             reader: 'pu3_u7_p86_notes.html',

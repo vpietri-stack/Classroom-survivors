@@ -787,7 +787,7 @@ TEACHING_CONTENT["PU3"] = {
         },
         "85": {
             vocab: [
-                'Spain', 'actor', 'artist', 'cook', 'designer', 'driver', 'journalist', 'photographer', 'singer', 'waiter', 'newspaper'
+                'Spain', 'Spanish', 'tour', 'address', 'boat ride', 'perfect', 'follow', 'remember', 'grow up', 'competition', 'prize'
             ],
             sentences: [
                 "When the teacher is speaking, we should listen carefully.",
@@ -810,10 +810,10 @@ TEACHING_CONTENT["PU3"] = {
 
             ]
         },
-        "87": {
+        "86": {
             vocab: [
                 'brave', 'clever', 'interesting', 'funny', 'lovely', 'friendly', 'popular', 'kind', 'lazy',
-                'interesting', 'brilliant', 'terrible', 'unkind', 'boring', 'unfriendly', 'naughty', 'dangerous', 'scary', 'ugly', 'silly', 'smart'
+                'brilliant', 'terrible', 'unkind', 'boring', 'unfriendly', 'naughty', 'dangerous', 'scary', 'ugly', 'silly', 'smart'
             ],
             sentences: [
                 "What's she like? She's very brave and popular.",
@@ -1229,7 +1229,7 @@ AVAILABLE_CONTENT["PU3"] = {
     "4": [45, 47, 48, 50, 54],
     "5": [57, 59, 60, 62],
     "6": [69, 71, 72],
-    "7": [83, 85, 87],
+    "7": [83, 85, 86],
     "8": [95, 97, 99, 100, 102],
     "9": [107, 109, 110, 111, 112]
 };

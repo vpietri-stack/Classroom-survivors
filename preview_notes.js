@@ -192,6 +192,9 @@
             && String(placement.page) === '66') placement.page = '62';
         if (placement.book === 'PU3' && String(placement.unit) === '6'
             && String(placement.page) === '73') placement.page = '72';
+        // The former PU3 Unit 7 p87 bank is now the combined pp86-87 checkpoint.
+        if (placement.book === 'PU3' && String(placement.unit) === '7'
+            && String(placement.page) === '87') placement.page = '86';
         return placement;
     }
     const isStudent = student => student && !['teacher', 'BM', 'admin'].includes(student.role);

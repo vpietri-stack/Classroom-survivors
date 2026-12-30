@@ -534,6 +534,7 @@
     'PU3:4': { hard: 'pu3-u4-hard-effort' },
     'PU3:5': { rubber: 'pu3-u5-rubber-material', card: 'pu3-u5-card-material', glass: 'pu3-u5-glass-material' },
     'PU3:6': { copy: 'pu3-u6-copy-command', paste: 'pu3-u6-paste-command' },
+    'PU3:7': {"Spanish": "pu3-u7-p85-spanish", "tour": "pu3-u7-p85-tour", "address": "pu3-u7-p85-address", "boat ride": "pu3-u7-p85-boat-ride", "perfect": "pu3-u7-p85-perfect", "follow": "pu3-u7-p85-follow", "grow up": "pu3-u7-p85-grow-up", "competition": "pu3-u7-p85-competition", "prize": "pu3-u7-p85-prize"},
     'PU3:9': { over: 'pu3-u9-over-finished', tour: 'pu3-u9-tour-performance' },
     'Think0:5': {
       'play computer games': 'think0-u5-play-computer-games',

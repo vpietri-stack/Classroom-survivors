@@ -855,3 +855,6 @@ Corrected confirmed ambiguous exercises, impossible Missing Word hints and missi
 
 ### PU3 Unit 7 p.83: Jobs
 Three illustrated bilingual jobs posters use individual English dictionary pronunciation and teacher-voice example sentences. The UK/US lorry and truck labels are separately clickable. The new assignable note links the existing p.83 Study bank without changing practice items, review IDs, or regular placement.
+
+### PU3 Unit 7 checkpoints
+Page 83 remains jobs. Page 85 reviews if/when with new contextual story and grammar vocabulary (Spain, Spanish, tour, address, boat ride, perfect, follow, remember, grow up, competition, prize), not repeated jobs. The combined pp.86–87 assignment uses p86; existing p87 learners are remapped locally and the original typed review IDs retain srPage 87. All existing scrambles, matches and typed items stay unchanged; the duplicate adjective is deduplicated.

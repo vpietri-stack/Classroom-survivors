@@ -1,6 +1,21 @@
 // Master translation file for Classroom Survivors
 // Contains simplified Chinese translations for vocabulary and sentences
 
+// PU3 Unit 7 p85: meanings in the Diversicus story and grammar lesson.
+const PU3_UNIT7_TRANSLATIONS = {
+    "Spain": "西班牙",
+    "Spanish": "西班牙的；西班牙语",
+    "tour": "游览；观光旅行",
+    "address": "地址",
+    "boat ride": "乘船游览",
+    "perfect": "完美的",
+    "follow": "跟随",
+    "remember": "记得；记住",
+    "grow up": "长大",
+    "competition": "比赛；竞赛",
+    "prize": "奖品；奖项",
+};
+
 // PU3 Unit 5 teaches these as materials or suggestions, not their other senses.
 const PU3_UNIT5_TRANSLATIONS = {
     "rubber": "橡胶",
@@ -209,6 +224,13 @@ const PU3_UNIT9_TRANSLATIONS = {
 };
 
 const LOCAL_TRANSLATIONS = {
+    // PU3 Unit 7 p85 vocabulary.
+    "boat ride": "乘船游览",
+    "perfect": "完美的",
+    "follow": "跟随",
+    "grow up": "长大",
+    "competition": "比赛；竞赛",
+    "prize": "奖品；奖项",
     "Your elbow.": "你的胳膊肘。",
     "Which part of your arm bends?": "胳膊的哪个部位可以弯曲？",
     "Your neck.": "你的脖子。",

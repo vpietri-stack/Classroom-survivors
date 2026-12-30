@@ -85,6 +85,8 @@ function populatePageSelect(selId, book, unit, currentVal) {
     if (!book || !unit || !AVAILABLE_CONTENT[book] || !AVAILABLE_CONTENT[book][unit]) return;
     const pairedUnit6 = ['PU2', 'PU3'].includes(book) && String(unit) === '6';
     if (pairedUnit6 && String(currentVal) === '73') currentVal = '72';
+    const pairedPU3Unit7 = book === 'PU3' && String(unit) === '7';
+    if (pairedPU3Unit7 && String(currentVal) === '87') currentVal = '86';
     AVAILABLE_CONTENT[book][unit].forEach(p => {
         const ps = String(p);
         const label = book === 'Think1' && String(unit) === '10' && ps === '94' ? '94–95' :
@@ -92,6 +94,7 @@ function populatePageSelect(selId, book, unit, currentVal) {
             book === 'PU3' && String(unit) === '4' && ps === '48' ? '48–49' :
             book === 'PU3' && String(unit) === '5' && ps === '60' ? '60–61' :
             book === 'PU3' && String(unit) === '5' && ps === '62' ? '62–63' :
+            pairedPU3Unit7 && ps === '86' ? '86-87' :
             pairedUnit6 && ps === '72' ? '72–73' :
             book === 'PU2' && String(unit) === '6' && ps === '74' ? '74–75' :
             book === 'Phonics1' && ps === '4' ? 'Page 4 - Picture book: The Big Bag' : book === 'Phonics1' ? `Page ${ps} - ${PhonicsContent.page(ps).letter.toUpperCase()} ${PhonicsContent.page(ps).letter}` : ps;

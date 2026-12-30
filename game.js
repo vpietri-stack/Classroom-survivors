@@ -100,6 +100,10 @@ function getLocalTranslation(text, book = getSelectedContentBook(), type) {
         Object.prototype.hasOwnProperty.call(PU3_UNIT6_TRANSLATIONS, key)) {
         return PU3_UNIT6_TRANSLATIONS[key];
     }
+    if (book === 'PU3' && unit === '7' && typeof PU3_UNIT7_TRANSLATIONS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(PU3_UNIT7_TRANSLATIONS, key)) {
+        return PU3_UNIT7_TRANSLATIONS[key];
+    }
     const weatherContext = book === 'PU2' && unit === '6';
     if (weatherContext && typeof PU2_UNIT6_PAGE74_TRANSLATIONS !== 'undefined' && Object.prototype.hasOwnProperty.call(PU2_UNIT6_PAGE74_TRANSLATIONS, key)) {
         return PU2_UNIT6_PAGE74_TRANSLATIONS[key];

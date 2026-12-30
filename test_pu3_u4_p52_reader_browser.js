@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),{chromium}=require('playwright-core');
+const {createServer}=require('./scripts/serve-pu3-u4-p52-local.cjs');
+const server=createServer(),qa=path.join(os.tmpdir(),'rama-reader-qa');fs.mkdirSync(qa,{recursive:true});
+(async()=>{await new Promise((r,j)=>{server.once('error',j);server.listen(0,'127.0.0.1',r)});const url='http://127.0.0.1:'+server.address().port;const browser=await chromium.launch({channel:'msedge',headless:true,args:['--mute-audio']});try{
+ const context=await browser.newContext({viewport:{width:390,height:844}});await context.route('**/*',route=>route.request().url().startsWith(url+'/')&&!route.request().url().includes('/models/')?route.continue():route.abort());
+ await context.addInitScript(()=>{window.__played=[];const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){const p=play.call(this),src=this.src||this.currentSrc;p?.then(()=>window.__played.push(this.currentSrc||src),e=>(window.__errors??=[]).push(String(e)));return p;};});
+ const page=await context.newPage();page.setDefaultTimeout(12000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url+'/pu3-u4-p52-story-test',{waitUntil:'domcontentloaded'});const f=page.frameLocator('#preview-notes-overlay iframe');await f.locator('#cards .card').first().waitFor();const body=f.locator('body');const lesson=await body.evaluate(()=>window.RamaSitaLesson);
+ assert.equal(lesson.words.length,23);assert.equal(lesson.characters.length,5);assert.equal(await f.locator('#cards .card').count(),23);assert.equal(await f.locator('#characters .card').count(),5);assert.equal(await f.locator('.race-part').count(),8);
+ await body.evaluate(()=>Promise.all([...document.querySelectorAll('main img')].map(async i=>{i.loading='eager';await i.decode()})));assert.ok(await body.evaluate(()=>[...document.querySelectorAll('main img')].every(i=>i.naturalWidth>0&&i.width<=document.documentElement.clientWidth+1)));
+ await f.locator('#cards').screenshot({path:path.join(qa,'vocab-phone.png')});await f.locator('#characters').screenshot({path:path.join(qa,'characters-phone.png')});
+ for(let i=0;i<8;i++)await f.locator('.race-part').nth(i).screenshot({path:path.join(qa,'paragraph-'+(i+1)+'-phone.png')});
+ let count=0;const played=async()=>page.waitForFunction(n=>document.querySelector('#preview-notes-overlay iframe').contentWindow.__played.length>n,count);
+ async function tap(locator,text,zh){count=await body.evaluate(()=>window.__played.length);await locator.evaluate(b=>b.click());assert.equal(await f.locator('#nowPlaying').textContent(),text);assert.equal(await f.locator('#playerStatus').textContent(),zh);await played();await f.locator('#stop').evaluate(b=>b.click());}
+ for(let i=0;i<lesson.words.length;i++)await tap(f.locator('#cards .card').nth(i),...lesson.words[i].slice(0,2));
+ for(let i=0;i<lesson.characters.length;i++)await tap(f.locator('#characters .card').nth(i),...lesson.characters[i].slice(0,2));
+ let total=0;for(const [i,s] of lesson.sections.entries()){for(const item of s.sentences){const buttons=f.locator('[data-clip='+JSON.stringify(item.clip)+']');assert.equal(await buttons.count(),item.hotspots.length);await tap(buttons.first(),item.text,item.zh);assert.ok(await buttons.evaluateAll(a=>a.every(x=>x.classList.contains('active'))));total++;}}
+ assert.equal(total,33);
+ let sum=0;for(const w of [...lesson.words,...lesson.characters]){const b=fs.readFileSync(w[3]);sum+=b.length;assert.ok(b.length<50000);}
+ const manifest=JSON.parse(fs.readFileSync(lesson.assets+'audio-provenance.json','utf8'));for(const a of manifest){const b=fs.readFileSync(lesson.assets+a.file);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),a.sha256);assert.ok(b.length>500);}
+ const pack=fs.readFileSync(lesson.assets+'sentences.bin'),index=JSON.parse(fs.readFileSync(lesson.assets+'sentence-index.json','utf8'));for(let i=1;i<=33;i++){const id='clip-'+String(i).padStart(2,'0'),[start,len]=index[id];assert.deepEqual(pack.subarray(start,start+len),fs.readFileSync(lesson.assets+'audio/'+id+'.mp3'));}
+ await page.setViewportSize({width:1280,height:900});for(let i=0;i<8;i++)await f.locator('.race-part').nth(i).screenshot({path:path.join(qa,'paragraph-'+(i+1)+'-desktop.png')});await f.locator('#cards').screenshot({path:path.join(qa,'vocab-desktop.png')});
+ assert.equal(await page.evaluate(()=>authActiveUser.page),'48');assert.deepEqual(errors,[]);console.log(`PASS reader: 23 vocabulary + 5 names, 33 official sentence clips, ${manifest.length} audio hashes, ${sum} bytes of square images, all 8 mobile/desktop paragraphs.`);
+ }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

@@ -40,6 +40,7 @@
         title: 'Power Up 1 · Unit 7 · 第88页 · Body Power（身体的力量）', reader: 'pu1_u7_p88.html', wordCount: 21, exerciseCount: 3 },
         { id: 'pu3-u8-p100', book: 'PU3', unit: '8', page: '100', version: 1,
             title: 'Power Up 3 · Unit 8 · 第100–101页 · Home, sweet home（还是家里好）', reader: 'pu3_u8_p100.html', wordCount: 39, exerciseCount: 3 },
+        { id: 'pu3-u4-p52-story', book: 'PU3', unit: '4', page: '52', version: 1, wordCount: 23, exerciseCount: 8, title: 'Power Up 3 · Unit 4 · pp.52–53 · The Story of Rama and Sita（罗摩和悉多的故事）', reader: 'pu3_u4_p52.html', thumbs: [{label:'PB p.52',src:'images/notes_thumbs/pu3-u4-p52-pb-p52.webp'},{label:'PB p.53',src:'images/notes_thumbs/pu3-u4-p52-pb-p53.webp'}] },
         { id: 'pu3-u4-p50-plants', book: 'PU3', unit: '4', page: '50', version: 1, wordCount: 37, exerciseCount: 6,
             title: 'Power Up 3 · Unit 4 · pp.50–51 · Plants（植物）',
             reader: 'pu3_u4_p50_plants.html',

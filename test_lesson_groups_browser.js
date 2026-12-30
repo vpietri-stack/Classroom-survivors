@@ -72,10 +72,11 @@ test('a verified reassignment cancels the obsolete hint without installing it', 
 });
 
 test('all optional article registrations follow explicit assignments across books, once each', async t => {
-    assert.equal(articles.length,16);
+    assert.equal(articles.length,18);
+    assert.ok(articles.includes('think1-u10-town-forum') && articles.includes('pu3-u4-p52-story'));
     const {p,home,groups,errors}=await open(t,{assigned:{...pu2,previewAssignments:articles}});
     await home.waitFor();
-    assert.deepEqual(groups(),['PU1','PU2','PU3','Think0'].map(b=>'lesson_groups/'+b+'.json'));
+    assert.deepEqual(groups(),['PU1','PU2','PU3','Think0','Think1'].map(b=>'lesson_groups/'+b+'.json'));
     assert.deepEqual(await p.evaluate(ids=>ids.map(id=>ArticleStudy.get(id)?.id),articles),articles);
     const valid = await p.evaluate(ids=>ids.map(id=>{
         const note=PreviewNotesState.find(id), plan=PreviewNotes.prepareStudy(id);

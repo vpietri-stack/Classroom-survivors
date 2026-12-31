@@ -10,8 +10,8 @@
     function sMissing() {
         if (STUDY_STATE.act3?.stage !== 'C') return null;
         return {
-            slots: nodes('#act3-missing-slots [data-gap]').map(e => ({ text: e.innerText, cls: e.className })),
-            bank: nodes('#act3-missing-bank button').map(e => e.dataset.char || e.innerText)
+            slots: nodes('#act3-missing-slots [data-gap]').map(e => ({ text: e.dataset.char || '', cls: e.className })),
+            bank: nodes('#act3-missing-bank button').map(e => e.dataset.char)
         };
     }
     function capture() {
@@ -24,8 +24,8 @@
         const ui = {
             title: $('study-title').textContent, instruction: $('study-instruction').textContent, tts: currentTTSWord,
             aOrder: nodes('#roundA-container button').map(e => e.textContent),
-            cSlots: nodes('#scramble-slots .study-slot').map(e => ({ text: e.innerText, cls: e.className })),
-            cBank: nodes('#scramble-bank button').map(e => e.dataset.char || e.innerText),
+            cSlots: nodes('#scramble-slots .study-slot').map(e => ({ text: e.dataset.char || '', cls: e.className })),
+            cBank: nodes('#scramble-bank button').map(e => e.dataset.char),
             act3Missing: sMissing(),
             eSlots: nodes('#sentence-drop-zone .sentence-slot').map(e => e.firstElementChild ? { text: e.firstElementChild.dataset.word, cls: e.firstElementChild.className } : null),
             eBank: nodes('#sentence-word-bank > .study-word-tile').map(e => ({ text: e.dataset.word, cls: e.className })),
@@ -130,7 +130,7 @@
             showStudyRecognitionClue(ui.tts);
         }
         if (!s.act3 && s.round === 'C') {
-            nodes('#scramble-slots .study-slot').forEach((e,i) => { const v=ui.cSlots[i]; if(v){e.innerText=v.text;e.className=v.cls;} });
+            nodes('#scramble-slots .study-slot').forEach((e,i) => { const v=ui.cSlots[i]; if(v && !e.dataset.fixed){e.dataset.char=v.text;e.innerText=v.text;e.className=v.cls;} });
             $('scramble-bank').replaceChildren();
             ui.cBank.forEach(char => { const b=document.createElement('button');b.className='study-letter-btn';b.innerText=char;b.dataset.char=char;b.onclick=()=>addLetterToSlot(char,b,currentTTSWord);$('scramble-bank').appendChild(b); });
             if (saved.speech) mountStudyWordSpeechGate(saved.speech);

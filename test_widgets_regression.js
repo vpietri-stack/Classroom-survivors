@@ -214,12 +214,12 @@ const testBody = `
   var freeSlotEls = function(){ return Array.prototype.slice.call(freeSlots.querySelectorAll('.study-slot')); };
   var fb = Array.prototype.slice.call(document.getElementById('scramble-bank').querySelectorAll('button'));
   fb.find(function(b){ return b.innerText==='a'; }).click();
-  fb.find(function(b){ return b.innerText==='b'; }).click();
-  freeSlotEls()[2].innerText = 'x'; // force wrong-but-full
+  fb.find(function(b){ return b.innerText==='c'; }).click();
+  fb.find(function(b){ return b.innerText==='b'; }).click(); // wrong-but-full via actual input
   checkRoundC();
   ok('B: frozen flag set after wrong CHECK', STUDY_STATE._roundCFrozen === true);
   var before = freeSlotEls()[0].innerText;
-  document.getElementById('scramble-bank').querySelector('button').click();
+  freeSlotEls()[0].click();
   ok('B: editing blocked while frozen', freeSlotEls()[0].innerText === before);
   // CLEAR must work DURING the frozen reveal (skip the 5s wait) and unfreeze.
   clearRoundC();

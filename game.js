@@ -2162,7 +2162,7 @@ function checkGrammar() {
     zones.forEach(zone => {
         if (zone.children.length > 0) {
             anyFilled = true;
-            userWords.push(zone.children[0].innerText);
+            userWords.push(zone.children[0].dataset.word);
         } else {
             allFilled = false;
             userWords.push(null); // Gap
@@ -2194,7 +2194,7 @@ function checkGrammar() {
     zones.forEach((zone, i) => {
         if (zone.children.length > 0) {
             const item = zone.children[0];
-            const word = item.innerText;
+            const word = item.dataset.word;
 
             if (exactMatchFound) {
                 // If the whole sentence is a valid variation, everything is correct
@@ -2417,7 +2417,7 @@ function checkSentenceMatch() {
 
     const answers = [];
     slots.forEach(slot => {
-        answers[slot.dataset.targetIndex] = normMatchText(slot.querySelector('.gm-sentence-b-tile')?.innerText);
+        answers[slot.dataset.targetIndex] = normMatchText(pairsData[slot.querySelector('.gm-sentence-b-tile')?.dataset.correctIndex]?.b);
     });
     const targets = typeof sentenceMatchTargets === 'function' ? sentenceMatchTargets(pairsData, answers) : [];
     let allCorrect = true;
@@ -2645,7 +2645,7 @@ function handleGameSpellingKeyDown(key) {
         // Pick the FIRST matching bubble that is NOT already used (so repeated
         // letters like the two 'p's in "opposite" each get their own bubble).
         for (let bubble of bubbles) {
-            if (bubble.innerText.toLowerCase() === key.toLowerCase() && bubble.isConnected) {
+            if (bubble.dataset.char.toLowerCase() === key.toLowerCase() && bubble.isConnected) {
                 if (!usedKeys[Number(bubble.dataset.keyIndex)]) {
                     handleSpellingInput(Number(bubble.dataset.keyIndex));
                     break;

@@ -294,8 +294,9 @@
         const s = state();
         if (!s || STUDY_STATE.isTransitioning || s.missingFrozen) return;
         const slots = missingSlots();
-        const empty = slots.find(slot => slot.dataset.gap === 'true' && !slot.innerText);
+        const empty = slots.find(slot => slot.dataset.gap === 'true' && !slot.dataset.char);
         if (!empty) return;
+        empty.dataset.char = char;
         empty.innerText = char;
         if (btnEl && btnEl.parentElement) btnEl.remove();
     }
@@ -303,8 +304,9 @@
     function removeMissingSlot(slot) {
         const s = state();
         if (!s || STUDY_STATE.isTransitioning || s.missingFrozen) return;
-        if (!slot || slot.dataset.gap !== 'true' || !slot.innerText) return;
-        const char = slot.innerText;
+        if (!slot || slot.dataset.gap !== 'true' || !slot.dataset.char) return;
+        const char = slot.dataset.char;
+        slot.dataset.char = '';
         slot.innerText = '';
         const bank = document.getElementById('act3-missing-bank');
         if (bank) bank.appendChild(createMissingBankButton(char));
@@ -326,8 +328,9 @@
         const bank = document.getElementById('act3-missing-bank');
         missingSlots().forEach(slot => {
             if (slot.dataset.gap !== 'true') return;
-            if (slot.innerText) {
-                const char = slot.innerText;
+            if (slot.dataset.char) {
+                const char = slot.dataset.char;
+                slot.dataset.char = '';
                 slot.innerText = '';
                 if (bank) bank.appendChild(createMissingBankButton(char));
             }
@@ -340,14 +343,14 @@
         const s = state();
         if (!s || STUDY_STATE.isTransitioning || s.missingFrozen) return;
         const gapSlots = missingSlots().filter(slot => slot.dataset.gap === 'true');
-        if (gapSlots.some(slot => !slot.innerText)) {
+        if (gapSlots.some(slot => !slot.dataset.char)) {
             synthError();
             return;
         }
 
         let allCorrect = true;
         gapSlots.forEach(slot => {
-            const ok = slot.innerText.toLowerCase() === (slot.dataset.expected || '').toLowerCase();
+            const ok = slot.dataset.char.toLowerCase() === (slot.dataset.expected || '').toLowerCase();
             slot.classList.remove('bg-gray-800', 'bg-green-500', 'bg-red-500');
             slot.classList.add(ok ? 'bg-green-500' : 'bg-red-500');
             if (!ok) allCorrect = false;
@@ -389,7 +392,7 @@
         if (key === 'Backspace') {
             const gapSlots = missingSlots().filter(slot => slot.dataset.gap === 'true');
             for (let i = gapSlots.length - 1; i >= 0; i--) {
-                if (gapSlots[i].innerText) {
+                if (gapSlots[i].dataset.char) {
                     removeMissingSlot(gapSlots[i]);
                     break;
                 }
@@ -398,8 +401,8 @@
             const bank = document.getElementById('act3-missing-bank');
             if (!bank) return;
             for (const btn of bank.children) {
-                if (btn.innerText.toLowerCase() === key.toLowerCase()) {
-                    placeMissingLetter(btn.innerText, btn);
+                if (btn.dataset.char.toLowerCase() === key.toLowerCase()) {
+                    placeMissingLetter(btn.dataset.char, btn);
                     break;
                 }
             }
@@ -574,6 +577,7 @@
                 const { slots, bank } = saved.ui.act3Missing;
                 missingSlots().filter(slot => slot.dataset.gap === 'true').forEach((slot, index) => {
                     if (slots[index]) {
+                        slot.dataset.char = slots[index].text;
                         slot.innerText = slots[index].text;
                         slot.className = slots[index].cls;
                     }

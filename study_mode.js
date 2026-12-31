@@ -456,7 +456,8 @@ function addLetterToSlot(char, btnElement, targetWord) {
     let placedSlot = null;
     for (let i = 0; i < slots.length; i++) {
         if (slots[i].dataset.fixed === "true") continue;
-        if (!slots[i].innerText) {
+        if (!slots[i].dataset.char) {
+            slots[i].dataset.char = char;
             slots[i].innerText = char;
             placedSlot = slots[i];
             break;
@@ -472,8 +473,9 @@ function removeLetterFromSlot(index, targetWord) {
     if (STUDY_STATE.isTransitioning || STUDY_STATE._roundCFrozen) return;
     const slots = roundCSlots();
     const slot = slots[index];
-    if (slot.innerText) {
-        const char = slot.innerText;
+    if (slot.dataset.char) {
+        const char = slot.dataset.char;
+        slot.dataset.char = '';
         slot.innerText = '';
         // Return the letter to the bank (it depletes on placement, so delete restores it).
         const bank = document.getElementById('scramble-bank');
@@ -507,7 +509,7 @@ function checkRoundC() {
     let isFull = true;
     for (let s of slots) {
         if (s.dataset.fixed === "true") continue;
-        if (!s.innerText) isFull = false;
+        if (!s.dataset.char) isFull = false;
     }
     if (!isFull) {
         // Nothing to grade yet — give a soft nudge but do not reset.
@@ -519,7 +521,7 @@ function checkRoundC() {
     const correctChars = targetWord.split('');
     for (let i = 0; i < slots.length; i++) {
         if (slots[i].dataset.fixed === "true") continue;
-        const char = slots[i].innerText;
+        const char = slots[i].dataset.char;
         if (char === correctChars[i]) {
             slots[i].classList.remove('bg-gray-800', 'bg-red-500');
             slots[i].classList.add('bg-green-500');
@@ -569,15 +571,16 @@ function clearRoundC() {
     for (let slot of slots) {
         if (slot._resetTimer) { clearTimeout(slot._resetTimer); slot._resetTimer = null; }
         if (slot.dataset.fixed === "true") continue; // never move fixed chars (space / - / . ) into the bank
-        if (slot.innerText) {
+        if (slot.dataset.char) {
             // Return the letter to the bank (it depletes on placement).
-            const char = slot.innerText;
+            const char = slot.dataset.char;
             const btn = document.createElement('button');
             btn.className = "study-letter-btn";
             btn.innerText = char;
             btn.dataset.char = char;
             btn.onclick = () => addLetterToSlot(char, btn, currentTTSWord);
             bank.appendChild(btn);
+            slot.dataset.char = '';
             slot.innerText = '';
         }
         resetSlotColors();
@@ -1351,7 +1354,7 @@ function checkRoundF() {
     const slots = document.querySelectorAll('.sentence-b-slot');
     const answers = [];
     slots.forEach(slot => {
-        answers[slot.dataset.targetIndex] = normMatchText(slot.querySelector('.sentence-b-tile')?.innerText);
+        answers[slot.dataset.targetIndex] = normMatchText(pairs[slot.querySelector('.sentence-b-tile')?.dataset.correctIndex]?.b);
     });
     const targets = typeof sentenceMatchTargets === 'function' ? sentenceMatchTargets(pairs, answers) : [];
     let allCorrect = true;
@@ -1666,7 +1669,7 @@ function handleRoundCKeyDown(key) {
         const slots = roundCSlots();
         // Find last filled letter-slot and remove it.
         for (let i = slots.length - 1; i >= 0; i--) {
-            if (slots[i].innerText && slots[i].dataset.fixed !== "true") {
+            if (slots[i].dataset.char && slots[i].dataset.fixed !== "true") {
                 removeLetterFromSlot(i, currentTTSWord);
                 break;
             }
@@ -1674,8 +1677,8 @@ function handleRoundCKeyDown(key) {
     } else if (key.length === 1 && key.match(/[a-z0-9]/i)) {
         const bank = document.getElementById('scramble-bank').children;
         for (let btn of bank) {
-            if (btn.innerText.toLowerCase() === key.toLowerCase() && btn.style.visibility !== 'hidden') {
-                addLetterToSlot(btn.innerText, btn, currentTTSWord);
+            if (btn.dataset.char.toLowerCase() === key.toLowerCase() && btn.style.visibility !== 'hidden') {
+                addLetterToSlot(btn.dataset.char, btn, currentTTSWord);
                 break;
             }
         }

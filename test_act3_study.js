@@ -255,7 +255,7 @@ const server = http.createServer((req, res) => {
                 analytics: []
             });
         });
-        await page.locator('#preview-notes-overlay').waitFor();
+        await page.locator('#home-study-start').waitFor(); // Notes no longer open automatically.
         const started = await page.evaluate(() => {
             PreviewNotes.close();
             return initStudyMode();
@@ -358,6 +358,11 @@ const server = http.createServer((req, res) => {
 
             for (const ch of info.expected) {
                 await page.locator('#act3-missing-bank button').filter({ hasText: new RegExp('^' + ch + '$') }).first().click();
+            }
+            if (i === 0) {
+                const first = page.locator('#act3-missing-slots [data-gap]').first();
+                await first.evaluate(el => el.innerHTML = '<font>the</font>');
+                assert.equal(await page.evaluate(() => StudyRuntime.capture().ui.act3Missing.slots[0].text), info.expected[0]);
             }
             await page.locator('#act3-c-check').click();
         }

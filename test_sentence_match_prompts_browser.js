@@ -77,6 +77,8 @@ for (const mode of ['study', 'game']) {
             await page.locator(prefix + 'slot ' + prefix + 'tile').waitFor({state:'detached'});
         }
         for (const [row, tile] of [[0,1],[1,0],[2,2]]) await place(row, tile);
+        // A rewritten label must not change credit or the SR key.
+        if (retry) await page.locator(prefix + 'slot ' + prefix + 'tile').first().evaluate(el => el.innerHTML = '<font>翻译</font>');
         await check();
         const results = await page.evaluate(mode =>
             (mode === 'game' ? srGameResults : srStudyResults).filter(r => r.type === 'sentencePairs'), mode);

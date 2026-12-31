@@ -83,6 +83,7 @@
     "test_think1_u10_p97_browser.js",
     "test_non_spelling_startup.js",
     "test_non_spelling_integration_browser.js",
+    "test_bilingual_translation_browser.js",
     "test_sentence_match_prompts_browser.js",
     "test_vocab_normalization.js",
     "test_client_diagnostics.js",

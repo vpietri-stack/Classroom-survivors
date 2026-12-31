@@ -177,7 +177,7 @@ async function main() {
     await page.evaluate(() => {
       document.body.innerHTML = '<div id="grammarGame"><div id="word-dock"></div><div id="grammar-actions"></div></div>';
       const game = document.getElementById('grammarGame'); game.dataset.targetSentence = 'This pen is short.'; game.dataset.validOptions = JSON.stringify(['This is a short pen.']);
-      for (const word of ['This', 'is', 'a', 'short', 'pen.']) { const slot = document.createElement('div'), tile = document.createElement('div'); slot.className = 'drop-zone'; slot.dataset.expected = word; tile.className = 'draggable placed'; tile.innerText = word; slot.append(tile); game.append(slot); }
+      for (const word of ['This', 'is', 'a', 'short', 'pen.']) { const slot = document.createElement('div'), tile = document.createElement('div'); slot.className = 'drop-zone'; slot.dataset.expected = word; tile.className = 'draggable placed'; tile.dataset.word = word; tile.innerText = word; slot.append(tile); game.append(slot); }
       window.grammarGameEl = () => document.getElementById('grammarGame'); window.srGameResults = []; window.srInSessionFailures = new Set(); window.srInSessionSuccesses = new Set();
       window.rewards = 0; window.handleMinigameSuccess = () => rewards++; checkGrammar();
     });
@@ -192,7 +192,7 @@ async function main() {
     // Preserve the two differently judged occurrences of a repeated word.
     await page.evaluate(() => {
       const tiles = Array.from(document.querySelectorAll('.drop-zone > div'));
-      ['I', 'said', 'I', "didn't", 'go.'].forEach((w,i) => { tiles[i].textContent = w; });
+      ['I', 'said', 'I', "didn't", 'go.'].forEach((w,i) => { tiles[i].dataset.word = w; tiles[i].textContent = w; });
       document.getElementById('word-dock').replaceChildren(SpeechUI.makeSentenceGate({
         target: "I said I didn't go.", wordTiles: tiles, onDone: () => {} }));
       LocalEngine.transcribe = async () => ({ text: "I said I didn't go", targetWords: [
@@ -207,7 +207,7 @@ async function main() {
     assert.equal(await page.locator('.drop-zone .correct').count(), 0); checks++;
     // Return to the original caller gate to check its reward exactly once.
     await page.evaluate(() => { document.getElementById('word-dock').replaceChildren(); window.exerciseAttempts = 1; window.kind = 'different';
-      document.querySelectorAll('.drop-zone > div').forEach((t,i) => { t.textContent = ['This','is','a','short','pen.'][i]; });
+      document.querySelectorAll('.drop-zone > div').forEach((t,i) => { t.dataset.word = t.textContent = ['This','is','a','short','pen.'][i]; });
       srGameResults.length = 0; checkGrammar(); });
     await record('different', false); await page.locator('.speech-practice-continue').click();
     assert.equal(await page.evaluate(() => rewards), 1); assert.equal(await page.evaluate(() => srGameResults.length), 1); checks++;

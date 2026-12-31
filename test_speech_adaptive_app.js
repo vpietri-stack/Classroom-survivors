@@ -94,7 +94,7 @@ const server = http.createServer((req, res) => {
       STUDY_STATE.active = true; STUDY_STATE.words = ['ice cream', 'ball']; STUDY_STATE.sentences = ['This is a pen.'];
       document.getElementById('startScreen').classList.add('hidden');
       document.getElementById('studyModeOverlay').classList.remove('hidden'); startRoundC();
-      roundCSlots().forEach((tile, i) => { tile.innerText = currentTTSWord[i]; }); checkRoundC();
+      roundCSlots().forEach((tile, i) => { if (tile.dataset.fixed !== "true") Array.from(document.querySelectorAll("#scramble-bank button")).find(btn => btn.dataset.char === currentTTSWord[i]).click(); }); checkRoundC();
     });
     await page.evaluate(() => __workers[0].emit({ progress: 14 }));
     ok(await page.locator('#home-speech-status').isHidden(), 'ladybug does not overlay Study');
@@ -146,7 +146,7 @@ const server = http.createServer((req, res) => {
       document.getElementById('grammarGame').classList.add('hidden'); STUDY_STATE.active=true;STUDY_STATE.isTransitioning=false;
       srStudyResults=[];__events=[];STUDY_STATE.words=['ice cream','ball'];STUDY_STATE.sentences=['This is a pen.'];
       document.getElementById('studyModeOverlay').classList.remove('hidden');startRoundC();
-      roundCSlots().forEach((tile,i)=>tile.innerText=currentTTSWord[i]);checkRoundC();
+      roundCSlots().forEach((tile,i)=>{if(tile.dataset.fixed !== "true") Array.from(document.querySelectorAll("#scramble-bank button")).find(btn=>btn.dataset.char===currentTTSWord[i]).click();});checkRoundC();
     });
     ok(await page.locator('#scramble-slots .study-word-tile').count() === 2 && await page.locator('#scramble-bank .speech-rec-btn').isVisible(), 'ready recognizer offers Study speech without waiting for the grader');
     async function record(selector) {

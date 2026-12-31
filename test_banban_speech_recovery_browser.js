@@ -110,7 +110,7 @@ test('unknown permission stays usable, denial leaves Continue and skips subseque
         STUDY_STATE.active=true; STUDY_STATE.isTransitioning=false;
         STUDY_STATE.words=['hot','last week','pretty']; STUDY_STATE.sentences=['This is a pen.'];
         srStudyResults=[];
-        window.solve = () => { roundCSlots().forEach((tile,i)=>tile.innerText=currentTTSWord[i]); checkRoundC(); };
+        window.solve = () => { roundCSlots().forEach((tile,i)=>{if(tile.dataset.fixed !== "true") Array.from(document.querySelectorAll("#scramble-bank button")).find(btn=>btn.dataset.char===currentTTSWord[i]).click();}); checkRoundC(); };
         startRoundC(); solve();
     });
     await page.locator('#scramble-bank .speech-rec-btn').click();

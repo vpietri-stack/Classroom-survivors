@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-30c",
-  "deployedAt": "2026-12-30",
-  "notes": "Approved PU3 U7, Think 1 pp96–97, Rama and Sita, PU2 p109, PU1 pp72–73 previews and trusted-browser admin sign-in. Historical study keys, student data, and passwords preserved."
+  "version": "2026-12-31a",
+  "deployedAt": "2026-12-31",
+  "notes": "Preserve English exercise text and Chinese hints against automatic browser translation; grade original source letters and words. No student-data, password, or API changes."
 }

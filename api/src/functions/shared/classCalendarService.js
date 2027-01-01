@@ -33,6 +33,15 @@ async function readState(container) {
     try {return (await container.item(STATE_ID,STATE_ID).read()).resource;}
     catch (err) {if (Number(err.code || err.statusCode) === 404) return null; throw err;}
 }
+function hasReplacementOccurrence(event, groups) {
+    if (!Array.isArray(event.studentIds) || !event.studentIds.length) return false;
+    const day = core.beijingDate(event.startTime);
+    for (const group of groups.values()) {
+        if (group.teacher !== event.teacher || !event.studentIds.every(id => group.studentIds.includes(id))) continue;
+        if (core.occurrences(group, day, day).some(e => e.startTime === event.startTime && e.endTime === event.endTime)) return true;
+    }
+    return false;
+}
 async function ensureCalendar(container, through, now = Date.now(), window) {
     const today = core.beijingDate(now);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(through) || !Number.isFinite(+new Date(through)) || through < core.START_DATE || through > core.beijingDate(now + 366 * core.DAY)) throw error('Calendar date must be between 12 October 2026 and one year ahead.');
@@ -57,7 +66,10 @@ async function ensureCalendar(container, through, now = Date.now(), window) {
     const existing = await listEvents(container,null,null,state ? now : undefined);
     let conflicted = false;
     for (const event of existing) {
-        if (!extending && !event.manual && !event.attendanceStarted && event.status === 'scheduled' && +new Date(event.startTime) > now && !groups.has(event.groupKey)) {
+        if (!extending && !event.attendanceStarted && event.status === 'scheduled' && +new Date(event.startTime) > now && !groups.has(event.groupKey) &&
+            (!event.manual || hasReplacementOccurrence(event, groups))) {
+            // Preserve manually moved classes unless the former group is gone and
+            // every remaining member has an identical replacement occurrence.
             try { await item(container,event).patch([{op:'set',path:'/status',value:'retired'}], {accessCondition:{type:'IfMatch',condition:event._etag}}); }
             catch (err) { if (!conflict(err)) throw err; conflicted = true; }
         }

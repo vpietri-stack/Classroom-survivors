@@ -1,5 +1,7 @@
 # Teacher & Admin Dashboards
 
+Existing student settings support **+ New class time…** in Primary Class Time. New slots are validated and standardized to a weekday and 24-hour time. Existing historical group targets remain bound to their former group; explicitly reassign current/upcoming targets when a whole group moves. Future manual calendar events from a removed group are retired only when the same teacher, date, start/end, and the entire remaining roster are covered by an identical replacement occurrence. Historical and locked events are unchanged.
+
 Compatibility coverage groups profiles by their latest platform and browser
 family. A student using two browsers can appear in both rows. App mode counts
 profiles observed in standalone, minimal UI or window controls overlay mode.

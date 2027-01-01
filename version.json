@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-31a",
-  "deployedAt": "2026-12-31",
-  "notes": "Preserve English exercise text and Chinese hints against automatic browser translation; grade original source letters and words. No student-data, password, or API changes."
+  "version": "2027-01-01a",
+  "deployedAt": "2027-01-01",
+  "notes": "Allow valid new primary class times for existing students; retire only future orphaned duplicate calendar occurrences."
 }

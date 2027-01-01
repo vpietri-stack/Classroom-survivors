@@ -14,7 +14,7 @@ var authActiveUser = null;
 // The version watchdog (startVersionWatchdog) compares this to the live
 // version.json; a mismatch means stale WeChat builds never self-heal or
 // permanently nag. See DEPLOY_VERSION_STAMP.md. Bump BOTH together.
-const APP_VERSION = '2026-12-31a';
+const APP_VERSION = '2027-01-01a';
 window.BanBanFeedback?.version(APP_VERSION);
 
 // Keep student requests bound to the account selected in this tab. The

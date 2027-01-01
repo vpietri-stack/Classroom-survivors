@@ -158,6 +158,17 @@ async function uiTests() {
     w.eval('var API_BASE="/api"; var AVAILABLE_CONTENT={};');
     w.eval(['teacher_dashboard.js','geo_export.js','admin_dashboard.js','api/src/functions/shared/classCalendarCore.js','class_calendar.js'].map(file => fs.readFileSync(file,'utf8')).join('\n') + '\nallStudents=[{id:"a",fullName:"Student <script>",classTime:"Sun 16:30",teacher:"Teacher A",role:"student"}]; isAdmin=true; loadAllStudents=async()=>{}; window.testSetEvents=events=>{calendarEvents=events;calendarReady=true;};');
     w.isUncountedShortLoss=core.shortLoss;
+    w.populateClassTimeSelect('settingsClassTime','Sun 16:30',true);
+    const classSelect=w.document.getElementById('settingsClassTime');
+    const customTime=w.document.getElementById('settingsClassTimeCustom');
+    assert(Array.from(classSelect.options).some(option=>option.value==='__custom__'));
+    assert.equal(classSelect.value,'Sun 16:30');
+    classSelect.value='__custom__';w.onSettingsClassTimeChange();assert(!customTime.classList.contains('hidden'));
+    assert.equal(w.canonicalSettingsClassTime('Wednesday 19:00'),'Wed 19:00');
+    assert.equal(w.canonicalSettingsClassTime('Wed 25:00'),null);
+    assert.equal(w.canonicalSettingsClassTime(''),null);
+    classSelect.value='Sun 16:30';w.onSettingsClassTimeChange();assert(customTime.classList.contains('hidden'));
+
     const archivedStudent={analytics:[],_fullAnalytics:practice(3)};
     assert.equal(w.countTargetSessions(archivedStudent,new Date(at('11')),new Date(at('18'))),3);
     assert.equal(w.countSessionsInRange(archivedStudent,new Date(at('11')),new Date(at('18'))),3);
@@ -270,6 +281,27 @@ function httpHandler(file,store,gate={token:{role:'admin',sub:'admin'}}) {
     vm.runInNewContext(fs.readFileSync(filename,'utf8'),sandbox);
     return handler;
 }
+async function replacementGroupTests() {
+    const teacher='Teacher A', oldTime='Mon 19:00', newTime='Wed 19:00';
+    const when=+new Date('2027-01-01T12:00:00+08:00');
+    const roster=['a','b'].map(id=>({id,teacher,classTime:oldTime,role:'student'}));
+    const store=new Store(roster);
+    const first=await service.ensureCalendar(store,'2027-01-31',when);
+    const old=first.find(e=>e.startTime===core.iso('2027-01-04T19:00'));
+    const nonMatching=first.find(e=>e.startTime===core.iso('2027-01-11T19:00'));
+    await service.saveEvent(store,{eventId:old.id,startTime:core.iso('2027-01-06T19:00'),endTime:core.iso('2027-01-06T20:30')});
+    await service.saveEvent(store,{eventId:nonMatching.id,startTime:core.iso('2027-01-14T19:00'),endTime:core.iso('2027-01-14T20:30')});
+    store.docs.get('a').classTime=newTime;
+    await service.ensureCalendar(store,'2027-01-31',when);
+    assert.equal(store.docs.get(old.id).status,'scheduled'); // the original group still exists
+    store.docs.get('b').classTime=newTime;
+    const changed=await service.ensureCalendar(store,'2027-01-31',when);
+    assert.equal(store.docs.get(old.id).status,'retired');
+    assert.equal(store.docs.get(nonMatching.id).status,'scheduled'); // independent manual reschedule protected
+    const jan6=changed.filter(e=>e.status==='scheduled'&&e.startTime===core.iso('2027-01-06T19:00'));
+    assert.equal(jan6.length,1);assert.equal(jan6[0].classTime,newTime);assert.deepEqual(jan6[0].studentIds,['a','b']);
+    assert(changed.some(e=>e.classTime===oldTime&&e.startTime===core.iso('2026-12-28T19:00')&&e.status==='scheduled'));
+}
 async function httpAndRosterTests() {
     const configSource=fs.readFileSync('config.js','utf8');
     const apiFor=(hostname,pathname)=>vm.runInNewContext(configSource+'\nAPI_BASE_URL;', {window:{location:{hostname,pathname,search:'',protocol:'https:'}},URLSearchParams});
@@ -309,4 +341,4 @@ async function httpAndRosterTests() {
         assert.equal(store.docs.get('a').targets.length,1);
     } finally {Date.now=now;}
 }
-(async()=>{await coreAndServiceTests();await httpAndRosterTests();await multipleGroupTests();await uiTests();console.log('PASS: calendar recurrence, separate group targets/attendance, migration, archives, retries, cancellation, auth, rosters and dashboard controls');})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{await coreAndServiceTests();await replacementGroupTests();await httpAndRosterTests();await multipleGroupTests();await uiTests();console.log('PASS: calendar recurrence, separate group targets/attendance, migration, archives, retries, cancellation, auth, rosters and dashboard controls');})().catch(e=>{console.error(e);process.exitCode=1;});

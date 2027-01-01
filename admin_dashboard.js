@@ -114,13 +114,11 @@ function populatePageSelect(selId, book, unit, currentVal) {
 
 function populateClassTimeSelect(selId, currentVal, includeCustom) {
     const sel = document.getElementById(selId);
-    sel.innerHTML = '<option value="">— None —</option>';
+    sel.replaceChildren(new Option('— None —', ''));
     const times = [...new Set(allStudents.flatMap(s => ClassCalendarCore.memberships(s).map(g => g.classTime)).filter(Boolean))].sort();
     if (currentVal && !times.includes(currentVal)) times.push(currentVal);
-    times.forEach(t => {
-        sel.innerHTML += `<option value="${t}" ${t===currentVal?'selected':''}>${t}</option>`;
-    });
-    if (includeCustom) sel.innerHTML += '<option value="__custom__">+ New class time...</option>';
+    times.forEach(t => sel.add(new Option(t, t, false, t === currentVal)));
+    if (includeCustom) sel.add(new Option('+ New class time...', '__custom__'));
 }
 
 // --- Cascade handlers for Settings tab ---
@@ -177,7 +175,9 @@ function populateSettingsTab() {
     populateTeacherSelect('settingsTeacher', currentStudent.teacher || '');
     document.getElementById('settingsTeacherCustom').classList.add('hidden');
     document.getElementById('settingsTeacherCustom').value = '';
-    populateClassTimeSelect('settingsClassTime', currentStudent.classTime || '', false);
+    populateClassTimeSelect('settingsClassTime', currentStudent.classTime || '', true);
+    document.getElementById('settingsClassTimeCustom').value = '';
+    onSettingsClassTimeChange();
     settingsClassGroups = ClassCalendarCore.memberships(currentStudent).filter(g => ClassCalendarCore.groupKey(g.teacher,g.classTime) !== ClassCalendarCore.groupKey(currentStudent.teacher,currentStudent.classTime));
     renderSettingsClassGroups();
     populateBookSelect('settingsBook', currentStudent.book || '');
@@ -220,8 +220,28 @@ function onSettingsTeacherChange() {
     }
 }
 
+function onSettingsClassTimeChange() {
+    const custom = document.getElementById('settingsClassTimeCustom');
+    custom.classList.toggle('hidden', document.getElementById('settingsClassTime').value !== '__custom__');
+}
+
+function canonicalSettingsClassTime(value) {
+    const slot = ClassCalendarCore.parseClassTime(value);
+    if (!slot) return null;
+    return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][slot.day] + ' ' +
+        String(slot.hour).padStart(2, '0') + ':' + String(slot.minute).padStart(2, '0');
+}
+
 async function saveStudentSettings() {
     if (!currentStudent) return;
+    let classTime = document.getElementById('settingsClassTime').value;
+    if (classTime === '__custom__') {
+        classTime = canonicalSettingsClassTime(document.getElementById('settingsClassTimeCustom').value.trim());
+        if (!classTime) {
+            showStatus('settingsSaveStatus', 'Enter a weekday and time, e.g. Wed 19:00.', true);
+            return;
+        }
+    }
     const saveBtn = document.querySelector('button[onclick="saveStudentSettings()"]');
     const originalHtml = saveBtn ? saveBtn.innerHTML : '';
     if (saveBtn) {
@@ -233,8 +253,8 @@ async function saveStudentSettings() {
     const fields = {
         fullName: document.getElementById('settingsFullName').value.trim(),
         teacher: teacher,
-        classTime: document.getElementById('settingsClassTime').value,
-        classGroups: settingsClassGroups.filter(g => ClassCalendarCore.groupKey(g.teacher,g.classTime) !== ClassCalendarCore.groupKey(teacher,document.getElementById('settingsClassTime').value)),
+        classTime,
+        classGroups: settingsClassGroups.filter(g => ClassCalendarCore.groupKey(g.teacher,g.classTime) !== ClassCalendarCore.groupKey(teacher,classTime)),
         book: document.getElementById('settingsBook').value,
         unit: document.getElementById('settingsUnit').value,
         page: document.getElementById('settingsPage').value,
@@ -256,6 +276,9 @@ async function saveStudentSettings() {
         document.getElementById('detailStudentName').textContent = fields.fullName;
         document.getElementById('detailStudentClass').textContent = ClassCalendarCore.memberships(currentStudent).map(g => g.classTime).filter(Boolean).join(' · ') || 'No class';
         document.getElementById('detailStudentBook').textContent = fields.book ? `${fields.book} U${fields.unit} P${fields.page}` : 'No content';
+        populateClassTimeSelect('settingsClassTime', currentStudent.classTime || '', true);
+        document.getElementById('settingsClassTimeCustom').value = '';
+        onSettingsClassTimeChange();
         showStatus('settingsSaveStatus', '✓ Saved!', false);
         populateTeacherFilter(); populateClassTimeFilter(); applyFilters();
         if (typeof loadClassCalendar === 'function') await loadClassCalendar();

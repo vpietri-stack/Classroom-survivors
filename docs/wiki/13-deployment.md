@@ -1,3 +1,7 @@
+## Production release 2027-01-01a — Existing student class time
+
+Teacher approved direct production release of the new primary class-time option with focused checks. The calendar retires future orphaned manually moved classes only if an identical replacement occurrence covers the entire remaining roster. Other manual events, previous attendance, study progress and credentials are untouched.
+
 ## Production release 2026-12-31a - Bilingual exercise translation guard
 
 Teacher approved publishing the tested translation guard on production 2026-12-30c. Student-facing pages opt out of browser translation in both directions; Study and game checks use original letters and words rather than translated display text. No student data, API, passwords or assignment changes. Actual Chrome translation controls and simulated Chromium/WebKit tests passed; physical WeChat and older devices remain unverified.
